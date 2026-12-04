@@ -71,6 +71,7 @@ Study2Work/
 │   │   ├── code-review/                        ← read-only review skill pack
 │   │   ├── create-dd-mobile/                   ← Mobile DD skill pack
 │   │   ├── create_dd_api/                      ← Web/API DD skill pack
+│   │   ├── reviewcode-screen/                   ← Study Web screen code review
 │   │   └── utc-screen-skill/                    ← Study Web screen UTC skill pack
 │   ├── worklog/
 │   │   ├── README.md
@@ -221,6 +222,8 @@ Study2Work/
 - Index: [`.agents/web-work/study/INDEX.md`](web-work/study/INDEX.md)
 - Skill ⇢ `utc-screen` for test-case design and UTC Excel from existing Study
   Screen DD; this does not author the DD or prove test execution.
+- Skill ⇢ `reviewcode-screen` for explicit Study Web screen source reviews;
+  load it with generic `code-review` and the registered review workflow.
 - Pages:
   - [`.agents/web-study/design.md`](web-study/design.md) — mandatory Study Web
     visual, interaction and accessibility target.
@@ -310,6 +313,11 @@ generic payment/export lifecycle tracking remains out of scope.
   - Scope ⇢ `mobile-work`, `web-work`, `server-work`, `server-study`, `server-ai`, `db-admin`.
   - Workflow ⇢ `code-review`; explicit user requests only, read-only, with no test execution.
   - Resources: [review checklist](skills/code-review/references/review-checklist.md) and [report format](skills/code-review/references/report-format.md).
+- `reviewcode-screen`
+  - Entry: [`.agents/skills/reviewcode-screen/SKILL.md`](skills/reviewcode-screen/SKILL.md)
+  - Scope ⇢ `web-work/study-web` only; explicit Study Web screen source reviews.
+  - Workflow ⇢ `study-web-screen-code-review`; compares Stitch/DD to current source and writes `UI.md`/`events.md` under the screen review folder.
+  - Loads generic `code-review`; application source, DD and tests remain read-only, and app tests are not run.
 - `utc-screen`
   - Entry: [`.agents/skills/utc-screen-skill/SKILL.md`](skills/utc-screen-skill/SKILL.md)
   - Scope ⇢ `web-work/study-web` only.
@@ -330,6 +338,7 @@ implemented by [`.agents/worklog/README.md`](worklog/README.md).
 | `coding` | coding task | `project/workflows.md` | scoped implementation + tests |
 | `study-web-screen-coding` | implement/fix/test/demo an individual Study Web screen | `web-work/study/workflows/screen-implementation.md` | DD-backed screen, tested local demo and verified fixture cleanup |
 | `utc-screen-generation` | create screen test cases/UTC from an existing Study Screen DD | `skills/utc-screen-skill/SKILL.md` | Traceable UTC JSON, coverage report and four-sheet Excel plan; execution status remains unclaimed |
+| `study-web-screen-code-review` | explicit source review of a named Study Web screen | `skills/reviewcode-screen/SKILL.md` | Evidence-backed `UI.md` and `events.md`; source/DD/tests remain read-only |
 | `fix` | bug/regression | `project/workflows.md` | reproduce → trace → smallest fix → regression test |
 | `test` | test/verification | `project/workflows.md` | focused then scope verification |
 | `code-review` | explicit code review request | `project/workflows.md` | read-only, evidence-backed review and findings report |

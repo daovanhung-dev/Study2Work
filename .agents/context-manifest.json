@@ -186,6 +186,25 @@
       "resourcePaths": [
         ".agents/skills/code-review"
       ]
+    },
+    "reviewcode-screen": {
+      "status": "SOURCE_BACKED",
+      "target": "study-web-screen-code-review",
+      "entry": ".agents/skills/reviewcode-screen/SKILL.md",
+      "triggers": [
+        "explicit Study Web screen source review",
+        "review an apps/study-client screen",
+        "screen UI, events, API and route review"
+      ],
+      "scopeRefs": [
+        "web-work/study-web"
+      ],
+      "workflowRefs": [
+        "study-web-screen-code-review"
+      ],
+      "resourcePaths": [
+        ".agents/skills/reviewcode-screen"
+      ]
     }
   },
   "workflows": {
@@ -302,6 +321,22 @@
       "verificationCommands": [
         "read-only diff, source, contract and test-source evidence audit",
         "worklog preflight and required-field checklist"
+      ]
+    },
+    "study-web-screen-code-review": {
+      "status": "VERIFIED",
+      "entry": ".agents/skills/reviewcode-screen/SKILL.md",
+      "triggers": [
+        "explicit source review of a named Study Web screen",
+        "Study Web UI.md and events.md review artifacts"
+      ],
+      "scopeRefs": [
+        "web-work"
+      ],
+      "verificationCommands": [
+        "read-only Stitch/DD/source/API/navigation evidence audit",
+        "UI.md and events.md read-back plus evidence-link check",
+        "skill structure validator and context validator; no app tests"
       ]
     },
     "docs-dd": {
@@ -1081,7 +1116,8 @@
           "entry": ".agents/web-work/study/AGENTS.md",
           "index": ".agents/web-work/study/INDEX.md",
           "skillRefs": [
-            "utc-screen"
+            "utc-screen",
+            "reviewcode-screen"
           ],
           "pages": [
             ".agents/web-study/design.md",
