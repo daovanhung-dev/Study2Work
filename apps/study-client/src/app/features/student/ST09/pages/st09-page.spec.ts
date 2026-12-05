@@ -9,6 +9,39 @@ import { ST09CourseOverviewService } from '../data-access/st09-course-overview.s
 import { ST09Page } from './st09-page';
 
 describe('ST09Page', () => {
+  it('hides retry when the course ID is invalid and makes no API request', async () => {
+    const data = {
+      activeCourses: vi.fn(() => of(envelope({
+        items: [],
+        pagination: { page: 1, size: 20, total: 0, total_pages: 0 },
+      }))),
+      progress: vi.fn(() => of(envelope<StudentCourseProgress>({
+        course_id: 42,
+        completed_lessons: 0,
+        total_lessons: 0,
+        progress_percent: 0,
+        has_content: false,
+      }))),
+    };
+    await TestBed.configureTestingModule({
+      imports: [ST09Page],
+      providers: [
+        provideRouter([{ path: 'student/courses/:courseId', component: ST09Page }]),
+        { provide: ST09CourseOverviewService, useValue: data },
+      ],
+    }).compileComponents();
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/courses/not-valid', ST09Page);
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.course-overview__error')?.textContent)
+      .toContain('Không tìm thấy khóa học này.');
+    expect(root.querySelector('.course-overview__error button')).toBeNull();
+    expect(data.activeCourses).not.toHaveBeenCalled();
+    expect(data.progress).not.toHaveBeenCalled();
+  });
+
   it('loads progress only for an active course and keeps unsupported lesson selection gated', async () => {
     const data = {
       activeCourses: vi.fn(() => of(envelope({

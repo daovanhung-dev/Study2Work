@@ -14,6 +14,7 @@ import { catchError, distinctUntilChanged, map, of, Subject, switchMap, tap } fr
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import { StudyIcon } from '../../../../shared/ui/study-icon';
+import { CourseDetailService } from '../../../shared/course-catalog/data-access/course-detail.service';
 import type {
   GuestPublicCourse,
   GuestPublicCoursePage,
@@ -24,7 +25,6 @@ import {
 } from '../../shared/models/guest-course.models';
 import { GuestSiteLayout } from '../../shared/ui/guest-site-layout';
 import { GS03CurriculumService } from '../data-access/gs03-curriculum.service';
-import { GS03CourseDetailService } from '../data-access/gs03-course-detail.service';
 import { GS05Page } from '../../GS05/pages/gs05-page';
 import { GS06Page } from '../../GS06/pages/gs06-page';
 import {
@@ -52,7 +52,7 @@ export class GS03Page {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
-  private readonly detailService = inject(GS03CourseDetailService);
+  private readonly detailService = inject(CourseDetailService);
   private readonly curriculumService = inject(GS03CurriculumService);
   private readonly detailCourseIds = new Subject<string | null>();
   private readonly curriculumCourseIds = new Subject<string | null>();
@@ -74,7 +74,7 @@ export class GS03Page {
         switchMap((courseId) => {
           if (!courseId) return of<DetailState>({ status: 'not-found' });
 
-          return this.detailService.getCourse(courseId).pipe(
+          return this.detailService.getCourse<GuestPublicCoursePage>(courseId).pipe(
             map((response) => this.mapResponse(response)),
             catchError((error: unknown) => of(this.mapHttpError(error))),
           );

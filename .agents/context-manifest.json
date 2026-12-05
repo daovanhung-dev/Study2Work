@@ -1233,7 +1233,7 @@
             "apps/study-client/src/app/features/guest/GS02/ui/gs02-course-card.ts",
             "apps/study-client/src/app/features/guest/GS02/ui/gs02-course-card.html",
             "apps/study-client/src/app/features/guest/GS02/ui/gs02-course-card.css",
-            "apps/study-client/src/app/features/guest/GS03/data-access/gs03-course-detail.service.ts",
+            "apps/study-client/src/app/features/shared/course-catalog/data-access/course-detail.service.ts",
             "apps/study-client/src/app/features/guest/GS03/data-access/gs03-curriculum.service.ts",
             "apps/study-client/src/app/features/guest/GS03/models/gs03-curriculum.models.ts",
             "apps/study-client/src/app/features/guest/GS03/ui/gs03-curriculum-panel.ts",

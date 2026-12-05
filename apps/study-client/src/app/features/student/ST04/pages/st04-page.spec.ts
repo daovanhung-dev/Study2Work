@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GS03CourseDetailService } from '../../../guest/GS03/data-access/gs03-course-detail.service';
+import { CourseDetailService } from '../../../shared/course-catalog/data-access/course-detail.service';
 import { ST04EnrollmentService } from '../data-access/st04-enrollment.service';
 import { ST04Page } from './st04-page';
 
@@ -59,7 +59,7 @@ describe('ST04Page', () => {
           { path: 'courses', component: EmptyRoute },
           { path: 'login', component: EmptyRoute },
         ]),
-        { provide: GS03CourseDetailService, useValue: courseDetail },
+        { provide: CourseDetailService, useValue: courseDetail },
         { provide: ST04EnrollmentService, useValue: enrollment },
       ],
     }).compileComponents();

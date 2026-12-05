@@ -48,6 +48,9 @@ describe('ST14Page', () => {
     expect(root.textContent).toContain('Quy tắc bảo mật');
     expect(root.textContent).toContain('Câu trả lời chưa thể khôi phục nếu bạn tải lại trang.');
     expect(root.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
+    expect(root.querySelectorAll('.question-index-grid [aria-current="step"]')).toHaveLength(1);
+    expect(root.querySelector('.question-index-grid [aria-current="step"]')?.textContent?.trim())
+      .toBe('1');
   });
 
   it('waits for #30 and uses the returned answer state before announcing a save', async () => {

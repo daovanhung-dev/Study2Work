@@ -179,7 +179,7 @@ export class AD20Page implements OnInit {
           }
           this.acceptedOperationId.set(operationId);
           void this.router.navigateByUrl(`/operations/${operationId}`, {
-            state: { sh07ReturnTo: '/admin/notifications/new' },
+            state: { sh07ReturnTo: '/admin/notifications/new', sh07OriginRole: 'admin' },
           });
         },
         error: (error: unknown) => {

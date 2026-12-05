@@ -15,9 +15,11 @@
   @if (error()) {
     <section class="api-error" role="alert">
       <p>{{ error() }}</p>
-      <button class="api-button secondary" type="button" (click)="retryResult()">
-        Tải lại kết quả
-      </button>
+      @if (attemptId()) {
+        <button class="api-button secondary" type="button" (click)="retryResult()">
+          Tải lại kết quả
+        </button>
+      }
     </section>
   }
   @if (!loading() && !error() && result(); as item) {

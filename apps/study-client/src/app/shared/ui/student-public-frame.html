@@ -8,7 +8,11 @@
       <nav aria-label="Điều hướng chính">
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Trang chủ</a>
         <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
-        <a routerLink="/student/courses" routerLinkActive="active">Khóa học của tôi</a>
+        <a
+          routerLink="/student/courses"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >Khóa học của tôi</a>
         <a routerLink="/student/progress" routerLinkActive="active">Tiến độ</a>
       </nav>
       <div class="student-public-frame__account">

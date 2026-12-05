@@ -14,7 +14,7 @@
 
         @if (state(); as currentState) {
           @if (currentState.status === 'missing-handoff') {
-            <span class="verification-status verification-status--blocked">Chưa có yêu cầu</span>
+            <span class="verification-status verification-status--blocked"><study-icon name="mail" aria-hidden="true" /> Chưa có yêu cầu</span>
             <h1 id="verification-title">Chưa thể gửi yêu cầu xác minh</h1>
             <p class="verification-card__message" role="status">
               Màn hình chưa nhận được thông tin đăng ký cần thiết. Chưa có yêu cầu nào được gửi.
@@ -23,7 +23,7 @@
               Hãy quay lại đăng nhập. Giao diện không yêu cầu bạn nhập lại mã tài khoản hoặc email tại đây.
             </p>
           } @else if (currentState.status === 'ready') {
-            <span class="verification-status verification-status--ready">Chưa gửi yêu cầu</span>
+            <span class="verification-status verification-status--ready"><study-icon name="mail" aria-hidden="true" /> Chưa gửi yêu cầu</span>
             <h1 id="verification-title">Yêu cầu xác minh email</h1>
             <p class="verification-card__message">
               Địa chỉ đăng ký: <strong>{{ currentState.email }}</strong>
@@ -36,7 +36,7 @@
               Gửi yêu cầu xác minh
             </button>
           } @else if (currentState.status === 'submitting') {
-            <span class="verification-status verification-status--pending">Đang xử lý</span>
+            <span class="verification-status verification-status--pending"><study-icon name="mail" aria-hidden="true" /> Đang xử lý</span>
             <h1 id="verification-title">Đang gửi yêu cầu</h1>
             <p class="verification-card__message" role="status" aria-live="polite">
               Đang gửi yêu cầu cho <strong>{{ currentState.email }}</strong>.
@@ -45,7 +45,7 @@
               Không đóng trang trong lúc chờ phản hồi. Hệ thống không tự gửi lại yêu cầu.
             </p>
           } @else if (currentState.status === 'accepted') {
-            <span class="verification-status verification-status--accepted">202 · Accepted</span>
+            <span class="verification-status verification-status--accepted"><study-icon name="mail" aria-hidden="true" /> 202 · Accepted</span>
             <h1 id="verification-title">Bộ thử nghiệm đã tiếp nhận yêu cầu</h1>
             <p class="verification-card__message" role="status" aria-live="polite">
               Yêu cầu cho <strong>{{ currentState.email }}</strong> đã được API #02 chấp nhận.
@@ -54,25 +54,25 @@
               Email chưa được gửi thật và địa chỉ chưa được xác minh. Chưa có mã OTP, đường dẫn xác nhận hoặc API xác nhận.
             </p>
           } @else if (currentState.status === 'provider-status-unknown') {
-            <span class="verification-status verification-status--blocked">Trạng thái chưa ánh xạ</span>
+            <span class="verification-status verification-status--blocked"><study-icon name="mail" aria-hidden="true" /> Trạng thái chưa ánh xạ</span>
             <h1 id="verification-title">Chưa thể xác nhận trạng thái yêu cầu</h1>
             <p class="verification-card__message" role="alert">
               Bộ gửi email trả về trạng thái chưa được giao diện nhận diện. Không gửi lại tự động.
             </p>
           } @else if (currentState.status === 'invalid-request') {
-            <span class="verification-status verification-status--blocked">Dữ liệu không hợp lệ</span>
+            <span class="verification-status verification-status--blocked"><study-icon name="mail" aria-hidden="true" /> Dữ liệu không hợp lệ</span>
             <h1 id="verification-title">Không thể gửi yêu cầu</h1>
             <p class="verification-card__message" role="alert">
               Study Server không chấp nhận dữ liệu đăng ký. Không ghi nhận yêu cầu đã được tiếp nhận.
             </p>
           } @else if (currentState.status === 'request-error') {
-            <span class="verification-status verification-status--blocked">Không thành công</span>
+            <span class="verification-status verification-status--blocked"><study-icon name="mail" aria-hidden="true" /> Không thành công</span>
             <h1 id="verification-title">Không thể xác nhận yêu cầu</h1>
             <p class="verification-card__message" role="alert">
               Dịch vụ không thể xử lý yêu cầu. Giao diện không gửi lại để tránh tạo yêu cầu trùng.
             </p>
           } @else {
-            <span class="verification-status verification-status--blocked">Kết quả chưa rõ</span>
+            <span class="verification-status verification-status--blocked"><study-icon name="mail" aria-hidden="true" /> Kết quả chưa rõ</span>
             <h1 id="verification-title">Chưa xác định được kết quả</h1>
             <p class="verification-card__message" role="alert">
               Không nhận được phản hồi đầy đủ. Yêu cầu có thể đã được bộ thử nghiệm tiếp nhận; không gửi lại tự động.

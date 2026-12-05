@@ -32,6 +32,7 @@ export class ST15Page implements OnInit {
   readonly error = signal<string | null>(null);
   readonly outcomeUnknownAttemptId = signal<string | null>(null);
   readonly resultCheckAttemptId = signal<string | null>(null);
+  readonly conflictedAttemptId = signal<string | null>(null);
   readonly submittedAttemptId = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -61,6 +62,7 @@ export class ST15Page implements OnInit {
       this.busy() ||
       this.outcomeUnknownAttemptId() === attemptId ||
       this.resultCheckAttemptId() === attemptId ||
+      this.conflictedAttemptId() === attemptId ||
       this.submittedAttemptId() === attemptId
     ) {
       return;
@@ -72,12 +74,15 @@ export class ST15Page implements OnInit {
     this.data.submit(attemptId).subscribe({
       next: (response) => {
         if (!response.success) {
+          const isConflict = response.businessCode === 'DESIGN_STATE_CONFLICT';
           if (this.attemptId() === attemptId) {
-            this.error.set('Chưa thể nộp bài kiểm tra. Vui lòng thử lại.');
+            this.error.set(
+              isConflict
+                ? 'Không thể xử lý yêu cầu nộp bài do trạng thái hoặc dữ liệu hiện tại chưa đáp ứng yêu cầu.'
+                : 'Chưa thể nộp bài kiểm tra. Vui lòng thử lại.',
+            );
           }
-          if (response.businessCode === 'DESIGN_STATE_CONFLICT') {
-            this.resultCheckAttemptId.set(attemptId);
-          }
+          if (isConflict) this.conflictedAttemptId.set(attemptId);
           this.busy.set(false);
           return;
         }
@@ -115,13 +120,17 @@ export class ST15Page implements OnInit {
       error: (error: unknown) => {
         const status = error instanceof HttpErrorResponse ? error.status : null;
         if (this.attemptId() === attemptId) {
-          this.error.set(studentApiErrorMessage(error));
+          this.error.set(
+            status === 409
+              ? 'Không thể xử lý yêu cầu nộp bài do trạng thái hoặc dữ liệu hiện tại chưa đáp ứng yêu cầu.'
+              : studentApiErrorMessage(error),
+          );
         }
         if (status === 0) {
           this.outcomeUnknownAttemptId.set(attemptId);
           this.resultCheckAttemptId.set(attemptId);
         } else if (status === 409) {
-          this.resultCheckAttemptId.set(attemptId);
+          this.conflictedAttemptId.set(attemptId);
         }
         this.busy.set(false);
       },

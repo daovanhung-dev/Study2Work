@@ -6,7 +6,7 @@ import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import type { GuestPublicCoursePage } from '../../../guest/shared/models/guest-course.models';
-import { GS03CourseDetailService } from '../../../guest/GS03/data-access/gs03-course-detail.service';
+import { CourseDetailService } from '../../../shared/course-catalog/data-access/course-detail.service';
 
 type CheckoutState = 'loading' | 'unavailable' | 'not-found' | 'error';
 
@@ -19,7 +19,7 @@ type CheckoutState = 'loading' | 'unavailable' | 'not-found' | 'error';
 export class ST05Page {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly courseDetail = inject(GS03CourseDetailService);
+  private readonly courseDetail = inject(CourseDetailService);
 
   readonly state = signal<CheckoutState>('loading');
 
@@ -32,7 +32,7 @@ export class ST05Page {
           if (!courseId) return of<CheckoutState>('not-found');
 
           this.state.set('loading');
-          return this.courseDetail.getCourse(courseId).pipe(
+          return this.courseDetail.getCourse<GuestPublicCoursePage>(courseId).pipe(
             map((response) => this.mapCourseResponse(response)),
             catchError((error: unknown) => of(this.mapCourseError(error))),
           );

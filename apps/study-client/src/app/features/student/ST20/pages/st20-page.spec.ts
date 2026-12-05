@@ -43,6 +43,8 @@ describe('ST20Page', () => {
     const progressGate = root.querySelector('.progress-api-gate');
     expect(achievements).toHaveBeenCalledTimes(1);
     expect(achievements).toHaveBeenCalledWith();
+    expect(progressGate?.textContent).toContain('Dữ liệu tiến độ học tập chưa khả dụng');
+    expect(progressGate?.textContent).not.toContain('Chưa có dữ liệu tiến độ');
     expect(progressGate?.textContent).toContain('Tiến độ tổng hợp hiện chưa khả dụng.');
     expect(progressGate?.textContent).not.toContain('%');
     expect(progressGate?.querySelector('[role="progressbar"]')).toBeNull();

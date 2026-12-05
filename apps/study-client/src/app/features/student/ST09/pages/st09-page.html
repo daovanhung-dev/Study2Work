@@ -1,5 +1,4 @@
-<study-student-public-frame>
-  <main class="course-overview api-screen" data-screen-id="ST-09">
+<div class="course-overview api-screen" data-screen-id="ST-09">
     <nav class="course-overview__crumbs crumbs" aria-label="Breadcrumb">
       <a routerLink="/student">Tổng quan</a><span aria-hidden="true">›</span>
       <a routerLink="/student/courses">Khóa học của tôi</a><span aria-hidden="true">›</span>
@@ -30,7 +29,9 @@
       <section class="course-overview__error api-error" role="alert">
         <strong>Không thể hoàn tất yêu cầu.</strong>
         <p>{{ error() }}</p>
-        <button class="api-button" type="button" (click)="retry()">Thử lại</button>
+        @if (courseId()) {
+          <button class="api-button" type="button" (click)="retry()">Thử lại</button>
+        }
       </section>
     }
 
@@ -122,5 +123,4 @@
         </article>
       </section>
     }
-  </main>
-</study-student-public-frame>
+</div>

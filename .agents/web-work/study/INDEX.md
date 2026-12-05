@@ -258,6 +258,7 @@ does not integrate auth tokens.
 |---|---|---|
 | Shared Study API registry, HTTP transport and envelope | `src/app/core/constant/api.constants.ts`, `src/app/core/http/study-api.service.ts`, `src/app/core/http/api-envelope.ts`, `proxy.conf.json` | 105 catalog descriptors plus source-only R-X01; transport rejects `UNWIRED`; Admin screen calls include source-backed GET and POST operations, while production routing remains unverified. |
 | Generic browser storage | `src/app/core/localStorage/local-storage.service.ts` | JSON set/get utility; no feature caller or auth token integration. |
+| Shared course detail API #08 boundary | `src/app/features/shared/course-catalog/data-access/course-detail.service.ts` | Generic API #08 transport is shared by Guest GS-03 and Student ST-04/ST-05; response DTOs remain owned by the calling screen. |
 | Guest catalog, search, detail, curriculum, reviews and resource flows | `src/app/features/guest/guest.route.ts`, `GS01/`, `GS02/`, `GS03/`, `GS05/`, `GS06/`, `GS07/`, `shared/` | GS-01 #05/#06, GS-02 #07, GS-03 #08, GS04 curriculum panel/#09, GS05 reviews/#10, GS06 #11 and GS07 #12 are source-wired. GS03 owns `tab=curriculum|reviews|resources`; #09/#10/#11 load after #08 success. T041 approves #11 PUBLIC `Resource[]` ordered by ID and empty 200; #12 direct URL for PUBLIC, Student Bearer + ACTIVE enrollment + 300-second signed URL for PRIVATE. No Study writer for `resources` was found (#47 writes `lesson_uploads`); resource preview/MIME policy, ID precision and live runtime remain open. Category filtering and enrollment remain separately gated. |
 | Student session and protected API #04 handoff | `src/app/core/auth/student-session.service.ts`, `src/app/core/auth/authorization-error.ts`, `src/app/core/http/student-api.service.ts`, Shared SH-05 route/page | In-memory Student credentials, proactive refresh at local expiry, one R-X01 refresh and one #04 retry after 401, no refresh for 403, final 401 session clear and safe internal return target with `/` fallback. Focused tests pass; runtime not verified. |
 | Admin session and authenticated GET transport | `src/app/core/auth/admin-session.service.ts`, `src/app/core/http/admin-api.service.ts`, `src/app/layouts/admin/` | Login API #3, source-only R-X01 refresh, tab-memory-only token pair, ADMIN-role check, Bearer GET calls and 401 local-session clearing. No persistent token storage. |
@@ -306,6 +307,8 @@ Student Bearer and returns that Student's latest enrollment, although the API
 catalog still lists its actor as Public. Paid courses route toward ST-05, while
 #16/order, #17/payment and ST-06/ST-07 paid-result behavior remain gated; #18
 is notification-operation lookup and #19 requires a Paid Order for paid courses.
+GS-03, ST-04 and ST-05 use the shared `CourseDetailService` for API #08; each
+screen keeps its own response projection and state mapping.
 
 ST-08 calls paged #20, handles out-of-range pages and COUNT/LIST mismatch, and
 hides unknown status codes. ST-09 checks ACTIVE enrollment through #20 before

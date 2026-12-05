@@ -27,6 +27,6 @@ export class AD06ApiService {
   }
 
   createCourse(body: AdminCourseCreateRequest) {
-    return this.api.post<AdminCourse>(STUDY_SERVER_APIS.API_104, { body });
+    return this.api.postWithResponse<AdminCourse>(STUDY_SERVER_APIS.API_104, { body });
   }
 }

@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { safeAuthorizationReturnTo } from '../../../../core/auth/authorization-error';
 import { SH05ErrorContextService } from '../data-access/sh05-error-context.service';
 import type { SH05ErrorState } from '../models/sh05-error-state';
 import { SH05TraceCard } from '../ui/sh05-trace-card';
@@ -17,13 +18,13 @@ export class SH05Page implements OnInit {
   readonly state = signal<SH05ErrorState | null>(null);
   readonly routeHandoff = signal(false);
   readonly errorInputReceived = signal(false);
-  readonly returnTo = signal('/');
+  readonly returnTo = signal<string | null>(null);
 
   ngOnInit(): void {
     const navigationState = typeof window === 'undefined' ? null : window.history.state;
     const candidate = navigationState?.['sh05Error'];
     const errorState = asSH05ErrorState(candidate);
-    this.returnTo.set(safeInternalRoute(navigationState?.['sh05ReturnTo']));
+    this.returnTo.set(safeAuthorizationReturnTo(navigationState?.['sh05ReturnTo']));
     if (!errorState) return;
 
     this.state.set(errorState);
@@ -36,19 +37,6 @@ export class SH05Page implements OnInit {
     this.state.set(this.errorContext.normalize(value));
     this.routeHandoff.set(false);
   }
-}
-
-function safeInternalRoute(value: unknown): string {
-  if (
-    typeof value !== 'string' ||
-    !value.startsWith('/') ||
-    value.startsWith('//') ||
-    value.includes('\\') ||
-    /[\u0000-\u001f]/.test(value)
-  ) {
-    return '/';
-  }
-  return value;
 }
 
 function asSH05ErrorState(value: unknown): SH05ErrorState | null {

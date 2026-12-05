@@ -17,19 +17,19 @@
 
   <header class="actions-hero">
     <div>
-      <span class="eyebrow"><study-icon name="users" /> QUẢN TRỊ NGƯỜI DÙNG · API #69 / #71 / #72</span>
+      <span class="eyebrow"><study-icon name="users" /> QUẢN TRỊ NGƯỜI DÙNG</span>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
       <p class="route-id">User ID từ đường dẫn: <code>{{ userId() || '—' }}</code></p>
     </div>
-    <span class="locked-badge">ACTIONS ĐANG KHÓA</span>
+    <span class="locked-badge">CHƯA THỂ THỰC HIỆN</span>
   </header>
 
   <aside class="source-notice" aria-labelledby="source-notice-title">
     <span class="notice-icon"><study-icon name="info" /></span>
     <div>
-      <strong>Chưa gửi thao tác trạng thái hoặc xóa</strong>
-      <p>#69 chỉ đọc hồ sơ. Body/status của #71 và lifecycle/retention của #72 còn cần owner approval; policy phiên, audit và quyền quản lý user cũng chưa được xác nhận.</p>
+      <strong>Thao tác đang tạm dừng</strong>
+      <p>Quy tắc khóa, mở khóa, xóa tài khoản và ảnh hưởng tới phiên đăng nhập hoặc dữ liệu vẫn đang chờ xác nhận.</p>
     </div>
   </aside>
 
@@ -37,7 +37,7 @@
     <section class="user-state" role="status" aria-live="polite">
       <span class="state-icon"><study-icon name="refresh" /></span>
       <strong>Đang tải tài khoản</strong>
-      <span>Đang chờ phản hồi từ Study Server API #69.</span>
+      <span>Đang tải hồ sơ người dùng…</span>
     </section>
   } @else if (state.status === 'error') {
     <section class="user-state user-state--error" role="alert">
@@ -68,7 +68,7 @@
         <div><span>User ID từ đường dẫn</span><strong>{{ userId() }}</strong></div>
         <div><span>Vai trò trả về</span><strong>{{ user.role }}</strong></div>
       </div>
-      <p class="summary-note">Vai trò giữ nguyên như response #69. Nhãn trạng thái chỉ để dễ đọc; trang không suy ra quyền truy cập hoặc hiệu lực phiên.</p>
+      <p class="summary-note">Trang này chỉ hiển thị thông tin hồ sơ. Quyền thực hiện thao tác và ảnh hưởng tới phiên đăng nhập chưa được xác nhận.</p>
     </section>
 
     <div class="action-grid">
@@ -76,14 +76,14 @@
         <header class="card-heading">
           <span class="card-icon card-icon--blue" aria-hidden="true">↻</span>
           <div>
-            <p class="section-kicker">ACCOUNT STATUS</p>
+            <p class="section-kicker">TRẠNG THÁI TÀI KHOẢN</p>
             <h2 id="status-actions-heading">Khóa hoặc mở khóa</h2>
           </div>
         </header>
-        <p class="card-copy">#71 có candidate body <code>&#123;status: ACTIVE|SUSPENDED&#125;</code> trong local source. Body, transition matrix và ánh xạ sang thao tác khóa/mở khóa chưa được duyệt.</p>
+        <p class="card-copy">Khóa và mở khóa tài khoản hiện chưa khả dụng. Quy tắc cho phép thay đổi trạng thái vẫn đang được xác nhận.</p>
         <div class="contract-note" id="status-policy">
-          <strong>Ảnh hưởng phiên chưa được xác nhận</strong>
-          <span>Local suspend thu hồi refresh token còn hiệu lực; access JWT đã cấp có thể còn dùng đến hết hạn. Activate không khôi phục refresh token đã thu hồi.</span>
+          <strong>Ảnh hưởng tới phiên đăng nhập đang chờ xác nhận</strong>
+          <span>Chưa xác định thao tác sẽ ảnh hưởng thế nào tới các phiên đang hoạt động.</span>
         </div>
         <div class="button-row">
           <button class="action-button action-button--quiet" type="button" disabled aria-describedby="status-policy">Khóa tài khoản</button>
@@ -95,14 +95,14 @@
         <header class="card-heading">
           <span class="card-icon card-icon--red" aria-hidden="true">⌫</span>
           <div>
-            <p class="section-kicker">ACCOUNT LIFECYCLE</p>
+            <p class="section-kicker">TRẠNG THÁI TÀI KHOẢN</p>
             <h2 id="delete-action-heading">Đánh dấu xóa tài khoản</h2>
           </div>
         </header>
-        <p class="card-copy">#72 hiện là bodyless DELETE; local SQL đổi status thành `DELETED` và giữ nguyên profile cùng các hàng phụ thuộc.</p>
+        <p class="card-copy">Đánh dấu xóa tài khoản hiện chưa khả dụng. Ảnh hưởng đến hồ sơ và dữ liệu liên quan vẫn đang chờ xác nhận.</p>
         <div class="contract-note contract-note--danger" id="delete-policy">
-          <strong>Không có xác nhận retention hoặc audit</strong>
-          <span>Local #72 không anonymize dữ liệu, kiểm tra dependency, ghi audit hay thu hồi refresh token. #68/#69 hiện vẫn trả user có status `DELETED`.</span>
+          <strong>Ảnh hưởng tới dữ liệu đang chờ xác nhận</strong>
+          <span>Quy tắc lưu giữ dữ liệu liên quan và ghi nhận thao tác chưa được xác nhận.</span>
         </div>
         <button class="action-button action-button--danger" type="button" disabled aria-describedby="delete-policy">Đánh dấu xóa</button>
       </section>
@@ -110,16 +110,16 @@
 
     <section class="reason-card" aria-labelledby="reason-heading">
       <div>
-        <p class="section-kicker">AUDIT REASON</p>
+        <p class="section-kicker">LÝ DO THAO TÁC</p>
         <h2 id="reason-heading">Lý do thao tác</h2>
-        <p>#71 candidate body chỉ có status và #72 không nhận body; chưa có nơi lưu reason.</p>
+        <p>Chưa thể ghi nhận lý do khi các thao tác chưa được xác nhận.</p>
       </div>
-      <textarea aria-label="Lý do thao tác chưa khả dụng" rows="3" disabled placeholder="Chưa có persistence contract cho audit reason"></textarea>
+      <textarea aria-label="Lý do thao tác chưa khả dụng" rows="3" disabled placeholder="Chưa thể nhập lý do lúc này"></textarea>
     </section>
   }
 
   <footer class="actions-footer">
     <a class="footer-link" routerLink="/admin/users">Danh sách người dùng (AD-02)</a>
-    <span><study-icon name="database" /> Nguồn đọc: GET /api/v1/admin/users/&#123;user_id&#125; · API #69</span>
+    <span><study-icon name="database" /> Thông tin từ hồ sơ quản trị của tài khoản</span>
   </footer>
 </main>

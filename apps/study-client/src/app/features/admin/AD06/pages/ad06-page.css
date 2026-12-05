@@ -385,10 +385,10 @@ button:disabled {
   gap: 16px;
   margin: 14px;
   padding: 13px 15px;
-  border: 1px solid #c88927;
+  border: 1px solid var(--warning);
   border-radius: 11px;
   color: var(--text-primary);
-  background: #fff8e9;
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
 }
 
 .snapshot-warning strong {
@@ -405,9 +405,9 @@ button:disabled {
 
 .snapshot-warning button {
   flex: 0 0 auto;
-  border-color: #c88927;
-  color: #76520a;
-  background: #fff;
+  border-color: var(--warning);
+  color: var(--warning);
+  background: var(--surface);
 }
 
 .filter-grid {

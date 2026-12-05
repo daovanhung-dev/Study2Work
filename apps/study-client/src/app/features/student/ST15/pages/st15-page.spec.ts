@@ -41,6 +41,9 @@ describe('ST15Page', () => {
     expect(submitAttempt).not.toHaveBeenCalled();
 
     const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.quiz-backdrop')).not.toBeNull();
+    expect(root.querySelector('.confirm-dialog')).not.toBeNull();
+    expect(root.querySelector('main')).toBeNull();
     findSubmitButton(root).click();
     harness.fixture.detectChanges();
     await harness.fixture.whenStable();
@@ -50,6 +53,19 @@ describe('ST15Page', () => {
     expect(submitAttempt).toHaveBeenCalledWith('42');
     expect(TestBed.inject(Router).url).toBe('/student/attempts/42/result');
     expect((harness.routeNativeElement as HTMLElement).textContent).toContain('ST-16 destination');
+  });
+
+  it('does not show a false outcome marker or result link for an invalid attempt ID', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/attempts/not-a-number/submit', ST15Page);
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Không tìm thấy lượt làm này.');
+    expect(root.textContent).not.toContain('Chưa thể xác nhận bài đã được nộp.');
+    expect(root.textContent).not.toContain('Bài kiểm tra đã được đóng.');
+    expect(root.querySelector('a[href="/student/attempts/not-a-number/result"]')).toBeNull();
+    expect(findSubmitButton(root).disabled).toBe(true);
+    expect(submitAttempt).not.toHaveBeenCalled();
   });
 
   it('ignores a second activation while the submit request is pending', async () => {
@@ -95,21 +111,28 @@ describe('ST15Page', () => {
     expect(submitAttempt).toHaveBeenCalledTimes(1);
   });
 
-  it('does not treat a closed-attempt conflict as accepted or allow another submit', async () => {
+  it('shows a generic conflict without claiming submission or offering a result link', async () => {
     submitAttempt.mockReturnValue(
       throwError(() => new HttpErrorResponse({ status: 409, statusText: 'Conflict' })),
     );
 
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/student/attempts/42/submit', ST15Page);
+    const page = await harness.navigateByUrl('/student/attempts/42/submit', ST15Page);
 
     const root = harness.routeNativeElement as HTMLElement;
     const submitButton = findSubmitButton(root);
     submitButton.click();
     harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
 
     expect(submitAttempt).toHaveBeenCalledTimes(1);
     expect(submitButton.disabled).toBe(true);
+    expect(page.conflictedAttemptId()).toBe('42');
+    expect(page.resultCheckAttemptId()).toBeNull();
+    expect(root.querySelector('[role="alert"]')?.textContent)
+      .toContain('Không thể xử lý yêu cầu nộp bài');
+    expect(root.querySelector('a[href="/student/attempts/42/result"]')).toBeNull();
     expect(TestBed.inject(Router).url).toBe('/student/attempts/42/submit');
   });
 });

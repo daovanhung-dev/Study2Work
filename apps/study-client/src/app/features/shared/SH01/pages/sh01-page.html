@@ -82,7 +82,7 @@
         <p class="region-status">Hiện chưa có danh mục.</p>
       } @else {
         <ul class="category-list" aria-label="Danh mục tham khảo">
-          @for (category of categories.items; track $index) {
+          @for (category of categories.items; track category.id) {
             <li>{{ category.name }}</li>
           }
         </ul>
@@ -124,7 +124,7 @@
           <p class="region-status">Hiện chưa có khóa học đã xuất bản.</p>
         } @else {
           <div class="course-grid">
-            @for (course of courses.items; track $index) {
+            @for (course of courses.items; track course.id) {
               <study-sh01-course-card [course]="course" />
             }
           </div>

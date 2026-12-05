@@ -102,6 +102,7 @@
               type="button"
               [class.current]="index === currentQuestion()"
               [class.answered]="(selected()[question.id]?.length ?? 0) > 0"
+              [attr.aria-current]="index === currentQuestion() ? 'step' : null"
               (click)="selectQuestion(index)"
               aria-label="Câu hỏi {{ index + 1 }}"
             >

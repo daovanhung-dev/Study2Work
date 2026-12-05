@@ -14,8 +14,8 @@
 
 | STT | Mark | Elements | Mô tả bug |
 |---:|---|---|---|
-| 1 | Không có marker (trạng thái lỗi) | Nút “Tải lại đề bài” | **BUG ĐÃ XÁC NHẬN** — nút retry cao tối thiểu 42px trong khi Study Web design guide yêu cầu control cao ít nhất 44px. Xem [template](../../../src/app/features/student/ST17/pages/st17-page.html#L18-L22), [CSS dùng chung](../../../src/app/features/student/shared/ui/student-api-page.css#L89-L100) và [design guide](../../../../../.agents/web-study/design.md#L95-L96). |
-| 2 | Không có marker (landmark cấu trúc) | Landmark nội dung trang | **BUG ĐÃ XÁC NHẬN** — shell portal bọc router-outlet trong main và template ST-17 mở main thứ hai bên trong, tạo landmark main lồng nhau khi học viên đăng nhập. Xem [Student shell](../../../src/app/layouts/student/student-layout.html#L117-L125), [template ST-17](../../../src/app/features/student/ST17/pages/st17-page.html#L1-L35) và [route](../../../src/app/features/student/student.route.ts#L113-L115). |
+| 1 | Không có marker (trạng thái lỗi) | Nút “Tải lại đề bài” | **BUG ĐÃ XÁC NHẬN** — nút retry cao tối thiểu 42px trong khi Study Web design guide yêu cầu control cao ít nhất 44px. Xem [template](../../../src/app/features/student/ST17/pages/st17-page.html#L18-L22), [CSS dùng chung](../../../src/app/features/student/shared/ui/student-api-page.css#L89-L100) và [design guide](../../../../../.agents/web-study/design.md#L95-L96). **ĐÃ FIX (2026-12-05):** Shared `.api-button` giờ có `min-height: 44px`; rà soát sau sửa xác nhận retry ST-17 kế thừa kích thước này ([CSS](../../../src/app/features/student/shared/ui/student-api-page.css#L89-L102)). |
+| 2 | Không có marker (landmark cấu trúc) | Landmark nội dung trang | **BUG ĐÃ XÁC NHẬN** — shell portal bọc router-outlet trong main và template ST-17 mở main thứ hai bên trong, tạo landmark main lồng nhau khi học viên đăng nhập. Xem [Student shell](../../../src/app/layouts/student/student-layout.html#L117-L125), [template ST-17](../../../src/app/features/student/ST17/pages/st17-page.html#L1-L35) và [route](../../../src/app/features/student/student.route.ts#L113-L115). **ĐÃ FIX (2026-12-05):** ST-17 page dùng wrapper `div`; rà soát/spec xác nhận StudentLayout còn là landmark chính duy nhất ([template](../../../src/app/features/student/ST17/pages/st17-page.html), [spec](../../../src/app/features/student/ST17/pages/st17-page.spec.ts)). |
 
 ### UI-01 — P3: Nút tải lại đề bài thấp hơn chiều cao điều khiển tối thiểu
 
@@ -24,6 +24,8 @@
 Template gắn class `api-button` cho nút “Tải lại đề bài” ([st17-page.html](../../../src/app/features/student/ST17/pages/st17-page.html#L18-L22)). Quy tắc dùng chung đặt `min-height: 42px`; vùng `.api-screen` áp dụng `box-sizing: border-box`, nên chiều cao tối thiểu thực tế là 42px ([student-api-page.css](../../../src/app/features/student/shared/ui/student-api-page.css#L8-L10), [student-api-page.css](../../../src/app/features/student/shared/ui/student-api-page.css#L89-L100)). Design guide yêu cầu mọi control cao ít nhất 44px ([design.md](../../../../../.agents/web-study/design.md#L95-L96)).
 
 **Tác động:** Nút ở trạng thái lỗi không đạt chuẩn kích thước control của Study Web.
+
+**ĐÃ FIX (2026-12-05):** `.api-button` dùng chung có `min-height: 44px`; rà soát sau sửa xác nhận nút “Tải lại đề bài” kế thừa kích thước này ([shared CSS](../../../src/app/features/student/shared/ui/student-api-page.css#L89-L102)).
 
 **Đề xuất:** Nâng `min-height` của `.api-button` lên ít nhất `44px` và giữ nguyên focus-visible outline.
 

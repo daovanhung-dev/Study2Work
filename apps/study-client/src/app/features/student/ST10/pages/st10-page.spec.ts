@@ -77,6 +77,9 @@ describe('ST10Page', () => {
     const root = harness.routeNativeElement as HTMLElement;
     const startButton = findStartButton(root);
     expect(startButton.disabled).toBe(true);
+    expect(startButton.getAttribute('aria-describedby')).toBe('lesson-start-reason');
+    expect(root.querySelector('#lesson-start-reason')?.textContent)
+      .toContain('Bài học sẽ sẵn sàng khi được công bố.');
     startButton.click();
     harness.fixture.detectChanges();
 

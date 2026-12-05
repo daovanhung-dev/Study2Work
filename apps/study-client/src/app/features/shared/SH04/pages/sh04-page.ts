@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { StudyIcon } from '../../../../shared/ui/study-icon';
 import { SH04RegistrationHandoffService } from '../data-access/sh04-registration-handoff.service';
 import { SH04VerificationService } from '../data-access/sh04-verification.service';
 import type {
@@ -11,7 +12,7 @@ import type {
 } from '../models/sh04-verification.models';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, StudyIcon],
   selector: 'study-sh04-page',
   styleUrl: './sh04-page.css',
   templateUrl: './sh04-page.html',

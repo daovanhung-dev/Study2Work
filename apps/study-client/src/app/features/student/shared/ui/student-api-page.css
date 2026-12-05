@@ -88,7 +88,7 @@
 }
 .api-screen .api-button {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -231,7 +231,7 @@
 .api-screen .api-field :focus-visible,
 .api-screen .api-button:focus-visible,
 .api-screen a:focus-visible {
-  outline: 3px solid #75bde4;
+  outline: 3px solid var(--ocean-primary);
   outline-offset: 2px;
 }
 @media (max-width: 760px) {

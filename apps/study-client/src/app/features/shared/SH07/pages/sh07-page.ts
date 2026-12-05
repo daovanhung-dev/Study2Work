@@ -8,7 +8,9 @@ import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import { StudyIcon } from '../../../../shared/ui/study-icon';
 import {
   SH07AuthenticationRequiredError,
+  SH07SessionContextRequiredError,
   SH07OperationService,
+  type SH07OriginRole,
 } from '../data-access/sh07-operation.service';
 import { isOperationUuid, parseSH07Operation, type SH07NotificationOperation } from '../models/sh07-operation.models';
 
@@ -29,10 +31,13 @@ export class SH07Page implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly lastUpdated = signal<string | null>(null);
   readonly returnTo = signal('/');
+  readonly originRole = signal<SH07OriginRole | null>(null);
 
   ngOnInit(): void {
     const routeState = typeof window === 'undefined' ? null : window.history.state;
     this.returnTo.set(safeInternalRoute(routeState?.['sh07ReturnTo']));
+    const originRole = routeState?.['sh07OriginRole'];
+    this.originRole.set(isSH07OriginRole(originRole) ? originRole : null);
     this.operationId.set(this.route.snapshot.paramMap.get('operationId') ?? '');
     this.refresh();
   }
@@ -48,7 +53,7 @@ export class SH07Page implements OnInit {
 
     this.isLoading.set(true);
     this.operationService
-      .getOperation(operationId)
+      .getOperation(operationId, this.originRole())
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
@@ -95,6 +100,9 @@ function isOperationEnvelope(value: unknown): value is ApiEnvelope<unknown> {
 }
 
 function presentOperationError(error: unknown): string {
+  if (error instanceof SH07SessionContextRequiredError) {
+    return 'Không xác định được tài khoản đã gửi tác vụ. Hãy mở lại từ màn hình gửi yêu cầu.';
+  }
   if (error instanceof SH07AuthenticationRequiredError) {
     return 'Đăng nhập bằng tài khoản đã gửi tác vụ để xem trạng thái này.';
   }
@@ -105,6 +113,10 @@ function presentOperationError(error: unknown): string {
     if (error.status === 0) return 'Không thể kết nối tới Study Server. Hãy thử tải lại.';
   }
   return 'Không thể tải trạng thái tác vụ. Hãy thử lại sau.';
+}
+
+function isSH07OriginRole(value: unknown): value is SH07OriginRole {
+  return value === 'student' || value === 'mentor' || value === 'admin';
 }
 
 function safeInternalRoute(value: unknown): string {

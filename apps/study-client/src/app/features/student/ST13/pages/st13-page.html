@@ -41,7 +41,6 @@
     <section class="api-grid">
       <article class="api-card">
         <p class="api-eyebrow">Thông tin bài kiểm tra</p>
-        <h2>{{ item.title }}</h2>
         <dl class="quiz-meta">
           <div>
             <dt>Thời lượng</dt>
@@ -52,10 +51,6 @@
           <div>
             <dt>Điểm đạt</dt>
             <dd>{{ item.passing_score }}</dd>
-          </div>
-          <div>
-            <dt>Số câu</dt>
-            <dd>{{ item.questions.length }}</dd>
           </div>
         </dl>
         <p class="api-muted">Thời hạn và số lượt làm hiện chưa được cung cấp.</p>

@@ -31,10 +31,9 @@ import type {
   StudentCourseSummary,
 } from '../../shared/models/student-api.models';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
-import { StudentPublicFrame } from '../../../../shared/ui/student-public-frame';
 
 @Component({
-  imports: [RouterLink, StudentPublicFrame],
+  imports: [RouterLink],
   selector: 'study-st09-page',
   styleUrls: ['./st09-page.css', '../../shared/ui/student-api-page.css'],
   templateUrl: './st09-page.html',

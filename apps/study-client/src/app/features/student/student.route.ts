@@ -77,7 +77,7 @@ export const studentRoutes: Routes = [
       {
         path: 'courses/:courseId',
         component: ST09Page,
-        data: { apiIds: [9, 20, 37], shell: 'custom' },
+        data: { apiIds: [9, 20, 37], shell: 'portal' },
       },
       {
         path: 'lessons/:lessonId/start',
@@ -162,7 +162,7 @@ export const studentRoutes: Routes = [
       {
         path: 'lessons/:lessonId',
         component: ST11Page,
-        data: { apiIds: [24, 25, 26, 27], shell: 'portal' },
+        data: { apiIds: [24, 25, 26, 27], shell: 'legacy' },
       },
     ],
   },

@@ -70,6 +70,21 @@ describe('StudentApiService API #04 refresh/replay', () => {
     });
   });
 
+  it('does not pass a protected route back to SH-05 after a 403', async () => {
+    await signIn(session, http);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/student/profile');
+    const profile = firstValueFrom(api.request(STUDY_SERVER_APIS.API_004));
+    http.expectOne('/api/v1/users/me').flush(authError(403), {
+      status: 403,
+      statusText: 'Forbidden',
+    });
+
+    await expect(profile).rejects.toBeInstanceOf(HttpErrorResponse);
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/forbidden', {
+      state: { sh05Error: expect.objectContaining({ kind: 'access-denied' }) },
+    });
+  });
+
   it('ends the session after the single profile retry also returns 401', async () => {
     await signIn(session, http);
     const profile = firstValueFrom(api.request(STUDY_SERVER_APIS.API_004));

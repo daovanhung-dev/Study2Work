@@ -44,6 +44,7 @@ describe('ST25Page', () => {
     expect(thread).toHaveBeenCalledExactlyOnceWith('91');
     expect(root.querySelector('h1')?.textContent).toContain('Vue de cycle de travail');
     expect(root.textContent).toContain('Học viên An');
+    expect(root.querySelector('.st25-details')?.textContent).toContain('Khóa học #12');
     expect(root.textContent).toContain('Chưa có phản hồi nào.');
     expect(root.querySelector('[role="status"]')).toBeNull();
   });

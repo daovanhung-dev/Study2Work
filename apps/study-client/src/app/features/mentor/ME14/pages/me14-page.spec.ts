@@ -58,7 +58,7 @@ describe('ME14Page notification handoff', () => {
     );
     expect(router.navigateByUrl).toHaveBeenCalledWith(
       `/operations/${operationId}`,
-      { state: { sh07ReturnTo: '/mentor/notifications/new' } },
+      { state: { sh07ReturnTo: '/mentor/notifications/new', sh07OriginRole: 'mentor' } },
     );
     component.updateTitle('Sửa sau khi đã xếp hàng');
     expect(component.title()).toBe('Thông báo lịch học');

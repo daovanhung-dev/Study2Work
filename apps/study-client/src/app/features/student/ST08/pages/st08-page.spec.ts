@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -7,6 +8,24 @@ import { ST08CoursesService } from '../data-access/st08-courses.service';
 import { ST08Page } from './st08-page';
 
 describe('ST08Page', () => {
+  it('marks the current courses navigation link for assistive technology', async () => {
+    const data = { courses: vi.fn(() => of(envelope(page([activeCourse], 1)))) };
+    await TestBed.configureTestingModule({
+      imports: [ST08Page],
+      providers: [
+        provideRouter([{ path: 'student/courses', component: ST08Page }]),
+        { provide: ST08CoursesService, useValue: data },
+      ],
+    }).compileComponents();
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/courses', ST08Page);
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector<HTMLAnchorElement>('a[href="/student/courses"]')?.getAttribute('aria-current'))
+      .toBe('page');
+  });
+
   it('filters to active enrollments and makes the matching request', async () => {
     const data = {
       courses: vi

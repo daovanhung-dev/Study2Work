@@ -136,7 +136,7 @@ export class ME14Page implements OnInit {
           }
           this.acceptedOperationId.set(operationId);
           void this.router.navigateByUrl(`/operations/${operationId}`, {
-            state: { sh07ReturnTo: '/mentor/notifications/new' },
+            state: { sh07ReturnTo: '/mentor/notifications/new', sh07OriginRole: 'mentor' },
           });
         },
         error: (error: unknown) => {

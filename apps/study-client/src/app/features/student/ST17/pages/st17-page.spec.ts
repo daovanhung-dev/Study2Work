@@ -31,6 +31,7 @@ describe('ST17Page', () => {
     harness.fixture.detectChanges();
 
     const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('main')).toBeNull();
     expect(assignment).toHaveBeenCalledExactlyOnceWith('42');
     expect(root.querySelector('h1')?.textContent).toContain('Assignment');
     expect(root.textContent).toContain('Write a short response.');

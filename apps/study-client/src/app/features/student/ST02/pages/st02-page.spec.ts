@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { StudentProfile } from '../../shared/models/student-api.models';
@@ -8,6 +8,23 @@ import { ST02ProfileService } from '../data-access/st02-profile.service';
 import { ST02Page } from './st02-page';
 
 describe('ST02Page', () => {
+  it('gives the loading profile section an accessible name', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ST02Page],
+      providers: [
+        provideRouter([]),
+        { provide: ST02ProfileService, useValue: { profile: () => NEVER } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ST02Page);
+    fixture.detectChanges();
+
+    const section = (fixture.nativeElement as HTMLElement).querySelector('.profile-gate');
+    expect(section?.getAttribute('aria-label')).toBe('Hồ sơ học viên');
+    expect(section?.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
   it('shows the student profile and links to the supported edit screen', async () => {
     const data = { profile: vi.fn(() => of(envelope(profile))) };
     await TestBed.configureTestingModule({
