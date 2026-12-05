@@ -1,0 +1,23 @@
+# Review UI — ST-19 Bài đã nộp và phản hồi
+
+## Tóm tắt
+
+- Phạm vi: route, portal shell, template, styles và trạng thái của ST-19; đối chiếu screen DD v0.2 và Stitch.
+- Kết quả: không có `BUG ĐÃ XÁC NHẬN`. UI hiện tại chỉ hiển thị trạng thái và nội dung bài nộp tùy chọn; các phần khác còn phụ thuộc quyết định sản phẩm hoặc dữ liệu chưa có trong API #36.
+- Kiểm tra: chỉ đọc test source; không chạy test/build và không xác minh browser/runtime. Runtime: `NOT VERIFIED`.
+
+## Phát hiện
+
+| STT | Mark | Elements | Mô tả bug |
+|---:|---|---|---|
+| 1 | #1–5, #55–58 | Header, tìm kiếm, điều hướng, footer | `CHƯA ĐỦ BẰNG CHỨNG` — ST-19 dùng portal header/footer dùng chung; Stitch mô tả bộ header/footer khác. Ô tìm kiếm hiện chỉ là phần tử trình bày, chưa có input/event. DD đang để mở việc chốt visual target và không định nghĩa hành vi search nếu chưa có contract. Chưa thể xác nhận đây là lỗi UI trước khi duyệt target và hành vi. [student-layout.html](../../../src/app/layouts/student/student-layout.html#L62) · [student-layout.css](../../../src/app/layouts/student/student-layout.css#L219) · [ST-19.md](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/ST-19.md#L3) |
+| 2 | #6–13 | Breadcrumb, submission ID, course/title, thời điểm nộp/chấm, mentor | `CHƯA ĐỦ BẰNG CHỨNG` — Template hiện chỉ có breadcrumb tới danh sách khóa học, tiêu đề chung và trạng thái; không render ID, tên bài/khóa học, timestamp hay mentor. DD xác nhận timestamp đang bị ẩn do timezone chưa chốt; các giá trị trong ảnh là mẫu và #36 không cung cấp đủ dữ liệu để dựng phần còn lại. Cần chốt data/route context và visual target trước khi kết luận thiếu UI là lỗi. [st19-page.html](../../../src/app/features/student/ST19/pages/st19-page.html#L1) · [00-overview.md](../../dd_screens/ST-19-BaiDaNopVaPhanHoi/00-overview.md#L15) · [01-ui-elements.md](../../dd_screens/ST-19-BaiDaNopVaPhanHoi/01-ui-elements.md#L85) |
+| 3 | #14–39 | Điểm, rubric, thống kê lớp, mentor feedback và action comments/meeting | `CHƯA ĐỦ BẰNG CHỨNG` — UI không hiển thị điểm, feedback hoặc rubric. DD yêu cầu giữ score/feedback cho tới khi release policy được chốt; #36 không có rubric/cohort/grader metadata, còn comment và booking chưa có contract. Việc chưa render các phần này hiện phù hợp với các blocker đã ghi, chưa phải lỗi đã xác nhận. [st19-page.html](../../../src/app/features/student/ST19/pages/st19-page.html#L26) · [00-overview.md](../../dd_screens/ST-19-BaiDaNopVaPhanHoi/00-overview.md#L19) · [01-ui-elements.md](../../dd_screens/ST-19-BaiDaNopVaPhanHoi/01-ui-elements.md#L93) |
+| 4 | #40–47 | Danh sách tệp, repository/demo, download và preview | `CHƯA ĐỦ BẰNG CHỨNG` — UI không render file metadata hoặc mở URL. API source chỉ ánh xạ tối đa một `file_url` vào `files[]`; DD chưa chốt quan hệ asset và quyền truy cập URL, đồng thời yêu cầu không mở URL khi policy chưa rõ. Không coi việc ẩn file hiện tại là lỗi. [st19-page.html](../../../src/app/features/student/ST19/pages/st19-page.html#L26) · [view.py](../../../../../apps/study-server/app/modules/student/api_36_submissions_detail/view.py#L28) · [02_Overview.md](../../../../../apps/study-server/docs/dd/36_submissions_detail/02_Overview.md#L66) |
+| 5 | #48–54 | Skill index, hoàn tất, quay lại tiến độ, bài tập tiếp theo | `CHƯA ĐỦ BẰNG CHỨNG` — Các metric/chart và action trong ảnh chưa được render. #36 không trả nguồn skill index hoặc ID/thứ tự bài tiếp theo; route tiến độ cần course context chưa có trong response. DD đánh dấu các phần này là design-only/blocker. [st19-page.html](../../../src/app/features/student/ST19/pages/st19-page.html#L43) · [02-events.md](../../dd_screens/ST-19-BaiDaNopVaPhanHoi/02-events.md#L93) · [01-ui-elements.md](../../dd_screens/ST-19-BaiDaNopVaPhanHoi/01-ui-elements.md#L127) |
+
+## Kiểm tra bổ sung
+
+- Template dùng `main`, heading, `role="status"` cho loading, `role="alert"` cho lỗi và control dạng button/link có nhãn; chưa thấy lỗi accessibility cụ thể trong phần đã kiểm tra. [st19-page.html](../../../src/app/features/student/ST19/pages/st19-page.html#L1)
+- CTA về bài tập dùng `/student/assignments/:assignmentId`; route ST-17 đã được khai báo. [st19-page.html](../../../src/app/features/student/ST19/pages/st19-page.html#L43) · [student.route.ts](../../../src/app/features/student/student.route.ts#L113)
+- Các test source của ST-19 kiểm tra việc ẩn timestamp/điểm/feedback/file và mapping API; test chưa được chạy. [st19-page.spec.ts](../../../src/app/features/student/ST19/pages/st19-page.spec.ts#L27) · [st19-submission.service.spec.ts](../../../src/app/features/student/ST19/data-access/st19-submission.service.spec.ts#L25)

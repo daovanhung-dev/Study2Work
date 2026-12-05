@@ -20,25 +20,29 @@ agent đi từ router tới context page, source, contract, test và worklog.
 
 ```text
 [AGENTS.md]
-  → [.agents/AGENTS.md]
   → classify primary_task_type
-  → [.agents/project/agent-control.md] (mandatory target and safety rules)
-  → [.agents/context-map.md] before final scope/subcontext selection
-  → choose project_scopes
-  → create/update the active target in [.agents/target.md]
-  → worklog preflight: select/read up to 3 same-type worklogs
+  → declare bootstrap read-set before opening file content
+  → [.agents/AGENTS.md]
+  → [.agents/context-map.md] (mandatory page graph and routing)
+  → [.agents/context-manifest.json] and [.agents/project/agent-control.md] from the declared read-set
+  → create worklog READ_PLAN and LEAF_TARGET_PLAN from the bootstrap read-set
+  → choose project_scopes and decompose plan into leaf operations
+  → create/update one active target row per leaf in [.agents/target.md]
+  → run selector; add exact selected paths to READ_PLAN before reading bodies
+  → read selected worklogs and record PRIOR_WORKLOG_REVIEW
   → [.agents/project/INDEX.md] when cross-scope/boundary context is needed
   → [.agents/<scope>/AGENTS.md]
   → [.agents/<scope>/INDEX.md] or subcontext/INDEX.md
-  → page đúng task
-  → exact source + contract/config/test
+  → declare and read only task-specific page/source/contract/config/test
   → update target only when verified progress changes; log its evidence
   → update context/worklog
   → focused verification + context validator
 ```
 
-The selector is a routing aid; the active worklog records which files were
-actually read in `PRIOR_WORKLOG_REVIEW`. `primary_task_type` is matched exactly.
+The selector is a routing aid; its returned worklog paths must be added to
+`READ_PLAN` before their bodies are opened, then recorded in
+`PRIOR_WORKLOG_REVIEW`. `primary_task_type` is matched exactly. Every other file
+read or content search must also be declared before it runs.
 
 ## Physical context tree
 
@@ -66,7 +70,9 @@ Study2Work/
 │   │   ├── INDEX.md
 │   │   ├── code-review/                        ← read-only review skill pack
 │   │   ├── create-dd-mobile/                   ← Mobile DD skill pack
-│   │   └── create_dd_api/                      ← Web/API DD skill pack
+│   │   ├── create_dd_api/                      ← Web/API DD skill pack
+│   │   ├── reviewcode-screen/                   ← Study Web screen code review
+│   │   └── utc-screen-skill/                    ← Study Web screen UTC skill pack
 │   ├── worklog/
 │   │   ├── README.md
 │   │   ├── TEMPLATE.md
@@ -96,10 +102,12 @@ Study2Work/
 - [`.agents/AGENTS.md`](AGENTS.md) ⇢ global context index, status vocabulary,
   maintenance rules and canonical page graph boundary.
 - [`.agents/project/agent-control.md`](project/agent-control.md) ⇢ mandatory
-  all-scope target tracking, silent execution, source evidence and safety rules.
+  all-scope leaf-target tracking, silent execution, read planning, source
+  evidence and safety rules.
 - [`.agents/target.md`](target.md) ⇢ sole live tracker; exact columns are `STT`,
   `Tên target`, `Tiến độ hoàn thiện`; completed rows are removed after evidence
-  is recorded in the worklog.
+  is recorded in the worklog; active rows correspond to leaf operations, not
+  parent goals.
 - [`.agents/context-manifest.json`](context-manifest.json) ⇢ machine registry
   for project pages, scopes, subcontexts, skills, workflows, contracts and
   worklog preflight.
@@ -207,11 +215,15 @@ Study2Work/
 
 #### `web-work/study-web` subcontext
 
-- Source root: `apps/study-client/` (Angular 22 standalone SPA with root readiness; SH-02 presentation at /login, SH-03 registration via #01 at /register, and SH-04 static information at /register/verification (no #02 caller or handoff), Guest GS-01–GS-03 at `/courses`, `/courses/search` and `/courses/:courseId` with #05–#08 callers; GS03 mounts the GS04 curriculum tab at `?tab=curriculum` and calls #09 after #08 succeeds; Student ST-11–ST-26 and Admin AD-01–AD-25 route groups; selected Admin GET callers; 103 typed API descriptors plus source-only R-X01; other Guest behavior and Mentor routes/callers remain absent)
-- Current GS-07 slice: `/resources/:resourceId` mounts a contract-blocked gate only; no route ID is consumed and no API #12 caller/actions are wired. Full access/URL policy and runtime remain unresolved.
+- Source root: `apps/study-client/` (Angular 22 standalone SPA with a router-outlet root; Shared SH-01–SH-07, Guest GS-01–GS-03/GS-07 with GS-04–GS-06 tabs owned by GS-03, Student ST-01–ST-26, Mentor ME-01–ME-18, and Admin AD-01–AD-25 route groups; 105 numeric API descriptors plus source-only refresh route R-X01; caller wiring and gates vary by screen)
+- Current GS-07 slice: `/resources/:resourceId` consumes and validates the route ID, calls #12 through public or Student API transport based on session, validates resource fields and HTTP(S) URLs, and renders access/error states. MIME-specific preview and URL-expiry UI plus live runtime remain unresolved.
 - Status: `VERIFIED_WITH_UNWIRED_COMPONENTS`
 - Entry: [`.agents/web-work/study/AGENTS.md`](web-work/study/AGENTS.md)
 - Index: [`.agents/web-work/study/INDEX.md`](web-work/study/INDEX.md)
+- Skill ⇢ `utc-screen` for test-case design and UTC Excel from existing Study
+  Screen DD; this does not author the DD or prove test execution.
+- Skill ⇢ `reviewcode-screen` for explicit Study Web screen source reviews;
+  load it with generic `code-review` and the registered review workflow.
 - Pages:
   - [`.agents/web-study/design.md`](web-study/design.md) — mandatory Study Web
     visual, interaction and accessibility target.
@@ -226,8 +238,12 @@ selected Admin screen callers use `AdminApiService`. `API_009` is registered
 implementation and architecture work. Do not infer feature behavior from
 design documents. Recheck `apps/study-client/` when a task depends on
 implementation details. The former readiness component remains in source but
-is not routed: `/` is Shared SH-01. Shared has explicit SH-06 `/not-found`; the app root wildcard routes unknown paths there, and GS-03 #08 detail 404 uses the same generic state while preserving separate 500 and #09 curriculum-error handling. Shared also has gate-only SH-07 `/operations/:operationId`; SH-07 does not call API #18 and
-generic tracking remains contract-blocked.
+is not routed: `/` is Shared SH-01. Shared has explicit SH-06 `/not-found`; the
+app root wildcard routes unknown paths there, and GS-03 #08 detail 404 uses the
+same generic state while preserving separate 500 and #09 curriculum-error
+handling. Shared SH-07 `/operations/:operationId` calls API #18 for valid
+operation UUIDs and currently projects notification-dispatch states only;
+generic payment/export lifecycle tracking remains out of scope.
 
 #### `web-work/work-web` subcontext
 
@@ -297,6 +313,16 @@ generic tracking remains contract-blocked.
   - Scope ⇢ `mobile-work`, `web-work`, `server-work`, `server-study`, `server-ai`, `db-admin`.
   - Workflow ⇢ `code-review`; explicit user requests only, read-only, with no test execution.
   - Resources: [review checklist](skills/code-review/references/review-checklist.md) and [report format](skills/code-review/references/report-format.md).
+- `reviewcode-screen`
+  - Entry: [`.agents/skills/reviewcode-screen/SKILL.md`](skills/reviewcode-screen/SKILL.md)
+  - Scope ⇢ `web-work/study-web` only; explicit Study Web screen source reviews.
+  - Workflow ⇢ `study-web-screen-code-review`; compares Stitch/DD to current source and writes `UI.md`/`events.md` under the screen review folder.
+  - Loads generic `code-review`; application source, DD and tests remain read-only, and app tests are not run.
+- `utc-screen`
+  - Entry: [`.agents/skills/utc-screen-skill/SKILL.md`](skills/utc-screen-skill/SKILL.md)
+  - Scope ⇢ `web-work/study-web` only.
+  - Workflow ⇢ `utc-screen-generation`; activate for screen UTC/test-case generation from an existing Study Screen DD.
+  - Resource pack: [`.agents/skills/utc-screen-skill`](skills/utc-screen-skill), including its checklist, schema, scripts, template and GS-01 example.
 - Web UI-only DD has no canonical skill.
 
 ## Workflow graph
@@ -308,16 +334,18 @@ implemented by [`.agents/worklog/README.md`](worklog/README.md).
 
 | Workflow key | Trigger/boundary | Entry | Main result |
 |---|---|---|---|
-| `agent-control` | every task, all scopes | `project/agent-control.md` | silent execution and target progress tracking |
+| `agent-control` | every task, all scopes | `project/agent-control.md` | leaf-target tracking, declared reads and silent execution |
 | `coding` | coding task | `project/workflows.md` | scoped implementation + tests |
 | `study-web-screen-coding` | implement/fix/test/demo an individual Study Web screen | `web-work/study/workflows/screen-implementation.md` | DD-backed screen, tested local demo and verified fixture cleanup |
+| `utc-screen-generation` | create screen test cases/UTC from an existing Study Screen DD | `skills/utc-screen-skill/SKILL.md` | Traceable UTC JSON, coverage report and four-sheet Excel plan; execution status remains unclaimed |
+| `study-web-screen-code-review` | explicit source review of a named Study Web screen | `skills/reviewcode-screen/SKILL.md` | Evidence-backed `UI.md` and `events.md`; source/DD/tests remain read-only |
 | `fix` | bug/regression | `project/workflows.md` | reproduce → trace → smallest fix → regression test |
 | `test` | test/verification | `project/workflows.md` | focused then scope verification |
 | `code-review` | explicit code review request | `project/workflows.md` | read-only, evidence-backed review and findings report |
 | `docs-dd` | Web/API DD | `project/workflows.md` | source-backed API DD validation |
 | `docs-dd-mobile` | Mobile DD | `project/workflows.md` | Mobile DD validator + context validation |
 | `cross-scope-contract` | shared API/event boundary | `project/workflows.md` | producer/consumer/status verification |
-| `worklog` | every task/context update/handoff | `worklog/README.md` | preflight + evidence + handoff |
+| `worklog` | every task/context update/handoff | `worklog/README.md` | predeclared read-set + leaf target plan + evidence + handoff |
 
 Scope workflow pages refine the common workflow and side effects:
 
@@ -357,9 +385,9 @@ Important boundaries:
 ## Worklog graph
 
 - [`.agents/worklog/README.md`](worklog/README.md) ⇢ contract and mandatory
-  preflight.
+  preflight, predeclared read-set and leaf target plan.
 - [`.agents/worklog/TEMPLATE.md`](worklog/TEMPLATE.md) ⇢ required fields and
-  `PRIOR_WORKLOG_REVIEW`.
+  `READ_PLAN`, `LEAF_TARGET_PLAN`, and `PRIOR_WORKLOG_REVIEW`.
 - [`.agents/worklog`](worklog) ⇢ canonical root.
 - [`.agents/worklog/YYYY-MM-DD`](worklog) ⇢ date-based history/current entries.
 - [`scripts/select-worklogs.mjs`](../scripts/select-worklogs.mjs) ⇢ exact

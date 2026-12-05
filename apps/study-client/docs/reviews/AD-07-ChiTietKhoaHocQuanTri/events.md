@@ -1,0 +1,18 @@
+# AD-07 — Rà soát events
+
+Đối chiếu route, event tải chi tiết, API và các màn hình liên quan. Phát hiện 1 lỗi xử lý trạng thái. Đây là xác minh từ source; runtime trình duyệt/deployment chưa được xác minh và không chạy test trong lượt review này.
+
+| STT | Events | Mô tả bug |
+|---:|---|---|
+| 1 | EV-01 — Tải chi tiết và xử lý lỗi API #74 | **Bug xác nhận:** Helper giữ `httpStatus` và message lỗi, nhưng trạng thái màn hình chỉ có `loading`, `loaded`, `error`; trang không rẽ nhánh theo mã HTTP để xử lý riêng lỗi truy cập, không tìm thấy, dịch vụ và mạng như yêu cầu. 401 đã được `AdminApiService` xử lý bằng cách kết thúc phiên; lỗi còn lại đi chung một nhánh. Hệ quả hiển thị được mô tả tại UI.md, mục 1. Bằng chứng: [ad07-page.ts:21](../../../src/app/features/admin/AD07/pages/ad07-page.ts#L21), [admin-screen-state.ts:123](../../../src/app/features/admin/admin-screen-state.ts#L123), [ad07-page.html:47](../../../src/app/features/admin/AD07/pages/ad07-page.html#L47), [admin-api.service.ts:56](../../../src/app/core/http/admin-api.service.ts#L56), [AD-07_PLAN.md:85](../../screen_stitch/05_admin/AD-07_chi-tiet-khoa-hoc-quan-tri/AD-07_PLAN.md#L85). |
+
+## Liên kết đã kiểm tra
+
+| Hạng mục | Liên kết/source hiện tại | Trạng thái |
+|---|---|---|
+| Tải chi tiết khóa học | AD-07 lấy `courseId` từ route và gọi `AD07ApiService`; service gọi descriptor #74 với `pathParams.course_id`. `AdminApiService` gắn Bearer token; `StudyApiService` thay `{course_id}` bằng giá trị đã encode. Server đăng ký `GET /api/v1/admin/courses/{course_id}`. | **Đã nối trong source.** Server source trả `Page<Course>` một phần tử theo fallback hiện tại; singleton/cardinality và permission AC-32 vẫn cần chủ sở hữu xác nhận. Runtime chưa xác minh. ([API service](../../../src/app/features/admin/AD07/data-access/ad07-api.service.ts#L11), [route](../../../../study-server/app/api/v1.py#L2431), [câu hỏi mở #74](../../../../study-server/docs/dd/74_admin_course_detail/OPEN_QUESTIONS.md)) |
+| Quay về AD-06 | Breadcrumb và nút quay lại trỏ tới `/admin/courses`; AD-06 có link chi tiết theo route của khóa học. | **Đã nối trong source.** Khôi phục bộ lọc/trang trước đó chưa có yêu cầu được duyệt. ([ad07-page.html:5](../../../src/app/features/admin/AD07/pages/ad07-page.html#L5), [ad06-page.html:99](../../../src/app/features/admin/AD06/pages/ad06-page.html#L99)) |
+| AD-08 — Chỉnh sửa | Route `/admin/courses/:courseId/edit` đã đăng ký; nút từ AD-07 đang `disabled`, không điều hướng và không gọi #75. | **Route có source; event từ AD-07 chưa bật có chủ đích** vì policy/body của luồng ghi chưa được xác nhận. ([admin.routes.ts:40](../../../src/app/features/admin/admin.routes.ts#L40), [ad07-page.html:88](../../../src/app/features/admin/AD07/pages/ad07-page.html#L88)) |
+| AD-09 — Trạng thái/xóa | Route `/admin/courses/:courseId/actions` đã đăng ký; nút từ AD-07 đang `disabled`, không điều hướng và không gọi #76/#77. | **Route có source; event từ AD-07 chưa bật có chủ đích** vì policy chuyển trạng thái/xóa còn mở. ([admin.routes.ts:41](../../../src/app/features/admin/admin.routes.ts#L41), [ad07-page.html:89](../../../src/app/features/admin/AD07/pages/ad07-page.html#L89)) |
+| AD-12 — Danh sách bài học | Route `/admin/lessons` đã đăng ký; nút từ AD-07 đang `disabled`, không điều hướng và không gọi #82. | **Chưa nối từ AD-07.** Query `?course=` chưa được duyệt trong route inventory; response #82 còn khác cardinality với catalog. ([admin.routes.ts:48](../../../src/app/features/admin/admin.routes.ts#L48), [ad07-page.html:90](../../../src/app/features/admin/AD07/pages/ad07-page.html#L90), [API #82 descriptor](../../../src/app/core/constant/api.constants.ts#L165)) |
+

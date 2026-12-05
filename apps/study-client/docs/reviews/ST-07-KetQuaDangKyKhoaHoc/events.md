@@ -1,0 +1,17 @@
+# ST-07 — Events, API và route
+
+| STT | Events | Mô tả bug |
+|---:|---|---|
+| 1 | EV-02 — Tạo ghi danh qua API #19 | **CHƯA ĐỦ BẰNG CHỨNG:** Route khai báo `apiIds: [18, 19, 20]`, nhưng trang hiện không có handler/data-access call; README ST-07 cũng xác nhận chưa gọi API. API #19 phía server hiện tạo Enrollment và ghi progress ban đầu trong transaction ([route metadata](../../../src/app/features/student/student.route.ts#L70), [trang hiện tại](../../../src/app/features/student/ST07/pages/st07-page.ts#L12), [data-access status](../../../src/app/features/student/ST07/data-access/README.md#L3), [handler](../../../../study-server/app/modules/student/api_19_courses_enrollments/view.py#L27), [ghi progress](../../../../study-server/app/modules/student/api_19_courses_enrollments/view.py#L49), [commit](../../../../study-server/app/modules/student/api_19_courses_enrollments/view.py#L51)). DD còn để mở trigger, eligibility và handoff; do đó chưa thể kết luận việc không gọi #19 là lỗi của màn hình. |
+| 2 | EV-03 — Theo dõi Operation qua API #18 | **CHƯA ĐỦ BẰNG CHỨNG:** Route chỉ có `courseId`, chưa có `operationId`; API #18 hiện truy vấn Operation loại `NOTIFICATION_DISPATCH` theo owner ([route ST-07](../../../src/app/features/student/student.route.ts#L68), [handler API #18](../../../../study-server/app/modules/shared/api_18_operations/view.py#L25)). DD ghi #18 là nhánh conditional, detached và chưa thống nhất kiểu ID/quyền. Chưa có contract được duyệt để yêu cầu màn hình gọi API này. |
+| 3 | EV-04 — Tải lại danh sách khóa học qua API #20 | **CHƯA ĐỦ BẰNG CHỨNG:** Màn hình chưa gọi hoặc bind kết quả #20. Source server hiện trả `CourseSummaryPage` ([model](../../../../study-server/app/modules/student/api_20_users_me_courses/models.py#L29)), trong khi catalog/DD đang ghi `UserProfile` và AC kỳ vọng danh sách khóa học ([DD API integration](../../../docs/dd_screens/ST-07-KetQuaDangKyKhoaHoc/04-api-integration.md#L25)). Đây là discrepancy hợp đồng; chưa có response contract được duyệt để xác nhận lỗi ở màn hình. |
+
+## Liên kết đã kiểm tra
+
+- **Route và auth:** app mount Student routes; ST-07 nằm trong `StudentLayout`, session chỉ được xem là authenticated khi profile có role Student ([route khai báo](../../../src/app/features/student/student.route.ts#L34), [kiểm tra role](../../../src/app/core/auth/student-session.service.ts#L42)). Template layout hiển thị login gate khi chưa có session.
+- **API wiring:** `apiIds` là metadata route. Trang ST-07 hiện là component rỗng về logic và chỉ render trạng thái tĩnh; chưa có lời gọi #18/#19/#20. Không suy ra API đã được gọi từ metadata.
+- **Điều hướng:** CTA `/student/courses` khớp route ST-08 ([CTA](../../../src/app/features/student/ST07/pages/st07-page.html#L22), [route courses](../../../src/app/features/student/student.route.ts#L73)).
+- **Study Server:** route/source #18, #19, #20 hiện tồn tại. #18 chỉ đọc notification operation; #19 tạo Enrollment và progress ban đầu; #20 trả trang CourseSummary. Đây là trạng thái source hiện tại, chưa xác minh deployment/runtime.
+- **Discrepancy tài liệu:** một số đoạn DD/Stitch còn ghi route/API chưa có trong source, trong khi source hiện tại đã mount route và có server handler. DD cũng tự ghi rõ `DD BLOCKED`, `IMPLEMENTATION BLOCKED`, `Runtime NOT VERIFIED`; dùng source hiện tại làm bằng chứng hành vi và giữ các điểm contract chưa duyệt ở trạng thái chưa đủ bằng chứng.
+- **Test source:** đã đọc source test của ST-07 và Student route để đối chiếu assertion; không chạy test theo phạm vi review.
+

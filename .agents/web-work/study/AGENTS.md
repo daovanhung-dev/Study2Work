@@ -2,6 +2,18 @@
 
 Companion screen and API map: [INDEX.md](INDEX.md).
 
+Khi người dùng yêu cầu lập UTC/testcase từ Study Screen DD, load skill
+`utc-screen` và workflow `utc-screen-generation` theo registry. Đọc DD cùng
+ảnh được tham chiếu; giữ blocker `Chờ xác nhận DD` và không ghi nhận testcase
+đã chạy nếu chưa có bằng chứng thực thi. Việc này không thay workflow
+`study-web-screen-coding` hoặc skill `createDD-markdown`.
+
+Khi người dùng yêu cầu review source một Study Web screen, load
+`reviewcode-screen` cùng `code-review` và workflow
+`study-web-screen-code-review` theo registry. Đối chiếu Stitch/DD với source
+hiện tại; chỉ ghi report vào review folder và worklog, không sửa screen/DD hay
+chạy test.
+
 Current Shared screen update (2026-11-21): SH-02–SH-07 are source-wired to the approved scoped behavior and score 100% under the static UI/UX/logic/API rubric; browser/live API/deployment remain unverified. SH-02 uses API #03 HTTP 200 `LoginData` and role-home routing with no `returnTo`; SH-03 uses API #01 plus a one-use handoff; SH-04 uses API #02's accepted stub only. SH-05 retries only Student #04 once after R-X01 on 401, skips refresh on 403, and has safe internal back or `/` fallback. SH-06 is a minimal 404 with `/courses` and `/` links. SH-07 is notification-only: API #18 UUID owner-bound lookup, manual refresh, producers ME-14/#63 and AD-20/#93, with Admin recipients selected via #68. API #63 `content` is text. This current status supersedes older Shared-screen blocker notes below; generic API #18 lifecycle/results remain out of scope.
 
 ```text
@@ -25,16 +37,19 @@ AD-01 and AD-02 also have page-specific layouts: AD-01's `/admin` route,
 AdminLayout session gate and safe unavailable-data page are source-wired; its
 dashboard data source is absent because API #101 is not implemented. AD-02
 reads users through API #68 and maps
-only the supported keyword, role, status and page filters. AD-03, AD-04,
+only the supported keyword, role, status and page filters. Its user-approved Add flow posts through API #105, then refreshes the same #68 query. AD-03, AD-04,
 AD-05, AD-06, AD-07, AD-08, AD-09, AD-10, AD-11, AD-12, AD-13, AD-14,
 AD-15, AD-16, AD-17, AD-18, AD-19, AD-20, AD-21, AD-22, AD-23, AD-24
-and AD-25 also have screen-specific layouts. No routed Admin page imports
+and AD-25 also have screen-specific layouts. AD-06 uses #68 for active Mentor
+options and user-approved #104 to create DRAFT courses; validated safe IDs
+handoff to AD-07. Search, filtering, export and other unsupported controls
+remain unavailable. No routed Admin page imports
 `AdminScreenSurface`; its current import is in its dedicated unit spec. AD-07 and AD-13 share a
 host-scoped global detail stylesheet to stay within the component-style budget.
 AD-04, AD-05, AD-06, AD-08, AD-09, AD-10, AD-12, AD-14, AD-15, AD-16, AD-17, AD-18, AD-19, AD-20, AD-21, AD-22, AD-23 and AD-24 have host-scoped page stylesheets registered globally in `angular.json`.
 `src/styles.css` also defines the Admin-scoped `.page-width` container consumed by routed child templates; `AdminLayout` component CSS cannot style those children because Angular scopes it to the shell template. AD-01 retains its component page styles; AD-02 keeps heading/filter styles in its component CSS and uses `study-ad02-page`-prefixed global styles for the table/empty state. AD-01 uses the 1540px reference container while the remaining routed screens use the 1520px reference container, with shared tablet/mobile widths.
 The shared `AdminLayout` shell follows the Admin DD's five primary navigation groups and routes notifications through the bell control. Its blue palette and compact LMS/ADMIN PORTAL brand are scoped to the Admin host; displayed role/name come from the authenticated session. Do not display service health or unread counts without live source data.
-The shared breadcrumb stays at `Hệ thống > Quản trị trung tâm > Không gian làm việc`; each routed screen owns its page breadcrumb. AD-01/02 provide their own page-level breadcrumb in addition to the shell path. AD-02 may refresh its current source-supported API #68 GET query; its available filters remain keyword, role, status and page.
+The shared `AdminLayout` omits the shell breadcrumb path and retains the session-status row; each routed screen owns its page breadcrumb. AD-01/02 provide their own page-level breadcrumb. AD-02 reads/refreshes the source-supported API #68 query and creates an account with the approved API #105 extension; available list filters remain keyword, role, status and page.
 Recheck each screen's worklog and current server source before adding a caller
 or enabling an action.
 `features/system` retains the readiness component source but it is not mounted
