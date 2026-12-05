@@ -5,7 +5,7 @@
 
 ## Q-101-01 — KPI set, key, label and formula
 
-**Evidence:** AC-38 chỉ yêu cầu aggregate KPI summary. Reusable `Report` định nghĩa `metrics:ImpactMetric[]`, không quy định metric cụ thể.
+**Evidence:** AC-38 only requires aggregate KPI summary. Current local source returns four counts from users, courses, enrollments and discussions with fixed keys/labels; `ImpactMetric[]` and the catalog still do not define their meaning.
 
 **Impact:** Dashboard không thể dựa vào tên, đơn vị, semantics hay công thức ổn định.
 
@@ -13,7 +13,7 @@
 
 ## Q-101-02 — Effective date range and defaults
 
-**Evidence:** Query `from?:date`, `to?:date` đều optional; response `Report.period` bắt buộc có cả `from` và `to`.
+**Evidence:** Query `from?:date`, `to?:date` are optional and response `Report.period` requires both. Current local source implements inclusive bounds, a 30-day `Asia/Ho_Chi_Minh` default, and one-sided bound rules; those rules remain `DERIVED`, not approved.
 
 **Impact:** Chưa xác định period trả về khi thiếu một hoặc cả hai query bound.
 
@@ -21,7 +21,7 @@
 
 ## Q-101-03 — Invalid range and date error mapping
 
-**Evidence:** Catalog #101 liệt kê đúng 401, 403 và 500; không khai báo 400/422 cho date parsing hoặc `from > to`.
+**Evidence:** Catalog #101 lists only 401/403/500. Current local source returns 422 `DESIGN_VALIDATION_ERROR` for invalid calendar dates and `from > to`; the catalog has no matching error declaration.
 
 **Impact:** Không thể xác định response được duyệt cho ngày sai định dạng hoặc range đảo ngược.
 
@@ -29,7 +29,7 @@
 
 ## Q-101-04 — Legacy aggregate versus pilot snapshot
 
-**Evidence:** Legacy DDL có timestamp candidates nhưng không có report relation. Pilot `report_snapshots` có `report_code`, period, `dimensions`, `metrics`, watermark/version; chưa thấy report-code contract, JSON schema, writer hoặc mapping với API #101.
+**Evidence:** Current local #101 source executes four independent counts over `users.created_at`, `courses.created_at`, `enrollments.enrolled_at` and `discussions.created_at`. Legacy DDL has candidate timestamps but no report relation; pilot `report_snapshots` has no approved API mapping. Live schema remains unverified.
 
 **Impact:** Chưa chọn được nguồn query executable hoặc chứng minh những bảng nào hiện có trong live DB.
 
@@ -37,7 +37,7 @@
 
 ## Q-101-05 — Population and filters per candidate metric
 
-**Evidence:** Legacy timestamp columns không tự xác định user role, course status, enrollment status/uniqueness hay discussion root/reply scope.
+**Evidence:** Current local queries apply no role/status/root filters and count each enrollment/discussion row. Existing timestamp columns do not establish approved user role, course/enrollment status, uniqueness or discussion scope.
 
 **Impact:** Các count có thể trả nghĩa khác nhau dù dùng cùng kỳ thời gian.
 
@@ -45,23 +45,23 @@
 
 ## Q-101-06 — Admin/report authorization
 
-**Evidence:** Catalog yêu cầu Admin Bearer JWT; current Study shared helper chỉ có Student guard, chưa có Admin claim/policy.
+**Evidence:** Catalog requires an Admin Bearer JWT. Current local #101 calls the shared `validate_current_user_request(..., role="ADMIN")` guard before date parsing/querying; no separate report-permission policy is established.
 
-**Impact:** Chưa có current source evidence cho cách nhận diện hoặc authorize Admin trước khi đọc dữ liệu tổng hợp.
+**Impact:** The Admin role is currently guarded in source, but the approved issuer/claim semantics and dedicated report permission remain unresolved.
 
-**Decision needed:** Chỉ định issuer/claim, role mapping, report permission policy và principal identity. Không coi catalog requirement là runtime guard đã có.
+**Decision needed:** Xác nhận issuer/claim semantics, role mapping, dedicated report permission and principal identity. Treat the shared `ADMIN` guard as current local source behavior, not proof of a separately approved analytics permission.
 
 ## Q-101-07 — `generated_at` and consistency
 
-**Evidence:** `Report.generated_at` có kiểu date-time; catalog/diagram không định nghĩa clock, timezone, snapshot consistency hay cách nhiều aggregate queries cùng đọc dữ liệu.
+**Evidence:** `Report.generated_at` is date-time. Current local source sets it with `datetime.now(UTC)`; catalog/diagram still do not define clock approval or consistency across the four independent queries.
 
 **Impact:** Client không biết thời điểm dữ liệu và các metric có cùng read snapshot hay không.
 
-**Decision needed:** Chốt clock/timezone, read consistency và liệu metrics được tính trực tiếp hay lấy từ snapshot. UTC assembly time trong DD là `DERIVED` proposal.
+**Decision needed:** Confirm clock/timezone and read consistency, and whether metrics are direct aggregates or snapshots. Current UTC assembly time is a source fact but remains `DERIVED` policy.
 
 ## Q-101-08 — Empty metric behavior and numeric bounds
 
-**Evidence:** `ImpactMetric.value` là decimal-string; catalog không quy định empty-result behavior, count range hoặc overflow behavior.
+**Evidence:** `ImpactMetric.value` is decimal-string. Current local source serializes each `COUNT(*)` result to a decimal string and returns `"0"` for empty counts; the catalog does not approve empty behavior, count range or overflow policy.
 
 **Impact:** Không rõ trả metric value `"0"`, bỏ metric, hay coi metric unavailable; downstream formatting chưa có giới hạn.
 
@@ -75,4 +75,4 @@
 
 **Decision needed:** Contract owner xác nhận date semantics, response model và producer/poll contract; không tự sửa catalog.
 
-**Macro-review AC-38 (2026-10-24):** Đã rà #101 → #102 → nhánh export/view-only #103. #101 `date` vẫn khác #102 `string`; #103 `Report` row vẫn xung đột với Operation tracking. API #18 còn ID int64/UUID, owner/Admin, result `Payment`/ExportAsset và storage/lifecycle chưa chốt. #101–#103 đều chưa có route+view Study; giữ câu hỏi mở.
+**Historical macro-review checkpoint (2026-10-24; predates the local #101 route/view implementation):**

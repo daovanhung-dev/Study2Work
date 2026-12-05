@@ -16,7 +16,7 @@ _VIETNAM_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
 def vietnam_today() -> date:
-    """Trả về ngày lịch hiện tại theo múi giờ Study Admin đã chốt."""
+    """Trả về ngày lịch hiện tại theo múi giờ source đang sử dụng; timezone policy chưa được phê duyệt."""
 
     return datetime.now(_VIETNAM_TIMEZONE).date()
 
@@ -77,7 +77,7 @@ def validate_admin_report_summary_request(
     to_value: str | None,
     trace_id: str,
 ) -> AdminReportPeriod | JSONResponse:
-    """Yêu cầu role ADMIN trước khi parse query rồi tạo kỳ inclusive mặc định 30 ngày."""
+    """Yêu cầu role ADMIN trước khi parse query rồi tạo kỳ theo date rules đang triển khai cục bộ; policy chưa được phê duyệt."""
 
     # Dùng guard chung Study để xác thực Bearer/JWT và quyền ADMIN.
     authentication = validate_current_user_request(

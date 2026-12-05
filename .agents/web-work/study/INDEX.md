@@ -100,15 +100,18 @@ The API wrapper attaches Bearer credentials and ends the local session on
 protected 401. `postWithResponse` preserves HTTP status for #88/#93; AD-16
 requires 201 and AD-20 requires 202 before showing success or navigating.
 AD-01–AD-25 are 100% complete under the static DD-safe
-UI/UX/state/logic/API mapping rubric; unsupported writes, reports, campaigns
-and exports remain unavailable or disabled. This score does not imply
+UI/UX/state/logic/API mapping rubric; unsupported writes, campaign actions
+and exports remain unavailable or disabled. AD-01's local #101 read-only
+report caller is source-wired; AD-24's #102 report caller remains absent.
+This score does not imply
 product-contract or runtime completion. The last separately recorded focused
 Admin run, before the AD-03 page spec, passed 25 spec files / 99 tests; the
 current full Study Web suite passes 105 spec files / 380 tests and includes
-four AD-03 and five AD-13 routed cases. The current AD-01 focused suite passes 6 tests on
-2026-11-22. AD-01 is source-wired to API #101 for four selected-period
+four AD-03 and five AD-13 routed cases. The current AD-01 focused suite passed 6 tests on
+2026-12-05 (the 2026-11-22 run also passed 6). AD-01 is source-wired to API #101 for four selected-period
 record counts, with a 30-day inclusive Vietnam-date default, period controls
-and refresh. Its activity and server-health areas remain unavailable, and
+and refresh; KPI mapping and date policy remain DERIVED and unapproved. Its
+activity and server-health areas remain unavailable, and
 live DB/deployment behavior is unverified. AD-24/25 routes/pages also exist,
 but their report/export callers remain absent. AD-02 has its own
 #68-backed user list and exposes only the source-supported keyword, role, status

@@ -12,8 +12,9 @@ Admin #68–#98, #101 and #104–#105. For SH-07 notification tracking, API #18 
 and owner-only access for Student/Mentor/Admin; generic lifecycle/result remains
 unresolved. API #34 accepts
 both Student and Mentor. API #17 remains fail-closed with HTTP 503 until its
-payment provider is configured. API #101 is now source-wired from an approved
-AD-01 slice while its DD remains Draft; APIs #99, #100, #102 and #103 remain
+payment provider is configured. API #101 is source-wired locally for four
+AD-01 record counts; metric mapping, date rules and report-specific permission
+remain unapproved, and its DD remains Draft. APIs #99, #100, #102 and #103 remain
 absent pending their own implementation decisions.
 
 API #98's current handler is wired but differs from its Draft DD: the response

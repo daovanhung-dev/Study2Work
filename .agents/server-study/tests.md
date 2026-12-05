@@ -21,6 +21,11 @@ TEST_STATUS: VERIFIED_TARGETED_APIS_03_18_63_68_93_101_104_105 (2026-11-22 API #
 - `ruff check` passes for the API #101 module, its tests and `app/core/middleware.py`; `ruff format` leaves the new module and test files unchanged. Whole-file Ruff checks on `app/api/v1.py` still report existing import-order/line-length debt; the import-order finding is present in the HEAD version too.
 - HTTP tests replace query results with fakes. The checked-in legacy DDL is only a candidate, so these tests do not prove live schema, timestamp interpretation, deployment or production acceptance.
 
+## API #101 regression verification — 2026-12-05
+
+- `uv run pytest -q tests/modules/admin/api_101_admin_reports_summary/test_admin_reports_summary.py` from `apps/study-server/` — 9 passed, one upstream Starlette/httpx `TestClient` deprecation warning.
+- This rerun confirms the local API #101 route, shared ADMIN guard, derived inclusive date bounds, four read-only created-record counts, zero handling and safe database-error behavior. It does not verify live PostgreSQL schema, deployment or approval of KPI/date/report-permission policy.
+
 ## Current focused Admin course-create verification — 2026-11-22
 
 - `uv run --project apps/study-server pytest apps/study-server/tests/modules/admin/api_104_admin_courses_create/test_admin_courses_create.py` from the repository root — 6 passed, one upstream Starlette deprecation warning.

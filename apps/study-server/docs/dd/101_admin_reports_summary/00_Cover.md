@@ -11,6 +11,8 @@ status: "Draft — Needs Confirmation"
 
 # Study2Work — API Detail Design
 
+> **Current source checkpoint (2026-12-05):** API #101 has local route/query/test source and is called by AD-01. Focused API tests pass 9/9. This does not verify live schema/deployment or approve KPI, date-range or report-permission policy; this DD remains `Draft — Needs Confirmation`.
+
 ## Lấy KPI tổng quan
 
 | Thuộc tính | Giá trị |
@@ -26,7 +28,7 @@ status: "Draft — Needs Confirmation"
 | Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED` |
 | Errors | 401, 403, 500; xem [06_Error.md](./06_Error.md) |
 | DD status | `Draft — Needs Confirmation` |
-| Runtime status | `UNWIRED / NOT_FOUND` trong Study source hiện tại |
+| Runtime status | API route/query/test source is wired locally; live runtime, schema and deployment are not verified |
 
 ## Mục đích
 
@@ -37,7 +39,7 @@ Trả báo cáo KPI tổng quan cho Admin theo AC-38. Catalog quy định `Repor
 - Method, input, response và mã lỗi là contract trực tiếp từ catalog #101.
 - Bốn metric đếm bản ghi theo timestamp là proposal `DERIVED`, dùng các cột đã có trong legacy DDL; tên và phạm vi vẫn cần xác nhận.
 - Pilot `report_snapshots` là alternative design candidate, chưa có report code, writer hoặc JSON mapping được nối với API #101.
-- Không có runtime route, query hoặc test cho API này. Xem [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) trước implementation.
+- Current Study source contains the route, query and focused tests; the local implementation does not close the open contract decisions. Formal Study OpenAPI remains `NOT_FOUND`. Xem [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) trước khi thay đổi KPI/date policy hoặc permission.
 ---
 ## Phụ lục đối chiếu nguồn Excel
 - Workbook nguồn: `DD_API_Template(1).xlsx`

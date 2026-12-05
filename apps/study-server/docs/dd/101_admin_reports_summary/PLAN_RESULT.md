@@ -9,12 +9,15 @@
 | Basis | Catalog #101, reusable `ApiEnvelope<Report>`, AC-38 |
 | Direct inputs | Bearer JWT; role Admin; optional `from?:date`, `to?:date`; no body |
 | Direct response | HTTP 200 `DESIGN_RESOURCE_RETRIEVED`; `ApiEnvelope<Report>` |
-| Candidate metrics | Four independent row counts, all `DERIVED` |
+| Candidate metrics | Four independent local row counts, all `DERIVED` and unapproved |
 | Candidate source | Legacy `users`, `courses`, `enrollments`, `discussions` timestamps; live schema unverified |
 | Alternative persistence | Pilot `report_snapshots`; no approved report-code/JSON/API mapping |
-| Runtime | `UNWIRED / NOT_FOUND`; no route/module/query/test for #101 |
-| Verification | Static DD checks only; no application tests |
+| Runtime | Source-wired locally: route/module/query/validator/view/model and AD-01 caller; live schema/API/deployment unverified |
+| Verification | Focused API #101 tests passed 9/9 and the AD-01 client spec passed 6/6 on 2026-12-05; API tests emitted one upstream deprecation warning |
 
+## Current source checkpoint — 2026-12-05
+
+Current local source mounts `GET /api/v1/admin/reports/summary`, applies the shared `ADMIN` role guard, normalizes optional dates and runs four independent read-only counts. AD-01 calls it on page load, active preset selection and refresh. The local `last30`/Vietnam-calendar date rules, metric keys/labels/populations, empty-count behavior, UTC clock policy and 422 validation mapping remain `DERIVED` or unapproved where the catalog is silent or inconsistent. API DD status remains `Draft — Needs Confirmation`; the formal Study OpenAPI contract remains `NOT_FOUND`. Local fake-session tests do not prove live schema or deployment.
 ## Kết quả theo plan
 
 | Plan item | Result | Evidence/status |

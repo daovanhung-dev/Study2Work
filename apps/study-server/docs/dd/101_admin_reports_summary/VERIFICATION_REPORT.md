@@ -3,6 +3,8 @@
 **Status:** Verified with open questions
 **Scope:** Markdown DD and worklog; no runtime/schema/catalog/diagram changes. No application tests were run.
 
+> Historical snapshot note (2026-12-05): the `Runtime source` and `Runtime tests` rows below record the original static-DD checkpoint before the local #101 route/module and AD-01 caller were wired. Current local source and verification status are recorded in [PLAN_RESULT.md](./PLAN_RESULT.md); this historical report’s results are unchanged.
+
 ## Sources and fingerprints
 
 - Reviewed: catalog #101 and reusable `Report` schemas; AC-38 index/diagram; legacy Study DDL; pilot `report_snapshots` DDL; current router/auth/middleware; related DD #66/#91; selected `docs` worklogs; registered `createDD-markdown` templates and server-study Markdown-only workflow.

@@ -14,31 +14,31 @@ status: "Draft — Needs Confirmation"
 ## Flow xử lý data
 
 ```text
-Admin Bearer principal -> authorize report access -> parse optional date bounds -> derive effective period -> Q1 users count + Q2 courses count + Q3 enrollments count + Q4 discussions count -> map four candidate ImpactMetric records + Report period/generated_at -> 200 DESIGN_RESOURCE_RETRIEVED or exact 401/403/500 catalog errors -> AC-38 continues to #102 or #103
+Admin Bearer principal -> shared `ADMIN` role guard -> optional date parse/default -> four local read-only count queries -> four candidate `ImpactMetric` records -> summary envelope; KPI/date/report-permission meanings remain unapproved `DERIVED` behavior
 ```
 
 ## 0. Xác thực và quyền
 
 - Đọc Bearer JWT từ `Authorization` theo contract.
 - Yêu cầu Admin/report permission theo catalog và AC-38.
-- Current Study helper chỉ có Student guard; Admin claim/policy là `SOURCE_REQUIRED`.
+- Current #101 source calls `validate_current_user_request(..., role="ADMIN")` before date parsing or DB access; this is a role guard, not a separately approved report permission policy.
 - Không nhận role, user ID hoặc scope từ query.
 
 | Target table/API | Column/Field | Condition/Value | Remarks |
 |---|---|---|---|
-| Admin principal | JWT claims/role | Admin | Contract DIRECT; claim/policy source chưa có |
+| Admin principal | JWT claims/role | `ADMIN` | Catalog requires Admin; current source applies shared guard; report-specific permission remains unconfirmed |
 
 ## 1. Validate request và xác định period
 
 - `from`: optional calendar date theo catalog.
 - `to`: optional calendar date theo catalog.
 - Không có body/path parameter.
-- Proposed effective window: cả hai bound có thì dùng inclusive; không có bound thì 30 ngày gần nhất đến hôm nay; chỉ có `from` thì `from` đến hôm nay; chỉ có `to` thì 30 ngày kết thúc tại `to`.
-- `from > to`, date parse failure, maximum span và timezone convention chưa có error mapping được duyệt; catalog #101 không khai báo 422.
+- Current local source implements the effective window: both bounds inclusive; neither bound means the last 30 Vietnam-calendar days through today; only `from` means `from` through today; only `to` means 30 inclusive days ending at `to`. Each default/boundary remains `DERIVED` and unapproved.
+- Current source maps invalid dates and `from > to` to 422 `DESIGN_VALIDATION_ERROR`; the catalog does not declare 422. Maximum span is not implemented, and the approved error mapping remains unresolved.
 
 ## 2. Aggregate candidate metrics
 
-Các query độc lập để không làm nhân bản row do join giữa các domain. Đây là `DERIVED` MVP proposal, chưa phải SQL runtime đã kiểm chứng.
+Current local source runs four independent `COUNT(*)` queries with inclusive `DATE(column) BETWEEN :from_date AND :to_date` bounds. The mapping/population is implemented but remains `DERIVED`; checked-in SQL and fake-session tests do not verify live schema.
 
 ### Q1 — User records created
 
@@ -51,7 +51,7 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 | Population | Tất cả role/status; không lọc |
 | Result key | `user_records_created` |
 | Empty source | `0`, serialize thành `"0"` |
-| Basis | Metric/filters DERIVED; timestamp column có trong legacy DDL |
+| Basis | Current local source uses this mapping; metric/filters remain DERIVED; live schema unverified. |
 
 ### Q2 — Course records created
 
@@ -64,7 +64,7 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 | Population | Tất cả status; không lọc |
 | Result key | `course_records_created` |
 | Empty source | `0`, serialize thành `"0"` |
-| Basis | Metric/filters DERIVED; timestamp column có trong legacy DDL |
+| Basis | Current local source uses this mapping; metric/filters remain DERIVED; live schema unverified. |
 
 ### Q3 — Enrollment records created
 
@@ -77,7 +77,7 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 | Population | Tất cả status; mỗi row là một record, không deduplicate user/course |
 | Result key | `enrollment_records_created` |
 | Empty source | `0`, serialize thành `"0"` |
-| Basis | Metric/filters DERIVED; `enrolled_at` có trong legacy DDL |
+| Basis | Current local source uses this mapping; metric/filters remain DERIVED; live schema unverified. |
 
 ### Q4 — Discussion records created
 
@@ -90,7 +90,7 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 | Population | Topic và reply rows; không lọc status/parent |
 | Result key | `discussion_records_created` |
 | Empty source | `0`, serialize thành `"0"` |
-| Basis | Metric/filters DERIVED; `created_at` có trong legacy DDL |
+| Basis | Current local source uses this mapping; metric/filters remain DERIVED; live schema unverified. |
 
 ### Q5 — Pilot report snapshot alternative
 
@@ -107,7 +107,7 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 | `metrics[].key` | Four proposed stable keys | DERIVED |
 | `metrics[].value` | Independent `COUNT(*)` → decimal string | Type DIRECT; formula DERIVED |
 | `metrics[].label` | Vietnamese display label | DIRECT type; label DERIVED |
-| `generated_at` | Clock at report assembly | Field DIRECT; UTC source DERIVED |
+| `generated_at` | Clock at report assembly | Current source uses `datetime.now(UTC)`; clock policy/consistency remains DERIVED |
 | `businessCode` | Catalog literal | DIRECT `DESIGN_RESOURCE_RETRIEVED` |
 | `traceId` | Request trace context | Common API guideline |
 
@@ -116,7 +116,7 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 - 401 `DESIGN_AUTHENTICATION_REQUIRED` — Bearer authentication failure per catalog contract.
 - 403 `DESIGN_ACCESS_DENIED` — Admin/report permission failure per catalog contract.
 - 500 `DESIGN_INTERNAL_ERROR` — unexpected report/query failure per catalog contract.
-- Date parse/reversed range handling is unresolved; do not add an undocumented status or business code.
+- Current source returns 422 `DESIGN_VALIDATION_ERROR` for date parse/reversed-range failures; this behavior is absent from the catalog and remains an open contract discrepancy.
 - Chi tiết xem [06_Error.md](./06_Error.md).
 
 ## 5. Mutation and consistency
@@ -129,7 +129,7 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 
 | Request item | Source | Use | Rule/status |
 |---|---|---|---|
-| `Authorization` | Bearer JWT header | Authenticate Admin | DIRECT requirement; guard SOURCE_REQUIRED |
+| `Authorization` | Bearer JWT header | Authenticate Admin | Current local source uses the shared `ADMIN` guard; dedicated report permission remains unresolved |
 | `from` | Optional query date | Effective lower bound for Q1–Q4 | DIRECT field; default DERIVED |
 | `to` | Optional query date | Effective upper bound for Q1–Q4 | DIRECT field; default DERIVED |
 | Body | None | No use | DIRECT |
@@ -148,7 +148,7 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 
 | Mutation ID | Operation | Target table | Record condition | Fields | Value sources | Audit | Transaction | Failure behavior |
 |---|---|---|---|---|---|---|---|---|
-| — | None | N/A | Read-only API | No writes | N/A | N/A | Read consistency TBD | Exact 401/403/500 catalog codes |
+| — | None | N/A | Read-only API | No writes | N/A | N/A | Read consistency TBD | Catalog 401/403/500; local date validation also returns non-catalog 422 |
 
 ## Response Source Matrix
 
@@ -159,10 +159,10 @@ Các query độc lập để không làm nhân bản row do join giữa các do
 | `message` | string | Application | N/A | Safe message | Non-null | Exact text unspecified |
 | `data.period.from` | date | Query/default | `from` or effective-range rule | Effective lower date | Non-null | Default DERIVED |
 | `data.period.to` | date | Query/default | `to` or effective-range rule | Effective upper date | Non-null | Default DERIVED |
-| `data.metrics[].key` | string | Derived label | Candidate metric key | Stable string | Non-null | Key list DERIVED |
-| `data.metrics[].value` | decimal-string | Aggregate | Q1–Q4 COUNT | Decimal string | `"0"` for empty source proposal | Formula DERIVED |
-| `data.metrics[].label` | string | Derived label | Vietnamese display text | Plain label | Non-null | Label DERIVED |
-| `data.generated_at` | date-time | Clock | Report assembly time | ISO-8601 UTC proposal | Non-null | Clock policy DERIVED |
+| `data.metrics[].key` | string | Derived label | Four keys returned by current local source | Stable strings | Non-null | Key list remains DERIVED/unapproved |
+| `data.metrics[].value` | decimal-string | Aggregate | Current Q1–Q4 `COUNT(*)` results | Decimal string | Current empty count serializes as `"0"`; count formula/population remains DERIVED |
+| `data.metrics[].label` | string | Derived label | Current local Vietnamese labels | Plain label | Non-null | Labels remain DERIVED/unapproved |
+| `data.generated_at` | date-time | Clock | Current report assembly clock | ISO-8601 UTC from `datetime.now(UTC)` | Non-null | Clock/consistency policy remains DERIVED |
 | `meta` | object | Envelope | N/A | Empty object candidate | Non-null | Endpoint metadata unspecified |
 | `traceId` | uuid | Request context | Trace helper | Propagate request trace | Non-null | Common guideline |
 ---

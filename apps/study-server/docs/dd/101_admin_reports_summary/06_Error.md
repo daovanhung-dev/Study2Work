@@ -13,25 +13,26 @@ status: "Draft — Needs Confirmation"
 
 ## Giải thích
 
-API catalog #101 định nghĩa ba nhánh lỗi. Trigger chi tiết của Admin policy và aggregate failure chưa có source runtime; không thêm status/code ngoài catalog.
+API catalog #101 defines 401/403/500. Current local source also returns 422 for invalid/reversed dates; that additional mapping is not in the catalog.
 
 ## Error cases
 
 | No | Category | Verify check | Item | Condition | HTTP status | Error code | Error message ID | Data Mapping reference | Rollback | Remarks |
 |---:|---|---|---|---|---:|---|---|---|---|---|
-| 1 | Authentication | N/A | Bearer JWT | Thiếu hoặc token không hợp lệ theo auth policy | 401 | `DESIGN_AUTHENTICATION_REQUIRED` | Chưa nêu | Bước 0 | N/A | Status/code DIRECT; auth implementation chưa có |
-| 2 | Authorization | N/A | Admin/report permission | Principal không có quyền xem báo cáo | 403 | `DESIGN_ACCESS_DENIED` | Chưa nêu | Bước 0 | N/A | Status/code DIRECT; policy/claim SOURCE_REQUIRED |
-| 3 | System error | N/A | Aggregate source/query | Lỗi nội bộ khi đọc hoặc tổng hợp dữ liệu | 500 | `DESIGN_INTERNAL_ERROR` | Chưa nêu | Bước 2–5 | N/A — read-only | Status/code DIRECT; exact infrastructure mapping chưa có |
+| 1 | Authentication | N/A | Bearer JWT | Thiếu hoặc token không hợp lệ theo auth policy | 401 | `DESIGN_AUTHENTICATION_REQUIRED` | Chưa nêu | Bước 0 | N/A | Catalog status/code; current source uses shared auth guard |
+| 2 | Authorization | N/A | Admin role / report permission | Role không phải `ADMIN` | 403 | `DESIGN_ACCESS_DENIED` | Chưa nêu | Bước 0 | N/A | Shared `ADMIN` guard is source-wired; separate report permission is unresolved |
+| 3 | System error | N/A | Aggregate source/query | Lỗi nội bộ khi đọc hoặc tổng hợp dữ liệu | 500 | `DESIGN_INTERNAL_ERROR` | Chưa nêu | Bước 2–5 | Read-only; rollback on query/mapping failure | Local source behavior; catalog status/code |
+| 4 | Input validation | Invalid calendar date / reversed range | `from`, `to` | Date parse failure or `from > to` | 422 | `DESIGN_VALIDATION_ERROR` | N/A | Date normalization | N/A — no query is run | Current local source behavior; not listed in catalog |
 
 ## Input conditions chưa có mapping
 
-- Invalid calendar date và `from > to` chưa có status/business code riêng trong row #101.
-- Không tự thêm 400/422 hoặc mượn code từ API #102.
+- Catalog #101 does not define an error row for invalid calendar dates or `from > to`; current local source returns 422 `DESIGN_VALIDATION_ERROR` for both.
+- The local 422 mapping is a source fact, not an approved catalog addition; the contract owner must confirm whether it is accepted.
 - Giá trị metric rỗng đề xuất trả 0 trong success response; đây không phải error case.
 
 ## Error response convention
 
-API guideline mô tả envelope lỗi `success:false`, `data:null`, `businessCode`, `message`, `meta`, `traceId`. #101 chưa có route để xác minh current serializer/wiring.
+The current route uses shared `error_response`/`success_response`; focused tests verify local envelope behavior. Live runtime/deployment remains unverified.
 ---
 ## Phụ lục đối chiếu nguồn Excel
 - Workbook nguồn: `DD_API_Template(1).xlsx`
