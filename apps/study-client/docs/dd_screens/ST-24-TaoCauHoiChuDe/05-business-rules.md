@@ -7,7 +7,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Soạn title/body, chọn course đã ghi danh, lưu và quay về danh sách.
-- Gate/status (giữ nguyên): **D**; **BLOCK:** Contract content:int64 mâu thuẫn ngữ nghĩa rich text
+- Gate/status: API #20/#40 are source-wired; current #20 response is `Page<CourseSummary>` and current #40 content is text `string`. The content-type bug is resolved; the older AC-19 `int64` notation, course eligibility, response projection and durable retry policy remain open for owner confirmation.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 > CẦN_XÁC_NHẬN: DD nguồn không có section rule/security/blocker riêng; không tự tạo rule mới.

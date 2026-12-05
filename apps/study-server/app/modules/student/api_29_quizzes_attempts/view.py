@@ -36,9 +36,18 @@ def format_iso_timestamp(ts: Any) -> str:
     return str(ts)
 
 
-def find_quiz(db: Session, *, quiz_id: int) -> dict[str, Any] | None:
-    """Truy vấn kiểm tra sự tồn tại của bài quiz theo quiz_id."""
-    return query_one(db, FIND_QUIZ_BY_ID, {"quiz_id": quiz_id})
+def find_quiz(
+    db: Session,
+    *,
+    quiz_id: int,
+    user_id: int,
+) -> dict[str, Any] | None:
+    """Tìm quiz đang mở chỉ khi Student có enrollment ACTIVE trong course đó."""
+    return query_one(
+        db,
+        FIND_QUIZ_BY_ID,
+        {"quiz_id": quiz_id, "user_id": user_id},
+    )
 
 
 def find_active_attempt(
@@ -95,7 +104,7 @@ def create_quiz_attempt(
 
     try:
         # Kiểm tra bài quiz có tồn tại trong hệ thống hay không
-        quiz = find_quiz(db, quiz_id=quiz_id)
+        quiz = find_quiz(db, quiz_id=quiz_id, user_id=user_id)
         if quiz is None:
             return quiz_not_found(trace_id, message="Quiz not found")
 
@@ -117,7 +126,7 @@ def create_quiz_attempt(
         )
         if created_row is None:
             db.rollback()
-            return _internal_error(trace_id)
+            return quiz_not_found(trace_id, message="Quiz not found")
 
         # Xác nhận transaction ghi dữ liệu
         db.commit()

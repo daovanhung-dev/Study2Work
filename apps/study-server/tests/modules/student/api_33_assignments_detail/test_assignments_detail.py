@@ -104,14 +104,41 @@ def test_assignment_detail_success_contract_and_trace_id(
     assert isinstance(data["max_score"], str)
     assert Decimal(data["max_score"]) == Decimal("10.00")
     assert data == {
-        "id": 3301,
-        "course_id": 701,
+        "id": "3301",
+        "course_id": "701",
         "title": "Bài tập cuối khóa",
         "description": "Nộp bài hoàn chỉnh.",
         "due_at": due_at,
         "max_score": data["max_score"],
     }
     assert captured == {"db": fake_db, "assignment_id": 3301}
+
+
+def test_assignment_detail_serializes_int64_ids_as_exact_decimal_strings(
+    client: TestClient,
+    fake_db: FakeSession,
+    student_auth: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assignment_id = 9_007_199_254_740_993
+    course_id = 9_007_199_254_740_997
+    monkeypatch.setattr(
+        assignment_view,
+        "find_assignment",
+        lambda db, *, assignment_id: make_assignment_row(
+            id=assignment_id,
+            course_id=course_id,
+        ),
+    )
+
+    response = client.get(
+        assignment_url(str(assignment_id)),
+        headers={"Authorization": AUTHORIZATION},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"]["id"] == "9007199254740993"
+    assert response.json()["data"]["course_id"] == "9007199254740997"
 
 
 def test_assignment_detail_preserves_nullable_fields(

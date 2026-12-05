@@ -302,9 +302,11 @@ used because its handler returns `UserProfile`, not aggregate progress. ST-02
 reads #04. ST-03 uses #04/#13/#14 for supported name, phone and avatar fields;
 Bio stays disabled because #14 does not persist it. Avatar upload and profile
 update are separate effects. ST-04 calls #08/#15, calls #19 only for a verified
-free course and confirms enrollment through #20. #15 now resolves a valid
-Student Bearer and returns that Student's latest enrollment, although the API
-catalog still lists its actor as Public. Paid courses route toward ST-05, while
+free course and confirms enrollment through #20. #15 requires Student Bearer,
+returns 401/403 for identity failures and 404 for a missing course/enrollment,
+and returns that Student's latest enrollment; the API catalog matches this
+contract. ST-04 maps 401/403 to login-required without enrollment/checkout CTAs.
+Paid courses route toward ST-05, while
 #16/order, #17/payment and ST-06/ST-07 paid-result behavior remain gated; #18
 is notification-operation lookup and #19 requires a Paid Order for paid courses.
 GS-03, ST-04 and ST-05 use the shared `CourseDetailService` for API #08; each
@@ -347,9 +349,19 @@ navigation, pending duplicate suppression, ambiguous #31 outcomes and the
 `attempt_id` mapping. These quiz API DDs remain Draft, so ownership/order,
 answer recovery, timer, feedback/question detail and pass decisions stay gated.
 
-ST-17 reads #33. ST-18 separates #34 upload success from #35 submission. Its
-six routed page tests cover ambiguous outcomes, announced upload success and
-operation-stage feedback; three service tests verify the #33/#34/#35 request
+For ST-13, current Study Server source gates both #28 question reads and #29
+attempt writes on quiz `PUBLISHED` status plus an `ACTIVE` enrollment for the
+authenticated Student. API #29 repeats the predicate in its INSERT to cover a
+gate change before write; focused #28/#29 regression tests pass 23 cases. This
+eligibility predicate is DERIVED for the 2026-12-05 task and awaits owner
+confirmation; live schema/database and deployment remain unverified.
+
+ST-17 reads #33; the server serializes response `id` and `course_id` as
+decimal strings so large int64 values remain exact in JavaScript, and the
+client validates those string IDs. Focused API #33 boundary tests pass. ST-18
+separates #34 upload success from #35 submission. Its six routed page tests
+cover ambiguous outcomes, announced upload success and operation-stage
+feedback; three service tests verify the #33/#34/#35 request
 mapping. ST-19 reads #36 and
 currently renders only the returned status and optional
 submitted text; timestamp, score, feedback and file metadata stay hidden while
@@ -357,8 +369,11 @@ timezone, disclosure and asset-mapping rules remain open. #33/#35/#36 remain
 Draft and server eligibility/disclosure contracts are incomplete. ST-20 shows recorded #38 awards and does not invent
 #21 progress; it handles COUNT/LIST mismatch with retry. Its routed page spec
 checks the unavailable aggregate gate, returned award fields, mismatch recovery
-and retry. ST-21 shows #37 ACTIVE-enrollment aggregate counts/percentage/
-`has_content`, not a lesson timeline. ST-22 uses only #38 awards and does not
+and retry. ST-21 shows #37 `CourseProgress` with lesson, quiz and assignment
+counts, overall percentage and decimal-string `course_id`; focused server tests
+cover category aggregation and empty eligible content. The task-local aggregate
+and access policy awaits owner confirmation. #37 remains course-level and does
+not return lesson IDs or a per-item timeline. ST-22 uses only #38 awards and does not
 synthesize certificates; its page spec covers the award projection, unavailable
 certificate action, mismatch recovery and request retry.
 
@@ -368,8 +383,11 @@ recovers empty out-of-range pages and preserves rows/retry on COUNT/LIST mismatc
 ST-24 uses ACTIVE #20 course options, #40 create and #39 refresh; its page spec
 checks required-field gating and returns to the selected course list only after
 the #40 result is valid and #39 includes the created row. It blocks blind replay
-after ambiguous writes. #40 accepts `content:string` although catalog says
-`int64`. ST-25 uses owner/enrollment-scoped #42/#41, validates the exact thread
+after ambiguous writes. API #20 catalog/server/client agree on
+`Page<CourseSummary>`. API #40 uses `content:string` across catalog, client and
+server, matching the reusable `Discussion` string field and DDL `TEXT`; an older
+AC-19 diagram still shows `int64`, which needs owner confirmation. ST-25 uses
+owner/enrollment-scoped #42/#41, validates the exact thread
 projection and offers read-only #42 reload after an ambiguous reply; #41 also
 accepts string content despite the catalog declaration. Its page spec covers
 thread rendering, trimmed #41 reply followed by #42 refresh, thread retry after

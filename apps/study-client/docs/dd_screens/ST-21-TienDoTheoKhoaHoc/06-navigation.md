@@ -1,13 +1,18 @@
 # ST-21 — Navigation
 
-## Current source route and handoff — 2026-11-20
+## Current source route and handoff — 2026-12-05
 
-`/student/progress/:courseId` is registered in `student.route.ts`. The page follows positive safe route IDs, cancels outdated #37 reads, and links back to ST-20. It cannot link to ST-10/ST-11 because #37 returns no lesson IDs. Runtime navigation is not verified.
+`/student/progress/:courseId` is registered in `student.route.ts`. The page
+preserves decimal-string course IDs through the #37 request/response and
+cancels outdated reads. It links back to ST-20. It cannot link to ST-10/ST-11
+because #37 returns no lesson IDs. Runtime navigation is not verified.
 
 ## 1. Route definition
+
+> The historical flow/state excerpts below preserve the former UNWIRED snapshot; current route and ID handling are summarized above.
 - Current route in inventory: `/student/progress/:courseId`
 - Status: current route is source-wired; runtime not verified.
-- Route params/types: `courseId`, restricted to a positive safe Study ID before #37.
+- Route params/types: `courseId` is a decimal string within the positive int64 domain; the page does not convert it to a JavaScript number.
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: authenticated Student route group; API #37 independently checks ACTIVE enrollment.
 

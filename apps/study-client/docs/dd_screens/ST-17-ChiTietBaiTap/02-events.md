@@ -1,5 +1,13 @@
 # ST-17 — Events (đặc tả xử lý)
 
+## Current source correction — 2026-12-05
+
+API #33 response `id` and `course_id` are decimal strings; the ST-17 client
+keeps both IDs as strings and checks the returned assignment ID against the
+route value. This preserves exact values across the full positive int64 range.
+The API #33 request path remains int64. Eligibility/deadline policy remains a
+separate open question. Event details below are the earlier DD snapshot.
+
 ## 1. Event index
 | Event ID trong package | Source Event ID / heading | Chi tiết |
 |---|---|---|

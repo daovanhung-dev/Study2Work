@@ -42,9 +42,18 @@ def format_decimal(value: Any) -> str:
         return "0.00"
 
 
-def find_quiz_by_id(db: Session, *, quiz_id: int) -> dict[str, Any] | None:
-    """Truy vấn thông tin cơ bản của bài quiz theo quiz_id."""
-    return query_one(db, FIND_QUIZ_BY_ID, {"quiz_id": quiz_id})
+def find_quiz_by_id(
+    db: Session,
+    *,
+    quiz_id: int,
+    user_id: int,
+) -> dict[str, Any] | None:
+    """Tìm quiz đang xuất bản chỉ khi Student có enrollment ACTIVE trong course đó."""
+    return query_one(
+        db,
+        FIND_QUIZ_BY_ID,
+        {"quiz_id": quiz_id, "user_id": user_id},
+    )
 
 
 def find_quiz_questions(db: Session, *, quiz_id: int) -> list[dict[str, Any]]:
@@ -74,11 +83,11 @@ def get_quiz_detail(
     )
     if isinstance(validation, JSONResponse):
         return validation
-    _user_id, quiz_id = validation
+    user_id, quiz_id = validation
 
     try:
         # Truy vấn thông tin bài quiz trong database
-        quiz_row = find_quiz_by_id(db, quiz_id=quiz_id)
+        quiz_row = find_quiz_by_id(db, quiz_id=quiz_id, user_id=user_id)
         if quiz_row is None:
             return quiz_not_found(trace_id, message="Quiz not found")
 

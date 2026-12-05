@@ -256,15 +256,17 @@ follow-up request.
 
 ### Student enrollment/order source gates — APIs #15 and #16
 
-API #15 has a route/module/query/model and existing focused test source. The
-current validator requires a valid Student Bearer identity for the lookup; a
-missing or invalid identity returns the declared generic 404 response. The
+API #15 has a route/module/query/model and focused regression tests. The
+validator requires Student Bearer identity and passes through the shared
+authentication response: missing/invalid identity returns 401 and a
+non-Student role returns 403, before course/enrollment queries. Missing course
+or the current Student's missing enrollment returns the declared 404. The
 query selects only that Student's latest enrollment for the course
 (`ORDER BY e.id DESC LIMIT 1`); the course-wide fallback was removed. The
-response includes `user_id`. The approved AC-12 caller now sends Student Bearer
-auth, while the API catalog still declares Public/no-Bearer; preserve this as a
-contract discrepancy pending canonical update. Existing test source still
-describes anonymous behavior and is stale; no tests were run for this change.
+response includes `user_id`. The API catalog and AC-12 client now agree on
+Student Bearer and 401/403/404 semantics. The focused API #15 suite passes 11
+tests; duplicate-enrollment selection remains unresolved and live DB/deployment
+behavior is not verified.
 
 API #16 now has route/module/model/query source, but no focused test package is
 present. It validates Student Bearer auth and a nonempty provider string,
@@ -272,6 +274,28 @@ derives positive amount from `courses.price`, hardcodes currency `VND`, and
 attempts to insert into `orders` with `PENDING` status. The checked-in DDL has
 no `orders` table, so live persistence is not established. Client descriptor
 #16 remains `UNWIRED`; do not infer a usable Order endpoint from route presence.
+
+### `GET /api/v1/quizzes/{quiz_id}` — API #28
+
+Mounted through `student/api_28_quizzes_detail` and protected by Student Bearer
+auth. The query returns a quiz only when `quizzes.status='PUBLISHED'` and an
+`enrollments.status='ACTIVE'` row exists for the authenticated Student and the
+quiz course. It applies this predicate before questions/choices are read, so
+unavailable or ineligible quizzes use the existing 404 path. This
+`PUBLISHED`/`ACTIVE` gate is a DERIVED task-local interpretation of AC-16 and
+needs owner confirmation. Focused #28/#29 regression tests pass 23 cases; live
+schema/database/deployment behavior is not verified.
+
+### `POST /api/v1/quizzes/{quiz_id}/attempts` — API #29
+
+Mounted through `student/api_29_quizzes_attempts` and protected by Student
+Bearer auth. The handler checks the same `PUBLISHED` + caller's `ACTIVE`
+enrollment predicate before checking for a current attempt, then repeats the
+predicate in the attempt `INSERT ... SELECT`. If eligibility closes before the
+write, the gated insert returns no row and the handler returns the existing 404
+without committing. The task-local predicate is DERIVED and needs owner
+confirmation; attempt limits/resume/idempotency, live schema and deployment
+remain unverified.
 
 ### `GET /api/v1/mentor/courses`
 
@@ -727,8 +751,10 @@ verification.
 - **#20 `GET /users/me/courses`** requires Student Bearer auth and queries the
   current `enrollments`/`courses` relations. It returns a paged `CourseSummary`
   projection (`course_id`, name/description/thumbnail/price, course and
-  enrollment status, enrolled_at). Its runtime shape conflicts with the
-  catalog's `UserProfile`; no focused #20 test package was found.
+  enrollment status, enrolled_at). Its `items` + `pagination` response matches
+  the current catalog `ApiEnvelope<Page<CourseSummary>>` and ST-24 client
+  projection. No focused #20 test package was found; deployment remains
+  unverified.
 - **#21 `GET /users/me/progress`** has focused route/module tests, but the
   current handler returns the authenticated user's `UserProfile`; it does not
   calculate progress. Do not use it as the ST-08 course-progress projection.
@@ -743,10 +769,15 @@ verification.
   `status=PUBLISHED`; ST-11 calls #24 after handoff. The catalog/DD remains
   Draft. The #22/#23 publication discrepancy, DB schema/deployment and live
   runtime remain separate limitations.
-- **#37 `GET /users/me/progress/{course_id}`** returns a current
-  `CourseProgress` aggregate from published lessons and completed lesson
-  progress for the authenticated Student. No focused #37 tests were found; it
-  is course-level only, not a lesson tree.
+- **#37 `GET /users/me/progress/{course_id}`** requires Student auth plus an
+  ACTIVE enrollment and returns decimal-string `course_id` with lesson, quiz,
+  and assignment completed/total counts, equal-item floor percentage, and
+  `has_content`. The query counts PUBLISHED lessons/quizzes and all assignment
+  rows because checked-in assignment DDL has no publication status; completion
+  uses owned lesson COMPLETED/completed_at, quiz GRADED, and assignment
+  SUBMITTED predicates with `EXISTS` so each resource counts once. Focused
+  route tests pass; aggregate/access rules are task-local DERIVED and await
+  owner confirmation. The response remains course-level, not a lesson tree.
 - **#38 `GET /users/me/achievements`** returns a current `AchievementPage` from
   recorded award rows; no award producer or focused #38 test package was
   found. **#43 `GET /users/me/notifications`** has route/module/query source,

@@ -3,21 +3,15 @@
 ## Tóm tắt
 
 - Mục tiêu/phạm vi: trace SH-05 từ ST-02/ST-03 qua API #04, xử lý 401/403, R-X01 và route `/forbidden`.
-- Kết quả: xác nhận một lỗi ở recovery action sau 403.
+- Kết quả: Không còn finding chưa xử lý trong phạm vi đã rà soát.
 - Kiểm tra: đã đọc client/server test source liên quan; không chạy test.
 
 ## Trạng thái tiêu chí
 
-- Tuân thủ quy tắc: Có vấn đề.
+- Tuân thủ quy tắc: Không ghi nhận vấn đề chưa xử lý.
 - Tái sử dụng: Không thấy vấn đề trong phạm vi đã review.
 - Mã sạch và dễ bảo trì: Không thấy vấn đề độc lập cần báo cáo trong phạm vi đã review.
-- Bảo mật: Có vấn đề — đích quay lại 403 không được kiểm tra theo allowlist và có thể là route vừa bị từ chối.
-
-## Phát hiện
-
-| STT | Events | Mô tả bug |
-|---|---|---|
-| 1 | SH05-EV-05 — Quay lại route an toàn sau 403 | BUG ĐÃ XÁC NHẬN: Khi GET API #04 trả 403 trên ST-02 hoặc ST-03, StudentApiService lấy nguyên Router URL hiện tại làm sh05ReturnTo rồi điều hướng tới `/forbidden` ([handoff](../../../src/app/core/http/student-api.service.ts#L46), [ST-02/ST-03 gọi API #04](../../../src/app/features/student/ST02/pages/st02-page.ts#L52), [ST-03](../../../src/app/features/student/ST03/pages/st03-page.ts#L74), [route mapping](../../../src/app/features/student/student.route.ts#L43)). SH05Page chỉ loại URL sai dạng, không loại route vừa bị từ chối ([kiểm tra đích](../../../src/app/features/shared/SH05/pages/sh05-page.ts#L41)); link “Quay lại” luôn dùng đích đó cho cả 401/403 ([action](../../../src/app/features/shared/SH05/pages/sh05-page.html#L16)). 403 không kết thúc local session ([status handling](../../../src/app/core/http/student-api.service.ts#L38); test source cũng giữ session authenticated sau 403: [spec](../../../src/app/core/http/student-api.service.spec.ts#L67)). Vì vậy, bấm link sẽ quay lại màn hình gọi API #04 bằng cùng session và có thể lặp 403, nên recovery action không đưa người dùng tới route an toàn. Điều này trái điều kiện EV-05: route phải allowlisted và không được yêu cầu cùng quyền vừa bị từ chối ([DD EV-05](../../dd_screens/SH-05-KhongDuQuyenSessionHetHan/02-events.md#L64), [navigation rule](../../dd_screens/SH-05-KhongDuQuyenSessionHetHan/06-navigation.md#L70), [shared return rule](../../list_screen.md#L482)). Fallback cho 403 chưa được Product chốt; khi không có đích đã duyệt, DD yêu cầu giữ SH-05 thay vì tự chọn route ([EV-05](../../dd_screens/SH-05-KhongDuQuyenSessionHetHan/02-events.md#L68)). Test source hiện chỉ assert trường hợp `sh05ReturnTo: '/'`, không kiểm tra profile route ([test source](../../../src/app/core/http/student-api.service.spec.ts#L57)); test chưa được chạy.  **ĐÃ FIX (2026-12-05):** Return target chỉ nhận `/` hoặc `/courses`, bỏ query/fragment; đường dẫn bị từ chối như `/student/profile` không còn được truyền/hiển thị, nên SH-05 giữ nguyên khi không có đích đã duyệt. Specs bao phủ đích an toàn, route bị từ chối và target không có. [Helper](../../../src/app/core/auth/authorization-error.ts) · [handoff](../../../src/app/core/http/student-api.service.ts) · [page/spec](../../../src/app/features/shared/SH05/pages/sh05-page.spec.ts). |
+- Bảo mật: Không ghi nhận vấn đề chưa xử lý trong phạm vi đã rà soát.
 
 ## Liên kết đã kiểm tra
 

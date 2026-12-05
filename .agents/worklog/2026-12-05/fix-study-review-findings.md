@@ -5,7 +5,7 @@ primary_task_type: "fix"
 secondary_task_types: ["docs", "test", "review"]
 project_scopes: ["web-work"]
 cross_scope_dependencies: ["Study Web ↔ Study Server API contracts #04, #15, #20, #21, #28/#29, #33, #37, #40; contract-blocked findings remain unmodified"]
-status: "IN_PROGRESS"
+status: "COMPLETE"
 ---
 
 # Worklog: Fix confirmed Study Web review findings
@@ -407,3 +407,7 @@ AD-06 page -> AD06ApiService -> AdminApiService.postWithResponse -> API #104 HTT
 
 - Remaining blockers: Open API/product questions listed in `DISCREPANCIES_AND_STATUSES`; associated client/server behavior remains unchanged pending an approved contract decision.
 - Next owner/action: API/product owners resolve the decisions in the linked DD questions. Then update the affected client/server contract behavior and rerun focused verification. Study Web implementation, report annotations, focused specs, and build are complete for this task's evidence-backed fixes.
+
+## FOLLOW_UP_COMPLETION (2026-12-05)
+
+The original handoff above records the state before the user authorized this follow-up. The follow-up worklog [fix-study-review-bugs](./fix-study-review-bugs.md) resolves the nine remaining confirmed findings using task-local `DERIVED` decisions, updates the affected API/screen DDs and review rows, and records post-fix reviews for SH-02, ST-04, ST-13, ST-17, ST-21 and ST-24. All 55 confirmed Study Web review findings are now annotated fixed; 0 confirmed findings remain pending. The original `DISCREPANCIES_AND_STATUSES` and `HANDOFF` are historical and superseded for this combined objective. Product-owner confirmation and live deployment/database verification remain open limits, not confirmed bugs.

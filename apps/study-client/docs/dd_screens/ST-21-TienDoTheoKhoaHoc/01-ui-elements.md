@@ -1,5 +1,18 @@
 # ST-21 — UI Elements
 
+## Current source presentation — 2026-12-05
+
+- The loaded view now presents one overall progress card plus three category
+  cards for lessons, quizzes and assignments. The category cards use a
+  three-column desktop grid and stack to one column below the shared 760px
+  breakpoint.
+- The page uses a labeled progress bar and an accessible group label for the
+  category cards. It states that per-item lists and completion times are not
+  available from API #37.
+- The supplied clean PNG is blank, so it does not define a loaded-state visual
+  target. These source elements are not added to the original marker map and
+  are not claimed as a verified browser rendering.
+
 ## 1. Quy tắc ảnh & mapping
 - [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
 - Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.

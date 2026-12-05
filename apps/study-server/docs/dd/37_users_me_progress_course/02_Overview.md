@@ -22,10 +22,10 @@ status: "Draft — Needs Confirmation"
 | Purpose | Đọc tiến độ chi tiết của Student trong một khóa học theo AC-18. |
 | Consumer/Actor | Student |
 | Authentication | Bearer JWT |
-| Authorization | Student role theo API catalog; điều kiện enrollment/course access chưa được chốt. |
+| Authorization | Student role và enrollment `ACTIVE` theo authenticated principal trong current source; đây là predicate DERIVED và cần owner confirmation. |
 | Basis | APPROVED_DESIGN_CONTRACT; AC-18; candidate DB design |
 | Status | Draft — Needs Confirmation |
-| Current runtime state | UNWIRED / NOT_FOUND — Study Server hiện chưa có route/module/test cho API #37. |
+| Current source state | Route/module/query and focused route tests are source-wired; browser/live DB/deployment remain unverified. |
 | Transaction | N/A — GET read-only |
 | Side effects | N/A — không có mutation được định nghĩa. |
 
@@ -39,7 +39,7 @@ status: "Draft — Needs Confirmation"
 - [Checked-in Study DDL](../../../../../infra/postgres/study-server/DB.sql) — design evidence, chưa xác minh với live schema.
 - [API guidelines](../../../../../contracts/api-guidelines/README.md) — ApiEnvelope, error envelope và trace ID.
 - API #21 progress DD, [Cover](../21_users_me_progress/00_Cover.md) và [Response](../21_users_me_progress/04_Response.md) — adjacent draft có ghi nhận gap UserProfile/progress.
-- Current [Study router](../../../app/api/v1.py), [auth helper](../../../app/utils/auth.py) và [responses](../../../app/core/responses.py) — source hiện hành, không phải implementation của API #37.
+- Current [Study router](../../../app/api/v1.py), [auth helper](../../../app/utils/auth.py), [API #37 view](../../../app/modules/student/api_37_users_me_progress_course/view.py) and [query](../../../app/modules/student/api_37_users_me_progress_course/query.py) — current local source.
 - Canonical template: `.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/` — tám sheet theo thứ tự baseline.
 
 ## Tables read
@@ -59,32 +59,31 @@ status: "Draft — Needs Confirmation"
 ## Mục chú ý
 
 - AC-18 yêu cầu hiển thị dashboard tiến độ và thành tích; sau aggregate tiến độ tổng quan, Student chọn course để gọi API #37.
-- AC-18 mô tả aggregate lesson + quiz + assignment progress, nhưng không định nghĩa output fields, công thức hoặc tập dữ liệu.
-- Catalog giữ nguyên response `ApiEnvelope<UserProfile>`; schema UserProfile không có field tiến độ. Đây là contract gap, không được lấp bằng field suy đoán.
-- Các bảng trong mục Tables read chỉ là nguồn đọc ứng viên theo DB design. Query, predicate và DDL đều DESIGN_ONLY; chưa có query runtime hay live schema verification.
+- AC-18 mô tả aggregate lesson + quiz + assignment progress nhưng không định nghĩa output fields/công thức. Current task-local implementation returns category counts and an equal-item overall percentage as a DERIVED resolution.
+- API catalog now declares `ApiEnvelope<CourseProgress>` with decimal-string response `course_id`; the current local model/query implement those fields. Owner approval and live schema remain unverified.
+- Current source gates on ACTIVE enrollment, includes PUBLISHED lessons/quizzes and all assignment rows (the checked-in candidate has no assignment publication status), and counts each resource once via `EXISTS`. See [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) for the local completion rules.
 
 ## Assumptions
 
-- Giữ nguyên contract API #37 trong catalog: Student Bearer JWT, path course_id:int64!, ApiEnvelope<UserProfile>, cùng HTTP/business code đã được liệt kê.
-- Chỉ mô tả các bảng nguồn ứng viên được AC-18 và DB design hỗ trợ; không chốt SQL hoặc công thức tổng hợp.
-- Mọi payload tiến độ, predicate truy cập khóa học và hành vi khi chưa có dữ liệu cần được xác nhận trước khi DD chuyển Ready/Final.
+- Student Bearer JWT, int64 path, current catalog response `CourseProgress`, and existing error set are kept.
+- Task-local aggregate details are DERIVED from AC-18 and the checked-in candidate tables; they are not product-owner approval or live DB evidence.
+- `CourseProgress.course_id` is serialized as a decimal string to preserve exact int64 values in JavaScript.
 
 ## Conflicts
 
-- Catalog dùng ApiEnvelope<UserProfile>, trong khi AC-18 yêu cầu chi tiết tiến độ theo course; UserProfile không có field tiến độ.
-- UserProfile có bio?:string, nhưng users trong DB guide/checked-in DDL không có cột bio; API #37 không có nguồn xác nhận cho projection UserProfile.
+- AC-18 does not prescribe the exact aggregate formula; current equal-item counts are DERIVED and await owner confirmation.
+- Course DDL, table guide and live database may differ; the checked-in schema is candidate evidence only.
 - ERD/table guide mô tả các quan hệ candidate; checked-in DDL cho phép NULL ở một số FK mà table guide mô tả là bắt buộc.
 
 ## Security note
 
 - Path không nhận user_id; danh tính phải gắn với principal đã xác thực cho route /me, còn cách ánh xạ claim JWT sang user ID cần được xác nhận.
-- Student role có trong catalog. Enrollment, ownership, course visibility và cách phân biệt 403 với 404 chưa được đặc tả.
+- Student role and ACTIVE enrollment are enforced in local source; the chosen enrollment rule and 404 masking need owner confirmation.
 - Không được dùng course_id từ path làm căn cứ duy nhất để tiết lộ tiến độ của user khác.
 
 ## Performance note
 
-- Không có query hoặc workload/index target đã được xác nhận cho API #37.
-- Candidate source có thể cần nhiều join/aggregate; cần chốt query shape và giới hạn kích thước course trước khi tối ưu hoặc cam kết latency.
+- Current query uses bounded correlated aggregate subqueries over the content tables; no live schema, index, or latency verification is claimed.
 
 ---
 ---

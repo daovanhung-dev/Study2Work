@@ -54,9 +54,9 @@ status: "Draft — Needs Confirmation"
 
 ### 1.3. Validate `content`
 
-- `content` bắt buộc, kiểu `int64` theo catalog.
-- Reusable `Discussion.content` là `string`, còn checked-in DDL dùng `TEXT`.
-- DERIVED proposal: chuyển integer sang chuỗi thập phân base-10 để lưu TEXT và trả logical string; đây chưa phải quyết định contract.
+- `content` is required and uses JSON `string` under the current API catalog and client/server request models.
+- Reusable `Discussion.content` is `string`; checked-in DDL uses `TEXT`, so the current implementation stores submitted text directly without integer conversion.
+- The older AC-19 activity diagram still labels content `int64`; retain that as a source discrepancy pending owner confirmation.
 
 - Request validation failure dùng 422 `DESIGN_VALIDATION_ERROR` theo catalog.
 - Field constraints ngoài required/type chưa được định nghĩa.
@@ -108,7 +108,7 @@ status: "Draft — Needs Confirmation"
 | `user_id` | Authenticated principal ID | Candidate value source; DDL FK nullable but logical relation is required. |
 | `parent_id` | `NULL` | Candidate root-topic mapping from DB guide and AC-19 branch separation. |
 | `title` | `SOURCE_REQUIRED` | Required request/response field has no physical `discussions.title` column. |
-| `content` | Decimal string of request integer | DERIVED proposal for `int64` to `TEXT`/logical string; confirm semantic. |
+| `content` | Request text string | Direct text mapping to `discussions.content TEXT`; current catalog/client/server agree. |
 | `status` | `ACTIVE` | DERIVED proposal consistent with DDL default; enum/policy needs confirmation. |
 | `created_at` | Server clock at insert | DERIVED; DDL requires NOT NULL and has no default. |
 | `updated_at` | Same server timestamp as `created_at` | DERIVED; DDL requires NOT NULL and has no default. |
@@ -134,7 +134,7 @@ status: "Draft — Needs Confirmation"
 | `id` | Generated `discussions.id` | Integer ID | Candidate; BIGSERIAL design DDL only. |
 | `course_id` | Request and inserted `discussions.course_id` | Direct | Candidate; DDL nullability conflicts with logical required field. |
 | `title` | N/A | N/A | `SOURCE_REQUIRED`; no physical column. |
-| `content` | `discussions.content` | Decimal string of request integer | `DERIVED` proposal; request int64/response string/DDL TEXT discrepancy remains. |
+| `content` | `discussions.content` | Request text string | Direct text mapping; current catalog/client/server and DDL agree. AC-19's older `int64` notation remains a source discrepancy. |
 | `author.id` | Authenticated principal / `users.id` | Candidate direct mapping | Profile query not specified. |
 | `author.full_name` | `users.full_name` | Candidate direct mapping | Query required; DDL evidence only. |
 | `author.avatar_url` | `users.avatar_url` | Candidate direct mapping | Null/omit rule unresolved. |

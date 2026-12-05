@@ -7,7 +7,7 @@
     <div>
       <p class="api-eyebrow">Tiến độ theo khóa học</p>
       <h1>Tiến độ khóa học</h1>
-      <p>Tổng quan số bài học đã hoàn thành trong khóa học.</p>
+      <p>Tổng quan tiến độ bài học, bài kiểm tra và bài tập.</p>
     </div>
   </header>
   @if (loading()) {
@@ -29,7 +29,14 @@
         <p class="api-eyebrow">Tổng quan khóa học</p>
         <div class="progress-number">
           <strong>{{ item.progress_percent }}%</strong
-          ><span>{{ item.completed_lessons }} / {{ item.total_lessons }} bài hoàn thành</span>
+          ><span>
+            {{
+              item.completed_lessons + item.completed_quizzes + item.completed_assignments
+            }}
+            /
+            {{ item.total_lessons + item.total_quizzes + item.total_assignments }} nội dung hoàn
+            thành
+          </span>
         </div>
         <div
           class="api-progress"
@@ -44,14 +51,28 @@
         <p class="api-muted">
           {{
             item.has_content
-              ? 'Có bài học được công bố trong khóa.'
-              : 'Chưa có bài học được công bố trong khóa học này.'
+              ? 'Tiến độ tính từ nội dung được đưa vào khóa học.'
+              : 'Chưa có nội dung được tính vào tiến độ khóa học này.'
           }}
         </p>
       </article>
+      <div class="api-grid st21-category-grid" role="group" aria-label="Tiến độ theo loại nội dung">
+        <article class="api-card">
+          <p class="api-eyebrow">Bài học</p>
+          <strong>{{ item.completed_lessons }} / {{ item.total_lessons }}</strong>
+        </article>
+        <article class="api-card">
+          <p class="api-eyebrow">Bài kiểm tra</p>
+          <strong>{{ item.completed_quizzes }} / {{ item.total_quizzes }}</strong>
+        </article>
+        <article class="api-card">
+          <p class="api-eyebrow">Bài tập</p>
+          <strong>{{ item.completed_assignments }} / {{ item.total_assignments }}</strong>
+        </article>
+      </div>
       <aside class="api-message" role="status">
-        <strong>Chi tiết tiến độ từng bài học hiện chưa khả dụng.</strong>
-        <p>Bạn vẫn có thể xem tổng quan số bài đã hoàn thành ở trên.</p>
+        <strong>Danh sách và thời điểm hoàn thành từng nội dung hiện chưa khả dụng.</strong>
+        <p>Bạn vẫn có thể xem tiến độ tổng hợp theo từng loại nội dung ở trên.</p>
       </aside>
       <div class="api-actions">
         <a class="api-button secondary" routerLink="/student/progress">Quay lại tổng quan</a>

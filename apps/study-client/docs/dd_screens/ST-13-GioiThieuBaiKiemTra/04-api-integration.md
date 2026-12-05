@@ -13,24 +13,26 @@ to that attempt. After status-0, 409, 5xx, or unreadable/mismatched #29 results,
 the current page locks Start for that quiz in memory to avoid a blind duplicate
 request. API #29 commits before constructing the success response and does not
 return an existing attempt ID on 409, so this guard cannot recover across reloads.
-#28 checks Student role but not course enrollment or quiz status; #29 checks
-Student, quiz existence and active-attempt conflict but does not check enrollment
-or quiz published/open state. Six routed page tests and two service mapping tests
-cover local source behavior; the Study Web suite passes 93 spec files / 333 tests
-and the production build succeeds. Browser, live API/database, and deployment
-runtime were not verified. The detailed DD/API excerpts below preserve the
-original declared design and unresolved #29 caller/order discrepancy.
+#28 requires `quizzes.status='PUBLISHED'` and an `ACTIVE` enrollment for the
+authenticated Student in the quiz course before reading questions/choices. API
+#29 repeats the same gate before conflict lookup and within the attempt INSERT;
+if it closes before insert, the API returns existing 404 without committing.
+This is a DERIVED task-local interpretation of AC-16 and checked-in status
+values, not product-owner approval. Focused #28/#29 server tests pass 23 cases.
+Browser, live API/database and deployment runtime remain unverified. The
+original #29 caller/order discrepancy and attempt recovery/limits remain open.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
 |---|---|---|---|---|
-| `ST-13-API-001` | #28 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
+| `ST-13-API-001` | #28 | `GET /api/v1/quizzes/{quiz_id}` | Load on route entry | Student Bearer; local source gates PUBLISHED + ACTIVE enrollment |
+| `ST-13-API-002` | #29 | `POST /api/v1/quizzes/{quiz_id}/attempts` | Explicit Start | Student Bearer; local source repeats the same gate in lookup and INSERT |
 
 ## 2. Contract / source detail
 
-- API refs trong inventory: #28
+- API refs trong inventory/source: #28 and #29
 - Orchestration/data notes: current source uses GET #28 on entry and POST #29 only after explicit Start. Original ST-13/F05/ST-14 call-site/order disagreement remains in expected design; current code is not an owner approval. Ambiguous create outcomes lock the current page instance, but there is no API idempotency key or existing-attempt-ID recovery contract.
-- BE/source status and gate: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** client caller is wired, but server does not enforce enrollment or quiz-open eligibility; #29 conflict cannot resume an existing attempt because response has no existing attempt ID; UI still lacks history/limits/proctoring behavior claimed by the mockup.
+- BE/source status and gate: **IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** client caller and server eligibility queries are wired locally; #29 conflict cannot resume an existing attempt because response has no existing attempt ID; UI still lacks history/limits/proctoring behavior claimed by the mockup. The task-local gate is DERIVED and needs owner confirmation before DD Final.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: Nguồn truy vết

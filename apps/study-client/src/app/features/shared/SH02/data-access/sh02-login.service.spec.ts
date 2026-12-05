@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { StudentSessionService } from '../../../../core/auth/student-session.service';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import { SH02LoginService } from './sh02-login.service';
 
@@ -35,6 +36,24 @@ describe('SH02LoginService', () => {
     profile.flush(successEnvelope({ email: 'student@example.test', role: 'STUDENT' }));
 
     await expect(login).resolves.toBe('/student');
+    http.expectNone('/api/v1/auth/refresh');
+  });
+
+  it('keeps the Student session when API #04 returns an ambiguous 401 after login', async () => {
+    const session = TestBed.inject(StudentSessionService);
+    const login = firstValueFrom(service.login('student@example.test', 'password'));
+    http.expectOne('/api/v1/auth/login').flush(successEnvelope(authPayload('STUDENT')), {
+      status: 200,
+      statusText: 'OK',
+    });
+
+    http.expectOne('/api/v1/users/me').flush(authError(401), {
+      status: 401,
+      statusText: 'Unauthorized',
+    });
+
+    await expect(login).rejects.toMatchObject({ code: 'STUDENT_PROFILE_UNVERIFIED' });
+    expect(session.isAuthenticated()).toBe(true);
     http.expectNone('/api/v1/auth/refresh');
   });
 
@@ -88,5 +107,18 @@ function successEnvelope<T>(data: T): ApiEnvelope<T> {
     data,
     meta: {},
     traceId: 'test-trace',
+  };
+}
+
+function authError(status: 401 | 403): Record<string, unknown> {
+  return {
+    success: false,
+    businessCode: status === 401
+      ? 'DESIGN_AUTHENTICATION_REQUIRED'
+      : 'DESIGN_ACCESS_DENIED',
+    message: status === 401 ? 'Authentication required.' : 'Access denied.',
+    data: null,
+    meta: {},
+    traceId: `test-trace-${status}`,
   };
 }

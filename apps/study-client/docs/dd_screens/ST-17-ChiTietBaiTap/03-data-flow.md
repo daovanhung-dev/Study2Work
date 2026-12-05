@@ -1,5 +1,13 @@
 # ST-17 — Data Flow & State
 
+## Current source correction — 2026-12-05
+
+The route parameter and API #33 request ID remain decimal strings. API #33
+serializes response `id` and `course_id` as decimal strings, and the client
+validates the exact string `id` against the route. The JSON output change does
+not alter the visible page fields. Detailed source flow below predates this
+wire-format correction.
+
 ## 1. Nguồn dữ liệu
 | Field / object | Type | Source | Destination | Cập nhật khi |
 |---|---|---|---|---|

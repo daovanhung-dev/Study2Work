@@ -23,6 +23,8 @@
 
 ## 3. Source acceptance / test plan (not run)
 
+This section records the original DD conversion plan. Current task verification is listed in section 4 below.
+
 > CẦN_XÁC_NHẬN: DD nguồn không có section test/acceptance được nhận diện.
 
 
@@ -32,9 +34,15 @@
 
 - Expected state từ inventory: `loading / closed / available / denied`; các trạng thái lỗi mạng/401/404/500 chỉ đặc tả khi gắn đúng response catalog. Không suy ra closed từ UI copy hay 409 cho API #28.
 - Chụp nguyên ảnh gốc không chỉnh sửa; tạo `ST-13_markers.json`, `ST-13_markers_overlay.svg`, `screen_annotated.png` giữ đúng tỉ lệ; tạo `ST-13.md` gồm tổng quan A–F, element 1–30, event inputs/process/results, API mapping, state/navigation, acceptance checklist và source trace.
-- BLOCKERS cần giữ: HTML/PNG mismatch; Study Web UNWIRED; API #28/#29 NOT_FOUND ở runtime; eligibility/access/status mapping; duration/deadline/time source; answer exposure/QuizChoice; attempt limit/resume/idempotency/409; sample values/history/proctor/auto-save/auto-submit/scoring/certification chưa có nguồn; CTA destinations chưa chốt; candidate schema khác nhau và live schema chưa xác nhận.
+- BLOCKERS cần giữ: HTML/PNG mismatch; browser/deployed runtime chưa xác minh; the `ACTIVE` + `PUBLISHED` gate is DERIVED and needs owner confirmation; duration/deadline/time source; answer exposure/QuizChoice; attempt limit/resume/idempotency/409; sample values/history/proctor/auto-save/auto-submit/scoring/certification chưa có nguồn; CTA destinations chưa chốt; candidate schema khác nhau và live schema chưa xác nhận.
 - Chỉ tĩnh kiểm tra hash nguyên bản, kích thước/tỉ lệ, marker sequence/bounds/ánh xạ, links và tracker, cùng `git diff --check`. Không chạy test, browser flow hay runtime.
 - Không đánh dấu DD READY khi policy/route/data/event chưa đủ nguồn. Kết quả dự kiến: `DD BLOCKED; IMPLEMENTATION BLOCKED; RUNTIME NOT VERIFIED`.
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).
 - Không chạy app test trong task chuyển đổi tài liệu.
+
+## 4. Current source regression evidence — 2026-12-05
+
+- Focused Study Server command for API #28/#29 passed **23 tests**. Coverage asserts the `PUBLISHED` + authenticated Student `ACTIVE` enrollment gate, rejects ineligible #28 before question/choice reads, rejects an ineligible #29 lookup, and returns 404 without commit when the gated attempt INSERT returns no row.
+- Client source currently routes ST-13, reads #28, sends #29 after explicit Start, and validates attempt handoff. This server run does not verify browser rendering, live database/schema, or deployment behavior.
+- The task-local gate remains DERIVED pending product-owner confirmation. Existing attempt-limit/resume and #29 caller/order decisions remain open.

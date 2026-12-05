@@ -7,6 +7,14 @@ SELECT
     q.status
 FROM quizzes AS q
 WHERE q.id = :quiz_id
+  AND q.status = 'PUBLISHED'
+  AND EXISTS (
+      SELECT 1
+      FROM enrollments AS e
+      WHERE e.course_id = q.course_id
+        AND e.user_id = :user_id
+        AND e.status = 'ACTIVE'
+  )
 LIMIT 1
 """
 
@@ -31,12 +39,21 @@ INSERT INTO quiz_attempts (
     started_at,
     status
 )
-VALUES (
+SELECT
     :quiz_id,
     :user_id,
     :started_at,
     'IN_PROGRESS'
-)
+FROM quizzes AS q
+WHERE q.id = :quiz_id
+  AND q.status = 'PUBLISHED'
+  AND EXISTS (
+      SELECT 1
+      FROM enrollments AS e
+      WHERE e.course_id = q.course_id
+        AND e.user_id = :user_id
+        AND e.status = 'ACTIVE'
+  )
 RETURNING id, quiz_id, status, started_at, submitted_at, score
 """
 

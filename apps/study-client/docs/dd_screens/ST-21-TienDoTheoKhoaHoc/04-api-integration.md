@@ -2,19 +2,21 @@
 
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
-## Current caller status — 2026-11-20
+## Current caller status — 2026-12-05
 
-ST-21 calls #37 and displays course-level completed/total lesson counts and
-the returned percentage. Current source checks Student role and ACTIVE
-enrollment, counts PUBLISHED lessons and completed progress, and returns
-counts/percentage/`has_content`; it has no lesson timeline or timestamps.
-Current source is in `ST21/pages` and `ST21/data-access`, plus Study Server API
-#37. The design-time excerpts below predate that source.
+ST-21 calls #37 and displays an overall completed/total fraction plus lesson,
+quiz and assignment counts. Current server source checks Student role and
+ACTIVE enrollment, counts PUBLISHED lessons/quizzes and all assignment rows
+(no assignment publication column exists in checked-in DDL), and returns a
+decimal-string `course_id`. Completion/weighting rules are task-local DERIVED
+and await owner confirmation. The response has no lesson timeline or
+timestamps. The design-time excerpts below predate current source.
 
-The client now shares a #37 projection guard with ST-09: it validates course
-identity, nonnegative counts, completed ≤ total, the exact source percentage
-formula and `has_content`. Route changes cancel stale requests. #37 still
-returns aggregate PUBLISHED-lesson counts only, without lesson timeline data.
+The client shares the #37 projection guard with ST-09: it validates string
+course identity, category counts, completed ≤ total, safe aggregate sums, the
+exact floor percentage formula and `has_content`. Route changes cancel stale
+requests. The detailed legacy contract excerpt below is historical; current
+catalog/server/client use `ApiEnvelope<CourseProgress>`.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |

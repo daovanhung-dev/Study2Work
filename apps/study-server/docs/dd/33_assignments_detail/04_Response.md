@@ -25,8 +25,8 @@ status: "Draft — Needs Confirmation"
 | 2 | success | Success flag | success | boolean | No | N/A | N/A | 5.1 | true on success; false on error. | N/A | ApiEnvelope field. |
 | 3 | businessCode | Business code | businessCode | string | No | N/A | N/A | 5.1 | `DESIGN_RESOURCE_RETRIEVED` on success. | N/A | API catalog. |
 | 4 | message | Message | message | string | No | N/A | N/A | 5.1 | Safe client message. | Exact wording/localization SOURCE_REQUIRED. | ApiEnvelope field. |
-| 5 | data.id | Assignment ID | id | int64 | No | assignments | id | 4 | Candidate direct projection. | N/A | Logical Assignment field; design-only mapping. |
-| 6 | data.course_id | Course ID | course_id | int64 | No | assignments | course_id | 4 | Candidate direct projection. | Contract requires a value; checked-in DDL permits NULL. | `DISCREPANCY / DESIGN_ONLY`; live schema not verified. |
+| 5 | data.id | Assignment ID | id | int64 decimal-string | No | assignments | id | 4 | Serialize the database int64 as a base-10 JSON string. | N/A | Derived wire representation preserves the full int64 range in JavaScript. |
+| 6 | data.course_id | Course ID | course_id | int64 decimal-string | No | assignments | course_id | 4 | Serialize the database int64 as a base-10 JSON string. | Contract requires a value; checked-in DDL permits NULL. | `DISCREPANCY / DESIGN_ONLY`; nullability/live schema not verified. |
 | 7 | data.title | Title | title | string | No | assignments | name | 4 | Map physical `name` to logical `title`. | N/A | Logical/physical names differ in DB table notes. |
 | 8 | data.description | Description | description | string | Yes | assignments | description | 4 | Candidate direct projection. | Omit/null behavior SOURCE_REQUIRED. | Nullable in checked-in DDL. |
 | 9 | data.due_at | Deadline | due_at | date-time | Yes | assignments | due_at | 4 | Candidate timestamp projection. | Omit/null behavior and timezone serialization SOURCE_REQUIRED. | DDL uses `TIMESTAMP`; no timezone rule is defined. |
@@ -42,8 +42,8 @@ status: "Draft — Needs Confirmation"
   "businessCode": "DESIGN_RESOURCE_RETRIEVED",
   "message": "Assignment retrieved (illustrative text).",
   "data": {
-    "id": 3301,
-    "course_id": 701,
+    "id": "3301",
+    "course_id": "701",
     "title": "Bài tập minh họa",
     "description": "Nội dung đề bài minh họa.",
     "due_at": "2026-10-20T23:59:00Z",
@@ -55,6 +55,8 @@ status: "Draft — Needs Confirmation"
 ~~~
 
 > Giá trị là dữ liệu minh họa. Ví dụ không chốt timezone/format timestamp, precision decimal hoặc cách biểu diễn field optional khi NULL.
+
+> ID output dùng decimal string để giữ chính xác các giá trị int64 trong JavaScript; path `assignment_id` vẫn là int64 theo request contract.
 
 ### Ví dụ lỗi — Assignment không tìm thấy
 

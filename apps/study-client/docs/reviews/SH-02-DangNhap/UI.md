@@ -7,6 +7,7 @@ Không ghi nhận lỗi giao diện đã xác nhận trong phần source tĩnh �
 | STT | Mark | Elements | Mô tả bug |
 |---:|---|---|---|
 
+
 `CHƯA ĐỦ BẰNG CHỨNG` để kết luận khớp pixel với bản thiết kế: [screen-clean.png](../../dd_screens/SH-02-DangNhap/images/screen-clean.png) là bản sao ảnh nguồn đang trống, còn [screen_rendered.png](../../screen_stitch/01_shared_auth_system/SH-02_dang-nhap/screen_rendered.png) được dựng từ `code.html`. DD vẫn giữ quyết định này mở tại `SH02-D06`; ảnh trống không tự chứng minh Angular UI bị lỗi. Chưa xác minh browser/deployment runtime.
 
 ## Liên kết đã kiểm tra

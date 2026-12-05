@@ -2,7 +2,7 @@
 
 ## 1. Route definition
 - Current route in inventory: `/student/quizzes/:quizId`
-- Status: candidate/design route; Study Web `UNWIRED` unless source code proves otherwise.
+- Status: route declared in Study Client source; browser/deployment runtime not verified.
 - Route params/types: `quizId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
@@ -31,6 +31,14 @@ flowchart LR
 ```
 
 ## Source navigation and flow detail
+
+### Current source transitions — 2026-12-05
+
+- Route entry loads #28 through the Student service. #28 returns quiz content only for a `PUBLISHED` quiz with an `ACTIVE` enrollment for the authenticated Student; absent, unpublished, or ineligible quizzes use the existing 404 state.
+- Explicit Start calls #29. The server repeats the gate before attempt-conflict lookup and inside the INSERT. If eligibility closes before write, the gated insert yields no attempt, returns 404, and does not commit.
+- `ACTIVE` + `PUBLISHED` is a DERIVED task-local rule and needs owner confirmation. The F05/ST-14 #29 ownership/order discrepancy, attempt-limit/resume behavior and runtime route/auth remain open.
+
+The transition matrix below is retained from the source design snapshot; its `UNWIRED` and no-gate statements are historical, not current-source status.
 
 ### Trích từ DD nguồn: E. Ma trận trạng thái và điều hướng
 

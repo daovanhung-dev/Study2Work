@@ -1,5 +1,19 @@
 # ST-21 — Business Rules
 
+## Current source rules — 2026-12-05
+
+- API #37 requires a Student with an ACTIVE enrollment for the requested course.
+- Eligible items are PUBLISHED lessons, PUBLISHED quizzes and all assignment
+  rows in the checked-in candidate DDL (which has no assignment publication
+  status column).
+- A lesson is complete from an owned `COMPLETED` progress row or non-null
+  `completed_at`; a quiz from any owned `GRADED` attempt; an assignment from
+  any owned `SUBMITTED` submission. `EXISTS` counts each resource once.
+- Overall percentage is floor(completed eligible items / all eligible items ×
+  100), with equal item weighting. No eligible content returns 0% and
+  `has_content: false` for an ACTIVE-enrolled course.
+- These are task-local DERIVED rules, not owner approval or live-schema evidence.
+
 ## 1. Rule index
 | Rule ID (package alias) | Tên / source ID | Áp dụng | Thực thi | Tests |
 |---|---|---|---|---|
@@ -7,8 +21,10 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Các bài đã/đang/chưa học, tỷ lệ hoàn thành, mốc thời gian có chứng cứ.
-- Gate/status (giữ nguyên): **D**
+- Gate/status: source wired; aggregate/access rules are task-local DERIVED and await owner confirmation; deployed runtime remains unverified.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
+
+> Historical acceptance checklist below predates the current source and task-local aggregate; it records original product questions, not current route/API wiring.
 
 ### Trích từ DD nguồn: F. Tiêu chí nghiệm thu và blockers
 

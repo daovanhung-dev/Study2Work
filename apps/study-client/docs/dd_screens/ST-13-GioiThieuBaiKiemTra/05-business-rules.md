@@ -7,7 +7,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Tiêu đề, thời hạn và quy định chấm; xác nhận bắt đầu.
-- Gate/status (giữ nguyên): **D; DD BLOCKED; IMPLEMENTATION BLOCKED; RUNTIME NOT VERIFIED:** #28/#29 Student route/module/test NOT_FOUND; PNG/HTML mismatch; eligibility, answer exposure, timing, attempt limit/resume/idempotency và CTA destinations open; #29 owner/order/entry route conflicts across ST-13/F05/ST-14; legacy BIGINT Quiz/Attempt differs from V1-PILOT UUID Assessment model; sample history/proctoring/scoring/certificate claims unsupported; Study Web UNWIRED
+- Gate/status: **Implementation PARTIAL; runtime NOT verified.** #28/#29 are locally routed and tested; they require an `ACTIVE` enrollment for the authenticated Student and a `PUBLISHED` quiz. This gate is DERIVED for this task and needs owner confirmation. PNG/HTML mismatch; answer policy, timing, attempt limit/resume/idempotency and CTA destinations; #29 owner/order across ST-13/F05/ST-14; legacy BIGINT vs V1-PILOT UUID schema; and mockup history/proctoring/scoring/certificate claims remain unresolved.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: F. Quy tắc, discrepancy, blocker và nghiệm thu
@@ -17,7 +17,7 @@
 - Chỉ Student Bearer JWT theo API #28/#29 catalog; claim, token refresh, session storage và recovery thuộc contract auth chung chưa xác minh ở Study Web.
 - Không tin `quizId`, user identity, attempt ordinal, score, câu trả lời hay entitlement do client tự gửi ngoài input được catalog khai báo.
 - Không expose `quiz_choices.is_correct` hoặc đáp án đúng trước thời điểm được policy duyệt. Không suy ra “view attempt” cho phép xem đáp án.
-- API catalog/API DD và candidate DB design không chứng minh route deployed, live schema, enrollment/authorization predicate hoặc DB commit.
+- API catalog/API DD và candidate DB design không chứng minh deployment, live schema hoặc live DB commit. Current local source applies the DERIVED `PUBLISHED` + authenticated-Student `ACTIVE` enrollment gate; owner approval and runtime behavior remain unverified.
 - Không hiển thị chứng nhận, anti-cheat/proctoring, realtime autosave, auto-submit hoặc bảo đảm phục hồi mạng như tính năng đã hoạt động.
 
 ### Discrepancy và blocker
@@ -25,10 +25,10 @@
 | ID | Bằng chứng | Trạng thái | Ảnh hưởng |
 |---|---|---|---|
 | ST13-B01 | `screen.png` hiển thị full quiz overview; `code.html` là fallback “Thông tin … chưa sẵn sàng”, không có API/handler. | `DISCREPANCY` | Không thể coi hai asset là cùng một UI state hoặc runtime. |
-| ST13-B02 | Study Web design status: chỉ docs/assets và ignored root `dist`; editable source/package/Student route thiếu. | `UNWIRED` | Không xác minh auth, route, event, data loading hoặc visual implementation. |
-| ST13-B03 | API catalog và API DD #28 tồn tại; current Study route/module/test scan không thấy Student GET #28. | `NOT_FOUND` / `DECLARED_NOT_RUNNABLE` | Metadata/questions không có API runtime source. |
-| ST13-B04 | Catalog/API DD #29 và AC-16 khai báo tạo attempt; current Student route/module/test không có POST #29. Admin #87–#91 là API khác. | `NOT_FOUND` / `DECLARED_NOT_RUNNABLE` | Start button chưa có create-attempt runtime. |
-| ST13-B05 | AC-16 yêu cầu entitlement/open quiz; API #28 DD Q-28-01..06 và API #29 Q-29-01..05 mở eligibility, status, limit, expiry, resume và 403/409 mapping. | `BLOCKER — product/API decision` | Không thể xác định trạng thái `available/closed`, điều kiện enable Start hoặc response recovery. |
+| ST13-B02 | Study Web route/page/service are present; browser and deployed runtime remain unverified. | `WIRED LOCALLY` | Local route and source can be reviewed; no runtime claim. |
+| ST13-B03 | API #28 has local route/module/query/tests and gates quiz details by PUBLISHED + caller's ACTIVE course enrollment. | `VERIFIED IN SOURCE` | 404 is returned before question/choice queries when unavailable/ineligible; live behavior unverified. |
+| ST13-B04 | API #29 has local route/module/query/tests and repeats the eligibility predicate in the attempt insert. | `VERIFIED IN SOURCE` | No attempt is committed if the gated insert returns no row; live persistence unverified. |
+| ST13-B05 | AC-16 does not spell out entitlement/open predicates; task-local implementation uses ACTIVE enrollment + PUBLISHED status. | `DERIVED / OWNER CONFIRMATION NEEDED` | Start eligibility is enforced locally; approval and other attempt rules remain open. |
 | ST13-B06 | G-09 và API #28 DD để mở duration/answer visibility; QuizChoice schema, question ordering và field serialization chưa hoàn tất. | `BLOCKER — contract` | Không thể xác nhận số liệu/giới hạn/answer projection từ mockup. |
 | ST13-B07 | API #29 no request body; idempotency, concurrent create và initial QuizAttempt response còn mở. | `BLOCKER — API lifecycle` | Timeout/double click có nguy cơ ambiguity; không có retry/resume protocol đã duyệt. |
 | ST13-B08 | PNG chứa attempt count, history/result, instructor, cover, timer, scoring, proctoring, auto-submit, transcript/certificate claims không có mapping hợp đồng đã xác nhận. | `DESIGN_ONLY / SOURCE_REQUIRED` | Không được chuyển copy mẫu thành logic hoặc dữ liệu runtime. |
@@ -48,11 +48,11 @@
 - [x] Legacy BIGINT và V1-PILOT UUID assessment schema được đối chiếu riêng; không khẳng định live schema hoặc map ID.
 - [x] Discrepancy, `NOT_FOUND`, `UNWIRED`, candidate DB và câu hỏi chưa chốt được ghi rõ; không thêm field/API/rule.
 - [x] Relative links, hashes, marker bounds/order/mapping, dimensions, tracker inventory và `git diff --check` được kiểm tra tĩnh; không chạy test/runtime.
-- [ ] Eligibility/open/deadline/time-source, answer exposure, attempt-limit/resume/idempotency, Quiz/QuizChoice/QuizAttempt response details và UI recovery được owner chốt.
+- [ ] Product/API owner confirms the task-local ACTIVE-enrollment + PUBLISHED eligibility mapping; deadline/time-source, answer exposure, attempt-limit/resume/idempotency, Quiz/QuizChoice/QuizAttempt response details and UI recovery remain open.
 - [ ] Study Web route/UI/API integrations được implement và kiểm tra thực tế.
 - [ ] Loaded/closed/error states, history source and CTA destinations được thiết kế/duyệt.
 
-**Kết luận:** artifact DD có source trace và blocker được mô tả, nhưng chưa đủ quyết định để là `DD READY`. `IMPLEMENTATION BLOCKED`; `RUNTIME NOT VERIFIED`.
+**Kết luận:** local source implements the selected eligibility gate, but owner confirmation and other policy/flow decisions remain before `DD READY`. `IMPLEMENTATION PARTIAL`; `RUNTIME NOT VERIFIED`.
 
 ## 3. Quy tắc chưa xác nhận
 - `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.

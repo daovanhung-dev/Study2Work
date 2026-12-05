@@ -1,5 +1,13 @@
 # ST-24 — Data Flow & State
 
+## Current source correction — 2026-12-05
+
+API #20 returns the catalog `Page<CourseSummary>` shape used by the ST-24
+course selector. API #40 sends `content:string` from the text area and the
+server persists text to the discussion content field; the older AC-19 diagram
+still shows `int64`. Current source has the form and #20/#40/#39 callers, but
+the excerpted design-time flow below retains the original no-caller snapshot.
+
 ## Current-source reconciliation — 2026-11-21
 
 The course picker uses paged ACTIVE-enrollment results from #20. After the

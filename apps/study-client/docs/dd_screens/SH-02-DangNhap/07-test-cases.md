@@ -6,6 +6,8 @@
 
 The focused Study Web command covering SH-02–SH-07, ME-14, AD-20 and Student/Mentor API boundaries passed: 11 test files, 36 tests. Coverage includes login contract handling, role sessions, Student #04 verification and the related refresh boundary. Browser, live API, database and deployment runtime were not verified.
 
+Task verification on 2026-12-05: the focused SH-02/API #04 command passed 3 spec files and 10 tests. It covers no refresh/replay/session clearing for #04/401, the profile-unverified login feedback, and the existing #04/403 route handoff. Browser and deployed runtime remain unverified.
+
 ## 1. Coverage matrix
 | Test ID | Type | Event | Rule/API | Priority |
 |---|---|---|---|---|
@@ -42,7 +44,7 @@ The focused Study Web command covering SH-02–SH-07, ME-14, AD-20 and Student/M
 | Vai trò học viên thành công | Bộ phiên được duyệt nhận token; #04 dùng Bearer; ánh xạ đúng trường hồ sơ |
 | Vai trò người hướng dẫn/quản trị viên | Không gọi API #04 dành cho học viên và không chuyển /student; hiện trạng thái G-02 |
 | #04 bỏ permissions/bio | Giao diện không tự tạo dữ liệu |
-| #04 trả 401 | Auth/claim lỗi và profile thiếu dùng cùng `DESIGN_AUTHENTICATION_REQUIRED`; không tự refresh nếu chưa có classifier hoặc policy cho phép refresh mọi 401 |
+| #04 trả 401 | Auth/claim lỗi và profile thiếu dùng cùng `DESIGN_AUTHENTICATION_REQUIRED`; không refresh, replay hoặc xóa phiên khi chưa có classifier/policy; báo trạng thái hồ sơ chưa xác minh |
 | Liên kết đăng ký | Route SH-03 đề xuất; SH-02 không gọi #01 |
 | Nút hiện mật khẩu | Giữ nguyên giá trị; không gửi biểu mẫu; trạng thái được trợ năng hỗ trợ |
 | Tính toàn vẹn nguồn | Hash PNG/HTML gốc không đổi; có nguồn gốc bản dựng sạch/ảnh chú thích |

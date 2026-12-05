@@ -5,11 +5,11 @@
 
 ## Q-01 — Request content type and representation
 
-**Evidence:** API #40 catalog row and AC-19 declare `content:int64!`. The reusable `Discussion` schema declares `content:string`; `DB_UNICA_TABLES.md` and checked-in `DB.sql` declare `discussions.content TEXT`.
+**Evidence:** The current API catalog, ST-24 text editor/client request model, reusable `Discussion` schema and current server model declare text `string`; checked-in DDL stores `discussions.content` as `TEXT`. The older AC-19 activity diagram still shows `int64`.
 
-**Impact:** Request validation, storage representation, and response mapping need an approved meaning/conversion rule. This DD proposes a base-10 decimal string as DERIVED.
+**Impact:** The confirmed catalog/client/server type mismatch is resolved for this task. The legacy activity diagram needs owner confirmation as a source-of-truth discrepancy.
 
-**Decision needed:** Confirm the intended meaning/type or approve the DERIVED base-10 decimal-string conversion. Keep catalog `int64`, reusable `string`, and DDL `TEXT` discrepancy explicit until decided.
+**Task-local resolution (2026-12-05):** Use JSON `string` and persist the text directly to `TEXT`; do not convert editor content to an integer or decimal string. This resolves the confirmed API #40 content-type bug. Owner confirmation of the older AC-19 notation remains pending.
 
 ## Q-02 — Physical storage for required title
 

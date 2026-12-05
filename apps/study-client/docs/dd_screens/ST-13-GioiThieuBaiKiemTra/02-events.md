@@ -12,6 +12,14 @@
 
 > Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
 
+## Current source behavior — 2026-12-05
+
+- Route/page/service gọi GET #28 khi mở ST-13 và POST #29 chỉ sau thao tác Start; route handoff dùng `quizId` và attempt ID do response trả về.
+- Cả hai server API yêu cầu Student auth. #28 và #29 chỉ cho quiz `PUBLISHED` có enrollment `ACTIVE` của Student gọi API. #28 trả 404 trước khi query questions/choices nếu gate không đạt. #29 lặp gate trong INSERT; nếu điều kiện đóng trước write thì trả 404 và không commit attempt.
+- Predicate `ACTIVE` + `PUBLISHED` là quyết định DERIVED theo AC-16 và checked-in values, chưa có product-owner approval. Existing attempt limits, resume/idempotency và #29 owner/order giữa ST-13/F05/ST-14 vẫn là open design decisions. Focused #28/#29 suite: 23 passed; browser/live API/database/deployment chưa xác minh.
+
+Phần “Trích từ DD nguồn” dưới đây giữ lại mô tả thiết kế cũ để truy vết; các dòng `NOT_FOUND`/`UNWIRED` và predicate chưa triển khai ở source excerpt không phải current source status.
+
 ## 2. Chi tiết event từ DD nguồn
 
 ### Trích từ DD nguồn: D. Đặc tả sự kiện
@@ -19,7 +27,7 @@
 ### ST13-EV-01 — Mở route và tải quiz
 
 - **Element / loại:** route load; không phải control trong ảnh.
-- **Tiền điều kiện:** người dùng mở route thiết kế với `quizId`; Student auth/session phải tồn tại theo contract Bearer Student, nhưng Study Web chưa có session/router source.
+- **Tiền điều kiện:** người dùng mở route `/student/quizzes/:quizId`; Study Client route/service và Student Bearer request được khai báo trong source. Runtime session/deployment chưa xác minh.
 - **Input:** URL `quizId` (catalog path `quiz_id:int64!`), Student Bearer JWT. Không nhận user ID, attempt ID, answer, query hoặc body từ route.
 - **Xử lý:**
   1. Đọc `quizId`; cách chuẩn hóa/range/invalid-path response chưa được nguồn chốt. Không đoán HTTP 400/422 hoặc redirect.
@@ -27,31 +35,31 @@
   3. Gửi GET #28 tới `/api/v1/quizzes/{quiz_id}`. Header `Authorization: Bearer …`; không có body/query được catalog khai báo.
   4. Khi 200 `DESIGN_RESOURCE_RETRIEVED`, đọc `data` theo Quiz contract. Chỉ map field đã được schema/API owner xác nhận. `questions`, `QuizChoice`, duration nullability, answer policy và ordering chưa hoàn tất.
   5. Không trả `is_correct`; không tự ghép API #29, #30 hoặc attempt history trong lúc load.
-  6. Khi 401/403/404/500, dùng đúng response/business code. Cách phục hồi session, mapping not-found/access masking, retry và copy chưa được chốt; không suy ra 404=quiz đóng hoặc 403=hết lượt.
+  6. Local source maps 401/403 theo Student auth; #28 dùng 404 cho quiz vắng mặt, chưa `PUBLISHED`, hoặc Student không có enrollment `ACTIVE`. Không gọi 404 là `closed`; attempt-limit/resume policy vẫn chưa có.
   7. Cập nhật trạng thái UI chỉ sau khi có mapping được duyệt. “Sẵn sàng”/“đóng” không được suy ra từ sample badges hoặc một response 200 chưa có eligibility semantics.
 - **API contract:** API #28 `GET /api/v1/quizzes/{quiz_id}`; Bearer JWT, role Student; path `quiz_id:int64!`; response `ApiEnvelope<Quiz>`; success `200 DESIGN_RESOURCE_RETRIEVED`; errors `401 DESIGN_AUTHENTICATION_REQUIRED`, `403 DESIGN_ACCESS_DENIED`, `404 DESIGN_RESOURCE_NOT_FOUND`, `500 DESIGN_INTERNAL_ERROR`. Catalog chưa khai báo 409, query, body, timeout, cache hay retry.
 - **Output/side effect:** đọc dữ liệu quiz khi endpoint được triển khai; GET không có write được thiết kế. Không tạo attempt khi load. Cache/telemetry không được mô tả.
-- **State/error:** dự kiến `loading`; 200 có thể dẫn đến `available` chỉ sau khi eligibility/open rule được chốt; 401/403/404/500 mapping UI còn cần contract. Network error và path parse chưa có API/UI rule.
-- **Status:** API design only; API #28 Student route/module/test `NOT_FOUND`; Study Web `UNWIRED`.
+- **State/error:** source hiện xử lý loading/error và 404 not-found; `PUBLISHED` + enrollment `ACTIVE` gate được enforce trên server. Mapping 404 thành `closed` không được hỗ trợ. Network/path edge behavior vẫn theo source/DD hiện hành.
+- **Status:** #28 route/module/query/tests and Study Client caller are source-wired; focused server tests pass 23 cases across #28/#29; runtime chưa xác minh.
 
 ### ST13-EV-02 — Xác nhận bắt đầu làm bài
 
 - **Element / loại:** #16 button; Click.
-- **Tiền điều kiện:** Student chủ động nhấn Start theo ST-13 inventory row; quiz có thể bắt đầu theo AC-16 (đủ quyền, đang mở). F05 và ST-14 inventory/DD chưa thống nhất screen owner/thứ tự của #29; eligibility owner giữa #28/#29 cũng chưa chốt.
+- **Tiền điều kiện:** Student chủ động nhấn Start; page hiện gọi #29 sau explicit click. Local #29 requires `PUBLISHED` + caller's `ACTIVE` course enrollment. F05/ST-14 vẫn chưa thống nhất screen owner/order trong design.
 - **Input:** `quiz_id` từ route; Student Bearer JWT. Không có request body, attempt number, `user_id`, idempotency key hoặc query param trong API catalog #29.
 - **Xử lý:**
-  1. Trước khi gửi request, resolve owner conflict giữa ST-13 row, F05 và ST-14 row/DD; không triển khai POST từ cả hai screen. Nếu chọn ST-14, phải giải quyết route `/student/quizzes/:quizId/attempts/:attemptId` đang yêu cầu ID trước POST. Hiện chưa có decision.
+  1. Current Study Client sends #29 from ST-13 after explicit Start. Đây là current source behavior, chưa phải owner approval để đóng discrepancy với F05/ST-14; không gửi POST lặp từ ST-14.
   2. Theo ST-13 row riêng lẻ, candidate trigger là explicit click; không tự gửi POST khi GET #28 thành công hay khi trang render.
   3. Kiểm tra route/auth prerequisite theo contract đã được duyệt; không dùng “Attempt 2”, `2/3`, deadline hoặc màu xanh trong mockup như bằng chứng đủ quyền.
-  4. Chỉ nếu owner xác nhận ST-13 sở hữu request, gửi POST #29 tới `/api/v1/quizzes/{quiz_id}/attempts` với Bearer Student; không gửi body/query. Nếu owner giao request cho ST-14 thì ST-13 không gửi POST.
-  5. Đọc HTTP status và `businessCode`. Không tự diễn giải 403/404/422/409 thành rule cụ thể ngoài code; API #29 Q-29-01..05 còn mở eligibility, attempt limit/expiry/resume, identity, path validation và initial response.
+  4. Local source gửi POST #29 tới `/api/v1/quizzes/{quiz_id}/attempts` với Bearer Student; không gửi body/query. Server kiểm tra gate `PUBLISHED` + enrollment `ACTIVE` trước conflict lookup và trong INSERT.
+  5. Đọc HTTP status và `businessCode`. Source dùng 404 khi gate không đạt, 409 cho attempt conflict, và auth guard trả 401/403. Attempt limit/expiry/resume, identity contract, path validation và initial response details còn mở.
   6. Với 201 `DESIGN_RESOURCE_CREATED`, kiểm tra envelope/`data.id` theo API #29 logical QuizAttempt. `answers[]`, `started_at` clock/format và nullability `submitted_at`/`score` vẫn cần chốt. Không lấy attempt ID từ copy trong PNG.
-  7. Chỉ sau khi có `attemptId` hợp lệ mới điều hướng theo sequence owner duyệt; ST-14 direct-entry guard và route chưa được implement/verify.
+  7. Source hiện điều hướng tới ST-14 chỉ sau khi có `attemptId` hợp lệ; browser/runtime route guard chưa được xác minh.
   8. Với timeout/connection ambiguity, không tự động POST lại: idempotency/dedup/reconciliation chưa được thiết kế. Hành động tiếp theo cần API/product decision.
 - **API contract:** API #29 `POST /api/v1/quizzes/{quiz_id}/attempts`; Bearer JWT, role Student; path `quiz_id:int64!`; không body/query; success `201 DESIGN_RESOURCE_CREATED`; errors `401 DESIGN_AUTHENTICATION_REQUIRED`, `403 DESIGN_ACCESS_DENIED`, `404 DESIGN_RESOURCE_NOT_FOUND`, `422 DESIGN_VALIDATION_ERROR`, `409 DESIGN_STATE_CONFLICT`, `500 DESIGN_INTERNAL_ERROR`.
 - **Output/side effect:** theo AC-16/API #29 design, success tạo attempt trạng thái ban đầu `IN_PROGRESS`; legacy candidate persistence là `quiz_attempts`, trong khi V1-PILOT DDL dùng `assessment_attempts` với UUID/lifecycle khác. Chưa có runtime write hoặc schema mapping xác minh. Sau success handoff về ST-14 theo screen owner/order cần chốt.
 - **Retry/duplicate:** API #29 chưa khai báo idempotency key hoặc chống concurrent create. Không retry POST mù sau response mất; conflict/recovery phải chờ contract.
-- **Status:** design only; route/module/test `NOT_FOUND`; click flow chưa được runtime verify.
+- **Status:** #29 route/module/query/tests and ST-13 caller are source-wired; focused #28/#29 server suite passes 23 cases. Runtime and design owner/order approval remain unverified.
 
 ### ST13-EV-03 — Chọn CTA ôn lại bài giảng
 

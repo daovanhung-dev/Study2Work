@@ -1,5 +1,14 @@
 # ST-13 — Data Flow & State
 
+## Current source flow — 2026-12-05
+
+1. Study Client route `/student/quizzes/:quizId` loads quiz detail through Student Bearer API #28; the server query returns only a `PUBLISHED` quiz with an `ACTIVE` enrollment for the authenticated Student.
+2. The #28 gate is applied before question/choice reads; an absent, unpublished, or ineligible quiz follows the existing 404 path without loading questions/choices.
+3. Explicit Start calls Student API #29. The handler checks the same gate before attempt-conflict lookup and repeats it in the INSERT predicate. A zero-row gated insert returns existing 404 and rolls back without committing an attempt.
+4. These `ACTIVE`/`PUBLISHED` conditions are DERIVED for this task and need owner confirmation. AC-16's screen owner/order discrepancy, attempt-limit/resume behavior, idempotency, answer visibility, and live schema/runtime remain unresolved. Focused server tests pass 23 cases.
+
+The source-DD excerpts below preserve the design snapshot; statements that #28/#29 are `NOT_FOUND` or `UNWIRED` describe that snapshot, not the current local source.
+
 ## 1. Nguồn dữ liệu
 | Field / object | Type | Source | Destination | Cập nhật khi |
 |---|---|---|---|---|

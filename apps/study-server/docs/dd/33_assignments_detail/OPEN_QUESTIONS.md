@@ -5,6 +5,10 @@
 
 Các câu hỏi dưới đây giữ lại những điểm API catalog, AC-17 và schema design chưa chốt. DD không tự sửa contract nguồn.
 
+### Task-local resolution — 2026-12-05
+
+API response `id` and `course_id` are now serialized as base-10 decimal JSON strings while the request path remains `int64`. This is a DERIVED compatibility choice because the client must preserve the full int64 range; the catalog and current API source reflect it. It does not resolve Q-33-04's `course_id` nullability, deadline timestamp, or score serialization, and does not imply owner approval or a verified live schema.
+
 <a id="q-33-01-assignment-access"></a>
 
 ## Q-33-01 — Student eligibility, assignment access và 403/404

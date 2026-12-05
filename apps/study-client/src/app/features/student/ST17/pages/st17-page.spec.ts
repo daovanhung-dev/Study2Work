@@ -26,13 +26,13 @@ describe('ST17Page', () => {
 
   it('hides unresolved deadline, score, course identity, and submission eligibility', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/student/assignments/42', ST17Page);
+    await harness.navigateByUrl('/student/assignments/9007199254740993', ST17Page);
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.querySelector('main')).toBeNull();
-    expect(assignment).toHaveBeenCalledExactlyOnceWith('42');
+    expect(assignment).toHaveBeenCalledExactlyOnceWith('9007199254740993');
     expect(root.querySelector('h1')?.textContent).toContain('Assignment');
     expect(root.textContent).toContain('Write a short response.');
     expect(root.textContent).not.toContain('Hạn nộp');
@@ -40,14 +40,14 @@ describe('ST17Page', () => {
     expect(root.textContent).not.toContain('Khóa học liên quan');
     expect(root.textContent).not.toContain('November 30, 2026');
     expect(root.textContent).not.toContain('Soạn và nộp bài');
-    expect(root.querySelector('a[href="/student/assignments/42/submit"]')).toBeNull();
+    expect(root.querySelector('a[href="/student/assignments/9007199254740993/submit"]')).toBeNull();
   });
 });
 
 function assignmentData() {
   return {
-    id: 42,
-    course_id: 7,
+    id: '9007199254740993',
+    course_id: '9007199254740997',
     title: 'Assignment',
     description: 'Write a short response.',
     due_at: '2026-11-30T12:00:00Z',

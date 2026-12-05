@@ -36,14 +36,20 @@
 
 ### Điều kiện còn thiếu để chuyển sang DD READY
 
-- [ ] Product/backend chốt identity source cho #15, uniqueness/selection rule, 404 semantics, status enum và PUBLISHED predicate.
-- [ ] AC-12 thống nhất authenticated Student precondition với API #15 public contract và Study Web auth/route guard.
+- [x] API #15 identity source and error semantics are aligned: Student Bearer/JWT subject, 401/403 for identity errors, 404 for missing course/enrollment. Multiple-enrollment selection, status enum, and PUBLISHED predicate remain open.
+- [ ] AC-12 route/auth experience is fully aligned; the current page maps protected 401/403 to login-required, but route guard and return-after-login behavior remain unresolved.
 - [ ] Chốt course ID mapping, điều kiện miễn phí/paid/eligibility, payment confirmation, duplicate enrollment và #18 ordering.
 - [ ] Có contract cho các downstream #16–#20 cùng route payload/return/expiry/error state của ST-04–ST-08.
 - [ ] Có UI decisions cho loading, course-not-found/not-published, API error, enrollment branches, accessibility/status announcement và responsive nav.
 - [ ] Study Web route/client được nối nếu mục tiêu triển khai cần current runtime evidence; runtime verification còn riêng biệt.
 
-**Kết luận:** ST-04 có thể truy vết đến prototype tĩnh, AC-12, catalog/Draft API và current source #08, nhưng chưa đủ thông tin để frontend triển khai an toàn. Giữ `DD BLOCKED`, `IMPLEMENTATION BLOCKED`, `RUNTIME NOT VERIFIED` cho tới khi các blocker phía trên được quyết định.
+**Kết luận tại thời điểm chuyển đổi DD:** ST-04 còn bị chặn bởi các contract/flow chưa chốt; source implementation và runtime chưa được xác minh khi đó. Tình trạng hiện tại được cập nhật bên dưới.
+
+### Post-fix source verification — 2026-12-05
+
+- API #15 identity failures return 401/403 and do not query enrollment; missing course/enrollment remains 404. Focused API #15 suite: 11 passed.
+- ST-04 maps #15 401/403 to login-required and renders no free-enrollment or checkout CTA; its existing 404 free/paid branches remain covered. Focused ST-04 page spec: 5 passed.
+- Source implementation and local tests are verified. Browser/deployed runtime and live DB are not verified. Multiple enrollment-row selection, route guard/return path, and paid flow remain open.
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
@@ -52,8 +58,8 @@
 - **Completed:** created `screen_rendered_from_html.png` (2560×2048) from the HTML at a 1280×1024 CSS viewport and device scale 2, after fonts loaded; original screenshot and HTML remain unchanged.
 - **Completed:** browser-measured 13 targets and wrote `ST-04_markers.json`, overlay SVG and `screen_annotated.png`; final image visually reviewed.
 - **Completed:** wrote A–F DD with all 13 visible targets and EV-01…EV-06, including API request/response/error boundaries and unresolved branches.
-- **Completed:** updated ST-04 inventory/global row and API #08 reverse index to `R` from current local source evidence; #15 remains `D`/unwired.
-- **Completed:** recorded `DD BLOCKED`, `IMPLEMENTATION BLOCKED`, and `RUNTIME NOT VERIFIED` while identity/selection and enrollment/payment rules remain unresolved.
+- **Completed at DD conversion:** updated ST-04 inventory/global row and API #08 reverse index to `R`; #15 was marked `D`/unwired at that time. Current local route/module and regression evidence supersedes the #15 status.
+- **Completed at DD conversion:** recorded blocked states while identity/selection and enrollment/payment rules remained unresolved. Current source implementation is present; runtime remains unverified and open selection/payment rules remain.
 - **Completed:** static checks passed for marker/coordinate alignment, dimensions, JSON/XML, local links, original source hashes, 83-screen inventory/folder audit, core artifact count (79/83), and scoped `git diff --check`. No application test/runtime claim.
 
 ### Render and marker measurement record

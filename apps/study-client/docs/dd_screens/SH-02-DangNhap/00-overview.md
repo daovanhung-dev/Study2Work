@@ -43,7 +43,7 @@
 
 - Người dùng chọn current Study Server API #03 làm contract cho SH-02. `docs/lists/list_api.md` và API #03 DD hiện khai báo HTTP 200 `DESIGN_RESOURCE_RETRIEVED` với `LoginData` profile+tokens; reusable `UserProfile` không đổi.
 - UI submit/error/password-visibility states, role-session handoff, Student-only #04 verification and default role destinations are implemented and covered by focused SH-02/API tests.
-- Không có `returnTo`. Refresh/replay của API #04 được xử lý đúng một lần trong `StudentApiService`; nhánh này có test riêng.
+- Không có `returnTo`. Với #04/401 còn mơ hồ, client không refresh, replay hay xóa phiên; trang hiển thị lỗi chưa xác minh hồ sơ. #04/403 vẫn chuyển sang SH-05. Focused specs cover these branches.
 - SH-02 đạt 100% theo rubric tĩnh UI/UX/logic/API của repository. Runtime/browser và môi trường deploy vẫn `NOT VERIFIED`.
 
 ## 6. Open questions / Change log

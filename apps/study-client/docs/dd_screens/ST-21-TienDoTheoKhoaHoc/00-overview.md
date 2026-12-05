@@ -1,9 +1,10 @@
 # ST-21 — Tiến độ theo khóa học · Tổng quan
 
-## Current source implementation — 2026-11-20
+## Current source implementation — 2026-12-05
 
-- Route `/student/progress/:courseId` is registered under the authenticated Student route group. The page calls #37 reactively and validates the response code, route identity, counts, and 0–100 percentage.
-- Current #37 requires ACTIVE enrollment, counts PUBLISHED lessons and completed lesson progress, and returns aggregate counts/percentage plus `has_content`. The page displays these fields with retry; there is no per-lesson status or timestamp in the response, so the inventory timeline and ST-10/ST-11 lesson links remain unavailable.
+- Route `/student/progress/:courseId` is registered under the authenticated Student route group. The page calls #37 reactively and validates the response code, exact string route identity, six category counts, category bounds, total bounds, percentage, and `has_content`.
+- Current #37 requires ACTIVE enrollment, returns lesson/quiz/assignment completed and total counts, and serializes `course_id` as a decimal string. The page displays an overall fraction and three category cards with retry; there is no per-lesson status or timestamp in the response, so the inventory timeline and ST-10/ST-11 lesson links remain unavailable.
+- The aggregate and access predicate are task-local DERIVED rules: PUBLISHED lessons/quizzes, all assignment rows (the checked-in DDL has no assignment publication status), per-resource completion via owned progress/attempt/submission predicates, equal item weighting, and floor percentage. Owner confirmation, live schema and deployment remain unverified.
 - The Stitch PNG body is blank. The loaded progress card is a source-backed projection, not a verified match to a populated design. The historical source snapshot below predates current route/API source.
 
 | Trường | Giá trị |
@@ -19,8 +20,8 @@
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Các bài đã/đang/chưa học, tỷ lệ hoàn thành, mốc thời gian có chứng cứ.
-- In-scope: GET #37 theo course_id; liên kết lesson_id → ST-10/11 sau gate.
-- Out-of-scope: Xem gate bên dưới; không kết luận Study Web route/UI đã wired hoặc runtime đã chạy.
+- In-scope: GET #37 theo course_id and show the returned category aggregate; lesson_id → ST-10/11 remains unavailable because #37 has no lesson identifiers.
+- Out-of-scope: Do not claim deployed runtime or live database behavior from local source/tests.
 
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
@@ -37,7 +38,7 @@
 | State | Nguồn | Giá trị |
 |---|---|---|
 | Inventory states | `list_screen.md` | loading/empty/in-progress/completed |
-| Current runtime | Worklog/context Study Web | `UNWIRED` / `RUNTIME NOT VERIFIED` |
+| Current runtime | Current route/page/API source | `SOURCE_WIRED` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
 - Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-21 source screen.png](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/screen.png))
@@ -51,11 +52,11 @@
 
 ## Trạng thái và ranh giới bằng chứng
 
-# ST-21 — Tiến độ theo khóa học
+# ST-21 — Historical source snapshot
 
-> **Trạng thái:** DD BLOCKED; IMPLEMENTATION BLOCKED; RUNTIME NOT VERIFIED. API #37 chưa có Student route/module/query/test; `UserProfile` theo catalog không chứa dữ liệu tiến độ; quy tắc aggregate/access/empty state còn mở.
+> **Historical snapshot:** The following source-workbook excerpt predates current Study Web/API source and the task-local aggregate. Use the current implementation summary at the top of this document for current route/API status; this older `UserProfile`/NOT_FOUND state is not current.
 
-## Trích đoạn tổng quan từ DD nguồn
+## Trích đoạn tổng quan từ DD nguồn — historical snapshot
 
 ### Trích từ DD nguồn: A. Tổng quan màn hình
 

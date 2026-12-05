@@ -17,7 +17,7 @@
 
 1. Student vào `/student/enroll/:courseId`. Route hiện có; Student session được kiểm tra khi gọi protected API, nhưng route guard và return-after-login chưa có.
 2. Gọi API #08 bằng public `course_id` để xác nhận course `PUBLISHED`; giữ route input dạng chuỗi và yêu cầu ID là số nguyên an toàn trước khi chuyển sang body #19.
-3. Gọi #15 qua `StudentApiService` với Bearer. API #15 source chỉ trả enrollment của JWT Student; catalog vẫn ghi Public/no-Bearer nên đó là contract discrepancy.
+3. Gọi #15 qua `StudentApiService` với Student Bearer. Catalog và server source cùng yêu cầu Student identity; identity errors are 401/403, while 404 means course/enrollment missing.
 4. Enrollment `ACTIVE` mở ST-08. Khi không có row (#15 404), price `0` cho phép CTA ghi danh miễn phí; price dương chuyển ST-05/#16. Giá không hợp lệ dừng.
 5. Chỉ thao tác bấm CTA miễn phí mới gọi #19. Sau success, #20 phải xác nhận course trong danh sách trước khi mở ST-08. Conflict #19 được kiểm tra lại bằng #20, không tự gửi lại mutation.
 6. Với paid branch, ST-05/#16 tạo Order, ST-06/#17 khởi tạo VNPay; chỉ provider result đã được backend xác minh mới có thể xác lập payment/entitlement. ST-07/#18/#19 tiếp tục theo server operation outcome.
@@ -28,7 +28,7 @@
 1. Study Web đọc `courseId`, gọi #08, sau đó gọi Student-authenticated #15.
 2. #08 404 → not-found; các envelope/network errors khác → error. #15 `ACTIVE` → already-enrolled; 404 sau khi #08 thành công → free/paid branch theo price; 401/403/session missing → login-required.
 3. Free CTA gọi #19 một lần; #20 xác nhận course trước khi mở `/student/courses`. Nếu #20 lỗi, thao tác retry chỉ gọi #20. Paid course handoff sang ST-05.
-4. API #15 backend đã xóa fallback theo toàn course; test source hiện còn kỳ vọng anonymous behavior và gate-only FE, nên test evidence stale. Không có test/browser/live DB verification trong task.
+4. API #15 backend đã xóa fallback theo toàn course. Focused server and client regression tests now cover the 401/403 versus 404 distinction and CTA gating. Browser/deployed runtime and live DB remain unverified.
 
 ### Trích từ DD nguồn: E. Ma trận trạng thái và điều hướng
 
@@ -39,7 +39,7 @@
 | `route-input-pending` | `/student/enroll/:courseId` receives `courseId` | Raw string is passed to #08; Student guard is still missing | Current FE source |
 | `course-unavailable` | #08 returns 404 | Course does not exist, ID is invalid, or it is not `PUBLISHED`; show not-found state | Current FE source |
 | `course-error` | #08 returns another HTTP/envelope error | Show generic course-load error | Current FE source |
-| `enrollment-check` | #08 succeeds and #15 uses Student Bearer | ACTIVE → already-enrolled; 404 → price branch; 401/403 → login-required | Current FE source; Public catalog discrepancy remains |
+| `enrollment-check` | #08 succeeds and #15 uses Student Bearer | ACTIVE → already-enrolled; 404 → price branch; 401/403 → login-required | Current FE source and aligned catalog |
 | `already-enrolled` | #15 returns current Student row with status ACTIVE | Open `/student/courses` | Current FE source |
 | `free-enrollment` | #15 404 and #08 price is zero | Explicit #19, verify via #20, then open ST-08 | Current FE source; database runtime unverified |
 | `paid-checkout` | #15 404 and #08 price is positive | Link to ST-05; provider success remains server-verified downstream | Current FE handoff; ST-05/#16–#18 pending |

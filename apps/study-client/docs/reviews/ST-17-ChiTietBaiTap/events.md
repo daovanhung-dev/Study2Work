@@ -1,11 +1,9 @@
 # Event/API/route Review — ST-17 Chi tiết bài tập
 
-**Ngày:** 2026-12-04  
-**Phạm vi:** Route ST-17, xử lý load/retry, API #33 và route nộp bài ST-18.  
-**Kết quả:** 1 finding API/client đã xác nhận (P2); 2 điểm hợp đồng cần xác nhận, chưa kết luận là lỗi. Không chạy test.
+**Ngày:** 2026-12-05 · **Phạm vi:** Route ST-17, xử lý load/retry, API #33 và route nộp bài ST-18.
+**Kết quả:** Hai điểm hợp đồng cần xác nhận vẫn chưa đủ bằng chứng để gọi là lỗi; browser/deployed runtime chưa xác minh.
 
 ## Trạng thái tiêu chí
-- Tuân thủ quy tắc: Có vấn đề — response ID kiểu JSON number không hỗ trợ trọn miền int64 client chấp nhận ở route.
 - Tái sử dụng: Không thấy vấn đề trong phạm vi đã review.
 - Mã sạch và dễ bảo trì: Không thấy vấn đề cần xử lý trong phạm vi đã review.
 - Bảo mật: Chưa đủ bằng chứng — predicate phân quyền trên từng assignment/course chưa được duyệt.
@@ -26,17 +24,8 @@ Route/API nêu trên đã được xác nhận trong source cục bộ; không s
 
 | STT | Events | Mô tả bug |
 |---:|---|---|
-| 1 | Ánh xạ response Assignment (ST17-EV-02) | **BUG ĐÃ XÁC NHẬN** — hợp đồng khai báo ID là int64, nhưng server trả ID dạng JSON number còn client chỉ chấp nhận number nằm trong miền Number.isSafeInteger. Assignment hợp lệ có ID lớn hơn Number.MAX_SAFE_INTEGER sẽ bị từ chối như response không khớp; cùng giới hạn áp dụng cho course_id. Xem [API catalog](../../../../../docs/lists/list_api.md#L45-L56), [model client](../../../src/app/features/student/shared/models/student-api.models.ts#L102-L108), [validator](../../../src/app/features/student/shared/models/student-api.models.ts#L192-L199) và [server serialization](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/view.py#L97-L110). **CHƯA FIX — CHỜ QUYẾT ĐỊNH (2026-12-05):** API #33/DD chưa chốt cách biểu diễn int64 qua JSON. Không thay đổi wire format hoặc nới lỏng kiểm tra an toàn ở client trước khi API owner duyệt biểu diễn và miền ID. |
-| 2 | Xác thực quyền xem (ST17-EV-01) | **CHƯA ĐỦ BẰNG CHỨNG** — handler chỉ xác thực role Student và query lọc assignment_id; predicate quyền course/enrollment cùng lựa chọn 403/404 còn mở trong Q-33-01. Chưa thể kết luận lỗi trước khi policy được duyệt. Xem [handler](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/view.py#L60-L83), [query](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/query.py#L1-L12) và [Q-33-01](../../../../../apps/study-server/docs/dd/33_assignments_detail/OPEN_QUESTIONS.md#L10-L24). |
-| 3 | Kiểm tra response Assignment (ST17-EV-02) | **CHƯA ĐỦ BẰNG CHỨNG** — response model yêu cầu course_id khác null trong khi DD ghi checked-in DDL cho phép NULL; chưa xác minh schema đang chạy hoặc có row NULL nên chưa gán là lỗi đã xác nhận. Xem [response model](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/models.py#L16-L18), [API response DD](../../../../../apps/study-server/docs/dd/33_assignments_detail/04_Response.md#L28-L29) và [Q-33-04](../../../../../apps/study-server/docs/dd/33_assignments_detail/OPEN_QUESTIONS.md#L49-L55). |
-
-### EV-01 — P2: Client không thể đọc toàn bộ miền ID `int64` mà API khai báo
-
-API catalog khai báo `Assignment.id` và `course_id` là `int64`, và API #33 nhận `assignment_id:int64` ([list_api.md](../../../../../docs/lists/list_api.md#L56-L56), [list_api.md](../../../../../docs/lists/list_api.md#L145-L145)). Route client chấp nhận ID dạng chuỗi đến giới hạn `int64`, nhưng model gán hai ID response kiểu JavaScript `number`; `toSafeStudyId` chỉ chấp nhận giá trị number khi `Number.isSafeInteger` đúng ([student-api.models.ts](../../../src/app/features/student/shared/models/student-api.models.ts#L102-L107), [student-api.models.ts](../../../src/app/features/student/shared/models/student-api.models.ts#L192-L199)). ST-17 dùng helper này để so `data.id` với route ID và xác thực `course_id` ([st17-page.ts](../../../src/app/features/student/ST17/pages/st17-page.ts#L108-L118)). Server giữ ID dạng `int` và dump response JSON từ model `AssignmentDetail` ([models.py](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/models.py#L11-L18), [view.py](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/view.py#L97-L110)).
-
-Với ID hợp lệ lớn hơn `Number.MAX_SAFE_INTEGER`, JSON number không thể được JavaScript biểu diễn chính xác; kiểm tra `Number.isSafeInteger` sẽ từ chối ID response và ST-17 hiện thông báo dữ liệu không khớp. Điều này cũng áp dụng cho `course_id` lớn hơn miền an toàn.
-
-**Đề xuất:** Thống nhất biểu diễn ID xuyên API/client. Ưu tiên truyền ID dưới dạng chuỗi thập phân; nếu API tiếp tục trả JSON number thì cần giới hạn và ghi rõ miền ID an toàn trong contract. Bổ sung kiểm thử biên quanh `Number.MAX_SAFE_INTEGER` sau khi chốt contract. API #33 DD hiện vẫn `Draft — Needs Confirmation`, nên thay đổi contract cần chủ sở hữu xác nhận ([04_Response.md](../../../../../apps/study-server/docs/dd/33_assignments_detail/04_Response.md#L7-L7)).
+| 1 | Xác thực quyền xem (ST17-EV-01) | **CHƯA ĐỦ BẰNG CHỨNG** — handler chỉ xác thực role Student và query lọc assignment_id; predicate quyền course/enrollment cùng lựa chọn 403/404 còn mở trong Q-33-01. Chưa thể kết luận lỗi trước khi policy được duyệt. Xem [handler](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/view.py#L60-L83), [query](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/query.py#L1-L12) và [Q-33-01](../../../../../apps/study-server/docs/dd/33_assignments_detail/OPEN_QUESTIONS.md#L10-L24). |
+| 2 | Kiểm tra response Assignment (ST17-EV-02) | **CHƯA ĐỦ BẰNG CHỨNG** — response model yêu cầu course_id khác null trong khi DD ghi checked-in DDL cho phép NULL; chưa xác minh schema đang chạy hoặc có row NULL nên chưa gán là lỗi đã xác nhận. Xem [response model](../../../../../apps/study-server/app/modules/student/api_33_assignments_detail/models.py#L16-L18), [API response DD](../../../../../apps/study-server/docs/dd/33_assignments_detail/04_Response.md#L28-L29) và [Q-33-04](../../../../../apps/study-server/docs/dd/33_assignments_detail/OPEN_QUESTIONS.md#L49-L55). |
 
 ## Điểm cần xác nhận, chưa phân loại là lỗi
 
@@ -46,7 +35,3 @@ Với ID hợp lệ lớn hơn `Number.MAX_SAFE_INTEGER`, JSON number không th�
 ## Discrepancy về trạng thái source
 
 Một số đoạn DD cũ ghi Student route/API #33 `NOT_FOUND` hoặc `UNWIRED`, nhưng source hiện tại có route client, caller, registry `WIRED` và route Study Server. Dùng source hiện tại làm bằng chứng hành vi; trạng thái triển khai vẫn chưa được kiểm chứng ([00-overview.md](../../dd_screens/ST-17-ChiTietBaiTap/00-overview.md#L46-L59), [00-overview.md](../../dd_screens/ST-17-ChiTietBaiTap/00-overview.md#L76-L76), [student.route.ts](../../../src/app/features/student/student.route.ts#L113-L115), [v1.py](../../../../../apps/study-server/app/api/v1.py#L1230-L1255)).
-
-## Test source đã xem
-
-ST-17 test kiểm tra request với ID nhỏ `42`, hiển thị title/description và ẩn deadline, score, course identity, CTA. API #33 tests có kiểm tra role và biên `int64`, nhưng chưa kiểm tra tương tác giữa JSON `int64` và miền số an toàn JavaScript ([st17-page.spec.ts](../../../src/app/features/student/ST17/pages/st17-page.spec.ts#L27-L53), [test_assignments_detail.py](../../../../../apps/study-server/tests/modules/student/api_33_assignments_detail/test_assignments_detail.py#L199-L223)). Chỉ đọc test source; không chạy test.

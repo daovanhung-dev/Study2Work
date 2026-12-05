@@ -3,15 +3,15 @@
 ## Tóm tắt
 
 - Mục tiêu/phạm vi: đối chiếu các marker và trạng thái SH-05 với Stitch, DD và Angular source hiện tại.
-- Kết quả: không xác nhận lỗi trình bày hoặc accessibility trong phạm vi đã review. Lỗi của action quay lại 403 được ghi trong [events.md](events.md).
+- Kết quả: không xác nhận lỗi trình bày hoặc accessibility trong phạm vi đã review.
 - Kiểm tra: đã đọc source test SH-05, error context, trace card và Student API; không chạy test.
 
 ## Trạng thái tiêu chí
 
-- Tuân thủ quy tắc: Có vấn đề — xem phát hiện SH05-EV-05 trong events.md.
+- Tuân thủ quy tắc: Không thấy vấn đề chưa xử lý.
 - Tái sử dụng: Không thấy vấn đề trong phạm vi đã review.
 - Mã sạch và dễ bảo trì: Không thấy vấn đề độc lập cần báo cáo trong phạm vi đã review.
-- Bảo mật: Có vấn đề — action quay lại 403 chưa loại route vừa bị từ chối; chi tiết ở events.md.
+- Bảo mật: Không thấy vấn đề chưa xử lý trong phạm vi đã review.
 
 ## Phát hiện UI
 

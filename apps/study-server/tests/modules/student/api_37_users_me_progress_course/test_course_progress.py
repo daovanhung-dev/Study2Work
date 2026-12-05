@@ -30,6 +30,7 @@ def test_course_progress_uses_student_identity_and_returns_aggregate(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    course_id = 9_007_199_254_740_993
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
     monkeypatch.setattr(
@@ -41,12 +42,20 @@ def test_course_progress_uses_student_identity_and_returns_aggregate(
 
     def query_one(db, query: str, params: dict[str, Any]):
         query_calls.append((query, params))
-        return {"course_id": 42, "completed_lessons": 2, "total_lessons": 5}
+        return {
+            "course_id": course_id,
+            "completed_lessons": 2,
+            "total_lessons": 5,
+            "completed_quizzes": 1,
+            "total_quizzes": 3,
+            "completed_assignments": 1,
+            "total_assignments": 2,
+        }
 
     monkeypatch.setattr(view_module, "query_one", query_one)
 
     response = client.get(
-        "/api/v1/users/me/progress/42",
+        f"/api/v1/users/me/progress/{course_id}",
         headers={"Authorization": "Bearer valid-token"},
     )
 
@@ -56,17 +65,68 @@ def test_course_progress_uses_student_identity_and_returns_aggregate(
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
     assert query_calls == [
         (
-            view_module.COURSE_LESSON_PROGRESS,
-            {"course_id": 42, "user_id": 1001},
+            view_module.COURSE_PROGRESS,
+            {"course_id": course_id, "user_id": 1001},
         )
     ]
     assert "e.status = 'ACTIVE'" in query_calls[0][0]
+    assert "l.status = 'PUBLISHED'" in query_calls[0][0]
+    assert "q.status = 'PUBLISHED'" in query_calls[0][0]
+    assert "qa.status = 'GRADED'" in query_calls[0][0]
+    assert "s.status = 'SUBMITTED'" in query_calls[0][0]
     assert payload["data"] == {
-        "course_id": 42,
+        "course_id": "9007199254740993",
         "completed_lessons": 2,
         "total_lessons": 5,
+        "completed_quizzes": 1,
+        "total_quizzes": 3,
+        "completed_assignments": 1,
+        "total_assignments": 2,
         "progress_percent": 40,
         "has_content": True,
+    }
+
+
+def test_course_progress_returns_empty_zero_aggregate_for_active_course(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client.app.dependency_overrides[get_db] = override_db(FakeSession())
+    monkeypatch.setattr(
+        auth_utils,
+        "decode_access_token",
+        lambda token: {"sub": "1001", "roles": ["STUDENT"]},
+    )
+    monkeypatch.setattr(
+        view_module,
+        "query_one",
+        lambda *args: {
+            "course_id": 42,
+            "completed_lessons": 0,
+            "total_lessons": 0,
+            "completed_quizzes": 0,
+            "total_quizzes": 0,
+            "completed_assignments": 0,
+            "total_assignments": 0,
+        },
+    )
+
+    response = client.get(
+        "/api/v1/users/me/progress/42",
+        headers={"Authorization": "Bearer valid-token"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"] == {
+        "course_id": "42",
+        "completed_lessons": 0,
+        "total_lessons": 0,
+        "completed_quizzes": 0,
+        "total_quizzes": 0,
+        "completed_assignments": 0,
+        "total_assignments": 0,
+        "progress_percent": 0,
+        "has_content": False,
     }
 
 

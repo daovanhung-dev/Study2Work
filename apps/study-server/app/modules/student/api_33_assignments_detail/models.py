@@ -13,8 +13,8 @@ class AssignmentDetail(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    id: int
-    course_id: int
+    id: str
+    course_id: str
     title: str
     description: str | None = None
     due_at: datetime | None = None

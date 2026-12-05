@@ -12,7 +12,7 @@
 
 - API refs trong inventory: #08, #15
 - Orchestration/data notes: #08 revalidates a published course; Student Bearer #15 resolves the caller's latest enrollment; an `ACTIVE` enrollment opens ST-08, a missing enrollment branches by course price, and paid courses hand off to ST-05. The explicit free action calls #19, then #20 confirms the course before navigation.
-- BE/source status: **#08/#15/#19/#20 have Study Server routes and current client callers.** API #15 returns only the authenticated Student's latest enrollment and has no course-wide fallback. **DISCREPANCY:** `list_api.md` still declares #15 Public/no-Bearer, while AC-12 and the current caller require the Student identity. Live database/browser runtime remains unverified.
+- BE/source status: **#08/#15/#19/#20 have Study Server routes and current client callers.** API #15 requires Student Bearer, returns identity failures as 401/403, and returns 404 only for missing course/enrollment. It returns only the authenticated Student's latest enrollment and has no course-wide fallback. Live database/browser runtime remains unverified.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: D. Đặc tả sự kiện và API
@@ -24,9 +24,9 @@ Không có handler/event logic trong HTML. Các event dưới đây phân loại
 - **Trigger / loại:** Page route load; không có marker click.
 - **Element:** ST-04 route.
 - **Input:** `courseId` raw từ route đề xuất; authenticated session/Student role theo precondition AC-12.
-- **Tiền điều kiện:** Cần route được implement và identity/session contract có sẵn. Cả hai hiện chưa được xác minh trong Study Web.
+- **Tiền điều kiện:** Route is registered and API #15 identity/session contract is defined; the route has no auth guard or return-after-login flow.
 - **Trình tự:** (1) Nhận nguyên chuỗi route param; không tự chuẩn hóa slug thành integer. (2) AC-12 yêu cầu Student đã đăng nhập; không có guard hiện hành để thực hiện redirect/403. (3) Nếu route được nối, chỉ chuyển `course_id` sau khi mapping được duyệt; nếu không xác định được input thì dừng và không gọi API. (4) HTML hiện tại không thực hiện bước nào trong luồng này.
-- **Output/state:** Hiện chỉ render prototype tĩnh. Route state, auth failure view và luồng quay lại sau login chưa có contract.
+- **Output/state:** Study Web renders route state including login-required; it does not preserve a return path after login. `code.html` remains a static prototype.
 - **Lỗi/ngoại lệ:** ID sai định dạng có thể bị #08 trả 404 nếu request tới được API; session hết hạn/role không hợp lệ và redirect target chưa được quyết định.
 
 ### EV-02 — Đọc course đã xuất bản bằng API #08
@@ -38,21 +38,21 @@ Không có handler/event logic trong HTML. Các event dưới đây phân loại
 - **DISCREPANCY:** API #08 Draft DD mô tả `INNER JOIN`; source SQL đang dùng `LEFT JOIN`, sau đó mapper coi mentor thiếu là lỗi 500. Current source được dùng để mô tả hiện trạng. Catalog #08 khai báo 404/500; route khai báo HTTP success default 200 và view trả JSONResponse status thực tế.
 - **Side effects:** Read-only; không sửa enrollment/order.
 - **Retry/cache:** Không có chính sách được xác nhận; không tự thêm.
-- **Current UI behavior:** ST-04 calls public #08, then Student-authenticated #15; it renders course title/price and loading, not-found, login-required and error states. Existing focused tests assert the former gate-only behavior; they were not run or updated.
+- **Current UI behavior:** ST-04 calls public #08, then Student-authenticated #15; it renders course title/price and loading, not-found, login-required and error states. Focused tests pass for auth errors and the 404 price branches. Browser and live DB runtime remain unverified.
 
 ### EV-03 — Kiểm tra enrollment bằng API #15
 
 - **Trigger:** Sau khi #08 trả course `PUBLISHED`; GET với Student Bearer.
-- **Catalog contract:** `GET /api/v1/courses/{course_id}/enrollment-status`; Public/no Bearer; path `course_id:int64`; response/error declarations remain as in `list_api.md`.
-- **Current source:** Validation requires Student identity; missing/invalid identity returns generic 404. Query selects only that user's latest enrollment (`ORDER BY e.id DESC LIMIT 1`); course-wide fallback is removed. Client descriptor #15 is `WIRED`, and ST-04 calls through `StudentApiService`.
-- **DISCREPANCY:** Catalog still says Public/no-Bearer while AC-12 and the screen use a Student-specific result. After #08 succeeded, the client interprets #15 404 as no enrollment for that Student. Latest-per-user is source behavior; `(user_id, course_id)` uniqueness is not established.
+- **Catalog contract:** `GET /api/v1/courses/{course_id}/enrollment-status`; Student Bearer; path `course_id:int64`; success returns `ApiEnvelope<Enrollment>`, identity failures use 401/403 and missing course/enrollment uses 404.
+- **Current source:** Validation requires Student identity; missing/invalid identity returns 401 and wrong role returns 403. A 404 means the course or current Student's enrollment is missing. Query selects only that user's latest enrollment (`ORDER BY e.id DESC LIMIT 1`); course-wide fallback is removed. Client descriptor #15 is `WIRED`, and ST-04 calls through `StudentApiService`.
+- **Open business rule:** Latest-per-user is current source behavior; `(user_id, course_id)` uniqueness and duplicate selection policy are not established.
 - **Mapping:** `ACTIVE` enters the already-enrolled branch; non-ACTIVE rows follow the current API #19 eligibility behavior. The handler is read-only; no retry/cache is added.
 
 ### EV-04 — Điều hướng theo kết quả enrollment/payment
 
 - **Trigger:** Branch after #15; the free-enrollment mutation runs only after a Student activates the CTA.
 - **Current flow:** `ACTIVE` opens `/student/courses`. A #15 404 after successful #08 uses price `0` to show free enrollment; positive price links to ST-05. Invalid/negative price stops with an error. The explicit free CTA POSTs #19 with path/body `course_id`; #19 gets user identity from JWT. After success, GET #20 page 1 must contain the course before ST-08 opens. A #19 HTTP 409 is reconciled through #20 without resending POST. The paid branch remains dependent on ST-05/#16 and ST-06/#17; browser return/callback is not payment proof.
-- **Errors:** 401/403 show login-required; #08 404 shows not-found. If #19 succeeds but #20 fails, retry reads #20 only.
+- **Errors:** #15 401/403 show login-required and do not enter free/paid branches; #15 404 after #08 success means no enrollment and enables the price branch; #08 404 shows not-found. If #19 succeeds but #20 fails, retry reads #20 only.
 - **Current source:** ST-04 calls #08/#15/#19/#20; descriptors #15/#19 are WIRED. Database/browser runtime is unverified.
 
 ### EV-05 — Quay lại danh sách khóa học

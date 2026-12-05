@@ -11,10 +11,12 @@ Các câu hỏi dưới đây giữ lại những phần contract hoặc busines
 
 1. Quyền làm quiz dựa trên enrollment, trạng thái course, quyền riêng của quiz hay điều kiện nào khác?
 2. Các giá trị nào của quizzes.status được xem là đang mở/được phép hiển thị?
-3. API #28 phải kiểm tra entitlement và trạng thái mở, hay chỉ trả metadata/question set để client/API #29 xử lý?
-4. Quiz tồn tại nhưng Student không có quyền hoặc quiz đang đóng trả 403, 404 hay response khác?
+3. API #28 phải kiểm tra entitlement và trạng thái mở, hay chỉ trả metadata/question set để client/API #29 xử lý? **Task-local resolution:** API #28 checks both before reading the question set.
+4. Quiz tồn tại nhưng Student không có quyền hoặc quiz đang đóng trả 403, 404 hay response khác? **Task-local resolution:** use existing 404 `DESIGN_RESOURCE_NOT_FOUND` to mask quiz existence.
 
 **Evidence:** API catalog yêu cầu Student Bearer. AC-16 precondition ghi Student có quyền làm quiz và quiz đang mở. DB design có quizzes.course_id/status nhưng không định nghĩa predicate hoặc enum values.
+
+**Task-local resolution (2026-12-05; DERIVED, not product-owner approval):** Under the user's authorization to infer a reasonable gate, treat an `ACTIVE` enrollment for the JWT Student and the quiz's course as permission to take the quiz, and `quizzes.status = 'PUBLISHED'` as open. API #28 hides the quiz when either condition is false by returning the existing 404, before reading questions or choices. API #29 independently rechecks the same gate before creating an attempt. The checked-in status values ground the predicates; live schema and deployment are unverified. Attempt limits, expiry and any other status vocabulary remain open.
 
 <a id="q-28-02-attempt-expiry-http-409"></a>
 
@@ -74,7 +76,7 @@ Các câu hỏi dưới đây giữ lại những phần contract hoặc busines
 
 ---
 
-Cần product/API owner chốt các câu hỏi ảnh hưởng tới contract, quyền truy cập và dữ liệu trước khi đổi DD sang trạng thái approved/final hoặc triển khai API.
+The task-local gate is implemented as a DERIVED resolution and still needs product/API-owner confirmation before this DD can become Approved/Final. Other open contract, attempt-lifecycle and schema questions remain unresolved.
 
 ## Approved scoring amendment (2026-11-15)
 

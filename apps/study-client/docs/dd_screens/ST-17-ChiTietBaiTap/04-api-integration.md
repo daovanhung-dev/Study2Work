@@ -2,16 +2,20 @@
 
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
-## Current caller status — 2026-11-20
+## Current caller status — 2026-12-05
 
 ST-17 calls #33 with Student Bearer, follows assignment ID changes, cancels
 stale reads, validates the success code/ID/response shape and offers retry.
+Response `id` and `course_id` are decimal strings so large int64 values remain
+exact in JavaScript; the page compares the returned `id` with the route string.
 The current #33 query reads by assignment ID after role authentication; it does
 not check enrollment/ownership, publication or deadline. The page currently
 renders the returned title and optional description only. It hides due date,
 maximum score, course identity and the ST-18 submission CTA while their display
 and eligibility rules remain unresolved. Runtime and tests remain unverified;
 source-DD tables below retain historical contract assumptions.
+
+> The source excerpts below preserve the earlier int64 JSON-number contract snapshot; the current catalog and API #33 DD use decimal-string response IDs.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |

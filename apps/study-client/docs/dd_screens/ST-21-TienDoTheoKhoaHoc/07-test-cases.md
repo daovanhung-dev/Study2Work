@@ -2,6 +2,12 @@
 
 > Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite, không được chạy và không chứng minh implementation/runtime.
 
+## Current verification — 2026-12-05
+
+- The focused client run passed 5 spec files / 9 tests, including ST-21 page and service coverage for the category aggregate, exact string course ID and rendered category counts.
+- Focused API #33/#37 server tests passed 25 cases, including large IDs, category counts and an empty eligible-content response.
+- The planning references below remain unrun design placeholders; local test results do not verify browser/deployed runtime.
+
 ## 1. Coverage matrix
 | Test ID | Type | Event | Rule/API | Priority |
 |---|---|---|---|---|

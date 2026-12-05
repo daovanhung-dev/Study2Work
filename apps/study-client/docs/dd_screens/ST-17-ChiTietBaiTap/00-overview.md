@@ -8,7 +8,7 @@
 | Actor/role | Student Bearer; API #33 currently checks role only |
 | DD status | Eligibility/visual gaps open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED. #33 source and client caller exist. |
 | Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 |
+| Version / last updated | 0.3 / 2026-12-05 |
 | Nguồn đối chiếu | [ST-17.md](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17.md), [ST-17_PLAN.md](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17_PLAN.md), [ST-17_markers.json](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17_markers.json), [list_screen.md](../../list_screen.md) |
 
 ## 1. Mục tiêu & phạm vi
@@ -16,11 +16,11 @@
 - In-scope: GET #33 → server quyết định deadline/permission; không dùng clock UI làm nguồn quyền. CTA chỉ handoff `assignmentId` sang ST-18 khi eligibility contract được duyệt.
 - Out-of-scope: Không dùng local clock làm quyền nộp; live runtime chưa được xác minh.
 
-### Current implementation — 2026-11-20
+### Current implementation — 2026-12-05
 
-- ST-17 follows assignment route changes, cancels stale #33 reads, validates `DESIGN_RESOURCE_RETRIEVED` plus response ID/shape, and offers retry. It renders only fields returned by #33 and links to ST-18.
+- ST-17 follows assignment route changes, cancels stale #33 reads, validates `DESIGN_RESOURCE_RETRIEVED` plus exact response ID/shape, and offers retry. API #33 serializes `id` and `course_id` as decimal strings so int64 values beyond JavaScript's safe integer range remain exact; the client keeps them as strings. Focused API and ST-17 tests cover large IDs.
 - #33 authenticates Student and reads the assignment by ID, but does not check enrollment/ownership, publication/status, or deadline. The ST-18/#35 submission path later checks ACTIVE enrollment and deadline; that does not protect assignment-detail access. The eligibility gate remains open.
-- The current page is a basic assignment/detail layout and does not implement the full Stitch content, attached-resource view, or other screenshot metrics. No browser/runtime or tests were run.
+- The current page is a basic assignment/detail layout and does not implement the full Stitch content, attached-resource view, or other screenshot metrics. Browser/deployed runtime remains unverified.
 
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
@@ -54,9 +54,9 @@
 
 # ST-17 — Chi tiết bài tập
 
-> Các đoạn “hiện trạng/current behavior” bên dưới được giữ từ source DD cũ để truy vết; trạng thái source hiện tại là phần **Current implementation — 2026-11-20** ở trên.
+> Các đoạn “hiện trạng/current behavior” bên dưới được giữ từ source DD cũ để truy vết; trạng thái source hiện tại là phần **Current implementation — 2026-12-05** ở trên.
 
-> **Trạng thái nguồn hiện tại:** DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED. API #33 and Study Client caller exist; assignment access policy remains open.
+> **Historical source snapshot:** The excerpt below predates the current #33 route and serialization. Current implementation is summarized above; assignment access policy remains open and deployed runtime is not verified.
 
 ## Trích đoạn tổng quan từ DD nguồn
 

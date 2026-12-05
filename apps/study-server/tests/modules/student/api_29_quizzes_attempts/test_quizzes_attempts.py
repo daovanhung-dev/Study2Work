@@ -10,6 +10,10 @@ import app.modules.student.api_29_quizzes_attempts.view as quizzes_attempts_view
 import app.utils.auth as auth_utils
 import pytest
 from app.core.database import get_db
+from app.modules.student.api_29_quizzes_attempts.query import (
+    FIND_QUIZ_BY_ID,
+    INSERT_QUIZ_ATTEMPT,
+)
 from app.modules.student.api_29_quizzes_attempts.validate import (
     validate_create_attempt_request,
     validate_quiz_id,
@@ -89,6 +93,15 @@ def test_format_iso_timestamp() -> None:
     assert format_iso_timestamp("2026-10-21T12:00:00Z") == "2026-10-21T12:00:00Z"
 
 
+def test_quiz_lookup_and_attempt_insert_require_published_quiz_and_active_enrollment() -> None:
+    for query in (FIND_QUIZ_BY_ID, INSERT_QUIZ_ATTEMPT):
+        normalized_query = " ".join(query.split())
+        assert "q.status = 'PUBLISHED'" in normalized_query
+        assert "e.user_id = :user_id" in normalized_query
+        assert "e.course_id = q.course_id" in normalized_query
+        assert "e.status = 'ACTIVE'" in normalized_query
+
+
 def test_validate_quiz_id_valid() -> None:
     """Kiểm tra validate_quiz_id chuyển đổi thành công số nguyên hợp lệ."""
     result = validate_quiz_id("501", trace_id="test-trace")
@@ -137,7 +150,21 @@ def test_create_quiz_attempt_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
     """Kiểm tra create_quiz_attempt trả về 404 khi quiz không tồn tại."""
     session = FakeSession()
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
-    monkeypatch.setattr(quizzes_attempts_view, "find_quiz", lambda db, quiz_id: None)
+    monkeypatch.setattr(
+        quizzes_attempts_view,
+        "find_quiz",
+        lambda db, quiz_id, user_id: None,
+    )
+    monkeypatch.setattr(
+        quizzes_attempts_view,
+        "find_active_attempt",
+        lambda *args, **kwargs: pytest.fail("ineligible Student must not read attempts"),
+    )
+    monkeypatch.setattr(
+        quizzes_attempts_view,
+        "create_quiz_attempt_record",
+        lambda *args, **kwargs: pytest.fail("ineligible Student must not create an attempt"),
+    )
 
     response = create_quiz_attempt(
         authorization="Bearer valid-token",
@@ -151,6 +178,7 @@ def test_create_quiz_attempt_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
     payload = json.loads(response.body.decode())
     assert payload["businessCode"] == "DESIGN_RESOURCE_NOT_FOUND"
     assert payload["message"] == "Quiz not found"
+    assert session.commit_count == 0
 
 
 def test_create_quiz_attempt_conflict(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -160,7 +188,7 @@ def test_create_quiz_attempt_conflict(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         quizzes_attempts_view,
         "find_quiz",
-        lambda db, quiz_id: sample_quiz_row(),
+        lambda db, quiz_id, user_id: sample_quiz_row(),
     )
     monkeypatch.setattr(
         quizzes_attempts_view,
@@ -188,7 +216,7 @@ def test_create_quiz_attempt_database_error(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(
         quizzes_attempts_view,
         "find_quiz",
-        lambda db, quiz_id: sample_quiz_row(),
+        lambda db, quiz_id, user_id: sample_quiz_row(),
     )
     monkeypatch.setattr(
         quizzes_attempts_view,
@@ -222,7 +250,7 @@ def test_create_quiz_attempt_success(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         quizzes_attempts_view,
         "find_quiz",
-        lambda db, quiz_id: sample_quiz_row(),
+        lambda db, quiz_id, user_id: sample_quiz_row(),
     )
     monkeypatch.setattr(
         quizzes_attempts_view,
@@ -252,6 +280,42 @@ def test_create_quiz_attempt_success(monkeypatch: pytest.MonkeyPatch) -> None:
     assert data["status"] == "IN_PROGRESS"
     assert "2026-10-21T12:00:00" in data["started_at"]
     assert data["answers"] == []
+
+
+def test_create_quiz_attempt_returns_not_found_if_gate_closes_before_insert(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = FakeSession()
+    monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
+    monkeypatch.setattr(
+        quizzes_attempts_view,
+        "find_quiz",
+        lambda db, quiz_id, user_id: sample_quiz_row(),
+    )
+    monkeypatch.setattr(
+        quizzes_attempts_view,
+        "find_active_attempt",
+        lambda db, quiz_id, user_id: None,
+    )
+    monkeypatch.setattr(
+        quizzes_attempts_view,
+        "create_quiz_attempt_record",
+        lambda db, quiz_id, user_id, started_at: None,
+    )
+
+    response = create_quiz_attempt(
+        authorization="Bearer valid-token",
+        quiz_id_raw="501",
+        db=session,  # type: ignore[arg-type]
+        trace_id="test-trace",
+    )
+
+    assert isinstance(response, JSONResponse)
+    assert response.status_code == 404
+    payload = json.loads(response.body.decode())
+    assert payload["businessCode"] == "DESIGN_RESOURCE_NOT_FOUND"
+    assert session.commit_count == 0
+    assert session.rollback_count == 1
 
 
 def test_quiz_attempt_route_via_client(
@@ -291,7 +355,11 @@ def test_quiz_attempt_route_via_client(
         assert body_422["businessCode"] == "DESIGN_VALIDATION_ERROR"
 
         # 4. Quiz không tồn tại -> 404
-        monkeypatch.setattr(quizzes_attempts_view, "find_quiz", lambda db, quiz_id: None)
+        monkeypatch.setattr(
+            quizzes_attempts_view,
+            "find_quiz",
+            lambda db, quiz_id, user_id: None,
+        )
         res_404 = client.post(
             "/api/v1/quizzes/9999/attempts",
             headers={"Authorization": "Bearer student-token"},
@@ -304,7 +372,7 @@ def test_quiz_attempt_route_via_client(
         monkeypatch.setattr(
             quizzes_attempts_view,
             "find_quiz",
-            lambda db, quiz_id: sample_quiz_row(),
+            lambda db, quiz_id, user_id: sample_quiz_row(),
         )
         monkeypatch.setattr(
             quizzes_attempts_view,
