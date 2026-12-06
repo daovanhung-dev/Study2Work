@@ -9,6 +9,7 @@ not become active merely because a file exists.
 | `createDD-markdown` | Web/API DD | `create_dd_api/docs/dd/createDD_MARKDOWN_SKILL.md` | API DD authoring, conversion or review | Study, Work, AI and cross-scope Web/API work |
 | `utc-screen` | Study Web screen test planning | `utc-screen-skill/SKILL.md` | Create screen UTC/test cases from an existing Study Screen DD; UI/UX and event coverage; export UTC Excel | Study Web |
 | `code-review` | Code review | `code-review/SKILL.md` | User-requested diff/PR review or path/module audit | All six code scopes |
+| `reviewcode-screen` | Study Web screen source review | `reviewcode-screen/SKILL.md` | Explicit review of a named Study Web screen; produce `UI.md` and `events.md` | Study Web |
 
 Boundary rules:
 
@@ -23,6 +24,9 @@ Boundary rules:
 - `code-review` checks repository rules, reuse, maintainability, and security
   without modifying reviewed code or running tests; load it only on an explicit
   review request.
+- `reviewcode-screen` specializes that read-only review for a named Study Web
+  screen. It compares Stitch/DD with current source and writes the requested
+  UI/event reports under the screen's review folder.
 - Web UI-only DD has no canonical skill in this repository; do not infer one
   from either skill.
 

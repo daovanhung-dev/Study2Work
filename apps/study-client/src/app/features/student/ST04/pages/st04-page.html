@@ -19,7 +19,7 @@
         </a>
       </nav>
 
-      <div class="enrollment-auth-links" aria-label="Tài khoản">
+      <nav class="enrollment-auth-links" aria-label="Tài khoản">
         @if (session.isAuthenticated()) {
           <a routerLink="/student/profile">{{ session.profile()?.full_name || 'Học viên' }}</a>
           <button class="enrollment-return-button enrollment-return-button--secondary" type="button" (click)="logout()">
@@ -29,7 +29,7 @@
           <a routerLink="/login">Đăng nhập</a>
           <a class="enrollment-auth-links__register" routerLink="/register">Đăng ký</a>
         }
-      </div>
+      </nav>
     </div>
   </header>
 

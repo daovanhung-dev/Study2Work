@@ -71,6 +71,7 @@ Study2Work/
 │   │   ├── code-review/                        ← read-only review skill pack
 │   │   ├── create-dd-mobile/                   ← Mobile DD skill pack
 │   │   ├── create_dd_api/                      ← Web/API DD skill pack
+│   │   ├── reviewcode-screen/                   ← Study Web screen code review
 │   │   └── utc-screen-skill/                    ← Study Web screen UTC skill pack
 │   ├── worklog/
 │   │   ├── README.md
@@ -214,13 +215,15 @@ Study2Work/
 
 #### `web-work/study-web` subcontext
 
-- Source root: `apps/study-client/` (Angular 22 standalone SPA with root readiness; SH-02 presentation at /login, SH-03 registration via #01 at /register, and SH-04 static information at /register/verification (no #02 caller or handoff), Guest GS-01–GS-03 at `/courses`, `/courses/search` and `/courses/:courseId` with #05–#08 callers; GS03 mounts the GS04 curriculum tab at `?tab=curriculum` and calls #09 after #08 succeeds; Student ST-11–ST-26 and Admin AD-01–AD-25 route groups; selected Admin GET callers; 103 typed API descriptors plus source-only R-X01; other Guest behavior and Mentor routes/callers remain absent)
-- Current GS-07 slice: `/resources/:resourceId` mounts a contract-blocked gate only; no route ID is consumed and no API #12 caller/actions are wired. Full access/URL policy and runtime remain unresolved.
+- Source root: `apps/study-client/` (Angular 22 standalone SPA with a router-outlet root; Shared SH-01–SH-07, Guest GS-01–GS-03/GS-07 with GS-04–GS-06 tabs owned by GS-03, Student ST-01–ST-26, Mentor ME-01–ME-18, and Admin AD-01–AD-25 route groups; 105 numeric API descriptors plus source-only refresh route R-X01; caller wiring and gates vary by screen)
+- Current GS-07 slice: `/resources/:resourceId` consumes and validates the route ID, calls #12 through public or Student API transport based on session, validates resource fields and HTTP(S) URLs, and renders access/error states. MIME-specific preview and URL-expiry UI plus live runtime remain unresolved.
 - Status: `VERIFIED_WITH_UNWIRED_COMPONENTS`
 - Entry: [`.agents/web-work/study/AGENTS.md`](web-work/study/AGENTS.md)
 - Index: [`.agents/web-work/study/INDEX.md`](web-work/study/INDEX.md)
 - Skill ⇢ `utc-screen` for test-case design and UTC Excel from existing Study
   Screen DD; this does not author the DD or prove test execution.
+- Skill ⇢ `reviewcode-screen` for explicit Study Web screen source reviews;
+  load it with generic `code-review` and the registered review workflow.
 - Pages:
   - [`.agents/web-study/design.md`](web-study/design.md) — mandatory Study Web
     visual, interaction and accessibility target.
@@ -235,8 +238,12 @@ selected Admin screen callers use `AdminApiService`. `API_009` is registered
 implementation and architecture work. Do not infer feature behavior from
 design documents. Recheck `apps/study-client/` when a task depends on
 implementation details. The former readiness component remains in source but
-is not routed: `/` is Shared SH-01. Shared has explicit SH-06 `/not-found`; the app root wildcard routes unknown paths there, and GS-03 #08 detail 404 uses the same generic state while preserving separate 500 and #09 curriculum-error handling. Shared also has gate-only SH-07 `/operations/:operationId`; SH-07 does not call API #18 and
-generic tracking remains contract-blocked.
+is not routed: `/` is Shared SH-01. Shared has explicit SH-06 `/not-found`; the
+app root wildcard routes unknown paths there, and GS-03 #08 detail 404 uses the
+same generic state while preserving separate 500 and #09 curriculum-error
+handling. Shared SH-07 `/operations/:operationId` calls API #18 for valid
+operation UUIDs and currently projects notification-dispatch states only;
+generic payment/export lifecycle tracking remains out of scope.
 
 #### `web-work/work-web` subcontext
 
@@ -306,6 +313,11 @@ generic tracking remains contract-blocked.
   - Scope ⇢ `mobile-work`, `web-work`, `server-work`, `server-study`, `server-ai`, `db-admin`.
   - Workflow ⇢ `code-review`; explicit user requests only, read-only, with no test execution.
   - Resources: [review checklist](skills/code-review/references/review-checklist.md) and [report format](skills/code-review/references/report-format.md).
+- `reviewcode-screen`
+  - Entry: [`.agents/skills/reviewcode-screen/SKILL.md`](skills/reviewcode-screen/SKILL.md)
+  - Scope ⇢ `web-work/study-web` only; explicit Study Web screen source reviews.
+  - Workflow ⇢ `study-web-screen-code-review`; compares Stitch/DD to current source and writes `UI.md`/`events.md` under the screen review folder.
+  - Loads generic `code-review`; application source, DD and tests remain read-only, and app tests are not run.
 - `utc-screen`
   - Entry: [`.agents/skills/utc-screen-skill/SKILL.md`](skills/utc-screen-skill/SKILL.md)
   - Scope ⇢ `web-work/study-web` only.
@@ -326,6 +338,7 @@ implemented by [`.agents/worklog/README.md`](worklog/README.md).
 | `coding` | coding task | `project/workflows.md` | scoped implementation + tests |
 | `study-web-screen-coding` | implement/fix/test/demo an individual Study Web screen | `web-work/study/workflows/screen-implementation.md` | DD-backed screen, tested local demo and verified fixture cleanup |
 | `utc-screen-generation` | create screen test cases/UTC from an existing Study Screen DD | `skills/utc-screen-skill/SKILL.md` | Traceable UTC JSON, coverage report and four-sheet Excel plan; execution status remains unclaimed |
+| `study-web-screen-code-review` | explicit source review of a named Study Web screen | `skills/reviewcode-screen/SKILL.md` | Evidence-backed `UI.md` and `events.md`; source/DD/tests remain read-only |
 | `fix` | bug/regression | `project/workflows.md` | reproduce → trace → smallest fix → regression test |
 | `test` | test/verification | `project/workflows.md` | focused then scope verification |
 | `code-review` | explicit code review request | `project/workflows.md` | read-only, evidence-backed review and findings report |

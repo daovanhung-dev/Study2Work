@@ -28,7 +28,7 @@
         </a>
       </nav>
 
-      <div class="checkout-auth-links" aria-label="Tài khoản">
+      <nav class="checkout-auth-links" aria-label="Tài khoản">
         @if (session.isAuthenticated()) {
           <a routerLink="/student/profile">{{ session.profile()?.full_name || 'Học viên' }}</a>
           <button class="checkout-return-button" type="button" (click)="logout()">Đăng xuất</button>
@@ -36,7 +36,7 @@
           <a routerLink="/login">Đăng nhập</a>
           <a class="checkout-auth-links__register" routerLink="/register">Đăng ký</a>
         }
-      </div>
+      </nav>
     </div>
   </header>
 

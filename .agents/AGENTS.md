@@ -42,7 +42,8 @@ ba cột đã định nghĩa. Worklog lưu bằng chứng, không thay thế tar
   an toàn áp dụng cho mọi scope.
 - `skills/INDEX.md`: skill registry và resource của `create-dd-from-bd-mobile`
   (Mobile module DD), `createDD-markdown` (Web/API DD), `utc-screen` (Study Web
-  screen test planning), và `code-review` (read-only review across all code scopes).
+  screen test planning), `code-review` (read-only review across all code scopes),
+  and `reviewcode-screen` (Study Web screen source review).
 - `worklog/README.md`: worklog contract và preflight đọc các worklog cùng type bắt buộc cho mọi task.
 - `db-admin/AGENTS.md`: ownership, API safety boundary và verified commands của Neon DB Admin.
 
