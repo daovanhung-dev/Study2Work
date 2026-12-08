@@ -11,6 +11,7 @@ import app.utils.auth as auth_utils
 import pytest
 from app.core.database import get_db
 from app.modules.student.api_30_attempts_answers.models import SaveAnswerRequest
+from app.modules.student.api_30_attempts_answers.query import FIND_QUESTION_BY_ID
 from app.modules.student.api_30_attempts_answers.validate import (
     validate_attempt_id,
     validate_question_id,
@@ -81,11 +82,14 @@ def sample_attempt_row(
     }
 
 
-def sample_question_row(*, quiz_id: int = 501) -> dict[str, Any]:
+def sample_question_row(
+    *, quiz_id: int = 501, question_type: str = "MULTIPLE_CHOICE"
+) -> dict[str, Any]:
     """Tạo bản ghi dữ liệu mẫu cho câu hỏi."""
     return {
         "id": 301,
         "quiz_id": quiz_id,
+        "question_type": question_type,
     }
 
 
@@ -254,6 +258,48 @@ def test_save_attempt_answer_question_mismatch(monkeypatch: pytest.MonkeyPatch) 
     assert res.status_code == 404
     body = json.loads(res.body.decode())
     assert body["businessCode"] == "DESIGN_RESOURCE_NOT_FOUND"
+
+
+def test_question_lookup_reads_the_stored_question_type() -> None:
+    normalized_query = " ".join(FIND_QUESTION_BY_ID.split())
+
+    assert "qq.question_type" in normalized_query
+
+
+def test_save_attempt_answer_rejects_multiple_choices_for_single_choice_question(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = FakeSession()
+    monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
+    monkeypatch.setattr(
+        attempts_answers_view,
+        "find_attempt",
+        lambda db, attempt_id: sample_attempt_row(),
+    )
+    monkeypatch.setattr(
+        attempts_answers_view,
+        "find_question",
+        lambda db, question_id: sample_question_row(question_type="SINGLE_CHOICE"),
+    )
+    monkeypatch.setattr(
+        attempts_answers_view,
+        "query_many",
+        lambda *args, **kwargs: pytest.fail("invalid single-choice answer must be rejected before lookup"),
+    )
+
+    result = save_attempt_answer(
+        authorization="Bearer valid-token",
+        attempt_id_raw="9001",
+        payload=SaveAnswerRequest(question_id=301, choice_ids=[10, 11]),
+        db=session,  # type: ignore[arg-type]
+        trace_id="test-trace",
+    )
+
+    assert isinstance(result, JSONResponse)
+    assert result.status_code == 422
+    assert json.loads(result.body.decode())["businessCode"] == "DESIGN_VALIDATION_ERROR"
+    assert session.executed_statements == []
+    assert session.commit_count == 0
 
 
 def test_save_attempt_answer_db_error(monkeypatch: pytest.MonkeyPatch) -> None:

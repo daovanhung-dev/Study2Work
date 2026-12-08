@@ -9,7 +9,7 @@ import app.modules.student.api_28_quizzes_detail.view as quizzes_detail_view
 import app.utils.auth as auth_utils
 import pytest
 from app.core.database import get_db
-from app.modules.student.api_28_quizzes_detail.query import FIND_QUIZ_BY_ID
+from app.modules.student.api_28_quizzes_detail.query import FIND_QUIZ_BY_ID, FIND_QUIZ_QUESTIONS
 from app.modules.student.api_28_quizzes_detail.validate import (
     validate_quiz_detail_request,
     validate_quiz_id,
@@ -71,12 +71,14 @@ def sample_question_rows() -> list[dict[str, Any]]:
             "id": 1,
             "quiz_id": 501,
             "text": "Python là ngôn ngữ thông dịch hay biên dịch?",
+            "type": "SINGLE_CHOICE",
             "sort_order": 1,
         },
         {
             "id": 2,
             "quiz_id": 501,
             "text": "Kiểu dữ liệu nào là immutable trong Python?",
+            "type": "MULTIPLE_CHOICE",
             "sort_order": 2,
         },
     ]
@@ -187,6 +189,12 @@ def test_quiz_lookup_requires_published_status_and_active_student_enrollment() -
     assert "e.status = 'ACTIVE'" in normalized_query
 
 
+def test_question_lookup_includes_the_stored_question_type() -> None:
+    normalized_query = " ".join(FIND_QUIZ_QUESTIONS.split())
+
+    assert "qq.question_type AS type" in normalized_query
+
+
 def test_get_quiz_detail_database_error(monkeypatch: pytest.MonkeyPatch) -> None:
     """Kiểm tra get_quiz_detail gọi rollback và trả về 500 khi xảy ra SQLAlchemyError."""
     session = FakeSession()
@@ -288,9 +296,10 @@ def test_get_quiz_detail_success_with_questions_and_choices(
     q1 = data["questions"][0]
     assert q1["id"] == 1
     assert q1["text"] == "Python là ngôn ngữ thông dịch hay biên dịch?"
-    assert q1["type"] == "MULTIPLE_CHOICE"
+    assert q1["type"] == "SINGLE_CHOICE"
     assert len(q1["choices"]) == 2
     assert q1["choices"][0]["choice_text"] == "Thông dịch"
+    assert data["questions"][1]["type"] == "MULTIPLE_CHOICE"
 
     # Kiểm tra bảo mật: tuyệt đối không có trường is_correct trong bất kỳ choice nào
     for q in data["questions"]:

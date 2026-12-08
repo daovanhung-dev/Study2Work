@@ -18,7 +18,8 @@ FOR UPDATE
 FIND_QUESTION_BY_ID = """
 SELECT
     qq.id,
-    qq.quiz_id
+    qq.quiz_id,
+    qq.question_type
 FROM quiz_questions AS qq
 WHERE qq.id = :question_id
 LIMIT 1

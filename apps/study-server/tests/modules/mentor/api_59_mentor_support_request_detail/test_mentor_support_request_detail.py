@@ -175,7 +175,7 @@ def test_get_mentor_support_request_returns_detail_thread_and_ordered_assets(
     assert [message["id"] for message in payload["data"]["messages"]] == [90001, 90002]
     assert [
         asset["id"] for asset in payload["data"]["messages"][0]["attachments"]
-    ] == [34001, 34002]
+    ] == ["34001", "34002"]
     assert payload["data"]["messages"][1]["attachments"] == []
     assert response.headers["X-Trace-Id"] == payload["traceId"]
     assert query_calls == [

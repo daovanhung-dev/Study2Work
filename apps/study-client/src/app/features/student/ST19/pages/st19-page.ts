@@ -17,7 +17,7 @@ import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import { ST19SubmissionService } from '../data-access/st19-submission.service';
 import { studentApiErrorMessage } from '../../shared/models/student-api-errors';
 import type { StudentSubmission } from '../../shared/models/student-api.models';
-import { toSafeStudyId, toSafeStudyNumber } from '../../shared/models/student-api.models';
+import { toSafeStudyId } from '../../shared/models/student-api.models';
 
 @Component({
   imports: [RouterLink],
@@ -144,7 +144,8 @@ function isStudentSubmissionFile(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) return false;
   const file = value as Record<string, unknown>;
   return (
-    toSafeStudyNumber(file['id']) !== null &&
+    typeof file['id'] === 'string' &&
+    toSafeStudyId(file['id']) !== null &&
     typeof file['name'] === 'string' &&
     typeof file['url'] === 'string' &&
     typeof file['content_type'] === 'string' &&

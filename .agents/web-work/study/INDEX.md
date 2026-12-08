@@ -1,14 +1,19 @@
 # Study Web context index
 
-## Current local verification — 2026-11-27
+## Current local verification — 2026-12-08
 
-The Study Web suite passes 105 spec files / 380 tests. The production build
-passes with a 474.39 kB initial bundle (95.97 kB estimated transfer) and 18
-component-style budget warnings, including Mentor shared styles at 4.02 kB and
-ST-25 at 5.16 kB; ST-26 is below its component warning budget. These are local
-source and mock checks only.
-Authenticated browser, live API/database, and deployment behavior remain
-unverified.
+The Study Web suite passes 110 spec files / 427 tests. The production build
+passes at 479.28 kB raw initial size (96.45 kB estimated transfer) with 20
+component-style budget warnings. The full Study Server suite passes 1,593
+tests with one upstream Starlette/httpx deprecation warning; focused quiz API
+#28–#32 tests pass 60 cases. The focused #34/#35/#47/#48/#54–#60 response suite
+passes 207 cases. These API tests use fake database sessions.
+Shared UploadAsset IDs now serialize as decimal strings;
+ST-18/#35, ME-04/#47 and ST-19 preserve IDs above JavaScript's safe integer
+limit. Ten routed loading-state smoke tests cover ME-05/06/09/10/11/13/15/16/17/18.
+These are local source and mock checks only. Authenticated Student/Mentor/Admin
+browser flows, live API/database schema, migrations, external consumer
+compatibility and deployment remain unverified.
 
 ## Current Shared screen status — 2026-11-21
 
@@ -335,19 +340,40 @@ ST-13 calls #28 on entry and #29 only after explicit Start; page/service specs
 verify request mapping, valid attempt handoff, and a per-quiz in-memory Start
 lock after status-0/409/5xx or malformed create outcomes. API #29 commits before
 success-response construction and its 409 response has no existing attempt ID,
-so the lock does not provide recovery across reloads. ST-14 calls #28/#30, serializes answer writes and reconciles
-local choices from the response. Routed page and service specs verify #28/#30
-request mapping, pending/success/mismatched response states, and #28 retry. The
-client sends `choice_ids[]` while the catalog declares `answer(s):string`; there
-is no answer-read API or authoritative timer. ST-15 calls #31 after explicit
+so the lock does not provide recovery across reloads. ST-14 calls #28/#30,
+serializes answer writes and reconciles local choices from the response. API #28
+projects the stored `question_type` as `type`; current Admin #88 and Student #31
+source supports `SINGLE_CHOICE`, `MULTIPLE_CHOICE`, and `TRUE_FALSE`. ST-14 now
+uses checkboxes for multiple choice and grouped radios for single-choice/true-
+false questions, and the server rejects more than one selected choice for the
+latter types. Routed page and service specs verify #28/#30 request mapping,
+pending/success/mismatched response states, the supported question controls,
+and #28 retry. The client sends `choice_ids[]` while the catalog declares
+`answer(s):string`; no current response restores selected choices for an
+in-progress attempt (API #32 projects only `question_id`), and there is no
+authoritative timer. ST-15 calls #31 after explicit
 confirmation and offers #32 after an
 ambiguous/closed outcome; ST-16 reads #32 and renders a score only for `GRADED`.
-API #32 currently returns a computed `passed` value for GRADED attempts, but
-ST-16 does not render it while the DD disclosure decision remains open.
+ST-15 also waits for same-SPA pending #30 writes after confirmation and blocks
+#31 on failed/unresolved writes; this barrier is covered by client specs. It does
+not persist across reloads or tabs. #28 returns no attempt answers, while the
+current #32 projection omits saved `choice_ids`; recovery remains an open
+contract/runtime gate.
+API #32 currently queries any owned attempt without a status gate and returns
+a computed `passed` value for GRADED attempts, but ST-16 does not render it
+while the DD state-availability and disclosure decisions remain open.
 ST-15 page/service specs verify explicit confirmation, accepted-response
 navigation, pending duplicate suppression, ambiguous #31 outcomes and the
 `attempt_id` mapping. These quiz API DDs remain Draft, so ownership/order,
 answer recovery, timer, feedback/question detail and pass decisions stay gated.
+Legacy `DB.sql` and migration 013 permit NULL `question_type` without a
+backfill. Migration 017 backfills NULL to `SINGLE_CHOICE` and sets NOT NULL, but
+hardcodes schema `nguyen_anh_duc`, while the application default DB_SCHEMA is
+`dao_van_hung`; V1-PILOT uses a separate UUID schema. Which migration/schema is
+deployed and whether legacy rows should be classified this way remain unverified.
+The API #30 catalog/client answer-wire discrepancy also needs owner confirmation
+before release. ST-14 and ST-25 loading/error states now retain a semantic
+level-one heading.
 
 For ST-13, current Study Server source gates both #28 question reads and #29
 attempt writes on quiz `PUBLISHED` status plus an `ACTIVE` enrollment for the
@@ -359,10 +385,13 @@ confirmation; live schema/database and deployment remain unverified.
 ST-17 reads #33; the server serializes response `id` and `course_id` as
 decimal strings so large int64 values remain exact in JavaScript, and the
 client validates those string IDs. Focused API #33 boundary tests pass. ST-18
-separates #34 upload success from #35 submission. Its six routed page tests
+separates #34 upload success from #35 submission. Its routed page tests
 cover ambiguous outcomes, announced upload success and operation-stage
-feedback; three service tests verify the #33/#34/#35 request
-mapping. ST-19 reads #36 and
+feedback; service tests verify the #33/#34/#35 request mapping. API #34 upload
+IDs remain exact decimal strings through ST-18 `upload_id`, and #35 returns
+decimal-string file IDs; ST-19 validates these IDs without JavaScript number
+conversion. Local boundary tests cover `9007199254740993`; live schema and
+deployment remain unverified. ST-19 reads #36 and
 currently renders only the returned status and optional
 submitted text; timestamp, score, feedback and file metadata stay hidden while
 timezone, disclosure and asset-mapping rules remain open. #33/#35/#36 remain
@@ -416,7 +445,8 @@ access-denial fail-closed behavior and response validation. Invalid success
 responses use validation copy while failed envelopes retain their server
 message. The #65 contract and live runtime remain unresolved. ME-04 calls
 #46 (first 100 courses), shared #34 upload with `purpose=LECTURE`, and #47 with
-T041-approved Markdown `content:string` and ordered upload IDs; its textarea
+T041-approved Markdown `content:string` and ordered decimal-string upload IDs
+(the server still accepts legacy numeric entries); its textarea
 also inserts basic Markdown emphasis, headings, lists, quotes and code syntax,
 and the supported form uses a responsive two-column layout. ME-04 allows
 separate #46 COUNT/LIST totals to differ and blocks duplicate #47 submit while

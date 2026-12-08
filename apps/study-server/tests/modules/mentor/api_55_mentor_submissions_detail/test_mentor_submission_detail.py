@@ -128,7 +128,7 @@ def test_get_mentor_submission_returns_submission_and_scoped_upload(
         "content": "Bài làm cần được chấm.",
         "files": [
             {
-                "id": 34001,
+                "id": "34001",
                 "name": "answer.pdf",
                 "url": "https://storage.example/answer.pdf",
                 "content_type": "application/pdf",

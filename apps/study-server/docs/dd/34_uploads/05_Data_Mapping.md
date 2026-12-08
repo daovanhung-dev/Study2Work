@@ -17,7 +17,7 @@ status: "Draft — Ready for Review"
 2. Match SUBMISSION to Student or LECTURE to Mentor; check ACTIVE enrollment or direct course owner.
 3. Measure actual bytes and choose filename/content-type fallbacks.
 4. Generate uploads/<UUID>; stream file to S3-compatible Object Storage and construct public URL.
-5. INSERT uploads metadata, read BIGSERIAL id and commit.
+5. INSERT uploads metadata, read BIGSERIAL id, commit, and serialize the ID as exact decimal text.
 6. Return UploadAsset; on DB failure rollback and best-effort delete the object.
 ~~~
 
@@ -86,7 +86,7 @@ status: "Draft — Ready for Review"
 - Multipart/type/int64 validation failure returns 422 DESIGN_VALIDATION_ERROR.
 - DB query, INSERT, or commit failure returns 500 DESIGN_INTERNAL_ERROR after rollback and best-effort object deletion when an object key was attempted.
 - Success returns the committed ID and persisted UploadAsset metadata with 201 DESIGN_RESOURCE_CREATED.
-- API #47 later resolves IDs from uploads and must filter same Mentor, purpose LECTURE, and same course; no API #47 runtime is wired by this task.
+- API #47 resolves IDs from uploads and filters the same Mentor, LECTURE purpose and course; its current source accepts decimal-string IDs and legacy JSON integers.
 
 ---
 ## Phụ lục đối chiếu nguồn Excel

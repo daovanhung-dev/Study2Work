@@ -7,12 +7,14 @@
 
   @if (loading()) {
     <section class="api-message st25-state" role="status">
+      <h1>Chi tiết chủ đề</h1>
       <strong>Đang tải chủ đề và phản hồi…</strong>
     </section>
   }
 
   @if (error()) {
     <section class="api-error st25-state" role="alert">
+      <h1>Chi tiết chủ đề</h1>
       <p>{{ error() }}</p>
       @if (replySent()) {
         <p class="api-success">

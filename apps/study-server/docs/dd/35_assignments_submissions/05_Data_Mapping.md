@@ -12,22 +12,30 @@ status: "Draft — Needs Confirmation"
 ## Flow xử lý data
 
 ~~~text
-Student Bearer -> validate role -> parse path/body
--> candidate assignment lookup -> check access/deadline (rules open)
--> AC-17 INSERT/UPDATE Submission as SUBMITTED (branch rule open)
--> map candidate Submission response -> ApiEnvelope
+Student Bearer -> validate role -> parse assignment_id and current source body
+-> assignment lookup -> ACTIVE enrollment/deadline check
+-> optional scoped API #34 upload lookup -> INSERT Submission as SUBMITTED
+-> map current source Submission and UploadFile -> ApiEnvelope
 ~~~
 
-API #35 is design-only. This flow keeps current source behavior separate from the expected catalog and AC-17 design.
+The API catalog and AC-17 mapping below remain a draft baseline. Current source is wired and has a distinct implementation: its request uses `content`/`upload_id`, it inserts one `file_url`, and it returns a `files[]` projection. Local tests use fake database behavior; this reconciliation does not establish live schema or deployment and does not resolve the catalog wire-name conflict.
+
+## Current implementation evidence
+
+- The registered route calls the Student authentication guard, validates a positive signed-int64 assignment path ID, and accepts an optional `upload_id` as canonical positive decimal text or a legacy JSON integer.
+- The handler looks up the assignment, requires an ACTIVE enrollment for the assignment course, checks the deadline, and when an upload is supplied queries by upload ID, authenticated owner, course, `SUBMISSION` purpose and `UPLOADED` status.
+- The handler inserts one submission row with the selected upload URL in `file_url`. The response's selected `UploadFile.id` is serialized as exact decimal text.
+- The focused regression tests use a fake database session; live database schema, migrations and deployment remain unverified.
 
 ## Request Usage Matrix
 
 | Request field | Source | Step | Validation | Query/mutation use | Response use | Gap |
 |---|---|---:|---|---|---|---|
-| Authorization | Authorization header | 0 | Bearer JWT; Student role per catalog | Authenticated principal | Candidate source for data.user_id | API #35 route/guard is not wired. |
+| Authorization | Authorization header | 0 | Bearer JWT; Student role | Authenticated principal | data.user_id | Route and guard are source-wired; live deployment is unverified. |
 | assignment_id | Path | 1–3 | Required int64 | Candidate assignment lookup and assignment_submissions.assignment_id | data.assignment_id | Positivity, parse-failure and access rules are unspecified. |
 | text | JSON body | 1/5 | Required string per catalog | Candidate assignment_submissions.content | data.content | Length, empty behavior and required-vs-optional storage policy unresolved. |
 | file refs | JSON body, exact catalog notation | 1/5 | Required string per catalog | Candidate source for file references/file_url | data.files[] | JSON key, encoding, cardinality and UploadAsset binding unresolved. |
+| upload_id | Current source JSON body | 1/5 | Optional canonical positive decimal string or legacy JSON integer, signed-int64 range | Scoped lookup in uploads by ID, Student owner, `SUBMISSION`, assignment course and `UPLOADED` | `data.files[].id` and `file_url` | Current implementation shape; catalog still names unresolved `file refs:string`. |
 | Content-Type | Header | 1 | application/json is draft convention | Select JSON parser | None | Catalog does not state media type. |
 | Idempotency-Key | Header | N/A | Not in API #35 catalog | Shared guideline applies to retryable mutations | None | Retryability/header applicability unresolved; not added to the contract. |
 
@@ -53,9 +61,9 @@ API #35 is design-only. This flow keeps current source behavior separate from th
 |---|---|---|---|---:|---|---|
 | data.id | int64 | Candidate database value | assignment_submissions.id | 5 | Generated ID only if source confirms database generation | ID generator/return mechanism SOURCE_REQUIRED. |
 | data.assignment_id | int64 | Path / candidate row | path assignment_id / assignment_submissions.assignment_id | 2/5 | Direct candidate mapping | DDL permits NULL despite required logical field. |
-| data.user_id | int64 | Auth principal / candidate row | validated token subject / assignment_submissions.user_id | 0/5 | Must not come from request | API #35 auth integration is not wired; DDL permits NULL. |
+| data.user_id | int64 | Auth principal / candidate row | validated token subject / assignment_submissions.user_id | 0/5 | Must not come from request | Current code calls the Student guard; the candidate DDL still permits NULL. |
 | data.content | string? | Request / candidate row | text / assignment_submissions.content | 1/5 | Candidate direct mapping | Required request versus optional response/nullable column; empty/null rule open. |
-| data.files[] | UploadAsset[] | API #34 reference / SOURCE_REQUIRED | No confirmed physical collection source | 1/5 | No transform selected | One file_url column does not define UploadAsset[] mapping. |
+| data.files[] | UploadAsset[] (current source) | API #34 reference / SOURCE_REQUIRED | One selected upload row, with `file_url` persisted in assignment_submissions | 1/5 | Current source projects upload metadata; `files[].id` is exact decimal text | One file_url column does not resolve the catalog's UploadAsset[] mapping. |
 | data.status | SubmissionStatus | AC-17 / candidate row | AC-17 says SUBMITTED; assignment_submissions.status | 5 | Initial value candidate SUBMITTED | Full enum and update transition rules open. |
 | data.submitted_at | date-time | Generator / candidate row | assignment_submissions.submitted_at | 5 | SOURCE_REQUIRED | Clock source, timezone and serialization unspecified. |
 | data.score | decimal-string? | Candidate row | assignment_submissions.score | 5 | SOURCE_REQUIRED | Grading and decimal conversion not defined for API #35. |
@@ -72,7 +80,7 @@ API #35 is design-only. This flow keeps current source behavior separate from th
 ### 0.1. Validate Student authentication
 
 - Require Bearer JWT and Student role per API catalog.
-- Current Study auth helper supports Bearer/JWT validation and Student role checks for wired APIs; API #35 does not call it because the route is absent.
+- Current Study auth helper supports Bearer/JWT validation and Student role checks; API #35 calls it in the registered route.
 - Missing or invalid authentication maps to API #35 catalog error 401.
 - An authenticated non-Student role maps to catalog error 403.
 
@@ -141,7 +149,7 @@ API #35 is design-only. This flow keeps current source behavior separate from th
 - Candidate assignment_id comes from the path.
 - Candidate user_id comes from the authenticated Student principal.
 - Candidate content comes from request text; requiredness/empty behavior is unresolved against nullable storage.
-- Candidate file_url comes from file refs only if an approved mapping defines a single URL/reference; current sources do not.
+- The current implementation persists the selected API #34 URL in `file_url`; the catalog's `file refs` mapping and one-column versus collection contract remain unresolved.
 - AC-17 supplies initial status SUBMITTED.
 - submitted_at source, transaction boundary, ID generation and score/feedback initialization are SOURCE_REQUIRED.
 

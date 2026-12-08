@@ -24,7 +24,7 @@ import type {
   StudentSubmission,
   StudentUploadAsset,
 } from '../../shared/models/student-api.models';
-import { toSafeStudyId, toSafeStudyNumber } from '../../shared/models/student-api.models';
+import { toSafeStudyId } from '../../shared/models/student-api.models';
 
 @Component({
   imports: [DatePipe, FormsModule, RouterLink],
@@ -128,7 +128,7 @@ export class ST18Page implements OnInit {
     this.error.set(null);
     this.busy.set(true);
 
-    const existingUploadId = toSafeStudyNumber(uploadedAsset?.id);
+    const existingUploadId = toSafeStudyId(uploadedAsset?.id);
     if (existingUploadId) {
       this.createSubmission(assignmentId, content, existingUploadId);
       return;
@@ -141,7 +141,7 @@ export class ST18Page implements OnInit {
     this.operationStage.set('uploading');
     this.data.upload(file, assignment.course_id).subscribe({
       next: (response) => {
-        const uploadId = toSafeStudyNumber(response.data?.id);
+        const uploadId = toSafeStudyId(response.data?.id);
         if (!response.success) {
           this.setErrorFor(assignmentId, 'Chưa thể tải tệp lên. Vui lòng thử lại.');
           this.finishOperation();
@@ -209,7 +209,7 @@ export class ST18Page implements OnInit {
   private createSubmission(
     assignmentId: string,
     content: string,
-    uploadId: number | null,
+    uploadId: string | null,
   ): void {
     this.operationStage.set('submitting');
     this.data.submit(assignmentId, content || null, uploadId).subscribe({
@@ -295,7 +295,8 @@ function isStudentUploadAsset(value: unknown): value is StudentUploadAsset {
   if (typeof value !== 'object' || value === null) return false;
   const asset = value as Record<string, unknown>;
   return (
-    toSafeStudyNumber(asset['id']) !== null &&
+    typeof asset['id'] === 'string' &&
+    toSafeStudyId(asset['id']) !== null &&
     typeof asset['name'] === 'string' &&
     typeof asset['url'] === 'string' &&
     typeof asset['content_type'] === 'string' &&

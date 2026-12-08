@@ -17,7 +17,7 @@
 ## 2. Contract / source detail
 
 - API refs trong inventory: #46, #34, #47
-- Orchestration/data notes: GET #46 (`page=1,size=100`) → POST #34 (`purpose=LECTURE`, `course_id`) → POST #47 (`content:string` Markdown, ordered upload IDs) → ME-05/#48.
+- Orchestration/data notes: GET #46 (`page=1,size=100`) → POST #34 (`purpose=LECTURE`, `course_id`, decimal-string UploadAsset ID response) → POST #47 (`content:string` Markdown, `asset_refs` JSON string containing decimal-string upload IDs) → ME-05/#48.
 - BE/source status and gate: #34/#46/#47 are source-backed; API #47 content and asset-reference shape follow T041. Direct-owner scope, immediate PUBLISHED lifecycle and mockup-only fields remain discrepancies.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
@@ -35,7 +35,7 @@
 - Source route: `POST /api/v1/uploads`, `multipart/form-data`, required parts `file` và `purpose`, optional `course_id`.
 - Đối với Mentor, `purpose=LECTURE` bắt buộc có signed-int64 `course_id`; current view kiểm tra `courses.mentor_id = JWT sub` trước khi gọi storage. Không có `owner_id` do client chọn.
 - Current source không đặt MIME allowlist hoặc application size cap. Nó đo `size_bytes` từ file stream, filename rỗng thành `upload`, MIME rỗng thành `application/octet-stream`; tạo key server-side `uploads/<UUID>`.
-- Upload provider tương thích S3, cấu hình qua environment; object được ghi trước, sau đó insert/commit hàng `uploads` với `UPLOADED`. Success HTTP 201 `DESIGN_RESOURCE_CREATED` trả `{id,name,url,content_type,size_bytes,status}`.
+- Upload provider tương thích S3, cấu hình qua environment; object được ghi trước, sau đó insert/commit hàng `uploads` với `UPLOADED`. Success HTTP 201 `DESIGN_RESOURCE_CREATED` trả `{id,name,url,content_type,size_bytes,status}`; `id` là decimal string để giữ nguyên BIGSERIAL qua JSON/JavaScript.
 - Errors: 401 auth; 403 role/purpose/owner scope; 422 field/purpose/course validation; 503 `DESIGN_DEPENDENCY_UNAVAILABLE` khi storage lỗi; 500 `DESIGN_INTERNAL_ERROR` khi metadata/DB lỗi. DB failure có rollback và best-effort object delete; real provider chưa được chạy.
 - Mỗi file upload là một transaction/request độc lập. Khi #34 thành công rồi người dùng hủy hoặc #47 lỗi, object và metadata #34 không nằm trong transaction #47. Không tìm thấy API delete upload trong route source; remove trên UI chỉ được mô tả là bỏ selection cục bộ cho tới khi có cleanup contract.
 
@@ -48,13 +48,13 @@
 |---|---|---|
 | `title` | string required, tối đa 200 ký tự; không có min/trim rule | `lessons.name`; response `data.title` |
 | `content` | required Markdown string | Lưu và trả nguyên văn trong `lessons.content`. The API does not render Markdown. |
-| `asset_refs` | string required chứa JSON array ordered unique signed-int64 IDs; `"[]"` hợp lệ | Resolve #34 uploads cùng owner, purpose `LECTURE`, course; response `assets` theo request order. |
+| `asset_refs` | string required chứa JSON array ordered unique decimal-string IDs; `"[]"` hợp lệ; source retains legacy integer elements | Resolve #34 uploads cùng owner, purpose `LECTURE`, course; response asset IDs are decimal strings theo request order. |
 | `order` | signed int32 required; source không đặt positivity rule | `lessons.sort_order`; response `data.order` |
 
 - View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PUBLISHED` và `CURRENT_TIMESTAMP` → INSERT `lesson_uploads` theo thứ tự (nếu có) → commit → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
-- API #47 local DD remains `Draft — Needs Confirmation` only because live schema/migration is unverified. T041 supersedes the older int64 content decision and approves Markdown string content; `asset_refs` remains an ordered JSON string of upload IDs.
+- API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the older int64 content decision and approves Markdown string content; current source and client use decimal-string upload IDs inside the ordered `asset_refs` JSON string, while the source retains legacy integer elements.
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

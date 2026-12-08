@@ -114,7 +114,7 @@ def get_quiz_detail(
                 QuizQuestionItem(
                     id=q_id,
                     text=q_row["text"],
-                    type="MULTIPLE_CHOICE",
+                    type=q_row["type"],
                     choices=choices_by_question.get(q_id, []),
                 )
             )

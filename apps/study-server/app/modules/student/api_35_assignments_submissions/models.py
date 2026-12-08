@@ -3,16 +3,16 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 
 
 class CreateSubmissionRequest(BaseModel):
     content: str | None = None
-    upload_id: int | None = None
+    upload_id: StrictInt | StrictStr | None = None
 
 
 class UploadFile(BaseModel):
-    id: int
+    id: str
     name: str
     url: str
     content_type: str

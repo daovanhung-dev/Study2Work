@@ -10,7 +10,9 @@
   } @else {
     <div class="me16-toolbar">
       <span class="mentor-status">Course #{{ courseId() }}</span>
-      <span class="mentor-meta">{{ total() }} học viên trong snapshot</span>
+      @if (!loading() && !error()) {
+        <span class="mentor-meta">{{ total() }} học viên trong snapshot</span>
+      }
       <button class="mentor-button mentor-button--light" type="button" [disabled]="loading()" (click)="load()">Làm mới dữ liệu</button>
     </div>
 

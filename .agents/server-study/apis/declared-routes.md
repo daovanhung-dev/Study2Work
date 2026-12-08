@@ -1,9 +1,10 @@
 # Study declared API surface
 
 Global status: current source wires numbered API routes #01–#98, #101 and
-user-approved #104/#105 through `app/api/v1.py`; APIs #99, #100, #102 and #103 have no current route/module. Current local full
-Study verification after the API #18 auth fix is 1492 passed, 0 failed; see
-`tests.md`. Older route-count and branch-backed HTTP sections below are dated
+user-approved #104/#105 through `app/api/v1.py`; APIs #99, #100, #102 and #103 have no current route/module.
+Full Study Server verification on 2026-12-07 is 1,583 passed, 0 failed and one
+upstream Starlette/httpx TestClient deprecation warning; see `tests.md`. Older
+route-count and branch-backed HTTP sections below are dated
 historical checkpoints and are not current totals.
 
 Role module ownership follows the actor mapping: Guest #01–#03/#05–#12/#15;
@@ -11,7 +12,7 @@ Student #04/#13–#14/#16–#17/#19–#33/#35–#45; Shared #18/#34; Mentor #46�
 Admin #68–#98, #101 and #104–#105. For SH-07 notification tracking, API #18 is reconciled to UUID
 and owner-only access for Student/Mentor/Admin; generic lifecycle/result remains
 unresolved. API #34 accepts
-both Student and Mentor. API #17 remains fail-closed with HTTP 503 until its
+both Student and Mentor and serializes `uploads.id` as exact decimal text. Shared `UploadAsset.id` responses in APIs #34, #47, #48 and #54–#60 use decimal strings. API #35 accepts decimal-string `upload_id` values plus legacy JSON integers and returns `files[].id` as decimal text. API #47 accepts decimal-string asset references plus legacy integer array entries and returns decimal-string asset IDs. Focused fake-DB tests cover the precision boundary; live database/schema and external-client compatibility remain unverified. API #17 remains fail-closed with HTTP 503 until its
 payment provider is configured. API #101 is source-wired locally for four
 AD-01 record counts; metric mapping, date rules and report-specific permission
 remain unapproved, and its DD remains Draft. APIs #99, #100, #102 and #103 remain
@@ -283,8 +284,12 @@ auth. The query returns a quiz only when `quizzes.status='PUBLISHED'` and an
 quiz course. It applies this predicate before questions/choices are read, so
 unavailable or ineligible quizzes use the existing 404 path. This
 `PUBLISHED`/`ACTIVE` gate is a DERIVED task-local interpretation of AC-16 and
-needs owner confirmation. Focused #28/#29 regression tests pass 23 cases; live
-schema/database/deployment behavior is not verified.
+needs owner confirmation. The question projection returns the stored
+`question_type` as `type`; the current Admin #88 writer and Student #31 grader
+use `SINGLE_CHOICE`, `MULTIPLE_CHOICE`, and `TRUE_FALSE`. Existing rows with a
+null type are not assigned an inferred type and remain a live-data release
+check. Focused #28/#29 regression tests and the #28 type-projection regression
+pass; live schema/database/deployment behavior is not verified.
 
 ### `POST /api/v1/quizzes/{quiz_id}/attempts` — API #29
 
@@ -721,9 +726,10 @@ missing/non-owner is 404. Generic operation lifecycle, result and non-notificati
 producer contracts remain unresolved.
 
 API #19 creates an Enrollment and initial lesson progress in one transaction;
-paid courses require a PAID Order. API #31 grades supported objective question
-types only and updates the attempt to GRADED; #30 stores multiple selected
-choices and #32 groups them per question. API #38 reads explicit award records;
+paid courses require a PAID Order. API #30 stores selected choice IDs and
+rejects multiple selections for `SINGLE_CHOICE` and `TRUE_FALSE` before choice
+lookup/write. API #31 grades the supported objective types and updates the
+attempt to GRADED; API #32 groups selected choices by question. API #38 reads explicit award records;
 there is no award producer in this implementation. APIs #43-45 project
 StudentNotification from supported legacy columns and per-user read state,
 without channels/status/scheduled_at. At the 2026-11-15 implementation checkpoint
@@ -738,8 +744,10 @@ supported objective question types. It compares exact decimals using
 `passing_score` is an inclusive 0..100 percentage; status remains `GRADED`.
 API #32 derives the same outcome from existing score/question/config columns.
 No new database column or migration was added for `passed`. This is source
-state only; the amended behavior has not been tested and migrations remain
-unapplied.
+state only; the 2026-12-07 focused #31 regression suite now covers authorization,
+closed/foreign attempts, score validation, grading, unsupported types and
+rollback using fake DB sessions. Live schema/deployment and migrations remain
+unverified.
 
 ## Student learning-source update — 2026-11-17
 

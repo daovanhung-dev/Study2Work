@@ -273,7 +273,7 @@ def test_reply_resolves_and_links_ordered_assets(
     assert response.status_code == 200
     assert [
         asset["id"] for asset in response.json()["data"]["messages"][0]["attachments"]
-    ] == [41002, 41001]
+    ] == ["41002", "41001"]
     assert session.commit_count == 1
     assert session.rollback_count == 0
 

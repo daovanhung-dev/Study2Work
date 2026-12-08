@@ -32,7 +32,7 @@ describe('ST18SubmissionService', () => {
 
   it('maps a selected submission file to API #34 multipart fields', () => {
     const file = new File(['submission'], 'submission.txt', { type: 'text/plain' });
-    TestBed.inject(ST18SubmissionService).upload(file, 9).subscribe();
+    TestBed.inject(ST18SubmissionService).upload(file, '9007199254740993').subscribe();
 
     expect(request).toHaveBeenCalledTimes(1);
     expect(request.mock.calls[0]?.[0]).toBe(STUDY_SERVER_APIS.API_034);
@@ -40,15 +40,17 @@ describe('ST18SubmissionService', () => {
     expect([...options.body.keys()]).toEqual(['file', 'purpose', 'course_id']);
     expect(options.body.get('file')).toMatchObject({ name: 'submission.txt', type: 'text/plain' });
     expect(options.body.get('purpose')).toBe('SUBMISSION');
-    expect(options.body.get('course_id')).toBe('9');
+    expect(options.body.get('course_id')).toBe('9007199254740993');
   });
 
   it('maps the assignment route ID and selected upload reference to API #35', () => {
-    TestBed.inject(ST18SubmissionService).submit('42', 'My submission', 77).subscribe();
+    TestBed.inject(ST18SubmissionService)
+      .submit('42', 'My submission', '9007199254740993')
+      .subscribe();
 
     expect(request).toHaveBeenCalledExactlyOnceWith(STUDY_SERVER_APIS.API_035, {
       pathParams: { assignment_id: '42' },
-      body: { content: 'My submission', upload_id: 77 },
+      body: { content: 'My submission', upload_id: '9007199254740993' },
     });
   });
 });

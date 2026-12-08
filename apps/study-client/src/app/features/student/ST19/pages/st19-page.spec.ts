@@ -55,7 +55,7 @@ function submissionData() {
     content: 'My submitted answer',
     files: [
       {
-        id: 88,
+        id: '9007199254740993',
         name: 'private-report.pdf',
         url: 'https://files.example/private-report.pdf',
         content_type: 'application/pdf',

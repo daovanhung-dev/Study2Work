@@ -21,7 +21,7 @@ class QuizQuestionItem(BaseModel):
 
     id: int
     text: str
-    type: str = "MULTIPLE_CHOICE"
+    type: str
     choices: list[QuizChoiceItem] = []
 
 

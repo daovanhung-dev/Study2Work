@@ -28,7 +28,10 @@ describe('ST14Page', () => {
         provideRouter([
           { path: 'student/quizzes/:quizId/attempts/:attemptId', component: ST14Page },
         ]),
-        { provide: ST14AttemptService, useValue: { quiz: loadQuiz, save: saveAnswer } },
+        {
+          provide: ST14AttemptService,
+          useValue: { quiz: loadQuiz, save: saveAnswer, recordSaveOutcome: vi.fn() },
+        },
       ],
     }).compileComponents();
   });
@@ -87,6 +90,34 @@ describe('ST14Page', () => {
     expect(root.querySelector('.api-actions a')?.getAttribute('aria-disabled')).toBe('false');
   });
 
+  it('renders single-choice and true-false answers as grouped radio options', async () => {
+    const typedQuiz = quiz();
+    typedQuiz.questions = [
+      { ...typedQuiz.questions[0], type: 'SINGLE_CHOICE' },
+      { ...typedQuiz.questions[1], type: 'TRUE_FALSE' },
+    ];
+    loadQuiz.mockReturnValueOnce(of(apiEnvelope(typedQuiz, 'DESIGN_RESOURCE_RETRIEVED')));
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/quizzes/28/attempts/501', ST14Page);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    const radioGroups = root.querySelectorAll('[role="radiogroup"]');
+    const radios = root.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    expect(radioGroups).toHaveLength(1);
+    expect(radios).toHaveLength(2);
+    expect(radios.item(0).name).toBe('question-31');
+    expect(root.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+
+    radios.item(0).checked = true;
+    radios.item(0).dispatchEvent(new Event('change', { bubbles: true }));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    expect(saveAnswer).toHaveBeenCalledExactlyOnceWith('501', 31, [101]);
+  });
+
   it('rolls back the optimistic selection when #30 returns a different attempt', async () => {
     const invalidSave = new Subject<ReturnType<typeof apiEnvelope<StudentQuizAttempt>>>();
     saveAnswer.mockReturnValueOnce(invalidSave.asObservable());
@@ -124,6 +155,17 @@ describe('ST14Page', () => {
     expect(root.querySelector('.api-actions a')?.getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('identifies the quiz screen while the request is loading', async () => {
+    const pendingQuiz = new Subject<ReturnType<typeof apiEnvelope<StudentQuiz>>>();
+    loadQuiz.mockReturnValueOnce(pendingQuiz.asObservable());
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/quizzes/28/attempts/501', ST14Page);
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('[role="status"] h1')?.textContent).toBe('Bài kiểm tra');
+  });
+
   it('offers a quiz retry and recovers after #28 fails', async () => {
     loadQuiz
       .mockReturnValueOnce(throwError(() => new Error('temporary failure')))
@@ -136,6 +178,7 @@ describe('ST14Page', () => {
 
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.querySelector('[role="alert"]')?.textContent?.trim()).toBeTruthy();
+    expect(root.querySelector('[role="alert"] h1')?.textContent).toBe('Bài kiểm tra');
     root.querySelector<HTMLButtonElement>('.api-error button')?.click();
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();

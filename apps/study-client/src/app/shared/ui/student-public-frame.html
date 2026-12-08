@@ -16,8 +16,27 @@
         <a routerLink="/student/progress" routerLinkActive="active">Tiến độ</a>
       </nav>
       <div class="student-public-frame__account">
-        <a routerLink="/login">Đăng nhập</a>
-        <a class="register-link" routerLink="/register">Đăng ký</a>
+        @if (session.isAuthenticated()) {
+          <a
+            class="student-public-frame__account-profile"
+            routerLink="/student/profile"
+            [attr.aria-label]="'Hồ sơ của ' + (session.profile()?.full_name || 'Học viên')"
+          >
+            <span class="student-public-frame__avatar" aria-hidden="true">
+              {{ session.profile()?.full_name?.slice(0, 1) || 'H' }}
+            </span>
+            <span class="student-public-frame__account-copy">
+              <strong>{{ session.profile()?.full_name }}</strong>
+              <small>Học viên</small>
+            </span>
+          </a>
+          <button type="button" class="student-public-frame__logout" (click)="logout()">
+            Đăng xuất
+          </button>
+        } @else {
+          <a routerLink="/login">Đăng nhập</a>
+          <a class="register-link" routerLink="/register">Đăng ký</a>
+        }
       </div>
     </div>
   </header>
@@ -32,8 +51,12 @@
       <nav aria-label="Điều hướng cuối trang">
         <a routerLink="/">Trang chủ</a>
         <a routerLink="/courses">Khóa học</a>
-        <a routerLink="/login">Đăng nhập</a>
-        <a routerLink="/register">Đăng ký</a>
+        @if (session.isAuthenticated()) {
+          <a routerLink="/student/profile">Hồ sơ cá nhân</a>
+        } @else {
+          <a routerLink="/login">Đăng nhập</a>
+          <a routerLink="/register">Đăng ký</a>
+        }
       </nav>
     </div>
   </footer>

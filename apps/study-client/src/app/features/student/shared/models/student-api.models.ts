@@ -51,7 +51,7 @@ export interface StudentCourseSummary {
 }
 
 export interface StudentUploadAsset {
-  id: number;
+  id: StudyId;
   name: string;
   url: string;
   content_type: string;
@@ -109,7 +109,7 @@ export interface StudentAssignment {
 }
 
 export interface StudentSubmissionFile {
-  id: number;
+  id: StudyId;
   name: string;
   url: string;
   content_type: string;

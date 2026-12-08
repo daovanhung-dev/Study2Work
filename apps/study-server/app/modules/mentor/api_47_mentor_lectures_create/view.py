@@ -117,7 +117,7 @@ def _resolve_assets(
 
     # Validate row shape trước khi tạo mapping ID sang UploadAsset response.
     assets_by_id = {
-        asset_id: UploadAssetResponse.model_validate(row)
+        asset_id: UploadAssetResponse.model_validate({**row, "id": str(asset_id)})
         for row in rows
         if (asset_id := row.get("id")) is not None
     }

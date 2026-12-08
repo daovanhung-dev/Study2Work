@@ -1,0 +1,83 @@
+---
+task_id: "2026-12-07-study-screen-production-readiness"
+date: "2026-12-07"
+primary_task_type: "test"
+secondary_task_types: ["fix", "docs"]
+project_scopes: ["web-work", "server-study"]
+cross_scope_dependencies: ["Study Web screen routes/callers ↔ Study Server APIs and contracts"]
+status: "IN_PROGRESS"
+---
+
+# Worklog: Study screen production readiness
+
+## READ_PLAN
+
+| Path | Needed section/range | Task-specific reason | Status |
+|---|---|---|---|
+| `AGENTS.md` | Supplied task context | Apply router and repository workflow without reopening supplied instructions | `READ_FROM_CONTEXT` |
+| `.agents/AGENTS.md` | Scope registry, context-map rule, target/worklog requirements | Required bootstrap routing and evidence rules | `READ` |
+| `.agents/context-map.md` | Study Web page graph, Study Server boundary, current page routing | Identify all screen groups and connected server scope | `READ` |
+| `.agents/context-manifest.json` | `web-work/study-web`, `server-study`, skills/workflows/contracts entries | Resolve registered page, workflow, skill and contract wiring | `READ` |
+| `.agents/project/agent-control.md` | Target/read-set, silent communication, verification sections | Follow project work control | `READ` |
+| `.agents/target.md` | Current three-column target rows | Preserve existing active work and add this task's leaf targets | `READ` |
+| `.agents/worklog/README.md` | Worklog path, selector preflight, read-set contract | Follow mandatory same-type preflight | `READ` |
+| `.agents/worklog/TEMPLATE.md` | Required worklog sections | Match the canonical log format | `READ` |
+| `scripts/select-worklogs.mjs` | CLI and exact-type selection behavior | Select prior test worklogs before deep inspection | `PLANNED` |
+
+## LEAF_TARGET_PLAN
+
+| Target | Single operation | Acceptance evidence |
+|---|---|---|
+| Kiểm kê Study Web screens hiện tại — lập danh sách route và ownership | Inventory routed screen IDs/groups from the current route source and registered context | Complete route-backed inventory with each current screen represented once |
+| Ánh xạ kiểm thử Study Web — nối từng screen với test và trạng thái còn thiếu | Map each inventoried screen to focused specs and approved DD/contract evidence | Per-screen coverage matrix identifies executable tests, states covered, and gaps |
+| Chạy baseline Study Web — ghi kết quả test và production build hiện tại | Run the repository's current full Study Web test and build commands | Exact command results and known baseline failures recorded in worklog |
+
+## PRIOR_WORKLOG_REVIEW
+
+- primary_task_type: `test`
+- selector_command: pending
+- prior_worklogs_reviewed: pending
+- shortage: pending
+
+## EXPECTED_BEHAVIOR
+
+- Requirement: Test every current Study screen, find UI/UX/logic defects, record detailed findings in one Markdown file, analyze and fix all remaining findings, and move the project toward production readiness.
+- Canonical contract/approved DD: Pending current Study screen, test, API, and design context review.
+
+## TARGET_UPDATES
+
+| Target | From → to | Evidence / reason |
+|---|---:|---|
+
+## CURRENT_BEHAVIOR
+
+- Source/config: Pending current route/source inventory.
+- Runnable tests: Pending current test/build commands.
+- Runtime wiring: Pending current route and API caller inspection.
+
+## SOURCE_TRACE
+
+Pending: screen route -> page -> data-access/API -> server route/contract -> focused test.
+
+## DISCREPANCIES_AND_STATUSES
+
+| Item | Evidence | Status | Impact |
+|---|---|---|---|
+
+## CHANGES
+
+- Files changed:
+- CONTEXT_UPDATES:
+- Context pages changed:
+- Assumptions: “All current screens” means all currently routed Study Web screens because the preceding context request scoped this thread to Study; verify against current source before narrowing or expanding.
+- Target progress updates and completion evidence: see `TARGET_UPDATES`.
+
+## VERIFICATION
+
+| Command | Result | Status |
+|---|---|---|
+
+## HANDOFF
+
+- Remaining blockers:
+- Next owner/action:

@@ -295,7 +295,8 @@ def reply_to_mentor_support_request(
             or new_messages[0].author.id != mentor_id
             or new_messages[0].content != reply_request.message
             or new_messages[0].created_at != inserted.get("created_at")
-            or [asset.id for asset in new_messages[0].attachments] != asset_ids
+            or [asset.id for asset in new_messages[0].attachments]
+            != [str(asset_id) for asset_id in asset_ids]
             or support_request.status != request_row.get("status")
         ):
             _rollback_safely(db, trace_id=trace_id)

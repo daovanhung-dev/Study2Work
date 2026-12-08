@@ -199,7 +199,7 @@ def test_grade_mentor_submission_updates_grade_and_returns_submission(
         "content": "Bài làm cần được chấm.",
         "files": [
             {
-                "id": 34001,
+                "id": "34001",
                 "name": "answer.pdf",
                 "url": "https://storage.example/answer.pdf",
                 "content_type": "application/pdf",

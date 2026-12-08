@@ -1,11 +1,17 @@
 # Study tests status
 
-Current source note (2026-11-20): API #47 changed request `content` from signed int64 to the T041-approved Markdown string. Its existing test fixtures/assertions were updated as source maintenance but were not run; older passing counts below predate that change and do not verify it. API #63 also changed `content` to strict text on 2026-11-21 to match the approved ME-14 notification composer.
+Current source note (2026-12-07): full Study Server suite passes after the shared UploadAsset response and Student quiz question-type changes. APIs #34/#47/#48/#54–#60 serialize `UploadAsset.id` as decimal text; API #35 returns `files[].id` as text and preserves exact upload IDs through validation/DB binding. API #28 returns stored question type, API #30 validates selection count by type, and API #31 has a seven-case regression package. API #47 `content` remains the T041-approved Markdown string and API #63 keeps strict text. The full suite uses test fakes for most database/provider paths; it does not verify live schema or deployment.
 
 ```text
 TEST_SUITE_PRESENT: YES
-TEST_STATUS: VERIFIED_TARGETED_APIS_03_18_63_68_93_101_104_105 (2026-11-22 API #101 suite: 9 passed, #104 suite: 6 passed, #105 suite: 15 passed; full Study suite not rerun)
+TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_07 (1593 passed, 0 failed, 1 upstream warning; fake DB/provider behavior)
 ```
+
+## Current full Study verification — 2026-12-07
+
+- `uv run pytest -q` from `apps/study-server/` — 1,593 passed, 0 failed, one upstream Starlette/httpx `TestClient` deprecation warning (249.45 seconds; 2026-12-07).
+- The full run includes API #34/#35/#47/#48/#54–#60 response tests for decimal-string UploadAsset IDs. It verifies local Python behavior with fake DB/session behavior; it does not validate live PostgreSQL schema, migrations, external consumers or deployment.
+- API #35 catalog request spelling/encoding remains unresolved (`file refs` versus current source `content`/`upload_id`).
 
 ## Current targeted verification — 2026-11-21
 
@@ -64,8 +70,8 @@ TEST_STATUS: VERIFIED_TARGETED_APIS_03_18_63_68_93_101_104_105 (2026-11-22 API #
 - API #12 focused suite after signed-int64 contract alignment: `uv run pytest -q tests/modules/guest/api_12_resources_detail/test_resources_detail.py` — 17 passed. Coverage confirms malformed/out-of-range paths return 404 before DB, while zero, negative and signed-int64 boundary values reach the read lookup.
 - API #12 Ruff check passes for its validator and focused tests. The focused run reports one upstream Starlette/httpx `TestClient` deprecation warning.
 - API #10 test expectations were aligned to its current source/DD response projection; API #92–#95 tests now assert their own OpenAPI operations without stale app-wide path totals.
-- Existing API test packages are grouped under Guest (#01–#03, #05–#12, #15), Student (#04, #13–#14, #21–#30, #32–#33), Shared (#18, #34), Mentor (#46–#67) and Admin (#68–#98, #101, #104–#105); other current APIs may still lack dedicated behavioral tests.
-- Module-specific test packages are absent for APIs #16–#17, #19–#20, #31 and #35–#45. A passing full suite does not imply those APIs have dedicated behavioral coverage.
+- Existing API test packages are grouped under Guest (#01–#03, #05–#12, #15), Student (#04, #13–#14, #21–#33, #35), Shared (#18, #34), Mentor (#46–#67) and Admin (#68–#98, #101, #104–#105); other current APIs may still lack dedicated behavioral tests.
+- Module-specific test packages remain absent for APIs #16–#17, #19–#20 and #36–#45. API #31 gained a dedicated seven-case regression package on 2026-12-07. A passing full suite does not imply those still-uncovered APIs have dedicated behavioral coverage.
 - DB and external service behavior is generally exercised through fakes/overrides; this suite does not prove production schema, deployment or provider integration.
 - Historical counts and branch-backed HTTP results below remain dated evidence, not current post-move counts.
 

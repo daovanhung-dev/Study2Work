@@ -44,7 +44,7 @@ status: "Draft — Needs Confirmation"
 | 18 | data.messages[].author.avatar_url | Author avatar URL | avatar_url | uri | Yes | users | avatar_url | 7.2 | Direct | Omit nếu NULL | Shared response convention. |
 | 19 | data.messages[].content | Message content | content | string | No | support_messages | content | 7.2 | Direct from stored message | Không null | Original nonblank body preserved. |
 | 20 | data.messages[].attachments[] | Attachments | attachments | UploadAsset[] | No | support_message_uploads | upload_id, asset_position | 7.2 | Ordered metadata array | [] nếu không có link | Local #58 resolver constraints. |
-| 21 | data.messages[].attachments[].id | Attachment ID | id | int64 | No | uploads | id | 7.2 | BIGINT → int64 | Không null | Must match link ID. |
+| 21 | data.messages[].attachments[].id | Attachment ID | id | string | No | uploads | id | 7.2 | Serialize BIGINT as canonical positive decimal text | Không null | Shared API #34 `UploadAsset.id` JSON string preserves the full signed-int64 value; must match link ID. |
 | 22 | data.messages[].attachments[].name | Attachment name | name | string | No | uploads | file_name | 7.2 | file_name → name | Không null | API #34 response field. |
 | 23 | data.messages[].attachments[].url | Attachment URL | url | uri | No | uploads | url | 7.2 | Direct stored URL | Không null | No storage key. |
 | 24 | data.messages[].attachments[].content_type | Content type | content_type | string | No | uploads | content_type | 7.2 | Direct | Không null | API #34 metadata. |
@@ -74,7 +74,7 @@ status: "Draft — Needs Confirmation"
         "author": {"id": 1001, "full_name": "Trần Mentor"},
         "content": "Mình đã gửi hướng dẫn xử lý cho bạn.",
         "attachments": [
-          {"id": 81001, "name": "guide.pdf", "url": "https://example.invalid/guide.pdf", "content_type": "application/pdf", "size_bytes": 4096, "status": "UPLOADED"}
+          {"id": "81001", "name": "guide.pdf", "url": "https://example.invalid/guide.pdf", "content_type": "application/pdf", "size_bytes": 4096, "status": "UPLOADED"}
         ],
         "created_at": "2026-10-25T08:30:00Z"
       }

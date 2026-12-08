@@ -34,7 +34,7 @@ status: "Draft — Needs Confirmation"
 | 5.1.2 | data.items[].assignment_id | Assignment ID | assignment_id | int64 | No | assignment_submissions | assignment_id | 2/3 | Direct | Required after inner join | Nullable DDL rows are excluded. |
 | 5.1.3 | data.items[].user_id | Student ID | user_id | int64 | No | assignment_submissions | user_id | 2/3 | Direct | Required after inner join to users | Not accepted from request. |
 | 5.1.4 | data.items[].content | Submission content | content | string | Yes | assignment_submissions | content | 2/3 | Preserve nullable value | Omitted when null | Candidate DDL permits NULL. |
-| 5.1.5 | data.items[].files | Submitted files | files | UploadAsset[] | No | uploads (candidate) | id, file_name, url, content_type, size_bytes, status | 2/3 | Exact URL + owner + purpose + course lookup | Empty array if no matching metadata | Derived relation; at most one item from `file_url`. |
+| 5.1.5 | data.items[].files | Submitted files | files | UploadAsset[] | No | uploads (candidate) | id, file_name, url, content_type, size_bytes, status | 2/3 | Exact URL + owner + purpose + course lookup | Empty array if no matching metadata | Derived relation; at most one item from `file_url`. Shared `UploadAsset.id` is a JSON string containing canonical positive decimal text. |
 | 5.1.6 | data.items[].status | Submission status | status | SubmissionStatus/string | No | assignment_submissions | status | 2/3 | Preserve database value | Exact stored value | Enum/lifecycle unresolved. |
 | 5.1.7 | data.items[].submitted_at | Submission time | submitted_at | date-time | No | assignment_submissions | submitted_at | 2/3 | ISO date-time serialization | Always present | DDL is TIMESTAMP; timezone semantics remain open. |
 | 5.1.8 | data.items[].score | Score | score | decimal-string | Yes | assignment_submissions | score | 2/3 | `str(DB value)` | Omitted when null | Candidate NUMERIC(6,2). |
@@ -63,7 +63,7 @@ status: "Draft — Needs Confirmation"
         "content": "Illustrative submission text.",
         "files": [
           {
-            "id": 34001,
+            "id": "34001",
             "name": "answer.pdf",
             "url": "https://storage.example/answer.pdf",
             "content_type": "application/pdf",

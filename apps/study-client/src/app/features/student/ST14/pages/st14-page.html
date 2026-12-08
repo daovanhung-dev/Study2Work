@@ -3,10 +3,14 @@
     <a routerLink="/student" aria-label="Study2Work">Study2Work</a><span>Đang làm bài kiểm tra</span>
   </header>
   @if (loading()) {
-    <section class="api-message" role="status"><strong>Đang tải đề thi…</strong></section>
+    <section class="api-message" role="status">
+      <h1>Bài kiểm tra</h1>
+      <strong>Đang tải đề thi…</strong>
+    </section>
   }
   @if (error()) {
     <section class="api-error" role="alert">
+      <h1>Bài kiểm tra</h1>
       <p>{{ error() }}</p>
       <button class="api-button secondary" type="button" (click)="retryQuiz()">
         Tải lại đề thi
@@ -43,17 +47,23 @@
           @if (index === currentQuestion()) {
             <article class="api-question">
               <p class="api-eyebrow">Câu {{ index + 1 }}</p>
-              <h2>{{ question.text }}</h2>
+              <h2 [id]="'question-title-' + question.id">{{ question.text }}</h2>
+              <div
+                [attr.role]="question.type === 'MULTIPLE_CHOICE' ? 'group' : 'radiogroup'"
+                [attr.aria-labelledby]="'question-title-' + question.id"
+              >
               @for (choice of question.choices; track choice.id) {
                 <label class="api-choice"
                   ><input
-                    type="checkbox"
+                    [type]="question.type === 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio'"
+                    [name]="'question-' + question.id"
                     [checked]="isSelected(question.id, choice.id)"
                     [disabled]="savingQuestionId() !== null"
                     (change)="onChoiceChange(question.id, choice.id, $event)"
                   /><span>{{ choice.choice_text }}</span></label
                 >
               }
+              </div>
             </article>
           }
         }

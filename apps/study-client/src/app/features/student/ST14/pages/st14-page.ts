@@ -121,9 +121,14 @@ export class ST14Page implements OnInit {
     }
 
     const previous = this.selected()[questionId] ?? [];
-    const next = event.target.checked
-      ? [...previous, choiceId]
-      : previous.filter((id) => id !== choiceId);
+    const next =
+      question.type === 'MULTIPLE_CHOICE'
+        ? event.target.checked
+          ? [...previous, choiceId]
+          : previous.filter((id) => id !== choiceId)
+        : event.target.checked
+          ? [choiceId]
+          : previous.filter((id) => id !== choiceId);
     this.selected.update((state) => ({ ...state, [questionId]: next }));
     this.savingQuestionId.set(questionId);
     this.saveError.set(null);
@@ -132,31 +137,47 @@ export class ST14Page implements OnInit {
 
     this.data.save(attemptId, questionId, next).subscribe({
       next: (response) => {
-        if (!this.isCurrentSave(quizId, attemptId, requestGeneration)) return;
+        const isCurrent = this.isCurrentSave(quizId, attemptId, requestGeneration);
 
         if (!response.success) {
-          this.rollbackAnswer(questionId, previous, 'Câu trả lời chưa được lưu. Vui lòng thử lại.');
+          this.data.recordSaveOutcome(attemptId, questionId, false);
+          if (isCurrent) {
+            this.rollbackAnswer(questionId, previous, 'Câu trả lời chưa được lưu. Vui lòng thử lại.');
+          }
           return;
         }
         if (response.businessCode !== 'DESIGN_RESOURCE_UPDATED') {
-          this.rollbackAnswer(questionId, previous, 'Chưa thể lưu câu trả lời. Vui lòng thử lại.');
+          this.data.recordSaveOutcome(attemptId, questionId, false);
+          if (isCurrent) {
+            this.rollbackAnswer(questionId, previous, 'Chưa thể lưu câu trả lời. Vui lòng thử lại.');
+          }
           return;
         }
         if (!isStudentQuizAttempt(response.data, attemptId, quizId)) {
-          this.rollbackAnswer(questionId, previous, 'Thông tin lượt làm chưa hợp lệ. Hãy tải lại trang.');
+          this.data.recordSaveOutcome(attemptId, questionId, false);
+          if (isCurrent) {
+            this.rollbackAnswer(questionId, previous, 'Thông tin lượt làm chưa hợp lệ. Hãy tải lại trang.');
+          }
           return;
         }
 
         const savedAnswers = toSelectedAnswers(response.data.answers, quiz);
         if (!savedAnswers) {
-          this.rollbackAnswer(questionId, previous, 'Câu trả lời chưa khớp với bài kiểm tra. Hãy tải lại trang.');
+          this.data.recordSaveOutcome(attemptId, questionId, false);
+          if (isCurrent) {
+            this.rollbackAnswer(questionId, previous, 'Câu trả lời chưa khớp với bài kiểm tra. Hãy tải lại trang.');
+          }
           return;
         }
+        this.data.recordSaveOutcome(attemptId, questionId, true);
+        if (!isCurrent) return;
+
         this.selected.set(savedAnswers);
         this.saved.set(true);
         this.savingQuestionId.set(null);
       },
       error: (error: unknown) => {
+        this.data.recordSaveOutcome(attemptId, questionId, false);
         if (!this.isCurrentSave(quizId, attemptId, requestGeneration)) return;
         this.rollbackAnswer(questionId, previous, studentApiErrorMessage(error));
       },
@@ -262,7 +283,9 @@ function isStudentQuizQuestion(value: unknown): value is StudentQuizQuestion {
   return (
     toSafeStudyId(question['id']) !== null &&
     typeof question['text'] === 'string' &&
-    question['type'] === 'MULTIPLE_CHOICE' &&
+    (question['type'] === 'SINGLE_CHOICE' ||
+      question['type'] === 'MULTIPLE_CHOICE' ||
+      question['type'] === 'TRUE_FALSE') &&
     Array.isArray(question['choices']) &&
     question['choices'].every((choice: unknown) => {
       if (typeof choice !== 'object' || choice === null) return false;

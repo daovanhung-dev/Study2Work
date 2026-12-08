@@ -44,7 +44,7 @@ status: "Draft — Needs Confirmation"
 | 18 | data.messages[].author.avatar_url | Author avatar URL | avatar_url | uri | Yes | users | avatar_url | 5.2 | Direct URL | Omit nếu NULL | Theo `exclude_none=True`. |
 | 19 | data.messages[].content | Message content | content | string | No | support_messages | content | 5.2 | Direct | Không null | Selected legacy schema column. |
 | 20 | data.messages[].attachments[] | Attachments | attachments | UploadAsset[] | No | support_message_uploads | upload_id, asset_position | 5.2 | Ordered metadata array | `[]` khi không có link | Link/upload projection phải đầy đủ và đúng scope. |
-| 21 | data.messages[].attachments[].id | Attachment ID | id | int64 | No | uploads | id | 5.2 | BIGINT → int64 | Không null | Link ID phải bằng metadata ID. |
+| 21 | data.messages[].attachments[].id | Attachment ID | id | string | No | uploads | id | 5.2 | Serialize BIGINT as canonical positive decimal text | Không null | Shared API #34 `UploadAsset.id` JSON string preserves the full signed-int64 value; link ID phải bằng metadata ID. |
 | 22 | data.messages[].attachments[].name | Attachment name | name | string | No | uploads | file_name | 5.2 | `file_name` → `name` | Không null | Theo API #34 UploadAsset. |
 | 23 | data.messages[].attachments[].url | Attachment URL | url | uri | No | uploads | url | 5.2 | Direct stored URL | Không null | Không trả storage key. |
 | 24 | data.messages[].attachments[].content_type | Content type | content_type | string | No | uploads | content_type | 5.2 | Direct | Không null | Theo API #34 metadata. |
@@ -81,7 +81,7 @@ status: "Draft — Needs Confirmation"
         "content": "Học viên cần hỗ trợ.",
         "attachments": [
           {
-            "id": 34001,
+            "id": "34001",
             "name": "guide.pdf",
             "url": "https://example.invalid/guide.pdf",
             "content_type": "application/pdf",

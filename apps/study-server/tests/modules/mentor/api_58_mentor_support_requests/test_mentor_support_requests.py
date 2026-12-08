@@ -166,7 +166,7 @@ def test_get_mentor_support_requests_returns_collection_with_thread_and_asset(
     }
     assert payload["data"][0]["messages"][0]["attachments"] == [
         {
-            "id": 34001,
+            "id": "34001",
             "name": "guide.pdf",
             "url": "https://storage.example/guide.pdf",
             "content_type": "application/pdf",

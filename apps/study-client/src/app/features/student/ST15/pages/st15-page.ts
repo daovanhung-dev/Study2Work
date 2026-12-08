@@ -5,6 +5,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { distinctUntilChanged, map, tap } from 'rxjs';
 
+import { ST14AttemptService } from '../../ST14/data-access/st14-attempt.service';
 import { ST15SubmitService } from '../data-access/st15-submit.service';
 import { studentApiErrorMessage } from '../../shared/models/student-api-errors';
 import type { StudentQuizAttempt } from '../../shared/models/student-api.models';
@@ -25,6 +26,7 @@ export class ST15Page implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  private readonly answers = inject(ST14AttemptService);
   private readonly data = inject(ST15SubmitService);
   private readonly destroyRef = inject(DestroyRef);
   readonly attemptId = signal(toSafeStudyId(this.route.snapshot.paramMap.get('attemptId')));
@@ -70,6 +72,28 @@ export class ST15Page implements OnInit {
 
     this.busy.set(true);
     this.error.set(null);
+    this.answers.flushPending(attemptId).subscribe({
+      next: () => {
+        if (this.destroyRef.destroyed) return;
+        if (this.attemptId() !== attemptId) {
+          this.busy.set(false);
+          return;
+        }
+        this.submitConfirmed(attemptId);
+      },
+      error: () => {
+        if (this.destroyRef.destroyed) return;
+        if (this.attemptId() === attemptId) {
+          this.error.set(
+            'Chưa thể xác nhận mọi câu trả lời đã được lưu. Quay lại bài làm để đồng bộ trước khi nộp.',
+          );
+        }
+        this.busy.set(false);
+      },
+    });
+  }
+
+  private submitConfirmed(attemptId: string): void {
     // Keep the one-shot submit request alive until its committed attempt can be recovered.
     this.data.submit(attemptId).subscribe({
       next: (response) => {

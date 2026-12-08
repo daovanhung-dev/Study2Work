@@ -16,7 +16,7 @@
     </div>
     @if (loading()) {
       <span class="mentor-meta" aria-live="polite">Đang tải khóa học…</span>
-    } @else {
+    } @else if (!error()) {
       <span class="mentor-meta" aria-live="polite">{{ total() }} khóa học theo bộ lọc hiện tại</span>
     }
   </section>

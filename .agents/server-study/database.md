@@ -1,7 +1,7 @@
 # Study database status
 
 ```text
-SCHEMA_ARTIFACT_STATUS: PILOT_DDL_CHECKED_IN; LIVE_STATUS: PARTIALLY_VERIFIED (neondb/dao_van_hung; refresh_tokens; 2026-11-21)
+SCHEMA_ARTIFACT_STATUS: PILOT_DDL_CHECKED_IN; LIVE_STATUS: PARTIALLY_VERIFIED (Neon `study_server/production/neondb`; both app schemas inspected 2026-12-08; effective runtime schema unknown)
 MIGRATION_DIRECTORY_STATUS: SOURCE_BACKED (refresh token, categories, uploads, lecture-upload relation, Content/version and course/content/lesson status-audit candidates)
 RUNTIME_DB_HELPER: VERIFIED
 ```
@@ -39,6 +39,54 @@ Current runtime details:
 - `alembic.ini` references migration setup/directory that is absent and is not sufficient schema evidence.
 
 `/api/v1/test/db` only declares `SELECT NOW()`; health readiness only reports configuration label and does not probe the DB.
+
+On 2026-12-08, read-only metadata checks against Neon project `study_server`,
+its default branch `production`, and database `neondb` found both application
+schemas: `dao_van_hung` and `nguyen_anh_duc`. The source default is
+`DB_SCHEMA=dao_van_hung`, but the deployed environment override is not visible
+from this workspace. At inspection, `dao_van_hung` lacked 16 of 32
+table relations referenced by current API query modules, including
+`categories`, `uploads`, `contents`, `orders`, notification/support relations,
+and learner achievements. It also lacked `discussions.title`,
+`notifications.operation_id`, `quiz_questions.question_type`,
+`quiz_choices.sort_order`, and the resource visibility/storage columns.
+`nguyen_anh_duc` contained 28 of those 32 relations and had the quiz
+`question_type`, discussion title, notification operation, and resource
+visibility/storage columns; it still lacked `quiz_choices.sort_order` plus
+`content_review_audit_logs`, `course_status_audit_logs`,
+`lesson_status_audit_logs`, and `discussion_reports`. Those four relations are
+missing from both schemas. At the aggregate row check, DAO had zero quiz
+questions and Nguyen had four, all with a supported non-null question type.
+Current APIs #88/#89 write `quiz_choices.sort_order`
+and cannot do so against either schema. The effective server search path was
+not observed: the local `.env` file is absent, there were no other active DB
+sessions during the check, and Neon query logs showed no `set_config` records in
+the previous 24 hours. Migration source alone does not prove which schema the
+deployed API uses or which manual migrations were applied. Do not apply a
+schema-specific corrective migration until that target is verified. The local
+Alembic history command cannot run because its configured `alembic` directory
+is absent.
+
+### Checked-in migration coverage for the 2026-12-08 schema gaps
+
+The source artifacts provide only candidate coverage; they do not prove which
+statements ran or define the deployment migration command. Migrations
+`003`–`014` use unqualified relations and therefore require the intended
+schema in the migration session's `search_path`. Migrations `015`, `016`,
+`017`, `018`, and `020` name `nguyen_anh_duc` directly for the relevant
+objects. The configured Alembic directory is absent, so the migration
+execution path remains unidentified.
+
+| Candidate live schema | Missing object coverage in checked-in SQL | Remaining migration gap |
+|---|---|---|
+| `dao_van_hung` | With the migration session pointed at DAO, `003`–`014` contain candidate DDL for 13 of the 16 absent relations: categories, uploads, lesson uploads, contents, content versions, the three support relations, notification deliveries, the three audit tables, and discussion reports. Migrations `009` and `013` also contain candidate DDL for `notifications.operation_id`, `quiz_questions.question_type`, and `quiz_choices.sort_order`. | No DAO-targeted source migration covers `orders`, `notification_recipients`, or `user_achievements`, or `discussions.title` and `resources.visibility`/`storage_key`; existing related migrations `015`, `016`, `018`, and `020` target Nguyen. Migration `013` leaves `question_type` nullable and does not carry migration `017`'s Nguyen-only backfill/default/NOT NULL policy. |
+| `nguyen_anh_duc` | With the migration session pointed at Nguyen, unqualified migrations `010`, `011`, `012`, and `014` contain candidate DDL for its four absent audit/report relations; `013` contains candidate DDL for missing `quiz_choices.sort_order`. Its `question_type` column is present and NOT NULL in live metadata, consistent with migration `017`'s explicit Nguyen target. | The source artifacts cover the observed missing relation/column names, subject to exact live column/constraint compatibility checks and the unknown migration execution path. |
+
+These are table/selected-column coverage comparisons, not approved migration
+plans. Before any write, verify the deployed `DB_SCHEMA`, inspect every target
+table/column/constraint required by the selected API set, and identify the
+approved migration runner. DAO would also need reviewed DAO-specific DDL for
+the uncovered objects and the quiz question-type policy.
 
 `refresh_tokens` stores `user_id`, an HMAC `token_hash`, `expires_at`,
 `revoked_at` and `created_at`. The raw refresh token is returned only to the

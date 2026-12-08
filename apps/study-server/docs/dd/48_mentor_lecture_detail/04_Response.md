@@ -34,7 +34,7 @@ status: "Draft — Needs Confirmation"
 | 5.3 | data.title | Title | title | string | No | lessons | name | 3 | Alias name to title | Required | Legacy candidate, matching API #9. |
 | 5.4 | data.content | Content | content | string | Yes | lessons | content | 3 | Preserve stored text | SQL NULL serializes as JSON null | Shared Lecture model reflects nullable legacy column. |
 | 5.5 | data.assets | Assets | assets | UploadAsset[] | No | lesson_uploads/uploads | Q2 ordered projection | 3 | Resolve persisted upload metadata | `[]` when no links exist | Link written by #47; live migration state unverified. |
-| 5.5.1 | data.assets[].id | Asset ID | id | int64 | No | uploads | id | 3 | Direct | Required per item | Linked through lesson_uploads.upload_id. |
+| 5.5.1 | data.assets[].id | Asset ID | id | string | No | uploads | id | 3 | Serialize BIGINT as canonical positive decimal text | Required per item | API #34 shared `UploadAsset.id` JSON string preserves the full signed-int64 value through JavaScript clients. |
 | 5.5.2 | data.assets[].name | Asset name | name | string | No | uploads | file_name | 3 | Alias file_name to name | Required per item | Do not trust request metadata. |
 | 5.5.3 | data.assets[].url | Asset URL | url | uri | No | uploads | url | 3 | Direct | Required per item | Metadata persisted by API #34. |
 | 5.5.4 | data.assets[].content_type | Content type | content_type | string | No | uploads | content_type | 3 | Direct | Required per item | Metadata persisted by API #34. |

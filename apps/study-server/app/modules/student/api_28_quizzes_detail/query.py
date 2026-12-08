@@ -26,6 +26,7 @@ SELECT
     qq.id,
     qq.quiz_id,
     qq.question_text AS text,
+    qq.question_type AS type,
     qq.sort_order
 FROM quiz_questions AS qq
 WHERE qq.quiz_id = :quiz_id
