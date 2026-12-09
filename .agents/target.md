@@ -21,3 +21,5 @@
 | 19 | Cập nhật hướng dẫn cấu hình Study local | 100% |
 | 20 | Cập nhật context database Study | 100% |
 | 21 | Xác minh thay đổi Study database | 100% |
+| 22 | Khởi tạo tài khoản admin Study trong database mới | 90% |
+| 23 | Xuất hai image archive kèm hướng dẫn chạy server | 90% |

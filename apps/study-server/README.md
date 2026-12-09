@@ -39,6 +39,11 @@ biến cấu hình chứa bí mật vào source control.
 
 ## PostgreSQL local
 
+For a separate containerized Study API and PostgreSQL 17 package, see
+[`infra/docker/study-server/README.md`](../../infra/docker/study-server/README.md).
+The package initializes only a new named volume; it does not snapshot or
+modify the PostgreSQL database described below.
+
 Study API đọc các biến `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`,
 `DB_SCHEMA`, `DATABASE_POOL_SIZE` và `DATABASE_MAX_OVERFLOW` từ
 `apps/study-server/.env`. Biến cùng tên trong process environment được ưu tiên.

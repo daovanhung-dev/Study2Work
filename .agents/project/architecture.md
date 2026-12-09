@@ -13,7 +13,7 @@
 | DB Admin web | `apps/db-admin-web/` | Angular standalone + Angular Material + CodeMirror; local admin UI |
 | DB Admin API | `apps/db-admin-server/` | FastAPI + SQLAlchemy/psycopg; dedicated Neon database control plane |
 | Shared contracts | `contracts/` | Work OpenAPI, Study->Work events, skill taxonomy |
-| Local infra | `docker-compose.yml`, `infra/README.md` | PostgreSQL/Redis/MinIO/Mailhog và Study/Work containers |
+| Local infra | `infra/`, `infra/docker/study-server/compose.yaml` | Standalone Study API + PostgreSQL 17 package; historical root compose is absent |
 
 Study, Work và AI là deployable/boundary khác nhau. Work Web gọi Work API qua HTTP;
 Work mobile hiện kết nối trực tiếp Neon và không gọi Work API. Không import

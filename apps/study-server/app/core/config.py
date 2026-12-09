@@ -36,6 +36,21 @@ DATABASE_ENV_FIELDS = (
     "DATABASE_POOL_SIZE",
     "DATABASE_MAX_OVERFLOW",
 )
+PROCESS_ENV_FIELDS = (
+    "APP_ENV",
+    "ENABLE_DOCS",
+    "CORS_ORIGINS",
+    "REDIS_URL",
+    "JWT_SECRET_KEY",
+    "JWT_PRIVATE_KEY",
+    "JWT_PUBLIC_KEY",
+    "JWT_ALGORITHM",
+    "JWT_ACCESS_TOKEN_EXPIRE_MINUTES",
+    "JWT_REFRESH_TOKEN_EXPIRE_DAYS",
+    "JWT_ISSUER",
+    "JWT_AUDIENCE",
+    "REFRESH_TOKEN_PEPPER",
+)
 
 
 class Settings(BaseModel):
@@ -351,20 +366,24 @@ class Settings(BaseModel):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Nạp DB_* từ .env của Study Server, ưu tiên process environment rồi cache Settings.
+    """Nạp DB_* từ .env và runtime settings từ process environment, rồi cache Settings.
 
-    Các cấu hình ứng dụng khác vẫn lấy mặc định từ constants; hàm chỉ áp dụng các biến database
-    được khai báo rõ trong DATABASE_ENV_FIELDS.
+    File .env chỉ cung cấp các biến DB_* đã được allowlist. Những cấu hình ứng dụng còn lại chỉ
+    được đọc từ process environment để container có thể nhận runtime secrets mà không cần đưa
+    file .env local vào image.
     """
 
     file_values = dotenv_values(STUDY_ENV_FILE)
-    database_values: dict[str, str] = {}
+    settings_values: dict[str, str] = {}
     for name in DATABASE_ENV_FIELDS:
         if name in os.environ:
-            database_values[name] = os.environ[name]
+            settings_values[name] = os.environ[name]
         elif file_values.get(name) is not None:
-            database_values[name] = file_values[name] or ""
-    return Settings(**database_values)
+            settings_values[name] = file_values[name] or ""
+    for name in PROCESS_ENV_FIELDS:
+        if name in os.environ:
+            settings_values[name] = os.environ[name]
+    return Settings(**settings_values)
 
 
 class _LazySettings:

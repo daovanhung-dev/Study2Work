@@ -31,8 +31,19 @@ existing empty database. It consolidates definitions recovered from the
 historically deleted base DDL and migrations, covers the 32 relations referenced
 by current API query modules plus legacy `payments`, and includes the local support tables now used by APIs #99, #100 and #103. API #102 reads existing
 `enrollments` and `discussions` data and adds no snapshot table. The #99/#100 source uses discussion moderation state and action audit rows; #103 stores UUID Operation and export artifact metadata. Export bytes and signed download
-URLs remain outside PostgreSQL. The bootstrap has not been applied and does not
-create database roles/databases, seed data, or upgrade a populated schema.
+URLs remain outside PostgreSQL. The standalone image package at
+`infra/docker/study-server/compose.yaml` uses this SQL only when PostgreSQL
+initializes a new `study_postgres_data` volume. Its image also creates the
+`study2work_user` role and seeds the package's Study Admin account. PostgreSQL
+init scripts do not rerun for an existing volume; this does not upgrade a
+populated schema. This packaging path is separate from the existing local
+PostgreSQL instance described above.
+
+On 2026-12-09, a disposable Compose run initialized a new volume, passed the
+Study DB probe and Admin login, and retained login after a service restart.
+That smoke used a synthetic test password; the existing local PostgreSQL was
+not used or modified, and it does not verify a final package made with the
+approved Admin credential.
 
 The remainder of this page retains source-derived API/schema details and dated
 Neon observations from prior investigations. References to deleted SQL paths

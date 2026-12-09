@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!docker-entrypoint.sh
+!pyproject.toml
+!uv.lock
+!app/
+!app/**
+!scripts/
+!scripts/__init__.py
+!scripts/create_admin.py
+!scripts/generate_admin_seed_sql.py

@@ -10,6 +10,12 @@ the full suite result is recorded in `tests.md` (1217 local tests passed; 54 API
 
 The local Study API startup address is `127.0.0.1:3003`. Containerized startup
 binds internally to `0.0.0.0:3003` and publishes the host address separately.
+The standalone image package is defined at
+`infra/docker/study-server/compose.yaml`; `scripts/package_study_images.sh`
+builds and exports the Study API and PostgreSQL images. Container settings are
+provided from the image runtime file, while only database data persists in the
+Compose named volume. Package health checks cover API liveness and PostgreSQL
+readiness; `/health/ready` itself still does not probe the database.
 
 ## `app/main.py`
 
