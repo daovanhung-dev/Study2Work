@@ -20,11 +20,8 @@ path, with process environment precedence; no Neon fallback is configured.
 `infra/postgres/study-server/study.sql` is the Study-only bootstrap for an
 existing empty database. It consolidates definitions recovered from the
 historically deleted base DDL and migrations, covers the 32 relations referenced
-by current API query modules plus legacy `payments`, and includes practical
-future tables for unwired APIs #99, #100 and #103. API #102 reads existing
-`enrollments` and `discussions` data and adds no snapshot table. The #99/#100
-design adds discussion moderation state and action audit rows; #103 stores
-UUID operation and export artifact metadata. Export bytes and signed download
+by current API query modules plus legacy `payments`, and includes the local support tables now used by APIs #99, #100 and #103. API #102 reads existing
+`enrollments` and `discussions` data and adds no snapshot table. The #99/#100 source uses discussion moderation state and action audit rows; #103 stores UUID Operation and export artifact metadata. Export bytes and signed download
 URLs remain outside PostgreSQL. The bootstrap has not been applied and does not
 create database roles/databases, seed data, or upgrade a populated schema.
 
@@ -450,6 +447,7 @@ APIs #31/#32 derive `passed` from existing `quiz_attempts.score`,
 comparison against the inclusive 0..100 percentage threshold. No column or
 migration is required for this projection. The approved task did not apply any
 migration or write database rows; live schema/deployment remains unverified.
+
 
 ## API #99/#100/#103 schema boundary (2026-12-09)
 

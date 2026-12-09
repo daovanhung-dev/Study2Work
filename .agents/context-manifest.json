@@ -600,6 +600,7 @@
         "apps/study-server/app/modules/admin/api_97_admin_discussions_reported/validate.py",
         "apps/study-server/app/modules/admin/api_97_admin_discussions_reported/view.py",
         "apps/study-server/tests/modules/admin/api_97_admin_discussions_reported/test_admin_discussions_reported.py",
+        "infra/postgres/study-server/study.sql",
         "apps/study-server/app/modules/admin/api_99_admin_discussions_moderate",
         "apps/study-server/app/modules/admin/api_100_admin_discussions_delete",
         "apps/study-server/app/modules/admin/api_102_admin_reports_community_impact",

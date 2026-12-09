@@ -21,12 +21,3 @@
 | 19 | Cập nhật hướng dẫn cấu hình Study local | 100% |
 | 20 | Cập nhật context database Study | 100% |
 | 21 | Xác minh thay đổi Study database | 100% |
-| 22 | Thêm route/module API #99 kiểm duyệt discussion | 0% |
-| 23 | Thêm route/module API #100 soft-delete discussion | 0% |
-| 24 | Đồng bộ projection #97/#98 với moderation và soft-delete | 0% |
-| 25 | Thêm route/module API #102 community impact report | 0% |
-| 26 | Thêm route/module API #103 tạo Operation export | 0% |
-| 27 | Thêm worker export bền vững và mở rộng API #18 polling | 0% |
-| 28 | Cập nhật catalog API và DD cho bốn endpoint | 0% |
-| 29 | Cập nhật context Study Server cho routes/modules/tests | 0% |
-| 30 | Chạy focused/full verification đã được duyệt | 0% |
