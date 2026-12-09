@@ -175,7 +175,7 @@
 
       <label class="create-field" for="create-course-mentor">
         <span>Giảng viên hướng dẫn <strong aria-hidden="true">*</strong></span>
-        <select id="create-course-mentor" name="mentorId" required [(ngModel)]="createForm.mentorId" [disabled]="mentorsLoading() || mentors().length === 0">
+        <select id="create-course-mentor" name="mentorId" required [(ngModel)]="createForm.mentorId" [disabled]="mentorsLoading() || mentorsError() || mentors().length === 0">
           <option value="" disabled>Chọn giảng viên đang hoạt động</option>
           @for (mentor of mentors(); track mentor.id) {
             <option [value]="mentor.id">{{ mentor.full_name }}</option>
@@ -197,7 +197,7 @@
 
     <footer class="create-dialog__actions">
       <button class="create-cancel" type="button" [disabled]="createPending()" (click)="closeCreateDialog()">Hủy</button>
-      <button class="create-submit" type="submit" [disabled]="createPending() || mentorsLoading() || mentors().length === 0">
+      <button class="create-submit" type="submit" [disabled]="createPending() || mentorsLoading() || mentorsError() || mentors().length === 0">
         @if (createPending()) { Đang lưu… } @else { Tạo khóa học }
       </button>
     </footer>

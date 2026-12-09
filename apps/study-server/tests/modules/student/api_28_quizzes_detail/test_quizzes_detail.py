@@ -9,6 +9,7 @@ import app.modules.student.api_28_quizzes_detail.view as quizzes_detail_view
 import app.utils.auth as auth_utils
 import pytest
 from app.core.database import get_db
+from app.modules.student.api_28_quizzes_detail.query import FIND_QUIZ_BY_ID, FIND_QUIZ_QUESTIONS
 from app.modules.student.api_28_quizzes_detail.validate import (
     validate_quiz_detail_request,
     validate_quiz_id,
@@ -70,12 +71,14 @@ def sample_question_rows() -> list[dict[str, Any]]:
             "id": 1,
             "quiz_id": 501,
             "text": "Python là ngôn ngữ thông dịch hay biên dịch?",
+            "type": "SINGLE_CHOICE",
             "sort_order": 1,
         },
         {
             "id": 2,
             "quiz_id": 501,
             "text": "Kiểu dữ liệu nào là immutable trong Python?",
+            "type": "MULTIPLE_CHOICE",
             "sort_order": 2,
         },
     ]
@@ -147,7 +150,21 @@ def test_get_quiz_detail_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
     """Kiểm tra get_quiz_detail trả về 404 khi không tìm thấy quiz trong database."""
     session = FakeSession()
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
-    monkeypatch.setattr(quizzes_detail_view, "find_quiz_by_id", lambda db, quiz_id: None)
+    monkeypatch.setattr(
+        quizzes_detail_view,
+        "find_quiz_by_id",
+        lambda db, quiz_id, user_id: None,
+    )
+    monkeypatch.setattr(
+        quizzes_detail_view,
+        "find_quiz_questions",
+        lambda *args, **kwargs: pytest.fail("ineligible Student must not read questions"),
+    )
+    monkeypatch.setattr(
+        quizzes_detail_view,
+        "find_quiz_choices",
+        lambda *args, **kwargs: pytest.fail("ineligible Student must not read choices"),
+    )
 
     response = get_quiz_detail(
         authorization="Bearer valid-token",
@@ -163,12 +180,27 @@ def test_get_quiz_detail_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
     assert payload["message"] == "Quiz not found"
 
 
+def test_quiz_lookup_requires_published_status_and_active_student_enrollment() -> None:
+    normalized_query = " ".join(FIND_QUIZ_BY_ID.split())
+
+    assert "q.status = 'PUBLISHED'" in normalized_query
+    assert "e.user_id = :user_id" in normalized_query
+    assert "e.course_id = q.course_id" in normalized_query
+    assert "e.status = 'ACTIVE'" in normalized_query
+
+
+def test_question_lookup_includes_the_stored_question_type() -> None:
+    normalized_query = " ".join(FIND_QUIZ_QUESTIONS.split())
+
+    assert "qq.question_type AS type" in normalized_query
+
+
 def test_get_quiz_detail_database_error(monkeypatch: pytest.MonkeyPatch) -> None:
     """Kiểm tra get_quiz_detail gọi rollback và trả về 500 khi xảy ra SQLAlchemyError."""
     session = FakeSession()
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
 
-    def raise_db_error(db, quiz_id):
+    def raise_db_error(db, quiz_id, user_id):
         raise SQLAlchemyError("Connection failed")
 
     monkeypatch.setattr(quizzes_detail_view, "find_quiz_by_id", raise_db_error)
@@ -194,7 +226,7 @@ def test_get_quiz_detail_success_without_questions(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(
         quizzes_detail_view,
         "find_quiz_by_id",
-        lambda db, quiz_id: sample_quiz_row(),
+        lambda db, quiz_id, user_id: sample_quiz_row(),
     )
     monkeypatch.setattr(
         quizzes_detail_view,
@@ -235,7 +267,7 @@ def test_get_quiz_detail_success_with_questions_and_choices(
     monkeypatch.setattr(
         quizzes_detail_view,
         "find_quiz_by_id",
-        lambda db, quiz_id: sample_quiz_row(),
+        lambda db, quiz_id, user_id: sample_quiz_row(),
     )
     monkeypatch.setattr(
         quizzes_detail_view,
@@ -264,9 +296,10 @@ def test_get_quiz_detail_success_with_questions_and_choices(
     q1 = data["questions"][0]
     assert q1["id"] == 1
     assert q1["text"] == "Python là ngôn ngữ thông dịch hay biên dịch?"
-    assert q1["type"] == "MULTIPLE_CHOICE"
+    assert q1["type"] == "SINGLE_CHOICE"
     assert len(q1["choices"]) == 2
     assert q1["choices"][0]["choice_text"] == "Thông dịch"
+    assert data["questions"][1]["type"] == "MULTIPLE_CHOICE"
 
     # Kiểm tra bảo mật: tuyệt đối không có trường is_correct trong bất kỳ choice nào
     for q in data["questions"]:
@@ -302,7 +335,11 @@ def test_quiz_detail_route_via_client(
 
         # 3. Gọi với STUDENT role nhưng quiz không tồn tại -> 404
         monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
-        monkeypatch.setattr(quizzes_detail_view, "find_quiz_by_id", lambda db, quiz_id: None)
+        monkeypatch.setattr(
+            quizzes_detail_view,
+            "find_quiz_by_id",
+            lambda db, quiz_id, user_id: None,
+        )
         res_404 = client.get(
             "/api/v1/quizzes/9999",
             headers={"Authorization": "Bearer student-token"},
@@ -315,7 +352,7 @@ def test_quiz_detail_route_via_client(
         monkeypatch.setattr(
             quizzes_detail_view,
             "find_quiz_by_id",
-            lambda db, quiz_id: sample_quiz_row(),
+            lambda db, quiz_id, user_id: sample_quiz_row(),
         )
         monkeypatch.setattr(
             quizzes_detail_view,

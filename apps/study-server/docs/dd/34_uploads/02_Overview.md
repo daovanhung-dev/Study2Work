@@ -52,7 +52,7 @@ status: "Draft — Ready for Review"
 - Kích thước được đo từ stream đã nhận; object key là UUID do server tạo, không nhận từ client.
 - Thiếu filename dùng `upload`; thiếu part Content-Type dùng `application/octet-stream`.
 - URL là public URL dựng từ `OBJECT_STORAGE_PUBLIC_BASE_URL` và key.
-- Response ID là `uploads.id` BIGSERIAL; migration là source artifact, không chứng minh live schema.
+- Response ID is `uploads.id` BIGSERIAL serialized as exact decimal text; migration is a source artifact and does not prove live schema.
 
 ## Assumptions
 
@@ -64,7 +64,7 @@ status: "Draft — Ready for Review"
 ## Conflicts
 
 - ERD V1 trước đây không có uploads table; quyết định hiện tại bổ sung bảng legacy BIGINT riêng và cập nhật checked-in DDL/migration. Live schema vẫn chưa xác minh.
-- API #47 vẫn UNWIRED cho đến khi người dùng chốt nghĩa `content:int64`; API #34 không phụ thuộc việc triển khai #47.
+- API #47 is source-wired with Markdown `content:string`; it reads #34 UploadAsset IDs and returns those asset IDs as decimal strings. Live database/migration state remains unverified.
 
 ## Security note
 

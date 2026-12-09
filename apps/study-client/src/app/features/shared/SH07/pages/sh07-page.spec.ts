@@ -2,15 +2,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
-import { SH07OperationService } from '../data-access/sh07-operation.service';
+import { SH07OperationService, SH07SessionContextRequiredError } from '../data-access/sh07-operation.service';
 import { SH07Page } from './sh07-page';
 
 const operationId = 'b46e19e7-4ef2-4a4f-9ed2-83783e68fb01';
 
 describe('SH07Page', () => {
+  beforeEach(() => window.history.replaceState({}, '', '/'));
+
   it('loads a notification operation and offers only explicit manual refresh', async () => {
     const service = { getOperation: vi.fn(() => of(operationEnvelope())) };
     const fixture = await createPage(service, operationId);
@@ -38,6 +40,25 @@ describe('SH07Page', () => {
       .toContain('không hợp lệ');
   });
 
+  it('passes the producer role from navigation state to the operation service', async () => {
+    const service = { getOperation: vi.fn(() => of(operationEnvelope())) };
+    const fixture = await createPage(service, operationId, { sh07OriginRole: 'mentor' });
+    fixture.detectChanges();
+
+    expect(service.getOperation).toHaveBeenCalledWith(operationId, 'mentor');
+  });
+
+  it('asks the sender to reopen the source when multiple sessions make the role ambiguous', async () => {
+    const service = {
+      getOperation: vi.fn(() => throwError(() => new SH07SessionContextRequiredError())),
+    };
+    const fixture = await createPage(service, operationId);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent)
+      .toContain('Hãy mở lại từ màn hình gửi yêu cầu');
+  });
+
   it('keeps owner-bound not-found responses private and understandable', async () => {
     const service = {
       getOperation: vi.fn(() => throwError(() => new HttpErrorResponse({ status: 404 }))),
@@ -55,7 +76,9 @@ describe('SH07Page', () => {
 async function createPage(
   service: { getOperation: ReturnType<typeof vi.fn> },
   id: string,
+  navigationState: Record<string, unknown> = {},
 ) {
+  window.history.replaceState(navigationState, '', '/');
   await TestBed.configureTestingModule({
     imports: [SH07Page],
     providers: [

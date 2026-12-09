@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
 
@@ -14,6 +15,7 @@ export type SH02LoginDestination = '/student' | '/mentor' | '/admin';
 export type SH02LoginErrorCode =
   | 'INVALID_AUTH_RESPONSE'
   | 'UNSUPPORTED_ROLE'
+  | 'STUDENT_PROFILE_UNVERIFIED'
   | 'STUDENT_PROFILE_MISMATCH';
 
 export class SH02LoginError extends Error {
@@ -56,6 +58,9 @@ export class SH02LoginService {
             return this.verifyStudentProfile().pipe(
               map(() => '/student' as const),
               catchError((error: unknown) => {
+                if (error instanceof HttpErrorResponse && error.status === 401) {
+                  return throwError(() => new SH02LoginError('STUDENT_PROFILE_UNVERIFIED'));
+                }
                 this.studentSession.endLocalSession();
                 return throwError(() => error);
               }),

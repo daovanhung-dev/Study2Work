@@ -6,6 +6,7 @@ from typing import Any
 import app.modules.guest.api_15_courses_enrollment_status.view as enrollment_view
 import pytest
 from app.core.database import get_db
+from app.core.responses import error_response
 from app.modules.guest.api_15_courses_enrollment_status.models import (
     EnrollmentStatusResponse,
 )
@@ -116,6 +117,53 @@ def test_get_enrollment_status_enrollment_not_found(
     payload = response.json()
     assert payload["success"] is False
     assert payload["businessCode"] == "DESIGN_RESOURCE_NOT_FOUND"
+
+
+@pytest.mark.parametrize(
+    ("authorization", "expected_status", "expected_code"),
+    [
+        (None, 401, "DESIGN_AUTHENTICATION_REQUIRED"),
+        ("Bearer invalid-token", 401, "DESIGN_AUTHENTICATION_REQUIRED"),
+        ("Bearer mentor-token", 403, "DESIGN_ACCESS_DENIED"),
+    ],
+)
+def test_enrollment_identity_errors_are_not_mapped_to_not_found(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    authorization: str | None,
+    expected_status: int,
+    expected_code: str,
+) -> None:
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+
+    def reject_auth(authorization, *, role, trace_id):
+        status_code = 403 if authorization == "Bearer mentor-token" else 401
+        return error_response(
+            status_code=status_code,
+            business_code=(
+                "DESIGN_ACCESS_DENIED"
+                if status_code == 403
+                else "DESIGN_AUTHENTICATION_REQUIRED"
+            ),
+            message="Access denied." if status_code == 403 else "Authentication required.",
+            trace_id=trace_id,
+        )
+
+    def unexpected_course_lookup(*args, **kwargs):
+        pytest.fail("identity errors must return before querying the course")
+
+    monkeypatch.setattr(
+        "app.modules.guest.api_15_courses_enrollment_status.validate.validate_current_user_request",
+        reject_auth,
+    )
+    monkeypatch.setattr(enrollment_view, "find_course_by_id", unexpected_course_lookup)
+
+    headers = {"Authorization": authorization} if authorization else {}
+    response = client.get("/api/v1/courses/101/enrollment-status", headers=headers)
+
+    assert response.status_code == expected_status
+    assert response.json()["businessCode"] == expected_code
 
 
 def test_get_enrollment_status_success(

@@ -41,21 +41,23 @@ status: "Draft — Needs Confirmation"
 |---:|---|---|---|---:|---:|---:|---|---|---|---|---|---|
 | 1 | Course ID | `course_id` | `int64` | Yes | N/A | N/A | N/A | N/A | N/A | N/A | Course chứa topic mới. | [05_Data_Mapping.md](./05_Data_Mapping.md) |
 | 2 | Title | `title` | `string` | Yes | N/A | N/A | N/A | N/A | N/A | N/A | Tiêu đề topic; giới hạn length chưa được catalog định nghĩa. | [05_Data_Mapping.md](./05_Data_Mapping.md) |
-| 3 | Content | `content` | `int64` | Yes | N/A | N/A | N/A | N/A | N/A | N/A | Giữ kiểu request `int64` theo catalog; kiểu này lệch reusable `Discussion.content:string` và DDL `TEXT`. | [05_Data_Mapping.md](./05_Data_Mapping.md) |
+| 3 | Content | `content` | `string` | Yes | N/A | N/A | N/A | N/A | N/A | N/A | Văn bản nội dung topic theo catalog hiện tại, reusable `Discussion.content:string` và DDL `TEXT`. | [05_Data_Mapping.md](./05_Data_Mapping.md) |
 
 > Mỗi field nằm trên một row riêng. Kiểu, độ dài và rule chỉ được ghi khi có nguồn.
 
 ## Ví dụ Request data
 
-> Ví dụ JSON minh họa kiểu được khai báo trong API catalog; các giá trị không phải dữ liệu thực.
+> Ví dụ JSON minh họa kiểu string hiện được khai báo trong API catalog; các giá trị không phải dữ liệu thực.
 
 ```json
 {
   "course_id": 101,
   "title": "Câu hỏi minh họa",
-  "content": 123
+  "content": "Nội dung câu hỏi minh họa"
 }
 ```
+
+> Task-local resolution (2026-12-05): `content` uses a JSON string. The older AC-19 activity diagram's `int64` notation remains a documented source discrepancy and does not drive request serialization in the current catalog/client/server contract.
 ---
 ## Phụ lục đối chiếu nguồn Excel
 - Workbook nguồn: `DD_API_Template(1).xlsx`

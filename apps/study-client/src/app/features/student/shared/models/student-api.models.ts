@@ -51,7 +51,7 @@ export interface StudentCourseSummary {
 }
 
 export interface StudentUploadAsset {
-  id: number;
+  id: StudyId;
   name: string;
   url: string;
   content_type: string;
@@ -100,8 +100,8 @@ export interface StudentQuizAnswer {
 }
 
 export interface StudentAssignment {
-  id: number;
-  course_id: number;
+  id: StudyId;
+  course_id: StudyId;
   title: string;
   description?: string | null;
   due_at?: string | null;
@@ -109,7 +109,7 @@ export interface StudentAssignment {
 }
 
 export interface StudentSubmissionFile {
-  id: number;
+  id: StudyId;
   name: string;
   url: string;
   content_type: string;
@@ -130,9 +130,13 @@ export interface StudentSubmission {
 }
 
 export interface StudentCourseProgress {
-  course_id: number;
+  course_id: StudyId;
   completed_lessons: number;
   total_lessons: number;
+  completed_quizzes: number;
+  total_quizzes: number;
+  completed_assignments: number;
+  total_assignments: number;
   progress_percent: number;
   has_content: boolean;
 }

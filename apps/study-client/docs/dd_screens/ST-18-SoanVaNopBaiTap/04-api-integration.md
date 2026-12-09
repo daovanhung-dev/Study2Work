@@ -14,6 +14,10 @@ enrollment, deadline and selected upload ownership/course/purpose, then returns
 or visibility, #34 has no application size/MIME cap, and #35 has no idempotency
 or persisted recovery. Runtime and tests were not verified.
 
+## ID precision reconciliation — 2026-12-07
+
+API #34 now serializes its BIGSERIAL UploadAsset ID as decimal text. ST-18 validates and retains that text through API #35 `upload_id`; API #35 accepts the decimal-string form plus legacy integer requests and returns `files[].id` as decimal text for ST-19. Regression tests cover `9007199254740993` without JavaScript number conversion. API #35's catalog still uses the unresolved `file refs:string` notation, so the current source property `upload_id` remains a documented contract discrepancy; live schema and deployment are unverified.
+
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
 |---|---|---|---|---|

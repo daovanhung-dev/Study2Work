@@ -1,5 +1,8 @@
-"""Khai báo các giá trị cấu hình tĩnh mặc định cho Study API. Các giá trị này được
-app.core.config đọc trực tiếp, không phụ thuộc file .env hay biến môi trường của tiến trình."""
+"""Khai báo giá trị mặc định an toàn cho Study API.
+
+app.core.config dùng các hằng số này làm fallback; cấu hình DB runtime có thể được ghi đè từ
+.env riêng của Study Server hoặc process environment.
+"""
 
 from typing import Literal
 
@@ -10,18 +13,18 @@ CORS_ORIGINS = (
     "http://127.0.0.2:3001",
 )
 
-# Cấu hình CSDL cục bộ đã tắt; Neon là CSDL dùng khi chạy.
-# DB_HOST = "localhost"
-# DB_PORT = 5433
-# DB_NAME = "study2work_study"
-# DB_USER = "study2work"
-# DB_PASSWORD = "study2work"
-DB_SCHEMA = "hoang_xuan_long"#doi sang schema của mình
+# Cấu hình PostgreSQL local cho Study Server. Mật khẩu được cung cấp riêng trong .env.
+DB_HOST = "127.0.0.1"
+DB_PORT = 5432
+DB_NAME = "study2work_study"
+DB_USER = "study2work"
+DB_PASSWORD = None
+DB_SCHEMA = "public"
 DATABASE_POOL_SIZE = 5
 DATABASE_MAX_OVERFLOW = 10
 
-# Chuỗi kết nối PostgreSQL chính tới CSDL Neon.
-URL_DATABASE = "postgresql://neondb_owner:npg_lujRC0XdsoI5@ep-red-frog-b3yp4d4v-pooler.c-4.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+# Fallback local an toàn cho Settings được tạo tường minh; runtime đọc các DB_* từ .env.
+URL_DATABASE = "postgresql://study2work@127.0.0.1:5432/study2work_study"
 
 REDIS_URL = "redis://localhost:6380/0"
 

@@ -10,6 +10,16 @@ format: markdown
 
 ## Flow xử lý data
 
+## Current source correction — 2026-12-05
+
+- The current route uses the Student identity helper and passes the authenticated `user_id` to the API #20 query.
+- `page` is a positive int32 with `DEFAULT_PAGE`; optional `status` is trimmed and filters `enrollments.status`.
+- The handler runs separate COUNT and LIST queries over `enrollments JOIN courses`, filtered by `e.user_id` and optional enrollment status. It orders by `e.enrolled_at DESC, e.id DESC`, then applies `DEFAULT_SIZE` and `(page - 1) * DEFAULT_SIZE`.
+- Each row maps to the current catalog `CourseSummary` fields. Response data is `Page<CourseSummary>` (`items` + `pagination`); no progress fields are included.
+- An empty result returns `items: []`, `total: 0`, and `total_pages: 0` in current source. AC-13 handles the empty state at the client.
+
+> Historical mapping below records the original source-workbook draft and its former `UserProfile` response assumption. It is superseded by the current catalog contract and [04_Response.md](./04_Response.md); current pagination/status defaults above are source behavior, not separately approved catalog policy.
+
 ~~~text
 0. Nhận Authorization Bearer và xác thực Student theo design contract.
 1. Đọc optional query status:string và page:int32; không áp thêm enum/range/default chưa có nguồn.
@@ -139,7 +149,7 @@ format: markdown
 
 - HTTP status = 200.
 - businessCode = DESIGN_RESOURCE_RETRIEVED.
-- Return shape remains ApiEnvelope<UserProfile> per catalog pending contract-owner resolution.
+- Return shape is the current catalog `ApiEnvelope<Page<CourseSummary>>`; the old `UserProfile` mapping above is a historical draft and is no longer the API #20 contract.
 
 ### 4.2. Authentication / authorization errors
 

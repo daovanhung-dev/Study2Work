@@ -5,27 +5,27 @@
 
 ## Q-01 — Response schema cho tiến độ course
 
-**Evidence:** [API catalog](../../../../../docs/lists/list_api.md) khai báo ApiEnvelope<UserProfile>. AC-18 yêu cầu dashboard tiến độ; UserProfile reusable schema không có field tiến độ.
-**Impact:** Không thể xác định data payload mà client cần hiển thị hoặc map candidate reads.
-**Decision needed:** Giữ UserProfile và bổ sung progress data ở schema khác, hay đổi response type sang một progress-specific schema? Cập nhật contract có thẩm quyền trước khi chốt DD/implementation.
+**Evidence:** API catalog now declares `ApiEnvelope<CourseProgress>` and current #37 source returns that progress-specific DTO; `UserProfile` has no progress fields.
+**Impact:** The former catalog/source DTO mismatch is resolved for this task. The overall aggregate still needs owner confirmation because AC-18 does not define its exact fields or formula.
+**Task-local resolution (2026-12-05):** Keep `CourseProgress` as the API #37 response. Its current fields are documented in [04_Response.md](./04_Response.md), and the catalog/source/client now agree. This resolves the confirmed DTO bug; the derived aggregate remains subject to owner confirmation.
 
 ## Q-02 — Tập dữ liệu và công thức aggregate
 
-**Evidence:** [AC-18](../../diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) nêu “Aggregate lesson + quiz + assignment progress”; không chỉ rõ cách tính.
-**Impact:** Chưa thể xác định denominator, weighting, completion, rounding hoặc cách xử lý item bị ẩn/không áp dụng.
-**Decision needed:** Chốt tập lesson/quiz/assignment được tính, công thức từng nhóm, công thức tổng hợp và quy tắc làm tròn; hiện DD không tự đặt công thức.
+**Evidence:** [AC-18](../../diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) names lesson, quiz, and assignment progress but does not define the formula. Checked-in DDL marks lesson/quiz publication status and has no assignment publication status.
+**Impact:** The aggregate is now implemented with explicit task-local rules; those rules are not product-owner approval or live-schema evidence.
+**Task-local resolution (2026-12-05):** Count PUBLISHED lessons and quizzes plus every assignment row (no assignment publication column exists in checked-in DDL). Count each resource once. A lesson is complete when the Student has an owned progress row with status `COMPLETED` or non-null `completed_at`; a quiz is complete when any owned attempt is `GRADED`; an assignment is complete when any owned submission is `SUBMITTED`. Overall progress is the floor of completed items / eligible items × 100, with equal item weights; an empty eligible set returns zero. These rules fix the missing aggregate finding and need owner confirmation.
 
 ## Q-03 — Chọn quiz attempt và assignment submission
 
-**Evidence:** DB design cho phép nhiều quiz_attempts và assignment_submissions theo user và resource.
-**Impact:** Chọn latest, best, latest submitted, mọi attempt hay trạng thái khác sẽ làm kết quả khác nhau.
-**Decision needed:** Chốt attempt/submission nào được tính, trạng thái nào được tính, xử lý attempt đang làm/bài chưa chấm và việc hiển thị điểm.
+**Evidence:** DB design allows multiple quiz attempts and assignment submissions per user and resource; API #31/#35 source records completion states.
+**Impact:** Counting attempts directly would duplicate resources in the course denominator.
+**Task-local resolution (2026-12-05):** Use `EXISTS` so each resource is counted once. Any owned quiz attempt in `GRADED` state completes that quiz; any owned assignment submission in `SUBMITTED` state completes that assignment. Attempts/submissions do not increase the denominator, and scores are not exposed by #37. Owner confirmation is pending.
 
 ## Q-04 — Enrollment và quyền truy cập course
 
-**Evidence:** Catalog yêu cầu Student JWT; AC-18 precondition chỉ nói Student đã đăng nhập. Enrollment là bảng riêng trong DB design nhưng AC-18 không chỉ định predicate.
-**Impact:** Không xác định được có yêu cầu enrollment, published course, active status hoặc quyền khác không.
-**Decision needed:** Chốt access predicate, trạng thái enrollment/course cần thỏa và kiểm tra ownership theo principal.
+**Evidence:** Current #37 source requires Student authentication and an ACTIVE enrollment for the authenticated principal. AC-18 only says the Student is logged in; it does not specify the enrollment predicate.
+**Impact:** Access behavior is source-backed but remains a derived business rule.
+**Task-local resolution (2026-12-05):** Preserve the current ACTIVE-enrollment gate and principal-bound progress reads. This prevents returning progress for a course without the current Student's enrollment; owner confirmation is pending. The separate 403/404 mapping remains in Q-05.
 
 ## Q-05 — Ý nghĩa 403, 404 và resource masking
 
@@ -35,9 +35,9 @@
 
 ## Q-06 — Course hợp lệ nhưng chưa có tiến độ
 
-**Evidence:** Không có AC/API contract quy định empty-state cho course chưa có activity.
-**Impact:** Không rõ trả 200 với aggregate rỗng/zero, UserProfile hiện tại, hay 404.
-**Decision needed:** Chốt status và shape cho course tồn tại nhưng chưa có lesson progress, quiz attempt hoặc assignment submission; thống nhất với response schema ở Q-01.
+**Evidence:** AC/API does not define the response for an ACTIVE-enrolled course with no eligible content.
+**Impact:** The client needs a consistent empty aggregate without treating missing access as zero progress.
+**Task-local resolution (2026-12-05):** Return HTTP 200 with `CourseProgress`, all counts and `progress_percent` set to 0, and `has_content: false` when the ACTIVE-enrolled course has no eligible lesson, quiz, or assignment. A missing course or missing ACTIVE enrollment continues to return the existing 404 path. Owner confirmation is pending.
 
 ## Q-07 — Path parse/range cho course_id
 
@@ -53,8 +53,7 @@
 
 ## Q-09 — Projection UserProfile nếu catalog được giữ
 
-**Evidence:** Reusable UserProfile có bio?:string, còn users trong DB guide/checked-in DDL không có bio column; API #37 không nêu nguồn projection cho UserProfile.
-**Impact:** Ngay cả khi giữ catalog response, không xác định được nguồn cho mọi field data.
-**Decision needed:** Chốt projection/source cho từng UserProfile field hoặc sửa response contract cùng Q-01.
+**Evidence:** This question depended on the former `UserProfile` response. The catalog and current source now use `CourseProgress`; no profile projection is part of API #37.
+**Resolution:** Not applicable after the Q-01 task-local resolution. The `UserProfile` field mapping is not added to this endpoint.
 
 ---

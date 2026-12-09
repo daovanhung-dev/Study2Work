@@ -17,6 +17,7 @@ describe('SH04Page', () => {
     expect(root.querySelector('[data-screen-id="SH-04"]')).not.toBeNull();
     expect(root.querySelector('h1')?.textContent?.trim()).toBe('Chưa thể gửi yêu cầu xác minh');
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Chưa có yêu cầu nào được gửi');
+    expect(root.querySelector('.verification-status study-icon[name="mail"]')).not.toBeNull();
     expect(root.textContent).toContain('Gửi thư thật');
     expect(root.textContent).toContain('Chưa được xác nhận');
     expect(root.querySelector('input, form, button')).toBeNull();

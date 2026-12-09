@@ -43,7 +43,7 @@ Không có query parameter theo catalog API #47.
 |---:|---|---|---|---:|---:|---:|---|---|---|---|---|---|
 | 1 | Title | title | string | Yes | N/A | 200 (DERIVED từ legacy lessons.name VARCHAR(200)) | Unicode text | N/A | N/A | N/A | Lecture title; không suy ra trim/minimum length. | 1 |
 | 2 | Content | content | string | Yes | N/A | N/A | Unicode text | Markdown text | N/A | N/A | Lưu và trả nguyên văn nội dung Markdown; không chuyển đổi hoặc diễn giải cú pháp Markdown trong API. | 1 |
-| 3 | Asset refs | asset_refs | string | Yes | N/A | N/A | Unicode text | JSON text containing int64 ID array | Ordered unique IDs; empty array allowed | N/A | Duplicate IDs rejected; IDs must resolve to same Mentor, LECTURE purpose and this course. | 1 |
+| 3 | Asset refs | asset_refs | string | Yes | N/A | N/A | Unicode text | JSON text containing canonical decimal-string IDs | Ordered unique positive decimal strings; legacy signed-int64 JSON integers remain accepted; empty array allowed | N/A | Current client sends strings. IDs must resolve to same Mentor, LECTURE purpose and this course. | 1 |
 | 4 | Order | order | int32 | Yes | N/A | N/A | N/A | Signed 32-bit integer | N/A | N/A | Lecture order; không thêm điều kiện không âm. | 1 |
 
 ## Ví dụ Request data
@@ -52,12 +52,12 @@ Không có query parameter theo catalog API #47.
 {
   "title": "Bài học mở đầu",
   "content": "# Bài học mở đầu\\n\\nNội dung Markdown.",
-  "asset_refs": "[34001,34002]",
+  "asset_refs": "[\"34001\",\"34002\"]",
   "order": 1
 }
 ~~~
 
-`asset_refs` là JSON string; nội dung của string là JSON array số nguyên int64. `"[]"` là hợp lệ. ID trùng, JSON không hợp lệ, element không phải int64 hoặc ID ngoài signed int64 range bị từ chối. Response assets giữ nguyên thứ tự ID đầu vào.
+`asset_refs` là JSON string; nội dung hiện được client gửi là JSON array decimal strings để bảo toàn ID BIGSERIAL qua JavaScript. Source vẫn chấp nhận integer JSON signed-int64 từ client cũ và chuẩn hóa cả hai dạng trước khi query. `"[]"` là hợp lệ. ID trùng, JSON không hợp lệ, dạng chuỗi không canonical hoặc integer ngoài signed int64 range bị từ chối. Giá trị integer không khớp UploadAsset được trả 404. Response assets giữ nguyên thứ tự ID đầu vào và serialize asset IDs thành decimal strings.
 
 ---
 ## Phụ lục đối chiếu nguồn Excel

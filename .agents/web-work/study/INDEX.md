@@ -1,14 +1,19 @@
 # Study Web context index
 
-## Current local verification — 2026-11-27
+## Current local verification — 2026-12-08
 
-The Study Web suite passes 105 spec files / 380 tests. The production build
-passes with a 474.39 kB initial bundle (95.97 kB estimated transfer) and 18
-component-style budget warnings, including Mentor shared styles at 4.02 kB and
-ST-25 at 5.16 kB; ST-26 is below its component warning budget. These are local
-source and mock checks only.
-Authenticated browser, live API/database, and deployment behavior remain
-unverified.
+The Study Web suite passes 110 spec files / 427 tests. The production build
+passes at 479.28 kB raw initial size (96.45 kB estimated transfer) with 20
+component-style budget warnings. The full Study Server suite passes 1,593
+tests with one upstream Starlette/httpx deprecation warning; focused quiz API
+#28–#32 tests pass 60 cases. The focused #34/#35/#47/#48/#54–#60 response suite
+passes 207 cases. These API tests use fake database sessions.
+Shared UploadAsset IDs now serialize as decimal strings;
+ST-18/#35, ME-04/#47 and ST-19 preserve IDs above JavaScript's safe integer
+limit. Ten routed loading-state smoke tests cover ME-05/06/09/10/11/13/15/16/17/18.
+These are local source and mock checks only. Authenticated Student/Mentor/Admin
+browser flows, live API/database schema, migrations, external consumer
+compatibility and deployment remain unverified.
 
 ## Current Shared screen status — 2026-11-21
 
@@ -100,15 +105,18 @@ The API wrapper attaches Bearer credentials and ends the local session on
 protected 401. `postWithResponse` preserves HTTP status for #88/#93; AD-16
 requires 201 and AD-20 requires 202 before showing success or navigating.
 AD-01–AD-25 are 100% complete under the static DD-safe
-UI/UX/state/logic/API mapping rubric; unsupported writes, reports, campaigns
-and exports remain unavailable or disabled. This score does not imply
+UI/UX/state/logic/API mapping rubric; unsupported writes, campaign actions
+and exports remain unavailable or disabled. AD-01's local #101 read-only
+report caller is source-wired; AD-24's #102 report caller remains absent.
+This score does not imply
 product-contract or runtime completion. The last separately recorded focused
 Admin run, before the AD-03 page spec, passed 25 spec files / 99 tests; the
 current full Study Web suite passes 105 spec files / 380 tests and includes
-four AD-03 and five AD-13 routed cases. The current AD-01 focused suite passes 6 tests on
-2026-11-22. AD-01 is source-wired to API #101 for four selected-period
+four AD-03 and five AD-13 routed cases. The current AD-01 focused suite passed 6 tests on
+2026-12-05 (the 2026-11-22 run also passed 6). AD-01 is source-wired to API #101 for four selected-period
 record counts, with a 30-day inclusive Vietnam-date default, period controls
-and refresh. Its activity and server-health areas remain unavailable, and
+and refresh; KPI mapping and date policy remain DERIVED and unapproved. Its
+activity and server-health areas remain unavailable, and
 live DB/deployment behavior is unverified. AD-24/25 routes/pages also exist,
 but their report/export callers remain absent. AD-02 has its own
 #68-backed user list and exposes only the source-supported keyword, role, status
@@ -255,6 +263,7 @@ does not integrate auth tokens.
 |---|---|---|
 | Shared Study API registry, HTTP transport and envelope | `src/app/core/constant/api.constants.ts`, `src/app/core/http/study-api.service.ts`, `src/app/core/http/api-envelope.ts`, `proxy.conf.json` | 105 catalog descriptors plus source-only R-X01; transport rejects `UNWIRED`; Admin screen calls include source-backed GET and POST operations, while production routing remains unverified. |
 | Generic browser storage | `src/app/core/localStorage/local-storage.service.ts` | JSON set/get utility; no feature caller or auth token integration. |
+| Shared course detail API #08 boundary | `src/app/features/shared/course-catalog/data-access/course-detail.service.ts` | Generic API #08 transport is shared by Guest GS-03 and Student ST-04/ST-05; response DTOs remain owned by the calling screen. |
 | Guest catalog, search, detail, curriculum, reviews and resource flows | `src/app/features/guest/guest.route.ts`, `GS01/`, `GS02/`, `GS03/`, `GS05/`, `GS06/`, `GS07/`, `shared/` | GS-01 #05/#06, GS-02 #07, GS-03 #08, GS04 curriculum panel/#09, GS05 reviews/#10, GS06 #11 and GS07 #12 are source-wired. GS03 owns `tab=curriculum|reviews|resources`; #09/#10/#11 load after #08 success. T041 approves #11 PUBLIC `Resource[]` ordered by ID and empty 200; #12 direct URL for PUBLIC, Student Bearer + ACTIVE enrollment + 300-second signed URL for PRIVATE. No Study writer for `resources` was found (#47 writes `lesson_uploads`); resource preview/MIME policy, ID precision and live runtime remain open. Category filtering and enrollment remain separately gated. |
 | Student session and protected API #04 handoff | `src/app/core/auth/student-session.service.ts`, `src/app/core/auth/authorization-error.ts`, `src/app/core/http/student-api.service.ts`, Shared SH-05 route/page | In-memory Student credentials, proactive refresh at local expiry, one R-X01 refresh and one #04 retry after 401, no refresh for 403, final 401 session clear and safe internal return target with `/` fallback. Focused tests pass; runtime not verified. |
 | Admin session and authenticated GET transport | `src/app/core/auth/admin-session.service.ts`, `src/app/core/http/admin-api.service.ts`, `src/app/layouts/admin/` | Login API #3, source-only R-X01 refresh, tab-memory-only token pair, ADMIN-role check, Bearer GET calls and 401 local-session clearing. No persistent token storage. |
@@ -298,11 +307,15 @@ used because its handler returns `UserProfile`, not aggregate progress. ST-02
 reads #04. ST-03 uses #04/#13/#14 for supported name, phone and avatar fields;
 Bio stays disabled because #14 does not persist it. Avatar upload and profile
 update are separate effects. ST-04 calls #08/#15, calls #19 only for a verified
-free course and confirms enrollment through #20. #15 now resolves a valid
-Student Bearer and returns that Student's latest enrollment, although the API
-catalog still lists its actor as Public. Paid courses route toward ST-05, while
+free course and confirms enrollment through #20. #15 requires Student Bearer,
+returns 401/403 for identity failures and 404 for a missing course/enrollment,
+and returns that Student's latest enrollment; the API catalog matches this
+contract. ST-04 maps 401/403 to login-required without enrollment/checkout CTAs.
+Paid courses route toward ST-05, while
 #16/order, #17/payment and ST-06/ST-07 paid-result behavior remain gated; #18
 is notification-operation lookup and #19 requires a Paid Order for paid courses.
+GS-03, ST-04 and ST-05 use the shared `CourseDetailService` for API #08; each
+screen keeps its own response projection and state mapping.
 
 ST-08 calls paged #20, handles out-of-range pages and COUNT/LIST mismatch, and
 hides unknown status codes. ST-09 checks ACTIVE enrollment through #20 before
@@ -327,32 +340,69 @@ ST-13 calls #28 on entry and #29 only after explicit Start; page/service specs
 verify request mapping, valid attempt handoff, and a per-quiz in-memory Start
 lock after status-0/409/5xx or malformed create outcomes. API #29 commits before
 success-response construction and its 409 response has no existing attempt ID,
-so the lock does not provide recovery across reloads. ST-14 calls #28/#30, serializes answer writes and reconciles
-local choices from the response. Routed page and service specs verify #28/#30
-request mapping, pending/success/mismatched response states, and #28 retry. The
-client sends `choice_ids[]` while the catalog declares `answer(s):string`; there
-is no answer-read API or authoritative timer. ST-15 calls #31 after explicit
+so the lock does not provide recovery across reloads. ST-14 calls #28/#30,
+serializes answer writes and reconciles local choices from the response. API #28
+projects the stored `question_type` as `type`; current Admin #88 and Student #31
+source supports `SINGLE_CHOICE`, `MULTIPLE_CHOICE`, and `TRUE_FALSE`. ST-14 now
+uses checkboxes for multiple choice and grouped radios for single-choice/true-
+false questions, and the server rejects more than one selected choice for the
+latter types. Routed page and service specs verify #28/#30 request mapping,
+pending/success/mismatched response states, the supported question controls,
+and #28 retry. The client sends `choice_ids[]` while the catalog declares
+`answer(s):string`; no current response restores selected choices for an
+in-progress attempt (API #32 projects only `question_id`), and there is no
+authoritative timer. ST-15 calls #31 after explicit
 confirmation and offers #32 after an
 ambiguous/closed outcome; ST-16 reads #32 and renders a score only for `GRADED`.
-API #32 currently returns a computed `passed` value for GRADED attempts, but
-ST-16 does not render it while the DD disclosure decision remains open.
+ST-15 also waits for same-SPA pending #30 writes after confirmation and blocks
+#31 on failed/unresolved writes; this barrier is covered by client specs. It does
+not persist across reloads or tabs. #28 returns no attempt answers, while the
+current #32 projection omits saved `choice_ids`; recovery remains an open
+contract/runtime gate.
+API #32 currently queries any owned attempt without a status gate and returns
+a computed `passed` value for GRADED attempts, but ST-16 does not render it
+while the DD state-availability and disclosure decisions remain open.
 ST-15 page/service specs verify explicit confirmation, accepted-response
 navigation, pending duplicate suppression, ambiguous #31 outcomes and the
 `attempt_id` mapping. These quiz API DDs remain Draft, so ownership/order,
 answer recovery, timer, feedback/question detail and pass decisions stay gated.
+Legacy `DB.sql` and migration 013 permit NULL `question_type` without a
+backfill. Migration 017 backfills NULL to `SINGLE_CHOICE` and sets NOT NULL, but
+hardcodes schema `nguyen_anh_duc`, while the application default DB_SCHEMA is
+`dao_van_hung`; V1-PILOT uses a separate UUID schema. Which migration/schema is
+deployed and whether legacy rows should be classified this way remain unverified.
+The API #30 catalog/client answer-wire discrepancy also needs owner confirmation
+before release. ST-14 and ST-25 loading/error states now retain a semantic
+level-one heading.
 
-ST-17 reads #33. ST-18 separates #34 upload success from #35 submission. Its
-six routed page tests cover ambiguous outcomes, announced upload success and
-operation-stage feedback; three service tests verify the #33/#34/#35 request
-mapping. ST-19 reads #36 and
+For ST-13, current Study Server source gates both #28 question reads and #29
+attempt writes on quiz `PUBLISHED` status plus an `ACTIVE` enrollment for the
+authenticated Student. API #29 repeats the predicate in its INSERT to cover a
+gate change before write; focused #28/#29 regression tests pass 23 cases. This
+eligibility predicate is DERIVED for the 2026-12-05 task and awaits owner
+confirmation; live schema/database and deployment remain unverified.
+
+ST-17 reads #33; the server serializes response `id` and `course_id` as
+decimal strings so large int64 values remain exact in JavaScript, and the
+client validates those string IDs. Focused API #33 boundary tests pass. ST-18
+separates #34 upload success from #35 submission. Its routed page tests
+cover ambiguous outcomes, announced upload success and operation-stage
+feedback; service tests verify the #33/#34/#35 request mapping. API #34 upload
+IDs remain exact decimal strings through ST-18 `upload_id`, and #35 returns
+decimal-string file IDs; ST-19 validates these IDs without JavaScript number
+conversion. Local boundary tests cover `9007199254740993`; live schema and
+deployment remain unverified. ST-19 reads #36 and
 currently renders only the returned status and optional
 submitted text; timestamp, score, feedback and file metadata stay hidden while
 timezone, disclosure and asset-mapping rules remain open. #33/#35/#36 remain
 Draft and server eligibility/disclosure contracts are incomplete. ST-20 shows recorded #38 awards and does not invent
 #21 progress; it handles COUNT/LIST mismatch with retry. Its routed page spec
 checks the unavailable aggregate gate, returned award fields, mismatch recovery
-and retry. ST-21 shows #37 ACTIVE-enrollment aggregate counts/percentage/
-`has_content`, not a lesson timeline. ST-22 uses only #38 awards and does not
+and retry. ST-21 shows #37 `CourseProgress` with lesson, quiz and assignment
+counts, overall percentage and decimal-string `course_id`; focused server tests
+cover category aggregation and empty eligible content. The task-local aggregate
+and access policy awaits owner confirmation. #37 remains course-level and does
+not return lesson IDs or a per-item timeline. ST-22 uses only #38 awards and does not
 synthesize certificates; its page spec covers the award projection, unavailable
 certificate action, mismatch recovery and request retry.
 
@@ -362,8 +412,11 @@ recovers empty out-of-range pages and preserves rows/retry on COUNT/LIST mismatc
 ST-24 uses ACTIVE #20 course options, #40 create and #39 refresh; its page spec
 checks required-field gating and returns to the selected course list only after
 the #40 result is valid and #39 includes the created row. It blocks blind replay
-after ambiguous writes. #40 accepts `content:string` although catalog says
-`int64`. ST-25 uses owner/enrollment-scoped #42/#41, validates the exact thread
+after ambiguous writes. API #20 catalog/server/client agree on
+`Page<CourseSummary>`. API #40 uses `content:string` across catalog, client and
+server, matching the reusable `Discussion` string field and DDL `TEXT`; an older
+AC-19 diagram still shows `int64`, which needs owner confirmation. ST-25 uses
+owner/enrollment-scoped #42/#41, validates the exact thread
 projection and offers read-only #42 reload after an ambiguous reply; #41 also
 accepts string content despite the catalog declaration. Its page spec covers
 thread rendering, trimmed #41 reply followed by #42 refresh, thread retry after
@@ -392,7 +445,8 @@ access-denial fail-closed behavior and response validation. Invalid success
 responses use validation copy while failed envelopes retain their server
 message. The #65 contract and live runtime remain unresolved. ME-04 calls
 #46 (first 100 courses), shared #34 upload with `purpose=LECTURE`, and #47 with
-T041-approved Markdown `content:string` and ordered upload IDs; its textarea
+T041-approved Markdown `content:string` and ordered decimal-string upload IDs
+(the server still accepts legacy numeric entries); its textarea
 also inserts basic Markdown emphasis, headings, lists, quotes and code syntax,
 and the supported form uses a responsive two-column layout. ME-04 allows
 separate #46 COUNT/LIST totals to differ and blocks duplicate #47 submit while

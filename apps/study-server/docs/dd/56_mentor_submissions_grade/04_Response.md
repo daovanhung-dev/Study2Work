@@ -32,7 +32,7 @@ status: "Draft — Needs Confirmation"
 | 5.2 | data.assignment_id | Assignment ID | assignment_id | int64 | No | assignment_submissions candidate | assignment_id | Direct mapping; required |
 | 5.3 | data.user_id | Student ID | user_id | int64 | No | assignment_submissions candidate | user_id | Direct mapping; never request-controlled |
 | 5.4 | data.content | Submission content | content | string | Yes | assignment_submissions candidate | content | Null omitted in success response |
-| 5.5 | data.files | Submitted files | files | UploadAsset[] | No | uploads candidate | id, file_name, url, content_type, size_bytes, status | Scoped exact URL/owner/purpose/course lookup; zero or one asset, otherwise [] |
+| 5.5 | data.files | Submitted files | files | UploadAsset[] | No | uploads candidate | id, file_name, url, content_type, size_bytes, status | Scoped exact URL/owner/purpose/course lookup; zero or one asset, otherwise []; shared `UploadAsset.id` is a JSON string containing canonical positive decimal text. |
 | 5.6 | data.status | Submission status | status | SubmissionStatus | No | assignment_submissions candidate | status | Updated to GRADED |
 | 5.7 | data.submitted_at | Submission time | submitted_at | date-time | No | assignment_submissions candidate | submitted_at | Shared Submission mapping |
 | 5.8 | data.score | Score | score | decimal-string | Yes | assignment_submissions candidate | score | Decimal returned by DB is serialized as string; null omitted |

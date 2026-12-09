@@ -26,7 +26,7 @@ status: "Draft — Ready for Review"
 | 3 | businessCode | Business code | businessCode | string | No | N/A | N/A | 5 | DESIGN_RESOURCE_CREATED on success | Always present | Error codes follow API catalog. |
 | 4 | message | Message | message | string | No | N/A | N/A | 5 | Safe application message | Always present | Exact text is implementation-owned. |
 | 5 | data | Upload asset | data | object / null | Yes | N/A | N/A | 5 | UploadAsset on success | null on error | Error envelope uses data:null. |
-| 5.1 | data.id | Asset ID | id | int64 | No | uploads | id | 4 | BIGSERIAL value returned by INSERT | Required | Durable ID for later references. |
+| 5.1 | data.id | Asset ID | id | decimal-string | No | uploads | id | 4 | Serialize the BIGSERIAL value returned by INSERT as exact base-10 text | Required | Storage remains signed int64; text preserves the full ID through JavaScript JSON parsing. |
 | 5.2 | data.name | File name | name | string | No | uploads | file_name | 4 | Multipart filename, or `upload` fallback | Required | Original filename is metadata; it is not used in storage key. |
 | 5.3 | data.url | Asset URL | url | uri | No | uploads | url | 4 | Public base URL joined with server UUID storage key | Required | URL is also persisted. |
 | 5.4 | data.content_type | Content type | content_type | string | No | uploads | content_type | 4 | Multipart part Content-Type, or `application/octet-stream` fallback | Required | No MIME allowlist or sniffing. |
@@ -43,7 +43,7 @@ status: "Draft — Ready for Review"
   "businessCode": "DESIGN_RESOURCE_CREATED",
   "message": "Upload accepted.",
   "data": {
-    "id": 34001,
+    "id": "34001",
     "name": "homework.pdf",
     "url": "https://cdn.example.test/uploads/123e4567-e89b-12d3-a456-426614174000",
     "content_type": "application/pdf",

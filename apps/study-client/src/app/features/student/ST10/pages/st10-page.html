@@ -65,12 +65,22 @@
 
       <div class="lesson-entitlement__actions api-actions">
         <a class="api-button secondary" routerLink="/student/courses">Quay lại khóa học của tôi</a>
-        <button class="api-button" type="button" [disabled]="!canStart()" (click)="startLesson()">
+        <button
+          class="api-button"
+          type="button"
+          [disabled]="!canStart()"
+          [attr.aria-describedby]="
+            !canStart() && !accessLoading() && !accessError() && !starting() && !started()
+              ? 'lesson-start-reason'
+              : null
+          "
+          (click)="startLesson()"
+        >
           {{ starting() ? 'Đang bắt đầu…' : started() ? 'Đã bắt đầu' : 'Bắt đầu học' }}
         </button>
         @if (started()) {
           <a class="api-button secondary" [routerLink]="['/student/lessons', lessonId]">Mở bài học</a>
-        } @else if (!canStart() && !accessLoading() && !accessError()) {
+        } @else if (!canStart() && !accessLoading() && !accessError() && !starting()) {
           <span id="lesson-start-reason">Bài học sẽ sẵn sàng khi được công bố.</span>
         }
       </div>

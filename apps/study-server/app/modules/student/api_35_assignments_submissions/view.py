@@ -49,7 +49,13 @@ def create_submission(*, authorization: str | None, assignment_id_raw: str, payl
         if row is None:
             db.rollback()
             return _internal_error(trace_id)
-        submission = Submission(**row, files=[UploadFile.model_validate(upload_row)] if upload_row else [])
+        files = []
+        if upload_row:
+            upload_id = upload_row.get("id")
+            if type(upload_id) is not int:
+                raise TypeError("Submission upload row is missing its integer ID.")
+            files.append(UploadFile.model_validate({**upload_row, "id": str(upload_id)}))
+        submission = Submission(**row, files=files)
         db.commit()
     except (SQLAlchemyError, ValidationError, TypeError):
         db.rollback()

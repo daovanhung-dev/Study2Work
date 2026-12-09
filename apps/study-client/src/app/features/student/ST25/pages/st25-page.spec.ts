@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ST25ThreadService } from '../data-access/st25-thread.service';
@@ -44,6 +44,7 @@ describe('ST25Page', () => {
     expect(thread).toHaveBeenCalledExactlyOnceWith('91');
     expect(root.querySelector('h1')?.textContent).toContain('Vue de cycle de travail');
     expect(root.textContent).toContain('Học viên An');
+    expect(root.querySelector('.st25-details')?.textContent).toContain('Khóa học #12');
     expect(root.textContent).toContain('Chưa có phản hồi nào.');
     expect(root.querySelector('[role="status"]')).toBeNull();
   });
@@ -95,6 +96,7 @@ describe('ST25Page', () => {
 
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.querySelector('[role="alert"]')?.textContent?.trim()).toBeTruthy();
+    expect(root.querySelector('[role="alert"] h1')?.textContent).toBe('Chi tiết chủ đề');
     root.querySelector<HTMLButtonElement>('.api-error button')?.click();
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
@@ -102,6 +104,17 @@ describe('ST25Page', () => {
     expect(thread).toHaveBeenCalledTimes(2);
     expect(root.querySelector('h1')?.textContent).toContain('Vue de cycle de travail');
     expect(root.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('identifies the discussion screen while the request is loading', async () => {
+    const pendingThread = new Subject<ReturnType<typeof apiEnvelope<StudentDiscussion>>>();
+    thread.mockReturnValueOnce(pendingThread.asObservable());
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/discussions/91', ST25Page);
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('[role="status"] h1')?.textContent).toBe('Chi tiết chủ đề');
   });
 
   it('locks resubmission after an ambiguous #41 failure and allows a read-only #42 check', async () => {

@@ -33,7 +33,7 @@ status: "Draft — Needs Confirmation"
 | 5.3 | data.title | Title | title | string | No | lessons candidate | name | 5 | name → title | Required | Legacy candidate. |
 | 5.4 | data.content | Content | content | string | No | lessons | content | 5 | Return the persisted Markdown string unchanged | Required string | Null cannot occur through this required request path. |
 | 5.5 | data.assets | Assets | assets | UploadAsset[] | No | uploads | matched metadata rows | 4 | Resolve IDs using same Mentor, LECTURE and request course; restore input order | Empty input returns `[]` | IDs not resolved within scope return generic 404. |
-| 5.5.1 | data.assets[].id | Asset ID | id | int64 | No | uploads | id | 4 | Direct | Required | ID created by API #34. |
+| 5.5.1 | data.assets[].id | Asset ID | id | decimal-string | No | uploads | id | 4 | Serialize the BIGSERIAL value as exact base-10 text | Required | Database ID remains signed int64; text preserves precision in JavaScript. |
 | 5.5.2 | data.assets[].name | Asset name | name | string | No | uploads | file_name | 4 | file_name → name | Required | Persisted API #34 metadata. |
 | 5.5.3 | data.assets[].url | Asset URL | url | uri | No | uploads | url | 4 | Direct public URL | Required | Do not accept URL from #47 request. |
 | 5.5.4 | data.assets[].content_type | Content type | content_type | string | No | uploads | content_type | 4 | Direct | Required | Persisted API #34 metadata. |
@@ -58,7 +58,7 @@ status: "Draft — Needs Confirmation"
     "content": "# Bài học mở đầu\\n\\nNội dung Markdown.",
     "assets": [
       {
-        "id": 34001,
+        "id": "34001",
         "name": "slide.pdf",
         "url": "https://cdn.example.test/uploads/123e4567-e89b-12d3-a456-426614174000",
         "content_type": "application/pdf",

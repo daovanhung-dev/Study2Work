@@ -1,6 +1,6 @@
 # AD-01 — Events (đặc tả xử lý)
 
-> **Current source note (2026-11-20):** `/admin` renders AD01Page behind the role-checked, in-memory Admin session. There is no #101 caller. Date/refresh/audit controls are disabled, metrics and service states remain unavailable, and three shortcut cards use Angular routes. Event descriptions below that mention DOM IDs, timers or native anchors are historical mockup behavior.
+> **Current source note (2026-12-05):** `/admin` renders `AD01Page` after the in-memory Admin session check. The page calls #101 on entry, preset selection and refresh; the controls are disabled only while a request is loading. Three shortcut cards use Angular routes, and the AdminLayout menu routes “Báo cáo” to AD-24. KPI/date policy and report-specific permission remain unapproved. Prototype-only DOM timers and `href="#"` links are historical behavior.
 
 ## 1. Event index
 | Event ID trong package | Source Event ID / heading | Chi tiết |
@@ -24,33 +24,31 @@
 
 | Thuộc tính | Đặc tả |
 |---|---|
-| Trigger / điều kiện | Route `/admin` được đăng ký và Admin đã xác thực; report permission và date policy được phê duyệt. Current prototype không có event/caller. |
-| Input | Bearer JWT từ session theo client contract chưa có; optional `from?:date`, `to?:date`; không body/path. Không suy ra giá trị ngày từ lựa chọn đang disabled. |
-| API | Expected #101 `GET /api/v1/admin/reports/summary`; HTTP 200 `ApiEnvelope<Report>`. Không có current API call. |
-| Xử lý theo thứ tự | 1) Kiểm tra route/session; 2) xác nhận quyền Admin/report; 3) chuẩn hóa bounds theo policy đã duyệt; 4) gửi GET với Bearer và query đã xác nhận; 5) đọc HTTP/business code; 6) validate envelope/`Report`; 7) yêu cầu mapping metrics theo key/formula đã duyệt; 8) render kỳ từ response và chỉ các card có mapping. |
-| Thành công | `Report.period`, `metrics[]`, `generated_at` được parse theo schema; metric `value` là decimal-string. UI rendering, format/rounding và card mapping chưa thể chốt khi open questions còn tồn tại. |
-| Lỗi/biên | Contract khai báo 401/403/500 với business codes ở §A. Invalid date, range đảo, timeout/network, partial metric, retry/cache chưa có mapping; không tự thêm response code hoặc công thức. |
-| Side effect | #101 được mô tả read-only; query/DB side effect hiện không tồn tại trong source. |
+| Trigger / điều kiện | Current `/admin` route loads `AD01Page` after the enclosing Admin session accepts role `ADMIN`; page load starts the summary request. Deployment/runtime acceptance is unverified, and report-specific permission remains open. |
+| Input | Current client sends `from` and `to` as inclusive dates from the selected `today`/`last7`/`last30` preset, plus the Admin Bearer header; no body/path. Server #101 also accepts either bound or neither. Preset/default semantics remain `DERIVED`. |
+| API | Expected #101 `GET /api/v1/admin/reports/summary`; local client and Study Server route are source-wired. Catalog response is HTTP 200 `ApiEnvelope<Report>` with catalog errors; current source also maps invalid/reversed date input to 422, which is absent from the catalog. |
+| Xử lý theo thứ tự | Current page calls `loadReport()` on init, period selection and refresh; the service sends both bounds through `AdminApiService`. The server applies the shared `ADMIN` role guard, normalizes dates, runs four independent `COUNT(*)` queries, and returns the summary envelope. The page validates the period, four keys, decimal-string values and `generated_at`, then renders returned labels/counts. Metric and date policy are not approved. |
+| Thành công | Current UI displays the response period and four created-record counts in ready state. The source does not establish that these counts match the four Stitch KPI meanings; mapping remains open. |
+| Lỗi/biên | Current page maps 401/403 to session/permission copy, malformed response and other failures to safe error copy, and offers retry. The server maps invalid/reversed dates to 422 `DESIGN_VALIDATION_ERROR`; catalog omits 422. Partial metric, timeout policy, cache and retry semantics remain unspecified. |
+| Side effect | Current #101 performs read-only queries and does not commit or update `report_snapshots`; local focused tests cover read-only behavior. Live database effects are unverified. |
 
 ### EV-02 — Chọn khoảng ngày
 
-- **Trigger/current:** click trên “Hôm nay”, “7 ngày qua” hoặc “30 ngày qua”; cả ba button `disabled`, nên browser không phát sinh handler/change event trong prototype.
+- **Trigger/current:** click “Hôm nay”, “7 ngày qua” hoặc “30 ngày qua”; buttons are active outside loading and disabled while a request is pending.
 - **Expected input:** date bounds `from`/`to` kiểu `date`. Không có timezone, inclusive/exclusive, default window hay quy tắc chỉ truyền một đầu mút được phê duyệt.
-- **Expected processing:** sau khi policy được chốt, giữ lựa chọn hiện tại, ánh xạ chính xác thành query #101 và gọi lại summary; không tự xử lý trong client bằng timezone local.
-- **Current output:** không đổi UI, không request, không URL/state update. Default 30 ngày trong API DD là `DERIVED`, không phải hành vi được duyệt.
+- **Current processing/output:** `selectPeriod()` records the preset, computes inclusive Vietnam-calendar `from`/`to` bounds and reloads #101. Current default is `last30`; default, timezone and boundary are implementation behavior only and remain unapproved. The selected period is component state, not URL state.
 
 ### EV-03 — Làm mới số liệu
 
-- **Trigger:** click button `refresh-btn` khi `isRotating=false`.
-- **Input:** không có filter/API input từ handler hiện tại; `refreshIcon` là DOM element được tìm theo ID.
-- **Xử lý current source:** đặt `isRotating=true` → thêm class `rotate-180` → chờ 700 ms → bỏ class → đặt lại `isRotating=false`. Click liên tiếp trong thời gian xoay bị bỏ qua.
-- **Kết quả:** chỉ icon đổi hình; số liệu không thay đổi vì không có request hoặc dashboard state. Nếu tương lai cần refetch #101, cần owner xác nhận refresh semantics, loading/error và duplicate policy.
+- **Trigger:** click “Làm mới số liệu” or retry after an error while the page is not loading.
+- **Input:** the currently selected preset; `loadReport()` recomputes its date bounds.
+- **Current processing/result:** the page cancels a pending request, enters loading state, sends #101 again, then renders the validated result or safe error state. Refresh and period buttons are disabled while loading. The prototype's 700 ms icon-only timer is historical.
 
 ### EV-04 — Header navigation
 
-- **Trigger:** click một trong năm nav anchor.
-- **Current input/processing:** `data-path` lần lượt là `tong-quan`, `nguoi-dung`, `khoa-hoc-noi-dung`, `kiem-duyet`, `bao-cao`; `href="#"`; không có router handler.
-- **Current result:** browser điều hướng tới fragment rỗng/top của document; không có screen/API transition. Target screen cho từng label chưa được nối trong source.
+- **Trigger:** click a primary Admin navigation item in the enclosing `AdminLayout`.
+- **Current input/processing:** `AdminLayout` uses Angular router links for the overview, users, courses, moderation and report destinations; “Báo cáo” points to `/admin/reports/community-impact` (AD-24). Those routes are declared in `adminRoutes`.
+- **Current result:** router navigation changes the Admin child page. The old `href="#"` anchors belong to the historical Stitch prototype; this menu is not an AD-01 page event and does not call #101.
 
 ### EV-05 — Notifications
 
@@ -59,9 +57,9 @@
 
 ### EV-06 — Quick-link cards
 
-- **Trigger:** click một card anchor.
-- **Input/current output:** `href` lần lượt `/admin/users`, `/admin/courses`, `/admin/content/pending`; browser điều hướng theo URL path. Các đích phù hợp lần lượt với AD-02, AD-06, AD-10 trong inventory nhưng router/client runtime hiện không có, nên không xác nhận trang đích mở được.
-- **API/data:** card click không trực tiếp gửi request. API tương ứng thuộc màn đích, không tự gọi từ AD-01.
+- **Trigger:** click one of the three AD-01 shortcut cards.
+- **Input/current output:** current cards use Angular `routerLink` to `/admin/users`, `/admin/courses` and `/admin/content/pending` (AD-02, AD-06 and AD-10); each destination is present in `adminRoutes`.
+- **API/data:** navigation itself does not send a request; API calls belong to the destination page, not AD-01.
 
 ### EV-07 — Xem nhật ký kiểm toán
 
@@ -71,7 +69,7 @@
 ### EV-08 — Footer links
 
 - **Trigger/current:** click privacy, RBAC standards hoặc technical support.
-- **Current processing/result:** mỗi anchor có `href="#"`, không handler; chỉ fragment navigation. Đích nội dung chưa có trong contract.
+- **Historical prototype behavior:** các footer anchor có `href="#"` và chỉ điều hướng fragment; chúng are not current AD-01 Angular actions. Footer content/destinations remain outside the current screen source.
 
 ## Trace links
 - [UI Elements](01-ui-elements.md) · [API Integration](04-api-integration.md) · [Business Rules](05-business-rules.md) · [Navigation](06-navigation.md) · [Test Cases](07-test-cases.md)

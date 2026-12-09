@@ -197,6 +197,7 @@ export class AD06Page {
 
   submitCreateCourse(): void {
     if (this.createPending()) return;
+    if (this.mentorsLoading() || this.mentorsError()) return;
     if (this.createCourseFormElement && !this.createCourseFormElement.nativeElement.checkValidity()) {
       this.createCourseFormElement.nativeElement.reportValidity();
       return;
@@ -221,7 +222,13 @@ export class AD06Page {
     this.createError.set('');
     this.createPending.set(true);
     this.api.createCourse(request).pipe(take(1)).subscribe({
-      next: (envelope) => {
+      next: (response) => {
+        const envelope = response.body;
+        if (response.status !== 201 || !envelope) {
+          this.createPending.set(false);
+          this.createError.set('Phản hồi chưa xác nhận tạo khóa học. Hãy tải lại danh sách trước khi thử lại.');
+          return;
+        }
         const course = envelope.data;
         if (envelope.success !== true || envelope.businessCode !== 'DESIGN_RESOURCE_CREATED'
           || !isAdminCourse(course) || course.status !== 'DRAFT'

@@ -1,7 +1,11 @@
 # OPEN_QUESTIONS — Study API #98
 
-**Status:** Draft — Needs Confirmation
+**Status:** Current route/source is wired; report-detail and title contract questions below remain open.
 **Endpoint:** `GET /api/v1/admin/discussions/{discussion_id}`
+
+## Current implementation update — 2026-12-09
+
+The user-approved cross-route choices are implemented: `Discussion.status` maps from `moderation_status`; #98 keeps Admin access to soft-deleted detail and retained replies; #97 hides tombstoned rows. Current #98 source still derives title from content and omits reports. Local tests characterize that source behavior only; schema, report ingestion and deployment remain unverified.
 
 ## Q-98-01 — Discussion report relation and identity
 
@@ -41,7 +45,7 @@
 
 **Impact:** Complete Discussion projection may be impossible or require an unapproved schema/serialization rule.
 
-**Decision needed:** Identify title source and canonical FK/null-integrity policy; do not derive title from content.
+**Current source:** title is derived from a normalized content snippet. The canonical title/FK/null-integrity policy remains open; do not treat the local projection as the approved physical schema.
 
 ## Q-98-06 — Page metadata for detail
 
@@ -53,16 +57,16 @@
 
 ## Q-98-07 — Admin authentication and scope
 
-**Evidence:** Catalog requires Admin. Study shared current-user guard accepts Student only; no Admin guard/claim policy is source-backed.
+**Evidence:** Current #98 calls the shared ADMIN guard before path parsing/DB access. Fine-grained AC-37 permission and deployed claim policy remain unverified.
 
-**Impact:** Authentication, authorization scope and 403/404 concealment cannot be implemented from current helper.
+**Impact:** Fine-grained permission/tenant behavior and deployed issuer/claims cannot be inferred from local source.
 
-**Decision needed:** Identify approved Admin token/claims, role spelling, and any permission or tenant restriction.
+**Follow-up:** Confirm deployed Admin issuer/claims and any fine-grained permission or tenant restriction.
 
 ## Q-98-08 — Path parsing and error mapping
 
-**Evidence:** Catalog includes 404 but omits 422. Current middleware allowlist excludes #98; generic fallback business codes differ from catalog.
+**Evidence:** The route is in `DESIGN_CONTRACT_PATHS`, passes raw path text to the module and maps malformed/out-of-range IDs to the current 404 contract.
 
-**Impact:** Invalid/overflow path values or unhandled exceptions may produce undocumented codes if wired without integration changes.
+**Impact:** Current local behavior is characterized by source/tests, but deployed middleware/schema are not verified.
 
-**Decision needed:** Confirm malformed path behavior and update approved error integration without silently adding catalog codes.
+**Resolved locally:** Keep catalog 404 for invalid/missing IDs and preserve the shared error mapping; no new error code is added.

@@ -50,7 +50,7 @@ status: "Draft — Needs Confirmation"
 
 ## Mục chú ý
 
-- Contract yêu cầu request `content:int64!`, trong khi reusable `Discussion.content` là `string` và DDL khai báo `discussions.content TEXT`.
+- Current API catalog, reusable `Discussion.content`, client request and server model all use text `string`; checked-in DDL stores `discussions.content` as `TEXT`. The older AC-19 activity diagram still shows `int64` and remains a documented source discrepancy.
 - Contract yêu cầu `title:string!`, nhưng ERD và checked-in DDL không có cột `discussions.title`.
 - Success contract là `ApiEnvelope<Page<Discussion>>` với HTTP 201; đề xuất DERIVED: một root item, metadata 1/1/1/1 và comments rỗng ngay sau khi tạo.
 - AC-19 tách nhánh tạo topic khỏi nhánh reply; `parent_id = NULL` là root mapping theo DB guide và được đề xuất DERIVED.
@@ -58,12 +58,12 @@ status: "Draft — Needs Confirmation"
 
 ## Assumptions
 
-- Giữ nguyên approved catalog contract theo lựa chọn của người dùng; mọi mismatch được ghi thành open question, không sửa API catalog.
-- Đề xuất DERIVED: enrollment ACTIVE, root status ACTIVE, server timestamp, content int64 chuyển thành chuỗi thập phân và Page một item. Các đề xuất cần xác nhận.
+- Task-local resolution: use `content:string` to match the reusable response schema, text editor, current client/server source and DDL `TEXT`. AC-19's older `int64` notation remains a documented discrepancy; owner confirmation is pending.
+- Other DERIVED proposals remain: enrollment ACTIVE, root status ACTIVE, server timestamp and one-item Page. These need confirmation.
 
 ## Conflicts
 
-- Request `content:int64` không khớp reusable response `Discussion.content:string` hoặc physical `TEXT`.
+- AC-19's older `content:int64` notation differs from the current catalog/source text contract and DDL `TEXT`; the current API request mapping no longer requires numeric conversion.
 - Required logical `Discussion.title` không có physical source column.
 - AC-19 precondition yêu cầu course participation nhưng không định nghĩa predicate; enrollment ACTIVE là đề xuất DERIVED.
 - Course/user FK nullability trong DB guide/ERD khác checked-in DDL.

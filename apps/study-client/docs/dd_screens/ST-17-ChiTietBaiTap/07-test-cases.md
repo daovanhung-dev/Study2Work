@@ -2,6 +2,12 @@
 
 > Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite, không được chạy và không chứng minh implementation/runtime.
 
+## Current verification — 2026-12-05
+
+- API #33 response serialization tests cover IDs above `Number.MAX_SAFE_INTEGER` and the maximum positive int64 as decimal strings.
+- ST-17 routed page tests use a large decimal-string route/response ID and verify the assignment is accepted when IDs match.
+- Focused API #33/#37 server tests passed; focused ST-17 client test result is recorded in the task worklog and review report. Deployed browser/API/runtime remains unverified.
+
 ## 1. Coverage matrix
 | Test ID | Type | Event | Rule/API | Priority |
 |---|---|---|---|---|

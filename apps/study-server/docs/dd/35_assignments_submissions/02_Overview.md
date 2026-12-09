@@ -35,7 +35,7 @@ status: "Draft — Needs Confirmation"
 - [Checked-in Study DDL](../../../../../infra/postgres/study-server/DB.sql), design evidence only.
 - [API guidelines](../../../../../contracts/api-guidelines/README.md).
 - [Adjacent API #33 DD](../33_assignments_detail/00_Cover.md) and [API #34 DD](../34_uploads/00_Cover.md).
-- Current Study router/module/test inventory; API #35 is not wired.
+- Current Study source includes a registered API #35 route/module; its `content`/`upload_id` body and decimal-string UploadFile ID differ from the unresolved catalog file-reference notation. Live schema/deployment remain unverified.
 - Canonical template: .agents/skills/create_dd_api/docs/dd/DD_API_Template_MD.
 
 ## Tables read

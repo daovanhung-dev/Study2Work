@@ -41,6 +41,8 @@ describe('ST03Page', () => {
     expect(root.querySelector<HTMLInputElement>('#st03-phone')?.value).toBe(profile.phone);
     expect(root.querySelector<HTMLInputElement>('#st03-email')?.readOnly).toBe(true);
     expect(root.querySelector<HTMLTextAreaElement>('#st03-bio')?.disabled).toBe(true);
+    expect(root.querySelector<HTMLAnchorElement>('a[href="/student/courses"]')?.textContent)
+      .toContain('Khóa học của tôi');
     expect(root.textContent).not.toContain('API #13');
     expect(root.textContent).not.toContain('API #14');
     expect(data.profile).toHaveBeenCalledOnce();

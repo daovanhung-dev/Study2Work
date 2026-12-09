@@ -209,7 +209,7 @@ function message(
 
 function attachment(): MentorUploadAsset {
   return {
-    id: 501,
+    id: '9007199254740993',
     name: 'screenshot.png',
     url: 'https://files.example.test/screenshot.png',
     content_type: 'image/png',

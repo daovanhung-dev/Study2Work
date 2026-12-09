@@ -10,6 +10,14 @@ SELECT
     q.status
 FROM quizzes AS q
 WHERE q.id = :quiz_id
+  AND q.status = 'PUBLISHED'
+  AND EXISTS (
+      SELECT 1
+      FROM enrollments AS e
+      WHERE e.course_id = q.course_id
+        AND e.user_id = :user_id
+        AND e.status = 'ACTIVE'
+  )
 LIMIT 1
 """
 
@@ -18,6 +26,7 @@ SELECT
     qq.id,
     qq.quiz_id,
     qq.question_text AS text,
+    qq.question_type AS type,
     qq.sort_order
 FROM quiz_questions AS qq
 WHERE qq.quiz_id = :quiz_id

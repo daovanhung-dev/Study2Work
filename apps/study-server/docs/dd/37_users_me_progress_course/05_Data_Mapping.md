@@ -13,7 +13,19 @@ status: "Draft — Needs Confirmation"
 
 ## Flow xử lý data
 
-> Draft flow. Các bước đọc và mapping bên dưới là khung thiết kế theo AC-18; query predicates, aggregation và response projection chưa được xác nhận. Xem [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md).
+> Current source correction — 2026-12-05: API #37 is route/module/query wired and returns `CourseProgress`. The implementation below is a task-local resolution of AC-18; aggregate and access rules still need owner confirmation. Historical candidate mapping follows and must not be read as current source behavior.
+
+### Current source implementation
+
+- Authenticate the Student and require an ACTIVE enrollment for the authenticated principal and requested course.
+- Count PUBLISHED lessons, PUBLISHED quizzes, and all assignment rows in the course. The checked-in assignment DDL has no publication-status column.
+- Count each eligible resource once. A lesson is complete for an owned `COMPLETED` progress row or non-null `completed_at`; a quiz is complete when any owned attempt is `GRADED`; an assignment is complete when any owned submission is `SUBMITTED`.
+- Return category counts in `CourseProgress`; overall percent is floor(completed/eligible × 100), with equal item weight. An enrolled course with no eligible content returns zero counts and `has_content: false`.
+- Serialize response `course_id` as a decimal string to preserve int64 precision in JavaScript. The path remains `int64`.
+
+### Historical candidate mapping
+
+> The tables below were drafted before the current route/query was implemented. They preserve the original source workbook trace; current predicates and aggregate rules are listed above and in [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md).
 
 ## 0. Check quyền
 
@@ -127,9 +139,9 @@ Các nguồn dưới đây là candidate read sets, không phải SQL đã duy�
 
 ### 4.1. Thành công
 
-- Khi data source và output contract được quyết định, trả HTTP 200 với DESIGN_RESOURCE_RETRIEVED.
-- Catalog response type hiện tại là ApiEnvelope<UserProfile>.
-- Mapping thực tế từ dữ liệu progress tới data chưa thể hoàn tất do response gap trong [04_Response.md](./04_Response.md).
+- Return HTTP 200 with `DESIGN_RESOURCE_RETRIEVED` and the current catalog `ApiEnvelope<CourseProgress>` response.
+- An ACTIVE-enrolled course with no eligible content returns zero counts, `progress_percent: 0`, and `has_content: false`.
+- The aggregate fields and formula are task-local DERIVED rules; owner confirmation and live schema/deployment verification remain open.
 
 ### 4.2. Lỗi hệ thống
 

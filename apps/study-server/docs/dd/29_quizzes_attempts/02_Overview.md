@@ -20,11 +20,11 @@ status: "Draft — Needs Confirmation"
 | Purpose | Tạo một lần làm bài kiểm tra cho quiz theo AC-16. |
 | Consumer/Actor | Student |
 | Authentication | Bearer JWT theo API catalog. |
-| Authorization | Catalog yêu cầu role Student. Điều kiện enrollment, quiz open, giới hạn lượt và hạn làm bài chưa được định nghĩa. |
+| Authorization | Student Bearer; task-local DERIVED predicate: quiz status `PUBLISHED` and an `ACTIVE` enrollment for the JWT Student in the quiz's course. API #29 rechecks the predicate inside the attempt insert. Failure uses the existing 404; product-owner approval and live schema remain unverified. |
 | Basis | DIRECT — API catalog và AC-16; candidate persistence mapping từ DB design/DDL. |
 | Status | Draft — Needs Confirmation |
-| Transaction | TBD — current runtime implementation chưa tồn tại. |
-| Side effects | Candidate INSERT vào quiz_attempts; chưa runtime-verified. |
+| Transaction | Current local view rolls back failed/empty insert and commits a created attempt; live DB behavior is unverified. |
+| Side effects | Current local source inserts into `quiz_attempts` only through a gated `INSERT ... SELECT`; deployment/live persistence is unverified. |
 
 ## Sources
 
@@ -39,8 +39,9 @@ status: "Draft — Needs Confirmation"
 
 ## Tables read
 
-- quizzes — candidate lookup for quiz existence or eligibility; exact query and predicate are not defined.
-- No user lookup is specified; authenticated Student identity is required for the candidate quiz_attempts.user_id value, but claim mapping is SOURCE_REQUIRED.
+- quizzes — lookup requires quiz status `PUBLISHED`.
+- enrollments — lookup and gated insert require `status='ACTIVE'`, matching the authenticated Student and quiz course; this is a DERIVED task-local predicate.
+- Authenticated Student ID is supplied by the shared JWT guard and used for `quiz_attempts.user_id`; no request field supplies identity.
 
 ## Tables write
 
@@ -49,21 +50,21 @@ status: "Draft — Needs Confirmation"
 
 ## Mục chú ý
 
-- API catalog is APPROVED_DESIGN_CONTRACT, not runtime evidence. It specifies Student Bearer JWT, path quiz_id:int64!, ApiEnvelope<QuizAttempt>, and HTTP/business codes 201, 401, 403, 404, 422, 409 and 500.
+- API catalog is APPROVED_DESIGN_CONTRACT, not runtime evidence. It specifies Student Bearer JWT, path quiz_id:int64!, ApiEnvelope<QuizAttempt>, and HTTP/business codes 201, 401, 403, 404, 422, 409 and 500. Current source applies the task-local `ACTIVE` enrollment + `PUBLISHED` gate and preserves existing codes.
 - AC-16 activity diagram labels the create flow as INSERT Attempt = IN_PROGRESS.
-- AC-16 puts the eligibility decision after reading quiz/rules/questions, but does not identify whether API #28 or API #29 owns that check.
+- AC-16 puts the eligibility decision after reading quiz/rules/questions. Current source checks eligibility in #28 before exposing question data and rechecks it in #29 before attempt creation.
 - The catalog lists both 403 DESIGN_ACCESS_DENIED and 409 DESIGN_STATE_CONFLICT for API #29. AC-16 says exhausted/expired attempts lead to 403/409 without assigning each condition to a code.
 - DB_UNICA_TABLES.md describes quiz_attempts.quiz_id and user_id as required references; checked-in DB.sql declares nullable foreign keys. Live metadata is not verified.
 - Logical QuizAttempt requires answers:QuizAnswer[]. AC-16 does not define whether the create response includes an empty answers array or another initial representation.
 
 ## Assumptions
 
-- No unverified eligibility, attempt-count, expiry, identity-claim, transaction or response-nullability rule is treated as settled.
+- The task-local eligibility gate is DERIVED from AC-16 and checked-in status values; it is not product-owner approval. Attempt-count, expiry, concurrency and response-nullability rules remain open.
 - Candidate persistence fields are documented as design evidence only.
 
 ## Conflicts
 
-- SOURCE_REQUIRED: Student entitlement, quiz-open predicate, attempt limit, expiry and ownership of the AC-16 eligibility check are undefined.
+- DERIVED / NEEDS CONFIRMATION: Student entitlement is mapped to an `ACTIVE` enrollment for the quiz course and quiz-open is mapped to `PUBLISHED`; attempt limit, expiry and related error mapping remain unresolved.
 - DISCREPANCY: AC-16 groups exhausted/expired conditions under 403/409, while API #29 catalog lists both codes without mapping the conditions.
 - DISCREPANCY / DESIGN_ONLY: DB table design marks quiz_id and user_id required, while checked-in DDL permits NULL references.
 - SOURCE_REQUIRED: QuizAttempt.answers is required in the logical response schema, but the initial response value is not specified.
@@ -71,7 +72,7 @@ status: "Draft — Needs Confirmation"
 ## Security note
 
 - Do not accept user_id from the request; API catalog defines only quiz_id in the path and Student identity comes from Bearer authentication.
-- The exact JWT claim used to populate candidate quiz_attempts.user_id is not part of API #29's contract and remains SOURCE_REQUIRED.
+- The shared Student auth guard supplies the ID used for `quiz_attempts.user_id`; the endpoint does not accept identity from the request.
 - Do not expose quiz answer keys or internal database details in this response.
 
 ## Performance note

@@ -5,6 +5,10 @@
 
 Các câu hỏi dưới đây giữ lại contract, business rule và persistence gaps chưa được API catalog, AC-17 hoặc schema design chốt. DD không tự chọn thay Product/API/Architecture owner.
 
+## Current source reconciliation — 2026-12-07
+
+The API #35 route and handler are present in current source. The handler accepts `content` and optional `upload_id`; upload IDs may be canonical positive decimal strings or legacy JSON integers, then are normalized for a scoped lookup requiring the current Student, `SUBMISSION` purpose, matching course and `UPLOADED` status. The response currently emits the selected upload ID as exact decimal text in `files[].id`. This does not resolve the catalog's `file refs:string` key/encoding, the single `file_url` versus `files[]` schema gap, or live database deployment.
+
 <a id="q-35-01-file-reference"></a>
 
 ## Q-35-01 — Tên và biểu diễn file refs
@@ -13,7 +17,7 @@ Các câu hỏi dưới đây giữ lại contract, business rule và persistenc
 
 - API catalog khai báo file refs:string! nhưng không ghi JSON key chính thức hoặc encoding.
 - Logical Submission trả files:UploadAsset[].
-- API #34 tạo UploadAsset, nhưng enum, asset ID, URL policy và metadata persistence của API #34 còn mở.
+- API #34 source creates UploadAsset and serializes its stored signed-int64 ID as decimal text; live metadata schema/application and external wire compatibility remain unverified.
 - Candidate assignment_submissions có một nullable file_url column.
 
 **Cần xác nhận**

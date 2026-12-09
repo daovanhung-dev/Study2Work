@@ -27,15 +27,17 @@ route R-X01, keeps credentials in tab memory only, and accepts only the
 `ADMIN` role; API #4 and browser storage are not used. `AdminApiService` attaches
 Bearer credentials and clears the local session on protected 401 responses.
 The server-side Admin guard remains authoritative; this client wiring does not
-prove deployment or API acceptance. AD-01 and AD-24/25 have no current report
-sources; APIs #99–#103 are absent. API #18 has a backend route and the Study
+prove deployment or API acceptance. AD-01 calls local API #101 for four derived
+record counts; AD-24/25 still have no report sources. APIs #99, #100, #102 and
+#103 are absent. API #18 has a backend route and the Study
 client uses it for the approved notification-only SH-07 status read; generic
 lifecycle/result behavior remains incomplete. Mutation
 controls remain disabled where request, permission,
 transition, deletion, moderation, delivery, report or export policy is open.
 AD-01 and AD-02 also have page-specific layouts: AD-01's `/admin` route,
-AdminLayout session gate and safe unavailable-data page are source-wired; its
-dashboard data source is absent because API #101 is not implemented. AD-02
+AdminLayout session gate and #101 caller are source-wired locally. AD-01 renders
+four created-record counts with active date presets and refresh; KPI/date policy,
+report-specific permission and live runtime remain unapproved or unverified. AD-02
 reads users through API #68 and maps
 only the supported keyword, role, status and page filters. Its user-approved Add flow posts through API #105, then refreshes the same #68 query. AD-03, AD-04,
 AD-05, AD-06, AD-07, AD-08, AD-09, AD-10, AD-11, AD-12, AD-13, AD-14,

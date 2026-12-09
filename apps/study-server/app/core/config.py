@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
+from pathlib import Path
 from typing import Any, Literal
 
+from dotenv import dotenv_values
 from pydantic import (
     AliasChoices,
     BaseModel,
@@ -16,11 +19,23 @@ from pydantic import (
     model_validator,
 )
 from pydantic_core import PydanticCustomError
+from sqlalchemy.engine import URL
 
 from app.core import constants
 
 Environment = Literal["local", "test", "staging", "production"]
 JwtAlgorithm = Literal["ES256", "HS256"]
+STUDY_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+DATABASE_ENV_FIELDS = (
+    "DB_HOST",
+    "DB_PORT",
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "DB_SCHEMA",
+    "DATABASE_POOL_SIZE",
+    "DATABASE_MAX_OVERFLOW",
+)
 
 
 class Settings(BaseModel):
@@ -44,6 +59,60 @@ class Settings(BaseModel):
         except ValidationError:
             raise RuntimeError("Invalid application settings.") from None
 
+    @model_validator(mode="before")
+    @classmethod
+    def build_database_url_from_components(cls, values: Any) -> Any:
+        """Tạo URL PostgreSQL từ các trường DB_* khi caller không truyền URL tường minh.
+
+        SQLAlchemy URL xử lý mã hóa user/password an toàn. Cấu hình URL truyền trực tiếp vẫn được
+        giữ để app factory và test có thể inject database riêng.
+        """
+
+        if not isinstance(values, dict):
+            return values
+        if "URL_DATABASE" in values or "database_url" in values:
+            return values
+
+        component_aliases = (
+            "DB_HOST",
+            "db_host",
+            "DB_PORT",
+            "db_port",
+            "DB_NAME",
+            "db_name",
+            "DB_USER",
+            "db_user",
+            "DB_PASSWORD",
+            "db_password",
+        )
+        if not any(name in values for name in component_aliases):
+            return values
+
+        def component(upper_name: str, lower_name: str, default: Any) -> Any:
+            """Lấy giá trị cấu hình theo alias cũ hoặc tên field Pydantic."""
+
+            return values.get(upper_name, values.get(lower_name, default))
+
+        raw_port = component("DB_PORT", "db_port", constants.DB_PORT)
+        try:
+            port = int(raw_port) if raw_port not in (None, "") else None
+        except (TypeError, ValueError):
+            return values
+
+        raw_password = component("DB_PASSWORD", "db_password", constants.DB_PASSWORD)
+        if isinstance(raw_password, SecretStr):
+            raw_password = raw_password.get_secret_value()
+
+        database_url = URL.create(
+            drivername="postgresql",
+            username=component("DB_USER", "db_user", constants.DB_USER),
+            password=raw_password,
+            host=component("DB_HOST", "db_host", constants.DB_HOST),
+            port=port,
+            database=component("DB_NAME", "db_name", constants.DB_NAME),
+        ).render_as_string(hide_password=False)
+        return {**values, "database_url": database_url}
+
     app_env: Environment = Field(
         default=constants.APP_ENV,
         validation_alias=AliasChoices("APP_ENV", "app_env"),
@@ -62,28 +131,30 @@ class Settings(BaseModel):
         validation_alias=AliasChoices("URL_DATABASE", "database_url"),
     )
 
-# Chấp nhận các thiết lập CSDL theo từng trường để tương thích với hàm khởi tạo cũ,
-# nhưng app.core.database không dùng chúng để tạo engine.
-    db_host: str | None = Field(
-        default=None,
+    # Các thành phần kết nối PostgreSQL được ghép thành URL để app.core.database tạo engine.
+    db_host: str = Field(
+        default=constants.DB_HOST,
+        min_length=1,
         validation_alias=AliasChoices("DB_HOST", "db_host"),
     )
-    db_port: int | None = Field(
-        default=None,
+    db_port: int = Field(
+        default=constants.DB_PORT,
         ge=1,
         le=65535,
         validation_alias=AliasChoices("DB_PORT", "db_port"),
     )
-    db_name: str | None = Field(
-        default=None,
+    db_name: str = Field(
+        default=constants.DB_NAME,
+        min_length=1,
         validation_alias=AliasChoices("DB_NAME", "db_name"),
     )
-    db_user: str | None = Field(
-        default=None,
+    db_user: str = Field(
+        default=constants.DB_USER,
+        min_length=1,
         validation_alias=AliasChoices("DB_USER", "db_user"),
     )
     db_password: SecretStr | None = Field(
-        default=None,
+        default=SecretStr(constants.DB_PASSWORD) if constants.DB_PASSWORD is not None else None,
         validation_alias=AliasChoices("DB_PASSWORD", "db_password"),
     )
     db_schema: str = Field(
@@ -213,27 +284,23 @@ class Settings(BaseModel):
 
     # Bí danh tương thích với API cấu hình viết hoa trước đây.
     @property
-    def DB_HOST(self) -> str | None:
-        """Cung cấp bí danh viết hoa tương thích ngược cho trường db_host. Giá trị trả về là host
-        cũ nếu được cấu hình, nếu không thì là None."""
+    def DB_HOST(self) -> str:
+        """Cung cấp bí danh viết hoa tương thích ngược cho trường db_host."""
         return self.db_host
 
     @property
-    def DB_PORT(self) -> int | None:
-        """Cung cấp bí danh viết hoa tương thích ngược cho trường db_port. Giá trị trả về là cổng
-        cũ nếu được cấu hình, nếu không thì là None."""
+    def DB_PORT(self) -> int:
+        """Cung cấp bí danh viết hoa tương thích ngược cho trường db_port."""
         return self.db_port
 
     @property
-    def DB_NAME(self) -> str | None:
-        """Cung cấp bí danh viết hoa tương thích ngược cho trường db_name. Giá trị trả về là tên
-        database cũ nếu được cấu hình, nếu không thì là None."""
+    def DB_NAME(self) -> str:
+        """Cung cấp bí danh viết hoa tương thích ngược cho trường db_name."""
         return self.db_name
 
     @property
-    def DB_USER(self) -> str | None:
-        """Cung cấp bí danh viết hoa tương thích ngược cho trường db_user. Giá trị trả về là tên
-        user cũ nếu được cấu hình, nếu không thì là None."""
+    def DB_USER(self) -> str:
+        """Cung cấp bí danh viết hoa tương thích ngược cho trường db_user."""
         return self.db_user
 
     @property
@@ -284,10 +351,20 @@ class Settings(BaseModel):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Tạo Settings từ app.core.constants và cache một instance trong tiến trình bằng lru_cache.
-    Các lần gọi sau dùng lại instance đó thay vì xác thực lại cấu hình."""
+    """Nạp DB_* từ .env của Study Server, ưu tiên process environment rồi cache Settings.
 
-    return Settings()
+    Các cấu hình ứng dụng khác vẫn lấy mặc định từ constants; hàm chỉ áp dụng các biến database
+    được khai báo rõ trong DATABASE_ENV_FIELDS.
+    """
+
+    file_values = dotenv_values(STUDY_ENV_FILE)
+    database_values: dict[str, str] = {}
+    for name in DATABASE_ENV_FIELDS:
+        if name in os.environ:
+            database_values[name] = os.environ[name]
+        elif file_values.get(name) is not None:
+            database_values[name] = file_values[name] or ""
+    return Settings(**database_values)
 
 
 class _LazySettings:

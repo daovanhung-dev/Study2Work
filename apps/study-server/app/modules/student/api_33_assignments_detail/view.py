@@ -94,7 +94,11 @@ def get_assignment_detail(
 
     # 5. Ánh xạ kết quả query sang schema response.
     try:
-        assignment = AssignmentDetail.model_validate(assignment_row)
+        response_row = dict(assignment_row)
+        for id_field in ("id", "course_id"):
+            if response_row.get(id_field) is not None:
+                response_row[id_field] = str(response_row[id_field])
+        assignment = AssignmentDetail.model_validate(response_row)
     except:
         logger.exception(
             "Assignment detail mapping failed; trace_id=%s",

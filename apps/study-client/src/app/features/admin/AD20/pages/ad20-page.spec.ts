@@ -62,7 +62,7 @@ describe('AD20Page', () => {
     });
     expect(router.navigateByUrl).toHaveBeenCalledWith(
       `/operations/${operationId}`,
-      { state: { sh07ReturnTo: '/admin/notifications/new' } },
+      { state: { sh07ReturnTo: '/admin/notifications/new', sh07OriginRole: 'admin' } },
     );
     expect(root.textContent).toContain('Chưa có xác nhận giao thông báo');
     expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);

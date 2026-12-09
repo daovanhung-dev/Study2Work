@@ -8,22 +8,14 @@ Các câu hỏi dưới đây chặn việc chuyển API #20 DD sang Ready/Final
 
 **Bằng chứng**
 
-- API #20 trong [list_api.md](../../../../../docs/lists/list_api.md) khai báo ApiEnvelope<UserProfile>.
-- AC-13 trong [AC_02_STUDENT_LEARNING.drawio](../../diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) gọi API #20 để nạp Enrollment + Course và hiển thị danh sách khóa học.
-- AC-13 gọi API #21 riêng để lấy progress rồi ghép Course + progress tại client.
+- The current [API catalog](../../../../../docs/lists/list_api.md) declares `ApiEnvelope<Page<CourseSummary>>`.
+- The current server response model and ST-24 client use the matching `items` + `pagination` shape.
+- AC-13 calls API #21 separately for progress and merges Course + progress at the client.
 
-**Vấn đề**
+**Task-local resolution (2026-12-05)**
 
-- Type UserProfile không mô tả collection Course; catalog chưa định nghĩa schema payload Course cho API #20.
-
-**Ảnh hưởng**
-
-- Không thể chốt response fields, query projection, empty collection representation hoặc JSON course-list example.
-- Không thể kết luận endpoint đáp ứng AC-13 chỉ từ response type hiện tại.
-
-**Cần quyết định**
-
-- API owner xác nhận payload danh sách và cập nhật nguồn canonical nếu cần. Đến khi có quyết định, giữ nguyên ApiEnvelope<UserProfile> trong DD và đánh dấu discrepancy; không đổi sang Page<Course> hoặc thêm progress.
+- Keep `ApiEnvelope<Page<CourseSummary>>` for API #20. This resolves the confirmed DTO mismatch; no progress fields are added to the course list.
+- The old UserProfile-related discrepancy is closed. Pagination defaults, status semantics, empty-state details and owner approval remain separate questions below.
 
 ## Q-20-02 — status lọc trạng thái nào?
 
@@ -53,7 +45,7 @@ Các câu hỏi dưới đây chặn việc chuyển API #20 DD sang Ready/Final
 **Bằng chứng**
 
 - Catalog chỉ khai báo page:int32?.
-- API schemas có PageMeta và Page<T> dùng ở một số endpoint; API #20 hiện khai báo UserProfile, không khai báo Page hoặc PageMeta.
+- API #20 now declares `Page<CourseSummary>`; the exact page base, size/default, maximum, ordering and metadata policy still need confirmation.
 
 **Vấn đề**
 
@@ -73,8 +65,7 @@ Các câu hỏi dưới đây chặn việc chuyển API #20 DD sang Ready/Final
 
 **Bằng chứng**
 
-- AC-13 diagram yêu cầu UI hiển thị empty state nếu không có khóa học.
-- API #20 response type hiện là UserProfile.
+- AC-13 diagram requires an empty state when no course is available. Current source returns an empty `items` list and `total_pages: 0` when no enrollment matches.
 
 **Vấn đề**
 
@@ -86,7 +77,7 @@ Các câu hỏi dưới đây chặn việc chuyển API #20 DD sang Ready/Final
 
 **Cần quyết định**
 
-- Chốt success response khi không có enrollment và cập nhật payload schema theo quyết định ở Q-20-01.
+- Confirm the empty-page semantics and keep them aligned with the resolved `Page<CourseSummary>` payload.
 
 ## Q-20-05 — JWT subject map sang Enrollment.user_id thế nào?
 
@@ -97,11 +88,11 @@ Các câu hỏi dưới đây chặn việc chuyển API #20 DD sang Ready/Final
 - Endpoint /users/me/courses và actor Student biểu thị dữ liệu của user hiện tại.
 - Current [auth.py](../../../app/utils/auth.py) parse JWT sub là số dương thành user ID và yêu cầu role STUDENT.
 - DB design liên kết enrollments.user_id tới users.id.
-- API #20 chưa có route/query runtime để xác nhận binding này.
+- Current API #20 route/query binds the parsed Student user ID to `enrollments.user_id`; deployed runtime remains unverified.
 
 **Vấn đề**
 
-- Chưa có API #20 source xác định chính xác identity guard, cách truyền user ID vào query, hoặc behavior nếu token hợp lệ nhưng user/enrollment không còn tồn tại.
+- Current local source supplies the identity guard and user ID predicate. The behavior of a valid token after user removal and deployed identity mapping are not verified.
 
 **Ảnh hưởng**
 
@@ -109,4 +100,4 @@ Các câu hỏi dưới đây chặn việc chuyển API #20 DD sang Ready/Final
 
 **Cần quyết định**
 
-- Xác nhận API #20 dùng shared Student guard và ánh xạ user ID parse từ JWT sub vào enrollments.user_id; xác định behavior khi identity không resolve.
+- Confirm the identity mapping and missing-user behavior against the deployed authentication/database environment before promoting this Draft.

@@ -138,7 +138,7 @@ def test_get_mentor_submissions_returns_page_and_linked_upload(
     assert payload["data"]["items"][0]["score"] == "8.50"
     assert payload["data"]["items"][0]["files"] == [
         {
-            "id": 34001,
+            "id": "34001",
             "name": "answer.pdf",
             "url": "https://storage.example/answer.pdf",
             "content_type": "application/pdf",

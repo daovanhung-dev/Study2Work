@@ -67,6 +67,11 @@ Content-Type: application/json
 - text: string, required.
 - file refs: string, required catalog notation; wire key and representation SOURCE_REQUIRED.
 - No request field for user_id is defined; actor identity comes from the Bearer principal.
+
+## Current source reconciliation — 2026-12-07
+
+The registered API #35 handler currently accepts `content` and optional `upload_id`; `upload_id` accepts a canonical positive decimal string or a legacy JSON integer and is normalized to an integer for the scoped database lookup. The handler does not accept the catalog's literal `text` and `file refs` fields. This source behavior is not confirmation of the unresolved catalog wire key or file-reference representation.
+
 ---
 ## Phụ lục đối chiếu nguồn Excel
 - Workbook nguồn: `DD_API_Template(1).xlsx`

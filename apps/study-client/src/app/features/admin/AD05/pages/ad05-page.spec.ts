@@ -30,7 +30,7 @@ describe('AD05Page', () => {
 
   afterEach(() => http.verify());
 
-  it('loads #69 with the exact route ID and shows the source status literally', async () => {
+  it('loads #69 with the exact route ID and shows the user-facing account status', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD05Page);
     fixture.detectChanges();
@@ -46,7 +46,7 @@ describe('AD05Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('User Name');
     expect(root.textContent).toContain('user@example.test');
-    expect(root.textContent).toContain('ACTIVE');
+    expect(root.textContent).toContain('Đang hoạt động');
     expect(root.textContent).toContain('MENTOR');
     expect(root.textContent).toContain('User ID từ đường dẫn: 9007199254740993');
     expect(root.querySelectorAll('a[href="/admin/users/9007199254740993"]')).toHaveLength(1);
@@ -70,8 +70,10 @@ describe('AD05Page', () => {
     ]);
     expect(buttons.every((button) => button.disabled)).toBe(true);
     expect(root.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(true);
-    expect(root.textContent).toContain('Local suspend thu hồi refresh token');
-    expect(root.textContent).toContain('Local #72 không anonymize dữ liệu');
+    expect(root.textContent).toContain('Thao tác đang tạm dừng');
+    expect(root.textContent).toContain('Ảnh hưởng tới phiên đăng nhập đang chờ xác nhận');
+    expect(root.textContent).toContain('Ảnh hưởng tới dữ liệu đang chờ xác nhận');
+    expect(root.textContent).not.toMatch(/candidate body|bodyless DELETE|local SQL|retention|API #|GET \/api/i);
     http.expectNone((candidate) => candidate.method === 'PATCH');
     http.expectNone((candidate) => candidate.method === 'DELETE');
   });

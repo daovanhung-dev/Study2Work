@@ -40,7 +40,7 @@ status: "Draft — Needs Confirmation"
 ## Tables read
 
 - courses — read `id, mentor_id`; require direct `mentor_id` ownership and do not filter by course status.
-- uploads — resolve supplied int64 IDs only when owner_id is the same Mentor, purpose is LECTURE and course_id matches request path.
+- uploads — resolve IDs after exact decimal-string or legacy JSON integer normalization, only when owner_id is the same Mentor, purpose is LECTURE and course_id matches request path.
 
 ## Tables write
 
@@ -50,7 +50,7 @@ status: "Draft — Needs Confirmation"
 
 ## Mục chú ý
 
-- `asset_refs` is a required string containing JSON text for an ordered array of UploadAsset int64 IDs.
+- `asset_refs` is a required string containing JSON text for an ordered array of canonical decimal-string UploadAsset IDs; the current source retains legacy integer elements.
 - Empty array `[]` is valid; duplicate IDs are rejected; resolved `assets[]` preserve request order.
 - API #47 may resolve only assets owned by the same Mentor with purpose `LECTURE` and the same course ID.
 - Request `content` is a required string; runtime stores and returns the Markdown text unchanged. This T041 decision supersedes the 2026-10-25 int64-to-decimal-text decision and the older screen-stitch/API catalog snapshots.

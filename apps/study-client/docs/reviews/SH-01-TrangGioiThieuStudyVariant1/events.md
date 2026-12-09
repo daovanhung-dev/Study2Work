@@ -1,0 +1,19 @@
+# SH-01 — Review event, API và route
+
+**Phạm vi:** Audit đường đi từ [SH-01 events DD](../../dd_screens/SH-01-TrangGioiThieuStudyVariant1/02-events.md) qua Angular route, page/service và Study Server source. Các test được đọc như source evidence, không chạy.
+
+| STT | Events | Mô tả bug |
+|---:|---|---|---|
+| 1 | `SH01-EV-03` | **CHƯA ĐỦ BẰNG CHỨNG** — PNG đặt ô tìm kiếm rút gọn trong header, còn source hiện có link “Tìm kiếm” trỏ tới form hero ([header](../../../src/app/features/shared/SH01/pages/sh01-page.html#L7), [form đích](../../../src/app/features/shared/SH01/pages/sh01-page.html#L29)). DD để EV-03 ở trạng thái có điều kiện và yêu cầu bỏ control nếu chưa xác nhận ([DD EV-03](../../dd_screens/SH-01-TrangGioiThieuStudyVariant1/02-events.md#L47)). Chưa có quyết định cho biết link cuộn xuống đã đáp ứng thiết kế cuối hay vẫn cần input riêng; chưa có căn cứ thêm request tìm kiếm thứ hai. |
+| 2 | `SH01-EV-10` | **CHƯA ĐỦ BẰNG CHỨNG** — DD ghi GS-03/#08 là hướng điều hướng trong F02 nhưng inventory màn kế tiếp không liệt kê GS-03 và #08 còn trạng thái D ([DD EV-10](../../dd_screens/SH-01-TrangGioiThieuStudyVariant1/02-events.md#L100)). Source hiện đăng ký route `/courses/:courseId` ([guest routes](../../../src/app/features/guest/guest.route.ts#L15)), nhưng route tồn tại không xác nhận SH-01 được phép mở detail. Card hiện là `<article>` không tương tác ([card template](../../../src/app/features/shared/SH01/ui/sh01-course-card.html#L1)), phù hợp gate hiện hành. Cần chốt inventory/ownership trước khi bật click. |
+
+**Kết quả:** Không xác nhận lỗi event/API/route trong approved flow hiện tại. EV-01/02/04/05/06/07/08/09/11/12/13/14 phù hợp source và scope đã duyệt: hai vùng tải độc lập, search trim rồi chuyển GS-02, category chỉ hiển thị, course card không điều hướng, retry theo từng vùng; các filter/email/marketing action chưa được bật.
+
+## Liên kết đã kiểm tra
+
+- **Client API:** #05 và #06 có descriptor `WIRED` tới `GET /categories` và `GET /courses` ([descriptors](../../../src/app/core/constant/api.constants.ts#L23)); SH-01 gửi #05 không query và #06 với `page=1,size=6` ([catalog service](../../../src/app/features/shared/SH01/data-access/sh01-catalog.service.ts#L14)). Wrapper ghép `/api/v1` với descriptor ([StudyApiService](../../../src/app/core/http/study-api.service.ts#L22)).
+- **Study Server:** source đăng ký hai route `GET /categories` và `GET /courses` ([v1 routes](../../../../study-server/app/api/v1.py#L576)). #05 truy vấn category ACTIVE theo locale; #06 truy vấn PUBLISHED và trả 422 nếu có category filter ([#05 view](../../../../study-server/app/modules/guest/api_05_categories/view.py#L26), [#06 validation](../../../../study-server/app/modules/guest/api_06_courses/validate.py#L68), [#06 view](../../../../study-server/app/modules/guest/api_06_courses/view.py#L74)). Source route không chứng minh live database hoặc deployment.
+- **Study Web routes:** `/` gắn SH-01, `/login` và `/register` nằm trong shared routes ([shared routes](../../../src/app/features/shared/shared.route.ts#L12)); `/courses/search` và `/courses/:courseId` nằm trong guest routes ([guest routes](../../../src/app/features/guest/guest.route.ts#L9)); root route nạp hai nhóm này ([app routes](../../../src/app/app.routes.ts#L4)).
+- **Test source:** SH-01 spec có assertion cho request #05/#06, route tìm kiếm, retry, malformed response và empty state ([requests](../../../src/app/features/shared/SH01/pages/sh01-page.spec.ts#L34), [search](../../../src/app/features/shared/SH01/pages/sh01-page.spec.ts#L96), [retry](../../../src/app/features/shared/SH01/pages/sh01-page.spec.ts#L131), [empty state](../../../src/app/features/shared/SH01/pages/sh01-page.spec.ts#L210)). Test source chưa được chạy trong lần review này.
+
+**Giới hạn runtime:** Descriptor và route được xác nhận trong source checkout; live API, database, xác thực qua deployment và browser runtime là `NOT VERIFIED`.

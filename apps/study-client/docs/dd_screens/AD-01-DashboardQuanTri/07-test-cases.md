@@ -1,6 +1,6 @@
 # AD-01 — Test Cases
 
-> **Current source note (2026-11-20):** `/admin` is registered and renders the partial unavailable-data dashboard behind an Admin session. API #101 remains `UNWIRED`. No tests/build/lint/browser checks were run for this continuation; any earlier source checks are not evidence for current copy changes.
+> **Current source note (2026-12-05):** `/admin` and the AD-01 client/server API #101 route are source-wired locally. Focused verification on 2026-12-05 passed six AD-01 page tests and nine API #101 tests. These local tests do not verify KPI/date/report-permission decisions, live schema, deployment or browser runtime.
 
 > Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite, không được chạy và không chứng minh implementation/runtime.
 
@@ -31,27 +31,27 @@
 
 - [x] Có ảnh nguồn nguyên trạng và ảnh chú thích; ảnh nguồn được giữ nguyên.
 - [x] 35 marker tuần tự/duy nhất/in-bounds và có 35 element row tương ứng.
-- [x] Các event trong HTML được mô tả đúng gồm disabled, no-op, placeholder navigation và timer-only refresh.
+- [x] Current Angular behavior and historical prototype events are separated: #101 loads on entry/preset/refresh; active presets and route navigation are wired locally.
 - [x] API #101 được đối chiếu với catalog, AC-38, Draft DD, route composition và current auth/profile code.
 - [x] Expected behavior, current behavior, `DERIVED`, `UNWIRED`, `NOT_FOUND` và `DISCREPANCY` được tách riêng.
-- [x] Error codes, state candidates và handoff được truy vết; chưa suy diễn lỗi 422, KPI formula, identity source hoặc service health.
+- [x] Catalog errors are distinguished from local source behavior: invalid/reversed date inputs return 422 `DESIGN_VALIDATION_ERROR`, which is absent from the catalog; KPI formula and service-health behavior are not inferred.
 - [ ] Được owner duyệt KPI keys/formulas/population/unit/order và mapping tới bốn card.
 - [ ] Được owner duyệt date defaults, timezone, boundaries, partial/no-data và invalid-range behavior.
-- [ ] Có API #101 implementation/test và report-specific authorization; xác định Admin profile source.
-- [ ] Có Study Web app route/client mapping, audit/status endpoints nếu các panel này phải là dữ liệu live, và xử lý đúng Study Web design tokens.
+- [ ] API #101 route/module/query/model and focused tests exist locally with a shared `ADMIN` role guard; report-specific permission and Admin profile contract still require confirmation.
+- [ ] The `/admin` route, AD01Page caller, #101 request handling and shortcut/report navigation exist in local source; live audit/service-status sources and design-token approval remain open.
 - [ ] Xác minh schema/runtime/deployment trước khi đánh dấu `RUNTIME VERIFIED`.
 
 ### Open blockers
 
-1. **API #101 `DESIGN_ONLY`:** catalog và Draft DD có, nhưng current router/module/query/model/test không có. Không thể xác nhận request thực thi/response thật.
+1. **API #101 source:** route/module/query/model/validator and AD-01 caller are locally wired and have focused tests; live API/DB behavior remains unverified and the Draft DD questions remain open.
 2. **KPI:** bốn card là total users, active courses, pending moderation và system load. API #101 contract chỉ có `ImpactMetric[]`; các count proposal trong DD API có nghĩa khác và chưa được phê duyệt.
-3. **Date range:** optional query bounds nhưng response period bắt buộc; các button disabled và default/inclusive/timezone/invalid range chưa rõ.
+3. **Date range:** current presets are active outside loading and send inclusive Vietnam-calendar bounds using a local `last30` default; date policy remains unapproved. Server invalid/reversed range behavior is locally 422 and absent from the catalog.
 4. **Identity/authorization:** current Admin shell verifies the `ADMIN` role and displays the #03 login profile from tab memory. API #101 report permission has no source; there is no separate Admin self-profile endpoint and API #04 remains Student-only.
 5. **Audit/service status:** activity, DB/auth/queue status, “System Normal”, readiness và compliance copy không được #101 trả; `/health/ready` chỉ kiểm tra cấu hình dependency, không probe DB.
-6. **Study Web:** `/admin` route, AdminLayout, AD01Page and shortcut destinations are source-wired; no #101 caller, report loading/error mapping or deployment runtime exists.
+6. **Study Web:** `/admin`, AD01Page, #101 loading/error handling, three shortcuts and Admin report navigation are source-wired locally; AD-24 data/API #102 and deployment runtime remain unavailable/unverified.
 7. **Design system:** palette/font của screenshot khác Study Web visual target; chưa có approval cho ngoại lệ.
 
-**Kết luận:** `DD BLOCKED` for report/KPI behavior; current frontend implementation is `PARTIAL` with safe unavailable states and source-routed navigation. It does not display fabricated metrics or call #101. `RUNTIME NOT VERIFIED`.
+**Kết luận:** `DD BLOCKED` for KPI/date/report-permission policy; current frontend implementation is `PARTIAL` and displays locally sourced #101 counts. The mismatch with the Stitch KPI meanings remains open; audit/service-health data are unavailable and `RUNTIME NOT VERIFIED`.
 
 #### Kế hoạch kiểm chứng từ source PLAN
 

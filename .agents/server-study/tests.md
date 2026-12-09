@@ -1,11 +1,26 @@
 # Study tests status
 
-Current source note (2026-11-20): API #47 changed request `content` from signed int64 to the T041-approved Markdown string. Its existing test fixtures/assertions were updated as source maintenance but were not run; older passing counts below predate that change and do not verify it. API #63 also changed `content` to strict text on 2026-11-21 to match the approved ME-14 notification composer.
+Current source note (2026-12-09): full Study Server suite passes after the shared UploadAsset response, API #28–#31 updates and Admin APIs #99–#103 implementation. APIs #34/#47/#48/#54–#60 serialize `UploadAsset.id` as decimal text; API #35 returns `files[].id` as text and preserves exact upload IDs through validation/DB binding. API #28 returns stored question type, API #30 validates selection count by type, and API #31 has a seven-case regression package. API #47 `content` remains the T041-approved Markdown string and API #63 keeps strict text. The full suite uses test fakes for most database/provider paths; it does not verify live schema or deployment.
 
 ```text
 TEST_SUITE_PRESENT: YES
-TEST_STATUS: VERIFIED_TARGETED_APIS_03_18_63_68_93_101_104_105 (2026-11-22 API #101 suite: 9 passed, #104 suite: 6 passed, #105 suite: 15 passed; full Study suite not rerun)
+TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_09 (1617 passed, 0 failed, 1 upstream warning; fake DB/provider behavior)
 ```
+
+## Current API #97–#103 and #18 export verification — 2026-12-09
+
+- Focused suite: `uv run pytest tests/modules/admin/api_97_admin_discussions_reported tests/modules/admin/api_98_admin_discussions_detail tests/modules/admin/api_99_admin_discussions_moderate tests/modules/admin/api_100_admin_discussions_delete tests/modules/admin/api_101_admin_reports_summary tests/modules/admin/api_102_admin_reports_community_impact tests/modules/admin/api_103_admin_reports_community_impact_export tests/modules/shared/api_18_operations tests/service/report_export -q` — 64 passed, one upstream Starlette/httpx `TestClient` deprecation warning.
+- Coverage includes ADMIN guard order, moderation/audit, soft-delete and retained detail, four report metrics/date/segment behavior, export acceptance/worker/rendering/retry, API #18 owner poll/signed URL/expiry and API #97/#98 regressions.
+- Targeted Ruff check passes for the new modules/tests and changed API #101 validator. Ruff route/middleware check passes with pre-existing `E501` long lines excluded; focused format check reports 33 files already formatted.
+- The first full-suite run had 1,616 passes and one failure in the newly added expiry assertion because the test expected `Z` instead of the source's `+00:00` encoding. The assertion was corrected and the full rerun passed.
+- Full suite rerun: `uv run pytest -q` — 1,617 passed, 0 failed, one upstream Starlette/httpx `TestClient` deprecation warning (157.66 seconds).
+- Tests use fake DB sessions/providers. They do not verify local PostgreSQL authentication/schema, object-storage integration, worker deployment or production behavior. `study.sql` remains untracked and unapplied.
+
+## Current full Study verification — 2026-12-07
+
+- `uv run pytest -q` from `apps/study-server/` — 1,593 passed, 0 failed, one upstream Starlette/httpx `TestClient` deprecation warning (249.45 seconds; 2026-12-07).
+- The full run includes API #34/#35/#47/#48/#54–#60 response tests for decimal-string UploadAsset IDs. It verifies local Python behavior with fake DB/session behavior; it does not validate live PostgreSQL schema, migrations, external consumers or deployment.
+- API #35 catalog request spelling/encoding remains unresolved (`file refs` versus current source `content`/`upload_id`).
 
 ## Current targeted verification — 2026-11-21
 
@@ -20,6 +35,11 @@ TEST_STATUS: VERIFIED_TARGETED_APIS_03_18_63_68_93_101_104_105 (2026-11-22 API #
 - Coverage includes shared ADMIN authorization before query parsing/DB access, default and partial date bounds, invalid/reversed periods, four source projections, zero counts, safe database errors, rollback and read-only behavior.
 - `ruff check` passes for the API #101 module, its tests and `app/core/middleware.py`; `ruff format` leaves the new module and test files unchanged. Whole-file Ruff checks on `app/api/v1.py` still report existing import-order/line-length debt; the import-order finding is present in the HEAD version too.
 - HTTP tests replace query results with fakes. The checked-in legacy DDL is only a candidate, so these tests do not prove live schema, timestamp interpretation, deployment or production acceptance.
+
+## API #101 regression verification — 2026-12-05
+
+- `uv run pytest -q tests/modules/admin/api_101_admin_reports_summary/test_admin_reports_summary.py` from `apps/study-server/` — 9 passed, one upstream Starlette/httpx `TestClient` deprecation warning.
+- This rerun confirms the local API #101 route, shared ADMIN guard, derived inclusive date bounds, four read-only created-record counts, zero handling and safe database-error behavior. It does not verify live PostgreSQL schema, deployment or approval of KPI/date/report-permission policy.
 
 ## Current focused Admin course-create verification — 2026-11-22
 
@@ -59,8 +79,8 @@ TEST_STATUS: VERIFIED_TARGETED_APIS_03_18_63_68_93_101_104_105 (2026-11-22 API #
 - API #12 focused suite after signed-int64 contract alignment: `uv run pytest -q tests/modules/guest/api_12_resources_detail/test_resources_detail.py` — 17 passed. Coverage confirms malformed/out-of-range paths return 404 before DB, while zero, negative and signed-int64 boundary values reach the read lookup.
 - API #12 Ruff check passes for its validator and focused tests. The focused run reports one upstream Starlette/httpx `TestClient` deprecation warning.
 - API #10 test expectations were aligned to its current source/DD response projection; API #92–#95 tests now assert their own OpenAPI operations without stale app-wide path totals.
-- Existing API test packages are grouped under Guest (#01–#03, #05–#12, #15), Student (#04, #13–#14, #21–#30, #32–#33), Shared (#18, #34), Mentor (#46–#67) and Admin (#68–#98, #101, #104–#105); other current APIs may still lack dedicated behavioral tests.
-- Module-specific test packages are absent for APIs #16–#17, #19–#20, #31 and #35–#45. A passing full suite does not imply those APIs have dedicated behavioral coverage.
+- Existing API test packages are grouped under Guest (#01–#03, #05–#12, #15), Student (#04, #13–#14, #21–#33, #35), Shared (#18, #34), Mentor (#46–#67) and Admin (#68–#98, #101, #104–#105); other current APIs may still lack dedicated behavioral tests.
+- Module-specific test packages remain absent for APIs #16–#17, #19–#20 and #36–#45. API #31 gained a dedicated seven-case regression package on 2026-12-07. A passing full suite does not imply those still-uncovered APIs have dedicated behavioral coverage.
 - DB and external service behavior is generally exercised through fakes/overrides; this suite does not prove production schema, deployment or provider integration.
 - Historical counts and branch-backed HTTP results below remain dated evidence, not current post-move counts.
 

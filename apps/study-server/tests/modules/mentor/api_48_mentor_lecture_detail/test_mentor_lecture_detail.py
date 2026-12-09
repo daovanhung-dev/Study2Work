@@ -112,7 +112,7 @@ def test_get_lecture_returns_nullable_content_and_ordered_assets(
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
     assert payload["data"]["content"] is None
     assert payload["data"]["status"] == "DRAFT"
-    assert [asset["id"] for asset in payload["data"]["assets"]] == [34002, 34001]
+    assert [asset["id"] for asset in payload["data"]["assets"]] == ["34002", "34001"]
     assert [asset["name"] for asset in payload["data"]["assets"]] == [
         "second.pdf",
         "first.pdf",

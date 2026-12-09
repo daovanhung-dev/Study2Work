@@ -6,8 +6,11 @@ api_name: "Lấy dữ liệu tác động cộng đồng"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Overview"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
+
+> Implementation status: this sheet preserves its original workbook-derived design evidence. For current accepted behavior and local source status, follow [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md); those decisions supersede conflicting pre-implementation text below.
+
 
 # Overview
 
@@ -27,7 +30,7 @@ status: "Draft — Needs Confirmation"
 | Direct response | HTTP 200 `ApiEnvelope<Report>`. |
 | Direct errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 500 `DESIGN_INTERNAL_ERROR`. |
 | AC-38 position | #101 KPI summary → #102 validate date range/quyền, aggregate metric và render/filter dashboard → optional #103 export. |
-| Runtime state | `UNWIRED / NOT_FOUND`; không có route/module/query/test #102. |
+| Runtime state | Route/module and focused fake-source tests are present; bootstrap schema/live DB/deployment remain unverified. |
 | Side effects | Read-only; không tạo snapshot hoặc mutation theo catalog/diagram. |
 | Transaction | Không có write; consistency giữa các aggregate query chưa được chỉ định. |
 

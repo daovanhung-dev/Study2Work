@@ -65,12 +65,14 @@ describe('ME04Page', () => {
     expect(uploadBody.get('purpose')).toBe('LECTURE');
     expect(uploadBody.get('course_id')).toBe('7');
     expect((uploadBody.get('file') as File).name).toBe('notes.pdf');
-    uploadRequest.flush(successEnvelope(uploadAsset(81), 'DESIGN_RESOURCE_CREATED'));
+    uploadRequest.flush(
+      successEnvelope(uploadAsset('9007199254740993'), 'DESIGN_RESOURCE_CREATED'),
+    );
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
-    expect(page.selectedFiles()[0]?.asset?.id).toBe(81);
-    expect(root.textContent).toContain('Đã tải lên · Asset #81');
+    expect(page.selectedFiles()[0]?.asset?.id).toBe('9007199254740993');
+    expect(root.textContent).toContain('Đã tải lên · Asset #9007199254740993');
 
     setValue(root, '#me04-title', 'Lesson One');
     setValue(root, '#me04-content', '# Welcome\nRead these notes.');
@@ -90,10 +92,12 @@ describe('ME04Page', () => {
     expect(createRequest.request.body).toEqual({
       title: 'Lesson One',
       content: '# Welcome\nRead these notes.',
-      asset_refs: '[81]',
+      asset_refs: '["9007199254740993"]',
       order: 3,
     });
-    createRequest.flush(successEnvelope(lecture(90, 81), 'DESIGN_RESOURCE_CREATED'));
+    createRequest.flush(
+      successEnvelope(lecture(90, '9007199254740993'), 'DESIGN_RESOURCE_CREATED'),
+    );
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
@@ -320,7 +324,7 @@ function course(): MentorCourse {
   };
 }
 
-function uploadAsset(id: number): MentorUploadAsset {
+function uploadAsset(id: MentorUploadAsset['id']): MentorUploadAsset {
   return {
     id,
     name: 'notes.pdf',
@@ -331,7 +335,7 @@ function uploadAsset(id: number): MentorUploadAsset {
   };
 }
 
-function lecture(id: number, assetId: number): MentorLecture {
+function lecture(id: number, assetId: MentorUploadAsset['id']): MentorLecture {
   return {
     id,
     course_id: 7,

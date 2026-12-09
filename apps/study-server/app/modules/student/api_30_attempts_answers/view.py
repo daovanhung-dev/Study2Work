@@ -153,6 +153,14 @@ def save_attempt_answer(
                     trace_id=trace_id,
                 )
 
+        if question.get("question_type") in {"SINGLE_CHOICE", "TRUE_FALSE"} and len(choice_ids) > 1:
+            return error_response(
+                status_code=422,
+                business_code="DESIGN_VALIDATION_ERROR",
+                message="Single-choice questions accept at most one choice.",
+                trace_id=trace_id,
+            )
+
         choices = (
             query_many(
                 db,

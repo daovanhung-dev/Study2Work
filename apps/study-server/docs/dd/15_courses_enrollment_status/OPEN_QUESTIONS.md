@@ -12,7 +12,7 @@
 - DD dùng endpoint canonical có suffix `/enrollment-status`.
 - Nếu path rút gọn là chủ đích, cần cập nhật đồng bộ API catalog, AC index và diagram trước khi triển khai.
 
-## Q-15-01 — Public endpoint xác định enrollment của user nào?
+## Q-15-01 — Student identity source (resolved 2026-12-05)
 
 **Bằng chứng**
 
@@ -30,29 +30,29 @@
 - Không thể khóa predicate chọn một Enrollment duy nhất.
 - Không thể tự thêm JWT, query user_id, header hoặc response schema mới.
 
-**Khuyến nghị**
+**Resolution (2026-12-05)**
 
-- Giữ Public trong DD theo canonical contract.
-- Product/architecture owner cần xác nhận identity source hoặc sửa contract trước runtime implementation.
+- API #15 now requires Student Bearer authentication; the API catalog and client endpoint inventory were updated.
+- The shared auth helper's 401/403 response is returned unchanged. JWT subject scopes enrollment lookup; no identity is accepted from query/body/header fields.
 
-## Q-15-02 — HTTP 404 đại diện cho resource nào?
+## Q-15-02 — HTTP 404 resource meaning (resolved 2026-12-05)
 
 **Bằng chứng**
 
-- Contract chỉ khai báo 404 DESIGN_RESOURCE_NOT_FOUND.
+- Contract declares 404 `DESIGN_RESOURCE_NOT_FOUND` for missing course or missing enrollment; 401 and 403 distinguish identity/role errors.
 - AC-12 sequence có bước đọc course và bước kiểm tra enrollment.
 
-**Vấn đề**
+**Historical ambiguity**
 
-- Chưa rõ 404 xảy ra khi course không tồn tại, enrollment không tồn tại, hay cả hai.
+- Earlier DD did not distinguish course absence from enrollment absence.
 
 **Ảnh hưởng**
 
 - Error mapping và message semantics chưa thể chốt.
 
-**Khuyến nghị**
+**Resolution (2026-12-05)**
 
-- Giữ một 404 design row ở DD và không tạo business code mới.
+- Keep one 404 design row; both missing-course and current-Student missing-enrollment branches use it. Identity errors keep their existing 401/403 codes.
 
 ## Q-15-03 — Có giới hạn course PUBLISHED không?
 

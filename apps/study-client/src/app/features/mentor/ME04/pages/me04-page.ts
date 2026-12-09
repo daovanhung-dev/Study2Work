@@ -323,7 +323,7 @@ export class ME04Page implements OnInit {
       this.formError.set('Study Server trả về ID file không hợp lệ hoặc bị trùng.');
       return;
     }
-    const assetRefs = `[${assetIds.join(',')}]`;
+    const assetRefs = JSON.stringify(assetIds);
     const payload = { title, content, asset_refs: assetRefs, order };
     this.creating.set(true);
     this.data
@@ -475,6 +475,7 @@ function isCoursePage(value: unknown): value is MentorPage<MentorCourse> {
 function isUploadAsset(value: unknown): value is MentorUploadAsset {
   return (
     isRecord(value) &&
+    typeof value['id'] === 'string' &&
     toSafeMentorId(value['id']) !== null &&
     typeof value['name'] === 'string' &&
     typeof value['url'] === 'string' &&

@@ -202,7 +202,7 @@ def test_feedback_saves_text_and_returns_submission_without_echoing_attachments(
         "content": "Bài làm cần được nhận xét.",
         "files": [
             {
-                "id": 34001,
+                "id": "34001",
                 "name": "answer.pdf",
                 "url": "https://storage.example/answer.pdf",
                 "content_type": "application/pdf",

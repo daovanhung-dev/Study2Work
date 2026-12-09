@@ -18,6 +18,8 @@ Các câu hỏi giữ lại những business rule, error mapping và response de
 
 **Impact:** Quyết định bảng/query cần đọc, nhánh 403/404 và khả năng tạo attempt.
 
+**Task-local resolution (2026-12-05; DERIVED, not product-owner approval):** Treat permission as an `ACTIVE` enrollment for the JWT Student and the quiz's course; treat `quizzes.status = 'PUBLISHED'` as open. API #28 checks the gate before returning question data. API #29 repeats it immediately before attempt creation and returns the existing 404 without inserting if the gate fails. These predicates use checked-in status values and are not claims about live schema. Attempt limits, expiry, resume and their 403/409 mapping remain unresolved.
+
 <a id="q-29-02-attempt-limit-expiry-and-conflict"></a>
 
 ## Q-29-02 — Attempt limit, expiry, resume và 403/409
@@ -67,13 +69,13 @@ Các câu hỏi giữ lại những business rule, error mapping và response de
 
 1. quiz_id phải dương hay có range cụ thể?
 2. Path không parse được/int64 overflow có trả 422 DESIGN_VALIDATION_ERROR không?
-3. Quiz không tồn tại trả 404; quiz tồn tại nhưng không được phép truy cập trả 403 hay được mask thành 404?
+3. Quiz không tồn tại trả 404; quiz tồn tại nhưng không được phép truy cập trả 403 hay được mask thành 404? **Task-local resolution:** ineligible/unpublished quizzes use existing 404 `DESIGN_RESOURCE_NOT_FOUND` to mask existence.
 
 **Impact:** Request validation và error response details.
 
 ## Quyết định cần có trước khi đổi trạng thái
 
-Các câu hỏi ảnh hưởng eligibility, access control, attempt lifecycle, persistence và response contract cần được Product/API owner chốt trước khi DD được đánh dấu Final hoặc API được triển khai.
+Eligibility is implemented as a DERIVED task-local resolution and still needs Product/API-owner confirmation before the DD is marked Final. Attempt limits, expiry/resume, concurrency, persistence guarantees, and response questions remain open.
 
 ## Phụ thuộc AC-35 — quiz tombstone proposal
 

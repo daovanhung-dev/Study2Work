@@ -53,7 +53,7 @@ apps/db-admin-server/app/main.py
 - Study Web is an Angular 22 standalone SPA boundary with a readiness root,
   SH-02/SH-03 presentation routes, Guest GS-01–GS-03 route group with #05–#08
   callers, Student ST-11–ST-26 and Admin AD-01–AD-25 route groups. Selected
-  Admin GET/POST callers use `AdminApiService`; AD-02 creates users with API #105 then refreshes the same API #68 list query; Guest callers use the generic
+  Admin GET/POST callers use `AdminApiService`; AD-01 calls local API #101 for four derived date-range record counts (KPI/date policy and report permission remain open); AD-02 creates users with API #105 then refreshes the same API #68 list query; Guest callers use the generic
   `StudyApiService`. `GS03Page` calls #08 and owns the `?tab=curriculum` view;
   after #08 succeeds it calls API #09 through GS03-local data-access and renders
   only lesson title/order. Focused GS03 tests cover the tab; browser/live

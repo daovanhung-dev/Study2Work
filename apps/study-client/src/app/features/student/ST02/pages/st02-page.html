@@ -37,7 +37,8 @@
 
     <section
       class="profile-gate"
-      aria-labelledby="profile-gate-title"
+      [attr.aria-labelledby]="loading() ? null : 'profile-gate-title'"
+      [attr.aria-label]="loading() ? 'Hồ sơ học viên' : null"
       [attr.aria-busy]="loading()"
     >
       @if (loading()) {

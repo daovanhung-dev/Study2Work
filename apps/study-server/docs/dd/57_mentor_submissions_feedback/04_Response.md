@@ -34,7 +34,7 @@ status: "Draft — Needs Confirmation"
 | 5.3 | data.user_id | Student ID | user_id | int64 | No | assignment_submissions candidate | user_id | 2, 4 | Direct candidate | Required by reusable Submission | Do not accept this value from the Mentor request. |
 | 5.4 | data.content | Submission content | content | string | Yes | assignment_submissions candidate | content | 2, 4 | Direct candidate | Optional; null/omit rule unresolved | Legacy DDL allows NULL. |
 | 5.5 | data.files | Student-submitted files | files | UploadAsset[] | No | uploads (candidate; DERIVED via API #54) | id, file_name, url, content_type, size_bytes, status | 3 / 4 (DERIVED) | Exact URL + owner + purpose + course lookup used by API #54 | Matched metadata or [] when no match | Keep feedback attachments separate; API #35 URL persistence is unconfirmed. |
-| 5.5.1 | data.files[].id | Asset ID | id | int64 | No | uploads (candidate; DERIVED via API #54) | id | 3 / 4 (DERIVED) | Exact URL + owner + purpose + course lookup used by API #54 | Matched metadata or [] when no match | API #35 must persist the matching URL; not confirmed. |
+| 5.5.1 | data.files[].id | Asset ID | id | string | No | uploads (candidate; DERIVED via API #54) | id | 3 / 4 (DERIVED) | Serialize BIGINT as canonical positive decimal text | Matched metadata or [] when no match | Shared API #34 `UploadAsset.id` wire representation preserves the full signed-int64 value. API #35 URL persistence remains unconfirmed. |
 | 5.5.2 | data.files[].name | File name | name | string | No | uploads (candidate; DERIVED via API #54) | file_name | 3 / 4 (DERIVED) | Exact URL + owner + purpose + course lookup used by API #54 | Matched metadata or [] when no match | API #35 must persist the matching URL; not confirmed. |
 | 5.5.3 | data.files[].url | Asset URL | url | uri | No | uploads (candidate; DERIVED via API #54) | url | 3 / 4 (DERIVED) | Exact URL + owner + purpose + course lookup used by API #54 | Matched metadata or [] when no match | API #35 must persist the matching URL; not confirmed. |
 | 5.5.4 | data.files[].content_type | Content type | content_type | string | No | uploads (candidate; DERIVED via API #54) | content_type | 3 / 4 (DERIVED) | Exact URL + owner + purpose + course lookup used by API #54 | Matched metadata or [] when no match | API #35 must persist the matching URL; not confirmed. |
@@ -63,7 +63,7 @@ Các giá trị minh họa kiểu dữ liệu; chúng không công bố asset, u
     "content": "Nội dung bài làm minh họa.",
     "files": [
       {
-        "id": 789,
+        "id": "789",
         "name": "submission.pdf",
         "url": "https://example.invalid/submission.pdf",
         "content_type": "application/pdf",

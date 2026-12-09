@@ -44,8 +44,7 @@ flowchart TD
     Vai trò -->|STUDENT và chính sách phiên được duyệt| Me[GET #04 /users/me]
     Vai trò -->|MENTOR hoặc ADMIN| G02[G-02 bị chặn: không có khởi tạo hồ sơ tương thích]
     Me -->|200 và hồ sơ học viên| Dest[returnTo an toàn hoặc /student đề xuất]
-    Me -->|401 một lần| Refresh[Thử R-X01 một lần rồi thử lại #04 một lần]
-    Refresh -->|vẫn 401| LoginAgain[SH-02 với returnTo an toàn]
+    Me -->|401 chưa phân loại| Unclassified[Lỗi chưa xác minh hồ sơ trên SH-02; giữ phiên, không refresh/replay]
     Me -->|403| Vai tròBlocked[Bị chặn quyền/vai trò hồ sơ; không lặp refresh]
     Login -->|liên kết đăng ký| Register[SH-03 /register]
 ~~~
@@ -71,8 +70,7 @@ flowchart TD
     Vai trò -->|STUDENT và chính sách phiên được duyệt| Me[GET #04 /users/me]
     Vai trò -->|MENTOR hoặc ADMIN| G02[G-02 bị chặn: không có khởi tạo hồ sơ tương thích]
     Me -->|200 và hồ sơ học viên| Dest[returnTo an toàn hoặc /student đề xuất]
-    Me -->|401 một lần| Refresh[Thử R-X01 một lần rồi thử lại #04 một lần]
-    Refresh -->|vẫn 401| LoginAgain[SH-02 với returnTo an toàn]
+    Me -->|401 chưa phân loại| Unclassified[Lỗi chưa xác minh hồ sơ trên SH-02; giữ phiên, không refresh/replay]
     Me -->|403| Vai tròBlocked[Bị chặn quyền/vai trò hồ sơ; không lặp refresh]
     Login -->|liên kết đăng ký| Register[SH-03 /register]
 ~~~

@@ -24,6 +24,17 @@ describe('ST16Page', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
+  it('does not offer retry or call API #32 for an invalid attempt ID', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/attempts/not-valid/result', ST16Page);
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent)
+      .toContain('Không tìm thấy kết quả bài kiểm tra này.');
+    expect(root.querySelector('.api-error button')).toBeNull();
+    expect(loadResult).not.toHaveBeenCalled();
+  });
+
   it('shows the pending state without a score or answer details', async () => {
     loadResult.mockReturnValue(of(apiEnvelope(attemptData('PENDING_GRADE', null, null))));
 

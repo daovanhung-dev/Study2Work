@@ -111,7 +111,12 @@ def allow_mentor_token(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-def fake_query_one(calls: list[dict[str, Any]], *, insert_error: Exception | None = None):
+def fake_query_one(
+    calls: list[dict[str, Any]],
+    *,
+    insert_error: Exception | None = None,
+    asset_id: int = 34001,
+):
     """Tạo query stub cho enrollment, direct owner và metadata INSERT."""
 
     def query_one(db, query: str, params: dict[str, Any]):
@@ -121,7 +126,7 @@ def fake_query_one(calls: list[dict[str, Any]], *, insert_error: Exception | Non
         if "INSERT INTO uploads" in query:
             if insert_error is not None:
                 raise insert_error
-            return {"id": 34001}
+            return {"id": asset_id}
         if "FROM enrollments" in query or "FROM courses" in query:
             return {"id": 1}
         raise AssertionError("Unexpected API #34 query")
@@ -152,7 +157,7 @@ def test_student_submission_upload_persists_metadata_and_returns_asset(
     assert response.status_code == 201
     assert response.json()["businessCode"] == "DESIGN_RESOURCE_CREATED"
     assert response.json()["data"] == {
-        "id": 34001,
+        "id": "34001",
         "name": "report.bin",
         "url": f"https://cdn.example.test/{provider.upload_calls[0]['storage_key']}",
         "content_type": "application/x-example",
@@ -180,6 +185,31 @@ def test_student_submission_upload_persists_metadata_and_returns_asset(
     assert session.commit_count == 1
     assert session.rollback_count == 0
     assert provider.delete_calls == []
+
+
+def test_upload_serializes_int64_asset_id_as_exact_decimal_text(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep a BIGSERIAL UploadAsset ID exact at the JSON response boundary."""
+
+    asset_id = 9_007_199_254_740_993
+    session = FakeSession()
+    provider = FakeUploadStorageProvider()
+    install_route_dependencies(client, session=session, provider=provider)
+    allow_student_token(monkeypatch)
+    monkeypatch.setattr(upload_view, "query_one", fake_query_one([], asset_id=asset_id))
+
+    response = client.post(
+        "/api/v1/uploads",
+        headers={"Authorization": "Bearer access-token"},
+        data={"purpose": "SUBMISSION"},
+        files={"file": ("report.bin", b"data", "application/octet-stream")},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["data"]["id"] == "9007199254740993"
+    assert session.commit_count == 1
 
 
 def test_student_submission_with_course_requires_active_enrollment(

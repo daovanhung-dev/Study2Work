@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GS03CourseDetailService } from '../../../guest/GS03/data-access/gs03-course-detail.service';
+import { CourseDetailService } from '../../../shared/course-catalog/data-access/course-detail.service';
 import { ST04EnrollmentService } from '../data-access/st04-enrollment.service';
 import { ST04Page } from './st04-page';
 
@@ -59,7 +59,7 @@ describe('ST04Page', () => {
           { path: 'courses', component: EmptyRoute },
           { path: 'login', component: EmptyRoute },
         ]),
-        { provide: GS03CourseDetailService, useValue: courseDetail },
+        { provide: CourseDetailService, useValue: courseDetail },
         { provide: ST04EnrollmentService, useValue: enrollment },
       ],
     }).compileComponents();
@@ -112,6 +112,32 @@ describe('ST04Page', () => {
     expect(root.querySelector('a[href="/student/checkout/42"]')).not.toBeNull();
     expect(enrollment.enroll).not.toHaveBeenCalled();
   });
+
+  it.each([401, 403] as const)(
+    'requires Student authentication for API #15 HTTP %s without showing enrollment CTAs',
+    async (status) => {
+      enrollment.enrollmentStatus.mockReturnValueOnce(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status,
+              statusText: status === 401 ? 'Unauthorized' : 'Forbidden',
+            }),
+        ),
+      );
+
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/student/enroll/42', ST04Page);
+      harness.fixture.detectChanges();
+
+      const root = harness.routeNativeElement as HTMLElement;
+      expect(root.textContent).toContain('Đăng nhập để tiếp tục');
+      expect(root.querySelector('.enrollment-status-card a[href="/login"]')).not.toBeNull();
+      expect(root.querySelector('button')).toBeNull();
+      expect(root.querySelector('a[href="/student/checkout/42"]')).toBeNull();
+      expect(enrollment.enroll).not.toHaveBeenCalled();
+    },
+  );
 });
 
 function courseEnvelope(price: string) {

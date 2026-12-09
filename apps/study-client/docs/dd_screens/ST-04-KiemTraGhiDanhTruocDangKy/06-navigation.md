@@ -2,7 +2,7 @@
 
 ## 1. Route definition
 - Current route: `/student/enroll/:courseId`
-- Status: registered in Study Web; page calls #08 then Student-authenticated #15, offers the source-backed free #19→#20 path, and hands paid courses to ST-05. The #15 catalog actor discrepancy remains open; browser/runtime is unverified.
+- Status: registered in Study Web; page calls #08 then Student-authenticated #15, offers the source-backed free #19→#20 path, and hands paid courses to ST-05. API #15 catalog and source auth now agree; browser/runtime is unverified.
 - Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
@@ -22,7 +22,7 @@
 - Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
-- Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
+- Not authenticated/authorized: page maps protected API #15 401/403 to `login-required`; route-level guard and return path are absent. See [Business Rules](05-business-rules.md).
 
 ## 5. Diagram
 ```mermaid
@@ -43,7 +43,7 @@ flowchart LR
 | `route-input-pending` | `/student/enroll/:courseId` receives `courseId` | Pass raw string to #08; Student guard remains absent | Current FE source |
 | `course-unavailable` | #08 returns 404 | Course does not exist, ID is invalid, or it is not `PUBLISHED`; show not-found | Current FE source |
 | `course-error` | #08 returns a non-404 HTTP/envelope error | Show generic course-load error | Current FE source |
-| `enrollment-check` | #08 succeeds and #15 uses Student Bearer | ACTIVE → My Courses; 404 → price branch; auth error → login-required | Current FE source; catalog discrepancy remains |
+| `enrollment-check` | #08 succeeds and #15 uses Student Bearer | ACTIVE → My Courses; 404 → price branch; 401/403 → login-required | Current FE source; catalog aligned |
 | `already-enrolled` | #15 returns current Student ACTIVE row | Open `/student/courses` | Current FE source |
 | `free-enrollment` | #15 404 and #08 price is zero | Explicit #19 → #20 confirmation → ST-08 | Current FE source; database runtime unverified |
 | `paid-checkout` | #15 404 and #08 price is positive | Link to ST-05; provider proof remains server-side | ST-04 handoff wired; ST-05/#16–#18 pending |
@@ -70,11 +70,11 @@ AC-12 places the free and paid paths in one flow. ST-04 currently implements its
 1. Student vào route `/student/enroll/:courseId`; the route exists, and protected API calls require a Student session. No route guard or return-after-login flow is present.
 2. Sau khi có `course_id:int64` hợp lệ, gọi API #08 để đọc course công khai đã `PUBLISHED`. #08 không yêu cầu Bearer theo catalog.
 3. Nếu #08 trả thành công, lấy course theo ID và hiển thị `title`/`price`; currency `VND` comes from the current #16 Order path, while free is `price === 0` per the existing #19 eligibility check.
-4. Study Web currently calls #15 through `StudentApiService` with Student Bearer. Server query scopes to JWT user; the canonical catalog still declares Public/no-Bearer and remains a documented discrepancy.
+4. Study Web calls #15 through `StudentApiService` with Student Bearer. The catalog and server require the same Student identity; 401/403 represent identity errors, and 404 represents a missing course/enrollment.
 5. Enrollment `ACTIVE` → `/student/courses`. A #15 404 after #08 success branches by price: free → explicit #19 then #20 confirmation; paid → ST-05/#16.
 6. Kết quả giao dịch cần được xác minh bởi server. AC-12 có node #18 operation-status nhưng node này không nối trong diagram; chưa thể chốt thứ tự/gating #18 so với #19.
 7. Free #19 success is followed by #20; only a matching course in the response opens ST-08. Paid enrollment waits for provider-verified server result; browser return is not evidence.
-8. #08 404 maps to not-found; missing Student session or protected 401/403 maps to login-required. If #20 refresh fails after #19, retry #20 only. Existing test source still documents the old gate-only behavior; no test/runtime verification is claimed.
+8. #08 404 maps to not-found; missing Student session or protected 401/403 maps to login-required. If #20 refresh fails after #19, retry #20 only. Focused ST-04 server/client regressions pass; browser/deployed runtime remains unverified.
 
 ### Hành vi hiện tại
 

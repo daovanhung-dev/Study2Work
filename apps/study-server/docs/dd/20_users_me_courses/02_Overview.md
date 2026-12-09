@@ -23,7 +23,8 @@ format: markdown
 | Basis | DIRECT — approved design contract; AC-13 flow; checked-in DB design evidence |
 | Status | Draft — Needs Confirmation |
 | Completion | PARTIALLY COMPLETED |
-| Decision status | NEEDS USER DECISION |
+| Decision status | Response DTO follows the current catalog; pagination/filter policy remains Draft |
+| Current source state | Student route/module/query are source-wired; no focused API #20 test package was found. Deployed runtime is unverified. |
 | Transaction | N/A — read-only API |
 | Side effects | N/A — không có DB mutation hoặc external side effect |
 
@@ -34,10 +35,10 @@ format: markdown
 - [AC_02_STUDENT_LEARNING.drawio](../../diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) — AC-13 sequence: courses, progress, client merge và empty state.
 - [DB_UNICA_TABLES.md](../../diagrams/DB_UNICA_TABLES.md) — Enrollment/Course relations và trạng thái query design.
 - [DB.sql](../../../../../infra/postgres/study-server/DB.sql) — checked-in columns cho courses, enrollments và lesson_progress.
-- [v1.py](../../../app/api/v1.py) — current route inventory; chưa có endpoint #20.
+- [v1.py](../../../app/api/v1.py) — current API #20 route registration.
 - [auth.py](../../../app/utils/auth.py) — current reusable Bearer/JWT và Student guard.
 - [responses.py](../../../app/core/responses.py) — current Study response envelope implementation.
-- [API #4 UserProfile model](../../../app/modules/student/api_04_users_me/models.py) — current profile model; API #20 remains unwired.
+- [API #20 module](../../../app/modules/student/api_20_users_me_courses/) — current response model, query and handler.
 - [API #19 DD](../19_courses_enrollments/05_Data_Mapping.md) — enrollment create flow; không mở rộng mutation sang API #20.
 
 ## Tables read
@@ -52,32 +53,31 @@ format: markdown
 
 ## Mục chú ý
 
-- Giữ response type ApiEnvelope<UserProfile> đúng catalog; không thay bằng Page<Course> hoặc thêm progress.
+- Catalog and current source/client use `ApiEnvelope<Page<CourseSummary>>` with `items` and `pagination`; this resolves the former UserProfile/course-list DTO discrepancy.
 - AC-13 gọi API #21 riêng để lấy progress rồi client ghép với khóa học. API #21 nằm ngoài scope DD này.
 - Contract không xác định status filter áp lên Enrollment hay Course, giá trị hợp lệ, cách phân trang, thứ tự kết quả hoặc shape khi rỗng.
 - Current helper có thể parse JWT sub là số dương và yêu cầu role STUDENT; việc dùng user ID đó làm predicate enrollments.user_id của API #20 chưa được runtime xác minh.
-- Catalog UserProfile gồm bio optional; current API #4 UserProfile model không khai báo bio. API #20 chưa có model riêng nên không kế thừa im lặng một trong hai shape.
-- Không có route, module hoặc test hiện tại cho API #20. Trạng thái runtime: UNWIRED / NOT_FOUND.
+- The current API #20 response is a course projection, not a user profile. It does not include API #21 progress; AC-13 still assigns that merge to the client.
+- Current source has a route/module/query, but no focused API #20 test package or deployed runtime was verified.
 
 ## Assumptions
 
-- Đây là DD-only, không sửa catalog, diagram, schema, migration hoặc runtime.
-- Enrollment và Course là các bảng thiết kế cần đọc theo AC-13; câu query và projection chi tiết chưa được xác nhận.
+- The task-local response resolution follows the current catalog and source: `ApiEnvelope<Page<CourseSummary>>`.
+- Enrollment and Course are source-backed relations in the current query. Exact status/page semantics remain under review and are not treated as product approval.
 - Không áp đặt filter Course PUBLISHED, enum status, default, page size, order, hoặc response pagination.
 - Empty state là hành vi UI trong diagram; wire response rỗng của endpoint chưa được mô tả.
 
 ## Conflicts
 
-- DISCREPANCY: API #20 trả ApiEnvelope<UserProfile> theo catalog, trong khi tên API và AC-13 yêu cầu danh sách khóa học.
-- DISCREPANCY: AC-13 ghép Course + progress tại client; không có căn cứ để chuyển trách nhiệm merge hoặc % completion vào API #20.
-- DISCREPANCY: reusable UserProfile schema trong catalog và current API #4 Pydantic model khác nhau ở bio; API #20 chưa có model để xác nhận shape runtime.
+- The former `UserProfile` vs course-list discrepancy is resolved in the current catalog, server model and client projection.
+- AC-13 keeps Course + progress merging at the client; API #20 does not supply course progress.
 - SOURCE_REQUIRED: status filter, pagination, empty response và predicate từ JWT sang enrollments.user_id.
-- RUNTIME_STATUS: API #20 không có route/module/query/test đã xác minh; DB query chỉ DESIGN_ONLY.
+- RUNTIME_STATUS: current route/module/query are source-wired; focused API #20 tests, deployed database and runtime are unverified.
 
 ## Security note
 
 - Design contract yêu cầu Bearer JWT và role Student.
-- Current shared helper xác thực token, parse subject số dương thành user ID và kiểm tra STUDENT; API #20 chưa gọi helper này.
+- API #20 calls the current Student identity validation and binds the parsed user ID to `enrollments.user_id`; this is local source evidence, not deployment verification.
 - Response của API #20 không được tự thêm thông tin profile hoặc user ngoài schema contract đang khai báo.
 
 ## Performance note

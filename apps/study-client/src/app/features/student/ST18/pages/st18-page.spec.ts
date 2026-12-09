@@ -125,7 +125,7 @@ describe('ST18Page', () => {
 
     const uploadStatus = root.querySelector('.api-success[role="status"]');
     expect(upload).toHaveBeenCalledTimes(1);
-    expect(submit).toHaveBeenCalledWith('42', null, 77);
+    expect(submit).toHaveBeenCalledWith('42', null, '9007199254740993');
     expect(uploadStatus?.textContent).toContain('Đã tải tệp submission.txt lên. Đang gửi bài.');
     expect(uploadStatus?.textContent).not.toContain('Bấm nộp để gửi bài.');
     expect(root.textContent).not.toContain('Bài nộp đã được tạo.');
@@ -197,8 +197,8 @@ function expectSingleInFormAlert(root: HTMLElement, message: string): void {
 
 function assignmentData() {
   return {
-    id: 42,
-    course_id: 7,
+    id: '42',
+    course_id: '7',
     title: 'Assignment',
     description: 'Write a short response.',
     due_at: null,
@@ -219,7 +219,7 @@ function apiEnvelope<T>(data: T, businessCode = 'DESIGN_RESOURCE_RETRIEVED') {
 
 function uploadData() {
   return {
-    id: 77,
+    id: '9007199254740993',
     name: 'submission.txt',
     url: 'https://files.example/submission.txt',
     content_type: 'text/plain',

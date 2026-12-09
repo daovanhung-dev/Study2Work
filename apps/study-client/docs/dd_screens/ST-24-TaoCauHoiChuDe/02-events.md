@@ -1,14 +1,17 @@
 # ST-24 — Events (đặc tả xử lý)
 
-## Current-source reconciliation — 2026-11-21
+## Current-source reconciliation — 2026-12-05
 
 ST-24 loads ACTIVE course options from paged #20 and applies the existing
 out-of-range page recovery. It compares each accepted page's item count with
 COUNT-derived expected rows. On mismatch it preserves returned options,
 suppresses empty and stale pagination claims, and offers retry; returned
 ACTIVE rows remain selectable because #40 checks membership again. Current
-#40/#39 create and refresh behavior is summarized in the overview and API
-notes; historical no-caller statements below are design-time evidence.
+#20's current catalog/server/client shape is `Page<CourseSummary>`; #40 sends
+`content:string` directly from the text area, matching the reusable Discussion
+string and DDL `TEXT`. The older AC-19 diagram still says `int64`. #40/#39
+create and refresh behavior is summarized in the overview and API notes;
+historical no-caller statements below are design-time evidence.
 
 ## 1. Event index
 | Event ID trong package | Source Event ID / heading | Chi tiết |
@@ -87,7 +90,7 @@ notes; historical no-caller statements below are design-time evidence.
 - **Điều kiện:** User ở compose mode theo ảnh mẫu; current HTML không có editor.
 - **Input:** User-authored multiline text/Markdown, selection/caret, formatting action. Screenshot body không phải source input thật.
 - **Xử lý:** (1) editor value về mặt UI là text; (2) không tự xác định Markdown serialization, HTML sanitization, code fence, URL normalization, toolbar insertion rules hoặc GFM subset; (3) không autosave vì F07 không cho phép mutation này; (4) không convert nội dung sang integer.
-- **API:** #40 yêu cầu `content:int64!`; request không tương thích trực tiếp với editor text. Không gọi API, cast, encode, truncate hoặc gắn file reference.
+- **API:** The current #40 catalog/client/server use `content:string`; the older AC-19 diagram says `int64`. Text is sent directly with no cast, encoding, truncation or file reference.
 - **Output:** Chỉ có screenshot sample, không có current draft model/parser/persistence. Các formatting buttons trong ảnh không có HTML implementation.
 - **Ngoại lệ:** Unsupported markup, malformed HTML, XSS/sanitization, content length và draft recovery policy đều chưa có contract.
 
@@ -115,7 +118,7 @@ notes; historical no-caller statements below are design-time evidence.
 
 - **Trigger / loại:** Submit/create dự kiến; screenshot và companion prototype `code.html` không có button/form submit trigger. Current Angular ST-24 does contain a submit form; the implementation differs from the design assets and blocked event target.
 - **Điều kiện:** Student đã đăng nhập và course participation được xác nhận; title/body hợp lệ theo contract đã duyệt; UI cần có CTA được approve.
-- **Input:** Catalog body đúng kiểu `{course_id:int64, title:string, content:int64}`. UI editor cung cấp text, chưa map được sang `content:int64`; course/title/data options cũng chưa hoàn thiện.
+- **Input:** Current catalog body is `{course_id:int64, title:string, content:string}`. The editor supplies text directly; the older AC-19 diagram's `content:int64` notation remains a source discrepancy. Course participation and other form fields remain subject to their separate contract questions.
 - **Xử lý:** DD target: (1) không thêm CTA hay gọi API cho đến khi blockers được giải quyết; (2) sau phê duyệt, kiểm tra required fields/type theo contract; (3) dùng Student Bearer; (4) POST `/api/v1/discussions`; (5) chờ HTTP 201 `DESIGN_RESOURCE_CREATED`; (6) response `ApiEnvelope<Page<Discussion>>` có title/author/comments/Page mapping chưa được chốt; (7) inventory kỳ vọng về ST-23 và refresh #39 nhưng redirect-versus-fetch sequence chưa xác định. Current Angular source already calls #40 and then #39; this discrepancy is not treated as product approval.
 - **API:** Catalog #40 is design evidence; current Study Server route/view/query/model source exists, while deployed API runtime is unverified. Không có path/query; request fields ở trên; `meta`/`traceId` theo API guidelines. Không có retry/idempotency/double-submit policy được nguồn hóa.
 - **Output:** DD expects topic creation/list refresh only after contract/runtime approval. Current Angular page can call #40/#39 locally; deployed persistence and approved behavior are not verified.

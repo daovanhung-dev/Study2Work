@@ -4,7 +4,7 @@ export const AD05_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD05",
   "title": "Khóa, mở khóa hoặc xóa tài khoản",
   "eyebrow": "Quản trị người dùng",
-  "description": "Các thao tác tài khoản chỉ có thể thực hiện khi chính sách trạng thái, phiên đăng nhập, xóa và kiểm toán được xác nhận.",
+  "description": "Các thao tác này đang tạm dừng trong khi quy tắc về trạng thái tài khoản, phiên đăng nhập và dữ liệu được xác nhận.",
   "mode": "actions",
   "actions": [
     {

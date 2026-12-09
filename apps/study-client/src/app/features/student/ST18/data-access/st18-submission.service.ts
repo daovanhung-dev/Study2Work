@@ -15,14 +15,14 @@ export class ST18SubmissionService {
       pathParams: { assignment_id: assignmentId },
     });
   }
-  upload(file: File, courseId: number) {
+  upload(file: File, courseId: string) {
     const body = new FormData();
     body.append('file', file);
     body.append('purpose', 'SUBMISSION');
-    body.append('course_id', String(courseId));
+    body.append('course_id', courseId);
     return this.api.request<StudentUploadAsset>(STUDY_SERVER_APIS.API_034, { body });
   }
-  submit(assignmentId: string, content: string | null, uploadId: number | null) {
+  submit(assignmentId: string, content: string | null, uploadId: string | null) {
     return this.api.request<StudentSubmission>(STUDY_SERVER_APIS.API_035, {
       pathParams: { assignment_id: assignmentId },
       body: { content, upload_id: uploadId },

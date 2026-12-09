@@ -93,6 +93,13 @@ function presentLoginError(error: unknown): {
         fieldErrors,
       };
     }
+    if (error.code === 'STUDENT_PROFILE_UNVERIFIED') {
+      return {
+        title: 'Chưa thể xác minh hồ sơ học viên',
+        message: 'Study Server chưa xác định được hồ sơ cho phiên này. Hãy thử lại sau ít phút.',
+        fieldErrors,
+      };
+    }
     if (error.code === 'STUDENT_PROFILE_MISMATCH') {
       return {
         title: 'Không thể xác minh hồ sơ học viên',

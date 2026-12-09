@@ -19,7 +19,7 @@ status: "Draft — Needs Confirmation"
 
 | Header | Required | Type | Mục đích | Basis/status |
 |---|---:|---|---|---|
-| `Authorization` | Yes | `Bearer <JWT>` | Xác thực principal Admin | DIRECT; Admin claim/guard SOURCE_REQUIRED |
+| `Authorization` | Yes | `Bearer <JWT>` | Xác thực principal Admin | DIRECT; shared `ADMIN` guard is source-wired locally; report-specific permission remains unconfirmed |
 
 `X-Trace-Id` thuộc API guideline chung, không phải field riêng trong row #101.
 
@@ -27,8 +27,8 @@ status: "Draft — Needs Confirmation"
 
 | Name | Required | Type | Default | Description/use | Validation / unresolved |
 |---|---|---|---|---|---|
-| `from` | No | date | Không nêu | Bound bắt đầu của kỳ báo cáo | ISO calendar date theo type `date`; default/effective-period rule DERIVED proposal |
-| `to` | No | date | Không nêu | Bound kết thúc của kỳ báo cáo | ISO calendar date theo type `date`; default/effective-period rule DERIVED proposal |
+| `from` | No | date | Không nêu | Bound bắt đầu của kỳ báo cáo | ISO calendar date theo type `date`; current local source accepts an optional bound; default/effective-period rule is implemented as `DERIVED`, not approved |
+| `to` | No | date | Không nêu | Bound kết thúc của kỳ báo cáo | ISO calendar date theo type `date`; current local source accepts an optional bound; default/effective-period rule is implemented as `DERIVED`, not approved |
 
 ## Path parameters
 
@@ -44,12 +44,12 @@ Không nhận `segment`, `filters`, `format`, `page` hoặc `size` trong API #10
 
 ## Quy tắc date window đề xuất — DERIVED
 
-- Nếu có cả `from` và `to`, dùng đúng hai ngày đã truyền, inclusive.
-- Nếu không truyền ngày nào, dùng 30 ngày lịch gần nhất tính cả ngày hiện tại.
-- Nếu chỉ truyền `from`, dùng `from` đến ngày hiện tại.
-- Nếu chỉ truyền `to`, dùng 30 ngày kết thúc tại `to`.
-- Đây là proposal để tạo `Report.period` đầy đủ; catalog chưa đặt default hoặc quy tắc một đầu mút.
-- `from > to`, ngày không hợp lệ, timezone/calendar policy và HTTP mapping chưa được xác định; API row không khai báo 422.
+- Current local source uses both supplied bounds inclusively; this rule is `DERIVED`, not approved.
+- Current local source defaults to the 30 calendar days ending today in `Asia/Ho_Chi_Minh` when neither bound is supplied; this is `DERIVED`, not approved.
+- Current local source uses the supplied `from` through Vietnam-local today when only `from` is supplied; this is `DERIVED`, not approved.
+- Current local source uses 30 inclusive calendar days ending at `to` when only `to` is supplied; this is `DERIVED`, not approved.
+- These rules complete the required `Report.period`; they describe current local source behavior but do not establish approved policy.
+- The current local source returns 422 `DESIGN_VALIDATION_ERROR` for invalid dates or `from > to`; the catalog does not list 422, so the approved status/business-code mapping remains unresolved. No maximum date span is implemented in this validator.
 
 ## Ví dụ request
 

@@ -29,7 +29,7 @@ The current Study Web implementation is reconciled to the selected API #03 sourc
 |---|---|---|---|
 | #03 đăng nhập | POST /api/v1/auth/login | Client call source-wired; current server source returns HTTP 200 profile+tokens; catalog says HTTP 201 UserProfile-only | Send email/password once; role-specific session accepts response |
 | #04 người dùng hiện tại | GET /api/v1/users/me | Client call source-wired for Student only; server source is Student-only | Verify returned Student role/email before `/student` |
-| R-X01 refresh | POST /api/v1/auth/refresh | Existing source-only session behavior; not called directly by SH02LoginService | Existing session manager may refresh later API calls at local expiry; not a login-error retry |
+| R-X01 refresh | POST /api/v1/auth/refresh | Source-only endpoint; API #04/401 no longer calls refresh or replays the profile request | Local-expiry session handling is separate; ambiguous #04/401 preserves the session and is surfaced as unverified profile |
 
 ### 3.1 Yêu cầu API #03
 

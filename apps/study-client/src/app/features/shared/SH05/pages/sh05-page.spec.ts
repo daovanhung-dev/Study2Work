@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { SH05Page } from './sh05-page';
 
 describe('SH05Page', () => {
+  beforeEach(() => window.history.replaceState({}, '', '/'));
+
   it('presents the safe 401 message and trace without claiming the session expired', async () => {
     await TestBed.configureTestingModule({ imports: [SH05Page], providers: [provideRouter([])] }).compileComponents();
 
@@ -24,7 +26,7 @@ describe('SH05Page', () => {
     );
     expect(root.textContent?.toLowerCase()).not.toContain('expired');
     expect(root.querySelector('study-sh05-trace-card code')?.textContent).toBe('trace-401');
-    expect(root.querySelector('a.error-card__back')?.getAttribute('href')).toBe('/');
+    expect(root.querySelector('a.error-card__back')).toBeNull();
   });
 
   it('does not render invalid or mismatched error context', async () => {
@@ -40,6 +42,47 @@ describe('SH05Page', () => {
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('[data-screen-id="SH-05"]'),
     ).toBeNull();
+  });
+
+  it('keeps SH-05 open when a denied route is not an approved return destination', async () => {
+    window.history.replaceState({
+      sh05Error: {
+        kind: 'access-denied',
+        status: 403,
+        message: 'Access denied.',
+        traceId: 'trace-403',
+        traceIdConflict: false,
+      },
+      sh05ReturnTo: '/student/profile',
+    }, '', '/forbidden');
+    await TestBed.configureTestingModule({ imports: [SH05Page], providers: [provideRouter([])] }).compileComponents();
+
+    const fixture = TestBed.createComponent(SH05Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Bạn không có quyền truy cập');
+    expect(root.querySelector('a.error-card__back')).toBeNull();
+  });
+
+  it('allows only a public route and drops its query and fragment', async () => {
+    window.history.replaceState({
+      sh05Error: {
+        kind: 'access-denied',
+        status: 403,
+        message: 'Access denied.',
+        traceId: 'trace-403',
+        traceIdConflict: false,
+      },
+      sh05ReturnTo: '/courses?token=private#results',
+    }, '', '/forbidden');
+    await TestBed.configureTestingModule({ imports: [SH05Page], providers: [provideRouter([])] }).compileComponents();
+
+    const fixture = TestBed.createComponent(SH05Page);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('a.error-card__back')?.getAttribute('href'))
+      .toBe('/courses');
   });
 });
 

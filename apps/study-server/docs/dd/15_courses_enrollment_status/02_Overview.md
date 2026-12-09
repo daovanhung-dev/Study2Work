@@ -17,19 +17,19 @@ format: markdown
 | Method | GET |
 | Endpoint | /api/v1/courses/{course_id}/enrollment-status |
 | Purpose | Kiểm tra trạng thái enrollment liên quan đến course |
-| Consumer/Actor | Public; no Bearer token |
-| Authentication | N/A — public endpoint |
-| Authorization | N/A — không kiểm tra role |
-| Basis | DIRECT — approved API contract + AC-12 + current schema evidence |
+| Consumer/Actor | Student hiện tại |
+| Authentication | Bearer JWT |
+| Authorization | Role Student; lấy user identity từ JWT subject |
+| Basis | DIRECT — API catalog sau khi xử lý finding ST-04, shared Student auth source và AC-12 |
 | Status | Draft — Needs Confirmation |
 | Completion | PARTIALLY COMPLETED |
-| Decision status | NEEDS USER DECISION |
+| Decision status | PARTIALLY RESOLVED — identity source và 401/403/404 semantics được chốt; published-course và duplicate-enrollment rules vẫn mở |
 | Transaction | N/A — read-only API |
 | Side effects | N/A — không có mutation hoặc external side effect |
 
 ## Sources
 
-- [list_api.md](../../../../../docs/lists/list_api.md) — API #15 method, path, public access, Enrollment response và status/error contract.
+- [list_api.md](../../../../../docs/lists/list_api.md) — API #15 method, path, Student Bearer access, Enrollment response và status/error contract.
 - [AC_02_STUDENT_LEARNING.drawio](../../../docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) — AC-12 sequence.
 - [00_AC_API_INDEX.md](../../../docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) — AC-12 mapping.
 - [DB.sql](../../../../../infra/postgres/study-server/DB.sql) — courses và enrollments columns.
@@ -47,9 +47,9 @@ format: markdown
 
 ## Mục chú ý
 
-- Public được giữ nguyên; không tự thêm Bearer JWT, JWT.sub, query user_id hoặc user identity header.
-- Enrollment là quan hệ có user_id; contract không cung cấp điều kiện chọn một enrollment duy nhất.
-- HTTP 404 được giữ theo contract nhưng semantics course-not-found/enrollment-not-found cần được xác nhận.
+- API #15 yêu cầu Student Bearer; shared auth errors giữ nguyên 401/403 thay vì bị đổi thành 404.
+- Enrollment được truy vấn theo user ID trong JWT và course_id từ path; không nhận user identity từ query/body/header bổ sung.
+- HTTP 404 chỉ đại diện course không tồn tại hoặc enrollment của Student hiện tại không tồn tại.
 - enrollments.status là VARCHAR(20); enum business chưa được source xác nhận.
 
 ## Assumptions
@@ -60,14 +60,14 @@ format: markdown
 
 ## Conflicts
 
-- DISCREPANCY: Contract/diagram ghi Public, nhưng Enrollment có user_id và bảng enrollments có thể có nhiều row theo course_id.
+- RESOLVED 2026-12-05: API catalog và client contract đã đổi sang Student Bearer, loại bỏ mơ hồ user identity khiến ST-04 mở nhầm CTA enrollment.
 - PLAN/CANONICAL DISCREPANCY: Một dòng trong execution plan ghi thiếu suffix `/enrollment-status`; list_api.md, AC index và diagram xác nhận endpoint canonical có suffix này. DD follows canonical source.
-- SOURCE_REQUIRED: Chưa có source xác định user identity, 404 semantics, PUBLISHED predicate và duplicate enrollment handling.
-- RUNTIME_STATUS: API #15 chưa có route/module/query/test; current status UNWIRED / NOT_FOUND.
+- SOURCE_REQUIRED: PUBLISHED course predicate và duplicate enrollment handling vẫn cần chốt.
+- RUNTIME_STATUS: route/module/query are wired locally; focused API #15 source tests pass 11 cases. Live database and deployment are unverified.
 
 ## Security note
 
-- Không decode token vì contract là public.
+- Dùng shared Student auth helper; không nhận identity khác từ request fields.
 - Không expose thêm user data ngoài Enrollment contract.
 - Không trả raw SQL, stack trace hoặc internal DB details.
 
@@ -79,7 +79,7 @@ format: markdown
 
 ## Current source addendum — T004
 
-Current Study implementation requires Student Bearer authentication and scopes the enrollment query to the authenticated user. Missing/invalid identity returns generic 404; no query selects an enrollment across all users. The response still contains the current user's latest enrollment row (`ORDER BY e.id DESC LIMIT 1`). The canonical Public/no-Bearer contract above remains unchanged and conflicts with this implementation; do not treat this addendum as approval to change `list_api.md`. Existing test source reflects the previous anonymous behavior and was not run.
+Current Study implementation requires Student Bearer authentication and scopes the enrollment query to the authenticated user. Shared auth failures now pass through as 401 for missing/invalid identity and 403 for a non-Student role; 404 remains for missing course/enrollment. The response still contains the current user's latest enrollment row (`ORDER BY e.id DESC LIMIT 1`), so duplicate-enrollment selection remains a documented open question. The local regression suite passes 11 tests; live database/deployment behavior is not verified.
 
 ---
 ## Phụ lục đối chiếu template Markdown

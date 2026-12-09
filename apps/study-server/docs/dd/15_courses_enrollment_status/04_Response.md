@@ -20,10 +20,10 @@ format: markdown
 
 | No | Path | Logical name | Physical name | Type | Nullable | Source table | Source column | Source step | Transform | Null/empty/omit rule | Remarks |
 |---:|---|---|---|---|---:|---|---|---|---|---|---|
-| 1 | HTTPStatus | HTTP Status | HTTPStatus | integer | No | N/A | N/A | 4.1/4.2/4.3 | Fixed by branch: 200/404/500 | N/A | Protocol status. |
-| 2 | success | Success flag | success | boolean | No | N/A | N/A | 4.1/4.2/4.3 | true on success; false on error | N/A | ApiEnvelope field. |
-| 3 | businessCode | Business code | businessCode | string | No | N/A | N/A | 4.1/4.2/4.3 | Fixed by branch | N/A | Design-only code. |
-| 4 | message | Message | message | string | No | N/A | N/A | 4.1/4.2/4.3 | Fixed by branch | TBD — message catalog chưa có | Không trả raw DB detail. |
+| 1 | HTTPStatus | HTTP Status | HTTPStatus | integer | No | N/A | N/A | 4.1/4.2/4.3/4.4/4.5 | Fixed by branch: 200/401/403/404/500 | N/A | Protocol status. |
+| 2 | success | Success flag | success | boolean | No | N/A | N/A | 4.1/4.2/4.3/4.4/4.5 | true on success; false on error | N/A | ApiEnvelope field. |
+| 3 | businessCode | Business code | businessCode | string | No | N/A | N/A | 4.1/4.2/4.3/4.4/4.5 | Fixed by branch | N/A | Design-only code. |
+| 4 | message | Message | message | string | No | N/A | N/A | 4.1/4.2/4.3/4.4/4.5 | Fixed by branch | TBD — message catalog chưa có | Không trả raw DB detail. |
 | 5 | data | Enrollment | data | object | No | enrollments | N/A | 3.1/3.2 | Map thành Enrollment | {} on error | Selection predicate chưa khóa. |
 | 5.1 | data.id | Enrollment ID | id | int64 | No | enrollments | id | 3.2 | Direct mapping | Required on success | Source-backed column. |
 | 5.2 | data.user_id | User ID | user_id | int64 | No | enrollments | user_id | 3.2 | Direct mapping | Required on success | User identity selector chưa có. |
@@ -56,7 +56,7 @@ format: markdown
 }
 ```
 
-> Example chỉ minh họa shape theo Enrollment; không xác nhận cách chọn user_id trong contract Public.
+> Example minh họa enrollment thuộc Student đã xác thực; user identity lấy từ JWT subject.
 
 ## Ví dụ lỗi — HTTP 404
 

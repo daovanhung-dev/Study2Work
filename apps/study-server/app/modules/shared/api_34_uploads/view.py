@@ -222,7 +222,7 @@ def create_upload(
             logger.error("Upload metadata insert returned no ID; trace_id=%s", trace_id)
             return _internal_upload_error(trace_id)
         asset = UploadAssetResponse(
-            id=asset_id,
+            id=str(asset_id),
             name=file_name,
             url=url,
             content_type=content_type,

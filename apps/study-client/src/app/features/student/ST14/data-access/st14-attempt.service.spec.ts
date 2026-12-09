@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STUDY_SERVER_APIS } from '../../../../core/constant/api.constants';
@@ -37,5 +37,50 @@ describe('ST14AttemptService', () => {
       pathParams: { attempt_id: '501' },
       body: { question_id: 31, choice_ids: [101, 102] },
     });
+  });
+
+  it('waits for pending #30 writes and their validated outcome before completing a flush', () => {
+    const pending = new Subject<unknown>();
+    request.mockReturnValueOnce(pending.asObservable());
+    const service = TestBed.inject(ST14AttemptService);
+    let flushed = false;
+
+    service.save('501', 31, [101]).subscribe(() => {
+      service.recordSaveOutcome('501', 31, true);
+    });
+    service.flushPending('501').subscribe(() => (flushed = true));
+
+    expect(flushed).toBe(false);
+    pending.next({ success: true, businessCode: 'DESIGN_RESOURCE_UPDATED' });
+    pending.complete();
+
+    expect(flushed).toBe(true);
+  });
+
+  it('blocks flush after a failed or unresolved answer and clears it only after a saved retry', () => {
+    const service = TestBed.inject(ST14AttemptService);
+    let failedFlush = false;
+
+    service.recordSaveOutcome('501', 31, false);
+    service.flushPending('501').subscribe({ error: () => (failedFlush = true) });
+    expect(failedFlush).toBe(true);
+
+    service.recordSaveOutcome('501', 31, true);
+    let successfulFlush = false;
+    service.flushPending('501').subscribe(() => (successfulFlush = true));
+    expect(successfulFlush).toBe(true);
+  });
+
+  it('keeps an unanswered failed request unresolved after its observable errors', () => {
+    request.mockReturnValueOnce(throwError(() => new Error('network failure')));
+    const service = TestBed.inject(ST14AttemptService);
+    let saveFailed = false;
+    let flushFailed = false;
+
+    service.save('501', 31, [101]).subscribe({ error: () => (saveFailed = true) });
+    service.flushPending('501').subscribe({ error: () => (flushFailed = true) });
+
+    expect(saveFailed).toBe(true);
+    expect(flushFailed).toBe(true);
   });
 });

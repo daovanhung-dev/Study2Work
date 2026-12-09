@@ -8,7 +8,11 @@
       <nav aria-label="Điều hướng chính">
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Trang chủ</a>
         <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
-        <a routerLink="/student/courses" routerLinkActive="active">Khóa học của tôi</a>
+        <a
+          routerLink="/student/courses"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >Khóa học của tôi</a>
         <a routerLink="/student/progress" routerLinkActive="active">Tiến độ</a>
         @if (session.isAuthenticated()) {
           <a routerLink="/student/discussions" routerLinkActive="active">Thảo luận</a>
@@ -26,13 +30,20 @@
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
           </a>
-          <a class="student-public-frame__profile" routerLink="/student/profile">
-            <span class="student-public-frame__avatar" aria-hidden="true">{{
-              session.profile()?.full_name?.slice(0, 1) || 'H'
-            }}</span>
-            <span>{{ session.profile()?.full_name || 'Học viên' }}</span>
+          <a
+            class="student-public-frame__account-profile"
+            routerLink="/student/profile"
+            [attr.aria-label]="'Hồ sơ của ' + (session.profile()?.full_name || 'Học viên')"
+          >
+            <span class="student-public-frame__avatar" aria-hidden="true">
+              {{ session.profile()?.full_name?.slice(0, 1) || 'H' }}
+            </span>
+            <span class="student-public-frame__account-copy">
+              <strong>{{ session.profile()?.full_name || 'Học viên' }}</strong>
+              <small>Học viên</small>
+            </span>
           </a>
-          <button class="student-public-frame__logout" type="button" (click)="logout()">
+          <button type="button" class="student-public-frame__logout" (click)="logout()">
             Đăng xuất
           </button>
         } @else {

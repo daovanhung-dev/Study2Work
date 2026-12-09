@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, effect, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AD03ApiService } from '../data-access/ad03-api.service';
 import { StudyIcon } from '../../../../shared/ui/study-icon';
@@ -17,6 +17,7 @@ import type { AdminScreenField } from '../../../../shared/ui/admin-screen.model'
 export class AD03Page {
   readonly definition = AD03_SCREEN;
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly api = inject(AD03ApiService);
   readonly viewState = adminRouteState(
     this.route,
@@ -27,6 +28,15 @@ export class AD03Page {
     'Mã người dùng phải là số nguyên signed 64-bit.',
     'DESIGN_RESOURCE_RETRIEVED',
   );
+
+  constructor() {
+    effect(() => {
+      const state = this.viewState();
+      if (state.status === 'error' && state.httpStatus === 404) {
+        void this.router.navigateByUrl('/admin/users', { replaceUrl: true });
+      }
+    });
+  }
 
   get apiStateLabel(): string {
     switch (this.viewState().status) {

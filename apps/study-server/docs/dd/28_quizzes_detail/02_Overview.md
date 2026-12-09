@@ -20,7 +20,7 @@ status: "Draft — Needs Confirmation"
 | Purpose | Đọc metadata quiz và question set mà Student được phép xem trong AC-16. |
 | Consumer/Actor | Student |
 | Authentication | Bearer JWT theo API catalog. |
-| Authorization | Catalog yêu cầu role Student; AC-16 yêu cầu Student có quyền làm quiz và quiz đang mở. Predicate thực tế chưa được đặc tả. |
+| Authorization | Student Bearer; task-local DERIVED predicate: quiz status `PUBLISHED` and an `ACTIVE` enrollment for the JWT Student in the quiz's course. Failure is masked as the existing 404 before question/choice reads; product-owner approval and live schema remain unverified. |
 | Basis | DIRECT — API catalog, AC-16 index/activity diagram; candidate persistence mapping từ DB design. |
 | Status | Draft — Needs Confirmation |
 | Transaction | N/A — GET chỉ đọc theo contract. |
@@ -37,7 +37,8 @@ status: "Draft — Needs Confirmation"
 
 ## Tables read
 
-- quizzes — candidate source cho Quiz metadata và quiz status; query/runtime chưa được xác minh.
+- quizzes — Quiz metadata and `PUBLISHED` gate.
+- enrollments — `ACTIVE` course entitlement for the JWT Student; predicate is task-local DERIVED from AC-16 and the checked-in status values.
 - quiz_questions — candidate source cho question ID, text và thứ tự trong quiz.
 - quiz_choices — candidate source cho choice ID/text; không trả cột đáp án đúng cho Student.
 - quiz_attempts — có thể liên quan nếu eligibility dựa trên attempt count; API #28 query không được nguồn chốt nên chưa coi là bảng đọc của API.
@@ -54,11 +55,11 @@ status: "Draft — Needs Confirmation"
 - DB design có quizzes.name, description, passing_score, time_limit_minutes và status; quiz_questions có question_text, sort_order và score. API #88 migration 013 locally adds nullable `question_type` and `quiz_choices.sort_order`; these are DERIVED candidates, not live-schema facts. Các field không có trong logical Quiz/QuizQuestion chưa được thêm vào Student response.
 - Không trả quiz_choices.is_correct trong response Student theo yêu cầu hiện tại. Đây là thông tin đáp án, không phải field được phép suy ra từ QuizChoice[].
 - DB_UNICA_TABLES.md mô tả các foreign key quiz/course/question là bắt buộc; checked-in DDL không đặt NOT NULL cho các foreign key này. Live schema chưa được xác minh.
-- Source scan hiện tại không tìm thấy route, module hoặc test quiz trong Study Server.
+- Current local source has a registered #28 route/module and focused tests. The query gates quiz detail on `PUBLISHED` plus the JWT Student's `ACTIVE` enrollment before reading questions/choices; test/deployment/live schema remain separate evidence.
 
 ## Assumptions
 
-- Giữ nguyên contract API #28 trong catalog; DD không sửa API catalog, OpenAPI hoặc runtime.
+- Keep the API #28 catalog fields and error-code set. The `ACTIVE` enrollment + `PUBLISHED` predicate and 404 masking are DERIVED task-local implementation choices recorded in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md); product-owner approval is still needed before Final.
 - Giữ trạng thái Draft — Needs Confirmation và ghi các rule/schema gap vào OPEN_QUESTIONS.md.
 - Loại trừ is_correct khỏi response cho Student. Hình dạng đầy đủ của QuizChoice vẫn SOURCE_REQUIRED.
 - Dùng DB fields chỉ như candidate mapping, không khẳng định SQL hoặc live persistence.
@@ -66,15 +67,15 @@ status: "Draft — Needs Confirmation"
 ## Conflicts
 
 - DISCREPANCY: AC-16 diagram gắn nhánh eligibility/hết lượt/hết hạn với 403/409; catalog API #28 chỉ khai báo 403 và không có 409. DD giữ nguyên business-code set của catalog.
-- SOURCE_REQUIRED: AC-16 nói quiz đang mở và Student có quyền làm quiz nhưng không định nghĩa enrollment, trạng thái quiz được phép, giới hạn lượt hoặc deadline.
+- DERIVED / NEEDS CONFIRMATION: AC-16 does not define how entitlement/open status map to data. This task uses `ACTIVE` enrollment and `PUBLISHED`; attempt limits, expiry and other status values remain unresolved.
 - SOURCE_REQUIRED: Catalog chưa phê duyệt QuestionType values hoặc QuizChoice fields. API #88 migration 013 adds local DERIVED `question_type`/choice order; its Admin `{id,text,is_correct}` projection does not authorize Student answer-key exposure.
 - DISCREPANCY: Logical Quiz.course_id là required; checked-in DDL cho quizzes.course_id nullable. DB table design mô tả quan hệ bắt buộc. Live schema chưa được xác minh.
-- UNWIRED / NOT_FOUND: Không tìm thấy API #28 trong Study router, module hoặc tests hiện tại.
+- Local source status: #28 route/module/query/model and focused tests are present; local DB and deployment behavior are unverified.
 
 ## Security note
 
 - Response Student không chứa is_correct hoặc dữ liệu đáp án đúng từ quiz_choices.
-- Không nhận user_id từ client; endpoint chỉ khai báo quiz_id. Không suy đoán claim name hoặc enrollment predicate.
+- Không nhận user_id từ client; the shared Student auth result supplies the user ID. Enrollment is checked against that identity, never a request-supplied user ID.
 - Không suy ra quyền truy cập chỉ từ việc client đã gọi API khác trong AC-16.
 - Không trả raw SQL, stack trace hoặc thông tin nội bộ trong error response.
 

@@ -1,10 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { firstValueFrom } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminSessionService } from '../../../../core/auth/admin-session.service';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
@@ -72,6 +72,24 @@ describe('AD03Page', () => {
     expect(root.querySelector('.api-state')?.textContent).toContain('Lỗi tải');
     http.expectNone('/api/v1/admin/users/not-an-id');
     http.expectNone('/api/v1/admin/users');
+  });
+
+  it('returns to AD-02 when API #69 reports a missing user', async () => {
+    await signIn();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/admin/users/17', AD03Page);
+    const navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await harness.fixture.whenStable();
+
+    http.expectOne('/api/v1/admin/users/17').flush(
+      { success: false, businessCode: 'DESIGN_RESOURCE_NOT_FOUND', message: 'missing', data: null, meta: {}, traceId: 'test-trace' },
+      { status: 404, statusText: 'Not Found' },
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(page.viewState().httpStatus).toBe(404);
+    expect(navigateByUrl).toHaveBeenCalledWith('/admin/users', { replaceUrl: true });
   });
 
   it('keeps a server failure separate from a loaded profile', async () => {

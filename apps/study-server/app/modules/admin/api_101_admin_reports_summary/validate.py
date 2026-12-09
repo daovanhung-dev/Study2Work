@@ -16,7 +16,7 @@ _VIETNAM_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
 def vietnam_today() -> date:
-    """Trả về ngày lịch hiện tại theo múi giờ Study Admin đã chốt."""
+    """Trả về ngày lịch hiện tại theo timezone Study đang dùng cho API #101."""
 
     return datetime.now(_VIETNAM_TIMEZONE).date()
 
@@ -70,6 +70,31 @@ def _parse_date(value: str | None, *, field: str, trace_id: str) -> date | None 
         return _invalid_date(field, trace_id=trace_id)
 
 
+def normalize_admin_report_period(
+    *,
+    from_value: str | None,
+    to_value: str | None,
+    trace_id: str,
+) -> AdminReportPeriod | JSONResponse:
+    """Chuẩn hóa hai ngày ISO theo rolling window inclusive đang dùng trong Study reports."""
+
+    # Parse raw values bằng cùng mapping 422 mà API #101 đã triển khai.
+    parsed_from = _parse_date(from_value, field="from", trace_id=trace_id)
+    if isinstance(parsed_from, JSONResponse):
+        return parsed_from
+    parsed_to = _parse_date(to_value, field="to", trace_id=trace_id)
+    if isinstance(parsed_to, JSONResponse):
+        return parsed_to
+
+    # Chụp ngày hôm nay một lần rồi áp dụng kỳ mặc định gồm 30 ngày lịch.
+    today = vietnam_today()
+    effective_to = parsed_to or today
+    effective_from = parsed_from or (effective_to - timedelta(days=29))
+    if effective_from > effective_to:
+        return _invalid_period(trace_id=trace_id)
+    return AdminReportPeriod(from_date=effective_from, to_date=effective_to)
+
+
 def validate_admin_report_summary_request(
     authorization: str | None,
     *,
@@ -77,7 +102,7 @@ def validate_admin_report_summary_request(
     to_value: str | None,
     trace_id: str,
 ) -> AdminReportPeriod | JSONResponse:
-    """Yêu cầu role ADMIN trước khi parse query rồi tạo kỳ inclusive mặc định 30 ngày."""
+    """Yêu cầu role ADMIN rồi chuẩn hóa query ngày theo window inclusive dùng chung."""
 
     # Dùng guard chung Study để xác thực Bearer/JWT và quyền ADMIN.
     authentication = validate_current_user_request(
@@ -89,20 +114,9 @@ def validate_admin_report_summary_request(
     if isinstance(authentication, JSONResponse):
         return authentication
 
-    # Parse raw query sau auth để lỗi input không vượt trước quyền truy cập.
-    parsed_from = _parse_date(from_value, field="from", trace_id=trace_id)
-    if isinstance(parsed_from, JSONResponse):
-        return parsed_from
-    parsed_to = _parse_date(to_value, field="to", trace_id=trace_id)
-    if isinstance(parsed_to, JSONResponse):
-        return parsed_to
-
-    # Chụp ngày hôm nay một lần để hai bound không lệch qua nửa đêm Việt Nam.
-    today = vietnam_today()
-    effective_to = parsed_to or today
-    effective_from = parsed_from or (effective_to - timedelta(days=29))
-    if effective_from > effective_to:
-        return _invalid_period(trace_id=trace_id)
-
-    # Trả period đã chuẩn hóa cho query và response dùng cùng hai bound.
-    return AdminReportPeriod(from_date=effective_from, to_date=effective_to)
+    # Chuẩn hóa sau auth để #101/#102 dùng cùng date parser, timezone và window.
+    return normalize_admin_report_period(
+        from_value=from_value,
+        to_value=to_value,
+        trace_id=trace_id,
+    )

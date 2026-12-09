@@ -23,6 +23,23 @@ interface ErrorEnvelope {
   traceId?: unknown;
 }
 
+const SAFE_AUTH_RETURN_PATHS = new Set(['/', '/courses']);
+
+export function safeAuthorizationReturnTo(value: unknown): string | null {
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\') ||
+    /[\u0000-\u001f]/.test(value)
+  ) {
+    return null;
+  }
+
+  const path = value.split(/[?#]/, 1)[0] ?? '';
+  return SAFE_AUTH_RETURN_PATHS.has(path) ? path : null;
+}
+
 export function normalizeAuthorizationError(error: unknown): AuthorizationErrorState | null {
   if (!(error instanceof HttpErrorResponse)) return null;
   if (error.status !== 401 && error.status !== 403) return null;

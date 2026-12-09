@@ -191,7 +191,7 @@ describe('AD06Page', () => {
     createRequest.flush(successEnvelope(
       course(77, 'Khóa học mới', 'Mô tả mới', 'Giảng viên A', '250000.00', 'DRAFT'),
       'DESIGN_RESOURCE_CREATED',
-    ));
+    ), { status: 201, statusText: 'Created' });
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -273,6 +273,87 @@ describe('AD06Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector<HTMLButtonElement>('.create-submit')?.disabled).toBe(true);
     expect(root.textContent).toContain('Chưa có giảng viên đang hoạt động');
+  });
+
+  it('disables stale Mentor choices and submit after a later Mentor page fails', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD06Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
+      items: [],
+      pagination: { page: 1, size: 20, total: 0, total_pages: 0 },
+    }));
+    fixture.detectChanges();
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.catalog-action--primary')!
+      .click();
+    fixture.detectChanges();
+    http.expectOne('/api/v1/admin/users?role=MENTOR&status=ACTIVE&page=1').flush(successEnvelope({
+      items: [adminMentor(8)],
+      pagination: { page: 1, size: 20, total: 21, total_pages: 2 },
+    }));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    setFormValue(root, '#create-course-name', 'Khóa học mới');
+    setFormValue(root, '#create-course-price', '250000.00');
+    setFormValue(root, '#create-course-mentor', '8', 'change');
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.mentor-more')!.click();
+    fixture.detectChanges();
+    http.expectOne('/api/v1/admin/users?role=MENTOR&status=ACTIVE&page=2').flush(
+      { success: false, businessCode: 'DESIGN_INTERNAL_ERROR', message: 'failed', data: null, meta: {}, traceId: 'test-trace' },
+      { status: 500, statusText: 'Server Error' },
+    );
+    fixture.detectChanges();
+
+    const page = fixture.componentInstance;
+    expect(root.querySelector<HTMLSelectElement>('#create-course-mentor')?.disabled).toBe(true);
+    expect(root.querySelector<HTMLButtonElement>('.create-submit')?.disabled).toBe(true);
+    page.submitCreateCourse();
+    http.expectNone('/api/v1/admin/courses');
+  });
+
+  it('does not accept a successful envelope when API #104 does not return HTTP 201', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD06Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
+      items: [],
+      pagination: { page: 1, size: 20, total: 0, total_pages: 0 },
+    }));
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.catalog-action--primary')!
+      .click();
+    fixture.detectChanges();
+    http.expectOne('/api/v1/admin/users?role=MENTOR&status=ACTIVE&page=1').flush(successEnvelope({
+      items: [adminMentor(8)],
+      pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
+    }));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    setFormValue(root, '#create-course-name', 'Khóa học mới');
+    setFormValue(root, '#create-course-price', '250000.00');
+    setFormValue(root, '#create-course-mentor', '8', 'change');
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    page.submitCreateCourse();
+    http.expectOne('/api/v1/admin/courses').flush(successEnvelope(
+      course(77, 'Khóa học mới', null, 'Giảng viên A', '250000.00', 'DRAFT'),
+      'DESIGN_RESOURCE_CREATED',
+    ), { status: 200, statusText: 'OK' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(page.createError()).toContain('Phản hồi chưa xác nhận');
+    expect(root.querySelector('dialog')?.open).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   async function signIn(): Promise<void> {

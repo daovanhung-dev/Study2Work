@@ -19,10 +19,11 @@ import {
   StudentSessionService,
 } from '../../../../core/auth/student-session.service';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
+import { CourseDetailService } from '../../../shared/course-catalog/data-access/course-detail.service';
 import type {
   GuestPublicCourse,
+  GuestPublicCoursePage,
 } from '../../../guest/shared/models/guest-course.models';
-import { GS03CourseDetailService } from '../../../guest/GS03/data-access/gs03-course-detail.service';
 import type { StudentEnrollment } from '../../shared/models/student-enrollment.models';
 import { isStudentEnrollment } from '../../shared/models/student-enrollment.guard';
 import {
@@ -58,7 +59,7 @@ export class ST04Page {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly courseDetail = inject(GS03CourseDetailService);
+  private readonly courseDetail = inject(CourseDetailService);
   private readonly enrollmentApi = inject(ST04EnrollmentService);
   readonly session = inject(StudentSessionService);
   private readonly retryCheck$ = new Subject<void>();
@@ -149,7 +150,7 @@ export class ST04Page {
     this.course.set(null);
     this.state.set('loading');
 
-    return this.courseDetail.getCourse(courseId).pipe(
+    return this.courseDetail.getCourse<GuestPublicCoursePage>(courseId).pipe(
       switchMap((response) => {
         if (!response.success || response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED') {
           return of<EnrollmentView>({ state: 'error', course: null });

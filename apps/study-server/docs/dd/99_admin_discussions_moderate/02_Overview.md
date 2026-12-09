@@ -6,8 +6,11 @@ api_name: "Điều chỉnh trạng thái kiểm duyệt discussion"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Overview"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
+
+> Implementation status: this sheet preserves its original workbook-derived design evidence. For current accepted behavior and local source status, follow [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md); those decisions supersede conflicting pre-implementation text below.
+
 
 # Overview
 
@@ -30,7 +33,7 @@ status: "Draft — Needs Confirmation"
 | Direct response | HTTP 200 `ApiEnvelope<Page<Discussion>>`. |
 | Direct errors | 5 catalogued; xem [06_Error.md](./06_Error.md). |
 | AC-37 step | Sau #98, Admin đánh giá vi phạm → #99 cập nhật moderation state + audit → quyết định có chuyển sang #100 xóa hay kết thúc. |
-| Runtime state | `UNWIRED / NOT_FOUND`; chưa có route/module/test #99. |
+| Runtime state | Route/module and focused fake-source tests are present; bootstrap schema/live DB/deployment remain unverified. |
 | Side effects | AC-37 yêu cầu cập nhật moderation state và audit; physical mapping, atomicity và transition chưa được xác nhận. #99 không xóa discussion. |
 | Transaction | TBD; chưa có nguồn xác nhận state update và audit append phải atomic hay cách rollback. |
 

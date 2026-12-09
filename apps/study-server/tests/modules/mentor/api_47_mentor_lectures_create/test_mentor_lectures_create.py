@@ -149,7 +149,7 @@ def test_create_lecture_preserves_markdown_content_and_assets_in_request_order(
     assert payload["businessCode"] == "DESIGN_RESOURCE_CREATED"
     assert payload["data"]["content"] == request_body()["content"]
     assert payload["data"]["status"] == "PUBLISHED"
-    assert [asset["id"] for asset in payload["data"]["assets"]] == [34002, 34001]
+    assert [asset["id"] for asset in payload["data"]["assets"]] == ["34002", "34001"]
     assert [asset["name"] for asset in payload["data"]["assets"]] == ["second.pdf", "first.pdf"]
     assert "owner_id = :mentor_id" in captured_assets_query["sql"]
     assert "purpose = 'LECTURE'" in captured_assets_query["sql"]
@@ -166,6 +166,52 @@ def test_create_lecture_preserves_markdown_content_and_assets_in_request_order(
     assert captured_links["asset_ids"] == [34002, 34001]
     assert session.commit_count == 1
     assert session.rollback_count == 0
+
+
+def test_create_lecture_preserves_large_upload_id_from_decimal_string(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Resolve a decimal-string asset ID without passing through JavaScript number precision."""
+    asset_id = 9_007_199_254_740_993
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_mentor_token(monkeypatch)
+    captured: dict[str, Any] = {}
+
+    def query_one(_db, query, params):
+        if "FROM courses" in query:
+            return course_row(status="DRAFT")
+        captured["lecture"] = params
+        return {
+            "id": 47003,
+            "course_id": 101,
+            "name": "Bài học mở đầu",
+            "content": request_body()["content"],
+            "sort_order": 1,
+            "status": "PUBLISHED",
+        }
+
+    def query_many(_db, query, params):
+        if "INSERT INTO lesson_uploads" in query:
+            captured["link_ids"] = params["asset_ids"]
+            return [{"upload_id": value} for value in params["asset_ids"]]
+        captured["asset_ids"] = params["asset_ids"]
+        return [asset_row(asset_id, name="large-id.pdf")]
+
+    monkeypatch.setattr(lecture_view, "query_one", query_one)
+    monkeypatch.setattr(lecture_view, "query_many", query_many)
+
+    response = post_lecture(
+        client,
+        request_body(asset_refs='["9007199254740993"]'),
+    )
+
+    assert response.status_code == 201
+    assert captured["asset_ids"] == [asset_id]
+    assert captured["link_ids"] == [asset_id]
+    assert response.json()["data"]["assets"][0]["id"] == "9007199254740993"
+    assert session.commit_count == 1
 
 
 def test_create_lecture_accepts_empty_assets_and_draft_course(
@@ -293,7 +339,12 @@ def test_create_lecture_rejects_invalid_types_and_out_of_range_fields(
         "{}",
         "[true]",
         "[1.5]",
+        '["01"]',
+        '["0"]',
+        '["-1"]',
         "[9223372036854775808]",
+        '["9223372036854775808"]',
+        '["1",1]',
         "[1,1]",
     ],
 )

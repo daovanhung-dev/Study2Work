@@ -1,6 +1,6 @@
 # ST-04 data access
 
-- Public course detail is revalidated through `GS03CourseDetailService` / API #08.
+- Public course detail is revalidated through the screen-neutral `CourseDetailService` / API #08.
 - Enrollment status and free enrollment use `StudentApiService` / APIs #15 and #19, which attach the in-memory Student Bearer token.
 - API #15 currently resolves only the authenticated Student and returns the latest enrollment row for that Student/course. Its catalog actor is still marked Public; keep the contract discrepancy visible.
 - A 404 from #15 after a published #08 response means no enrollment row was found for the authenticated Student. Only an `ACTIVE` row takes the already-enrolled path, matching API #19's current duplicate guard.

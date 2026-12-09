@@ -28,7 +28,7 @@ class AdminReportMetric(BaseModel):
 
 
 class AdminReportSummary(BaseModel):
-    """Gom kỳ, bốn KPI đã chốt và thời điểm dựng báo cáo."""
+    """Gom kỳ, bốn count metric đang được triển khai cục bộ và thời điểm dựng báo cáo; không xác nhận KPI policy đã duyệt."""
 
     period: AdminReportPeriod
     metrics: list[AdminReportMetric]

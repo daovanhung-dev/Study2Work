@@ -45,7 +45,11 @@ describe('ST13Page', () => {
     expect(loadQuiz).toHaveBeenCalledExactlyOnceWith('28');
     expect(startAttempt).not.toHaveBeenCalled();
     expect(root.querySelector('h1')?.textContent).toContain('Bài kiểm tra an toàn');
+    expect(root.querySelectorAll('h1')).toHaveLength(1);
+    expect(root.textContent?.match(/Bài kiểm tra an toàn/g)).toHaveLength(1);
     expect(root.textContent).toContain('1 câu hỏi');
+    expect(root.textContent?.match(/1 câu hỏi/g)).toHaveLength(1);
+    expect(root.textContent).not.toContain('Số câu');
     expect(root.querySelector<HTMLButtonElement>('button[type="button"]')?.disabled).toBe(false);
   });
 

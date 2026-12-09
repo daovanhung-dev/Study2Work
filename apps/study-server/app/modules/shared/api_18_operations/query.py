@@ -21,3 +21,25 @@ WHERE n.operation_id = :operation_id
 GROUP BY n.operation_id, n.sender_id
 LIMIT 1
 """
+
+FIND_STUDY_EXPORT_OPERATION = """
+SELECT
+    operation.id,
+    operation.kind,
+    operation.status,
+    operation.owner_id,
+    operation.submitted_at,
+    operation.updated_at,
+    operation.completed_at,
+    operation.result,
+    asset.id AS export_asset_id,
+    asset.format AS export_format,
+    asset.storage_key AS export_storage_key,
+    asset.expires_at AS export_expires_at
+FROM study_operations AS operation
+LEFT JOIN study_export_assets AS asset ON asset.operation_id = operation.id
+WHERE operation.id = :operation_id
+  AND operation.owner_id = :owner_id
+  AND operation.kind = 'COMMUNITY_IMPACT_EXPORT'
+LIMIT 1
+"""

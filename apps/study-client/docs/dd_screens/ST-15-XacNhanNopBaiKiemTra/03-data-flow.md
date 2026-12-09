@@ -1,5 +1,9 @@
 # ST-15 — Data Flow & State
 
+## Current implementation re-audit — 2026-12-08
+
+ST14AttemptService now tracks same-browser pending and failed #30 writes. After explicit confirmation, ST-15 waits for that attempt's pending writes; it calls #31 only when each write has a validated success outcome. Failed/unresolved writes stop submission, and leaving ST-15 before the flush completes cancels the not-yet-started #31 call. This is client-source and test evidence only. A browser reload or another tab has no shared queue. #28 does not return attempt answers; #32 currently projects only answer `question_id`, while its DD leaves in-progress availability and selected-choice disclosure unresolved. Answer recovery and cross-context handoff remain unresolved.
+
 ## 1. Nguồn dữ liệu
 | Field / object | Type | Source | Destination | Cập nhật khi |
 |---|---|---|---|---|

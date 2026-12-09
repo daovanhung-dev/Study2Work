@@ -1,5 +1,15 @@
 # ST-21 — Data Flow & State
 
+## Current source correction — 2026-12-05
+
+API #37 now returns `CourseProgress` with decimal-string `course_id`,
+`completed_lessons`/`total_lessons`, `completed_quizzes`/`total_quizzes`,
+`completed_assignments`/`total_assignments`, `progress_percent`, and
+`has_content`. The page validates the exact route ID and aggregate consistency
+before rendering. Current completion rules and their DERIVED status are in
+[API #37 open questions](../../../../study-server/docs/dd/37_users_me_progress_course/OPEN_QUESTIONS.md).
+The older flow excerpt below is a historical source snapshot.
+
 ## 1. Nguồn dữ liệu
 | Field / object | Type | Source | Destination | Cập nhật khi |
 |---|---|---|---|---|
@@ -7,7 +17,7 @@
 
 ## 2. State model
 
-> Không tạo DTO/ViewModel mới khi chưa có contract. State, DTO và mapping được trích nguyên ngữ cảnh từ DD nguồn bên dưới.
+> Current source uses the catalog `CourseProgress` DTO. The historical source excerpt below predates the current route and aggregate implementation.
 
 ## 3. API DTO → ViewModel mapping
 

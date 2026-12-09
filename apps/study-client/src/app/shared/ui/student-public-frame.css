@@ -111,39 +111,59 @@
   border-radius: 999px;
 }
 
-.student-public-frame__profile {
+.student-public-frame__account-profile {
   gap: 8px;
-  color: var(--text-primary);
 }
 
 .student-public-frame__avatar {
-  display: inline-grid;
-  width: 32px;
-  height: 32px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
   place-items: center;
-  border-radius: 999px;
+  border-radius: 50%;
   color: var(--surface);
   background: var(--ocean-primary);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+}
+
+.student-public-frame__account-copy {
+  display: grid;
+  max-width: 132px;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+.student-public-frame__account-copy strong,
+.student-public-frame__account-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-public-frame__account-copy small {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .student-public-frame__logout {
-  min-height: 38px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
+  min-height: 40px;
+  padding-inline: 10px;
+  border: 0;
   border-radius: 8px;
-  color: var(--text-primary);
-  background: var(--surface);
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
 .student-public-frame__logout:hover {
-  border-color: var(--ocean-primary);
   color: var(--ocean-primary);
+  background: color-mix(in srgb, var(--ocean-soft) 70%, var(--surface));
 }
 
 .student-public-frame__content {
@@ -180,7 +200,8 @@
   font-size: 12px;
 }
 
-.student-public-frame a:focus-visible {
+.student-public-frame a:focus-visible,
+.student-public-frame button:focus-visible {
   outline: 3px solid var(--ocean-primary);
   outline-offset: 3px;
   border-radius: 5px;

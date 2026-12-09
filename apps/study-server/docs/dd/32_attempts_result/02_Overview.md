@@ -64,14 +64,20 @@ status: "Draft — Needs Confirmation"
 - SOURCE_REQUIRED: AC-16 cho cả GRADED và PENDING_GRADE đi tới API #32 nhưng không định nghĩa field nào được trả ở mỗi trạng thái hoặc điều kiện attempt được phép đọc.
 - DISCREPANCY: Logical QuizAnswer có choice_ids? và text_answer?; physical design chỉ có một choice_id, không có text_answer.
 - SOURCE_REQUIRED: Logical QuizAnswer có correct? và score?; quy tắc tiết lộ cho Student qua API kết quả chưa được mô tả.
-- UNWIRED / NOT_FOUND: Current Study router, modules and tests không có API #32.
+- Historical scan status `UNWIRED / NOT_FOUND` is stale; current implementation evidence is summarized below. The approved API contract remains Draft.
 
 ## Security note
 
 - API chỉ nhận attempt_id từ path; không nhận user_id từ client.
-- Current Student auth helper có thể trả user_id từ JWT, nhưng API #32 chưa được wire và policy đối chiếu quiz_attempts.user_id chưa được đặc tả.
+- Current API #32 is registered and its route/view use the authenticated Student `user_id` to scope the attempt query. This describes current source only; the owner-approved ownership/error policy remains open in Q-32-01.
 - Không trả đáp án đúng từ quiz_choices hoặc correctness/score từng câu cho Student cho tới khi được policy nguồn xác nhận; không lộ SQL, stack trace hoặc nội dung nội bộ.
 - Cách phân biệt 403 với 404 khi attempt thuộc user khác là open question.
+
+## Current implementation audit — 2026-12-08 (source status only)
+
+The current Study router registers `GET /attempts/{attempt_id}/result`; its view validates Student role and the path ID, queries by both `attempt_id` and JWT `user_id`, then reads answer rows. The current response builder returns attempt status and question IDs, includes total score and `passed` for `GRADED`, and omits selected `choice_ids`, correctness and per-answer score. The route has no attempt-status predicate. The module has endpoint tests, but they use fake DB/session behavior.
+
+This source audit does not resolve Q-32-01 through Q-32-05 or change the Draft response contract. In particular, owner-approved availability for `IN_PROGRESS`, selection disclosure, score/feedback rules, live schema and deployment remain unverified. API #32 cannot currently restore a Student's selected answers after reload.
 
 ## Performance note
 

@@ -31,7 +31,7 @@ status: "Draft — Needs Confirmation"
 | 5.3 | data.user_id | Student ID | user_id | int64 | No | Bearer principal / assignment_submissions (candidate) | token subject / user_id | 0/5 | Candidate mapping from authenticated Student | Required by logical schema | Must not be accepted from request; persistence is design-only. |
 | 5.4 | data.content | Submission content | content | string | Yes | assignment_submissions (candidate) | content | 1/5 | Candidate mapping from request text | Optional logical field; DDL NULL | Request text is required but response/schema content is optional; null/empty behavior is open. |
 | 5.5 | data.files | Submitted files | files | UploadAsset[] | No | SOURCE_REQUIRED | SOURCE_REQUIRED | 1/5 | SOURCE_REQUIRED | Required logical collection; empty/null behavior open | Physical DDL exposes one file_url, not an UploadAsset collection. |
-| 5.5.1 | data.files[].id | Asset ID | id | int64 | No | SOURCE_REQUIRED | SOURCE_REQUIRED | 5 | SOURCE_REQUIRED | Required by UploadAsset | API #34 ID source/persistence is unresolved. |
+| 5.5.1 | data.files[].id | Asset ID | id | decimal-string (current source) | No | uploads | id | 5 | Serialize the selected API #34 BIGSERIAL ID as exact base-10 text | Required by current UploadFile response | The logical catalog file-reference mapping remains unresolved. |
 | 5.5.2 | data.files[].name | File name | name | string | No | SOURCE_REQUIRED | SOURCE_REQUIRED | 5 | SOURCE_REQUIRED | Required by UploadAsset | Whether derived from an uploaded asset or another source is unresolved. |
 | 5.5.3 | data.files[].url | File URL | url | uri | No | SOURCE_REQUIRED | SOURCE_REQUIRED | 5 | SOURCE_REQUIRED | Required by UploadAsset | Public/signed URL and access policy remain open in API #34. |
 | 5.5.4 | data.files[].content_type | Content type | content_type | string | No | SOURCE_REQUIRED | SOURCE_REQUIRED | 5 | SOURCE_REQUIRED | Required by UploadAsset | Asset metadata source is not established. |
@@ -58,7 +58,7 @@ status: "Draft — Needs Confirmation"
     "content": "Illustrative submission text",
     "files": [
       {
-        "id": 34001,
+        "id": "34001",
         "name": "submission.pdf",
         "url": "https://storage.example.test/submission.pdf",
         "content_type": "application/pdf",

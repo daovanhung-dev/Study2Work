@@ -44,7 +44,7 @@ status: "Draft — Needs Confirmation"
 | 18 | data[].messages[].author.avatar_url | Author avatar URL | avatar_url | uri | Yes | users | avatar_url | 5.2 | Direct | Omit nếu NULL | Route response model loại field None. |
 | 19 | data[].messages[].content | Message content | content | string | No | support_messages | content | 5.2 | Direct | Không null | Message text. |
 | 20 | data[].messages[].attachments[] | Attachments | attachments | UploadAsset[] | No | support_message_uploads | upload_id, asset_position | 5.2 | Ordered asset projection | Rỗng nếu không có link | Broken or out-of-scope link causes safe 500. |
-| 21 | data[].messages[].attachments[].id | Attachment ID | id | int64 | No | uploads | id | 5.2 | Direct BIGINT → int64 | Không null | Must match author/course/purpose/status. |
+| 21 | data[].messages[].attachments[].id | Attachment ID | id | string | No | uploads | id | 5.2 | Serialize BIGINT as canonical positive decimal text | Không null | Shared API #34 `UploadAsset.id` JSON string preserves the full signed-int64 value; must match author/course/purpose/status. |
 | 22 | data[].messages[].attachments[].name | Attachment name | name | string | No | uploads | file_name | 5.2 | file_name → name | Không null | Legacy UploadAsset column. |
 | 23 | data[].messages[].attachments[].url | Attachment URL | url | uri | No | uploads | url | 5.2 | Direct | Không null | Existing API #34 stores public URL. |
 | 24 | data[].messages[].attachments[].content_type | Content type | content_type | string | No | uploads | content_type | 5.2 | Direct | Không null | Existing API #34 metadata. |

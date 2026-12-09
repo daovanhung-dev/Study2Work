@@ -14,6 +14,10 @@ checks Student ownership and `IN_PROGRESS`, grades supported question types,
 commits the result and returns the submitted attempt. Runtime and tests were
 not verified. The DD/API excerpts below preserve the original expected design.
 
+## Current caller re-audit — 2026-12-08
+
+Current client source now tracks same-SPA #30 saves per attempt in `ST14AttemptService`. After the Student confirms, ST-15 waits for those saves and calls #31 only after each pending save has a validated success outcome. A known failure or unresolved save blocks #31; leaving ST-15 before the flush completes cancels the not-yet-started submit. Focused client regression specs pass. This does not survive a reload or coordinate another tab. #28 does not return attempt answers, and the current #32 projection omits selected `choice_ids`; its DD leaves in-progress reads and choice disclosure unresolved. The canonical queue/retry/reconciliation policy remains `DD BLOCKED`; this local guard is not evidence of durable answer recovery or live runtime behavior.
+
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
 |---|---|---|---|---|
@@ -24,7 +28,7 @@ not verified. The DD/API excerpts below preserve the original expected design.
 
 - API refs trong inventory: #30, #31
 - Orchestration/data notes: ST-15 calls #31 on explicit confirm and navigates only after a validated accepted result. #32 is offered for outcome reconciliation after timeout, malformed success or a closed-attempt conflict; no automatic replay occurs.
-- BE/source status and gate: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #31 route/view/query/model source and Study Client caller exist; backend checks Student owner and `IN_PROGRESS`, grades supported question types and finalizes in a transaction. Client validates code/ID/status and suppresses repeat submission for uncertain or closed attempts. However, ST-15 cannot flush pending #30 writes, and direct entry bypasses ST-14's normal link gate; no answer queue/idempotency source exists. API #31 enrollment/deadline policy and the source DD's `SUBMITTED`/`PENDING_GRADE` branches remain discrepant with current `GRADED` response; screenshot/HTML and timer/summary claims differ; runtime is unverified.
+- BE/source status and gate: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #31 route/view/query/model source and Study Client caller exist; backend checks Student owner and `IN_PROGRESS`, grades supported question types and finalizes in a transaction. Client validates code/ID/status, suppresses repeat submission for uncertain or closed attempts, and now waits for same-SPA pending #30 saves before #31. This does not cover reloads/new tabs; #28 returns no attempt answers and #32's current response omits selected `choice_ids`. No durable answer recovery or server-side queue/idempotency contract exists. API #31 enrollment/deadline policy and the source DD's `SUBMITTED`/`PENDING_GRADE` branches remain discrepant with current `GRADED` response; screenshot/HTML and timer/summary claims differ; runtime is unverified.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: A.4. API contract liên quan

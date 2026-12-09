@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ST14AttemptService } from '../../ST14/data-access/st14-attempt.service';
 import { ST15SubmitService } from '../data-access/st15-submit.service';
 import { ST15Page } from './st15-page';
 
@@ -14,9 +15,11 @@ class ST16DestinationStub {}
 
 describe('ST15Page', () => {
   let submitAttempt: ReturnType<typeof vi.fn>;
+  let flushPending: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     submitAttempt = vi.fn();
+    flushPending = vi.fn(() => of(undefined));
 
     await TestBed.configureTestingModule({
       imports: [ST15Page, ST16DestinationStub],
@@ -24,7 +27,9 @@ describe('ST15Page', () => {
         provideRouter([
           { path: 'student/attempts/:attemptId/submit', component: ST15Page },
           { path: 'student/attempts/:attemptId/result', component: ST16DestinationStub },
+          { path: 'student', component: ST16DestinationStub },
         ]),
+        { provide: ST14AttemptService, useValue: { flushPending } },
         { provide: ST15SubmitService, useValue: { submit: submitAttempt } },
       ],
     }).compileComponents();
@@ -33,6 +38,8 @@ describe('ST15Page', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it('submits only after confirmation and opens the result after an accepted response', async () => {
+    const pendingFlush = new Subject<void>();
+    flushPending.mockReturnValue(pendingFlush.asObservable());
     submitAttempt.mockReturnValue(of(apiEnvelope(submittedAttempt(42))));
 
     const harness = await RouterTestingHarness.create();
@@ -41,8 +48,17 @@ describe('ST15Page', () => {
     expect(submitAttempt).not.toHaveBeenCalled();
 
     const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.quiz-backdrop')).not.toBeNull();
+    expect(root.querySelector('.confirm-dialog')).not.toBeNull();
+    expect(root.querySelector('main')).toBeNull();
     findSubmitButton(root).click();
     harness.fixture.detectChanges();
+    expect(flushPending).toHaveBeenCalledExactlyOnceWith('42');
+    expect(submitAttempt).not.toHaveBeenCalled();
+    expect(findSubmitButton(root).disabled).toBe(true);
+
+    pendingFlush.next();
+    pendingFlush.complete();
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
@@ -50,6 +66,54 @@ describe('ST15Page', () => {
     expect(submitAttempt).toHaveBeenCalledWith('42');
     expect(TestBed.inject(Router).url).toBe('/student/attempts/42/result');
     expect((harness.routeNativeElement as HTMLElement).textContent).toContain('ST-16 destination');
+  });
+
+  it('does not submit when pending answers cannot be confirmed saved', async () => {
+    flushPending.mockReturnValue(throwError(() => new Error('answer save failed')));
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/attempts/42/submit', ST15Page);
+
+    const root = harness.routeNativeElement as HTMLElement;
+    findSubmitButton(root).click();
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(flushPending).toHaveBeenCalledExactlyOnceWith('42');
+    expect(submitAttempt).not.toHaveBeenCalled();
+    expect(root.querySelector('[role="alert"]')?.textContent)
+      .toContain('Chưa thể xác nhận mọi câu trả lời đã được lưu.');
+    expect(root.querySelector('a[href="/student/attempts/42/result"]')).toBeNull();
+  });
+
+  it('does not start submission if the user leaves while the answer flush is pending', async () => {
+    const pendingFlush = new Subject<void>();
+    flushPending.mockReturnValue(pendingFlush.asObservable());
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/attempts/42/submit', ST15Page);
+    findSubmitButton(harness.routeNativeElement as HTMLElement).click();
+
+    await harness.navigateByUrl('/student', ST16DestinationStub);
+    pendingFlush.next();
+    pendingFlush.complete();
+    await harness.fixture.whenStable();
+
+    expect(submitAttempt).not.toHaveBeenCalled();
+    expect(TestBed.inject(Router).url).toBe('/student');
+  });
+
+  it('does not show a false outcome marker or result link for an invalid attempt ID', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/attempts/not-a-number/submit', ST15Page);
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Không tìm thấy lượt làm này.');
+    expect(root.textContent).not.toContain('Chưa thể xác nhận bài đã được nộp.');
+    expect(root.textContent).not.toContain('Bài kiểm tra đã được đóng.');
+    expect(root.querySelector('a[href="/student/attempts/not-a-number/result"]')).toBeNull();
+    expect(findSubmitButton(root).disabled).toBe(true);
+    expect(submitAttempt).not.toHaveBeenCalled();
   });
 
   it('ignores a second activation while the submit request is pending', async () => {
@@ -95,21 +159,28 @@ describe('ST15Page', () => {
     expect(submitAttempt).toHaveBeenCalledTimes(1);
   });
 
-  it('does not treat a closed-attempt conflict as accepted or allow another submit', async () => {
+  it('shows a generic conflict without claiming submission or offering a result link', async () => {
     submitAttempt.mockReturnValue(
       throwError(() => new HttpErrorResponse({ status: 409, statusText: 'Conflict' })),
     );
 
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/student/attempts/42/submit', ST15Page);
+    const page = await harness.navigateByUrl('/student/attempts/42/submit', ST15Page);
 
     const root = harness.routeNativeElement as HTMLElement;
     const submitButton = findSubmitButton(root);
     submitButton.click();
     harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
 
     expect(submitAttempt).toHaveBeenCalledTimes(1);
     expect(submitButton.disabled).toBe(true);
+    expect(page.conflictedAttemptId()).toBe('42');
+    expect(page.resultCheckAttemptId()).toBeNull();
+    expect(root.querySelector('[role="alert"]')?.textContent)
+      .toContain('Không thể xử lý yêu cầu nộp bài');
+    expect(root.querySelector('a[href="/student/attempts/42/result"]')).toBeNull();
     expect(TestBed.inject(Router).url).toBe('/student/attempts/42/submit');
   });
 });

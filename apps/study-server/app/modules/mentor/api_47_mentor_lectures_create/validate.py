@@ -42,7 +42,7 @@ def validate_lecture_course_id(course_id: int, *, trace_id: str) -> JSONResponse
 
 
 def validate_asset_refs(asset_refs: str, *, trace_id: str) -> list[int] | JSONResponse:
-    """Parse JSON array asset IDs, cho phép mảng rỗng và từ chối ID trùng/sai kiểu."""
+    """Parse canonical decimal-string IDs and legacy integer IDs from the JSON array."""
 
     try:
         # Giải mã chuỗi JSON trước khi kiểm tra shape và kiểu từng ID.
@@ -51,33 +51,48 @@ def validate_asset_refs(asset_refs: str, *, trace_id: str) -> list[int] | JSONRe
         return _validation_error(
             trace_id,
             field="asset_refs",
-            message="Input should be a JSON array of unique signed 64-bit integers",
+            message="Input should be a JSON array of unique signed 64-bit integer IDs or decimal strings",
         )
 
     if type(decoded) is not list:
         return _validation_error(
             trace_id,
             field="asset_refs",
-            message="Input should be a JSON array of unique signed 64-bit integers",
+            message="Input should be a JSON array of unique signed 64-bit integer IDs or decimal strings",
         )
 
-    # Yêu cầu từng phần tử là integer JSON thật, nằm trong miền int64.
-    if any(
-        type(asset_id) is not int or not INT64_MIN <= asset_id <= INT64_MAX
-        for asset_id in decoded
-    ):
-        return _validation_error(
-            trace_id,
-            field="asset_refs",
-            message="Input should be a JSON array of unique signed 64-bit integers",
-        )
+    # Convert exact decimal text to Python integers only after JSON parsing.
+    asset_ids: list[int] = []
+    for value in decoded:
+        if type(value) is int:
+            asset_id = value
+        elif (
+            isinstance(value, str)
+            and value.isascii()
+            and value.isdigit()
+            and value[0] in "123456789"
+        ):
+            asset_id = int(value)
+        else:
+            return _validation_error(
+                trace_id,
+                field="asset_refs",
+                message="Input should be a JSON array of unique signed 64-bit integer IDs or decimal strings",
+            )
+        if not INT64_MIN <= asset_id <= INT64_MAX:
+            return _validation_error(
+                trace_id,
+                field="asset_refs",
+                message="Input should be a JSON array of unique signed 64-bit integer IDs or decimal strings",
+            )
+        asset_ids.append(asset_id)
 
     # Asset ID lặp bị từ chối để mỗi request ID ánh xạ tới đúng một UploadAsset.
-    if len(decoded) != len(set(decoded)):
+    if len(asset_ids) != len(set(asset_ids)):
         return _validation_error(
             trace_id,
             field="asset_refs",
             message="Asset IDs must be unique",
         )
 
-    return decoded
+    return asset_ids

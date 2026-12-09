@@ -1,44 +1,113 @@
 # Study database status
 
 ```text
-SCHEMA_ARTIFACT_STATUS: PILOT_DDL_CHECKED_IN; LIVE_STATUS: PARTIALLY_VERIFIED (neondb/dao_van_hung; refresh_tokens; 2026-11-21)
-MIGRATION_DIRECTORY_STATUS: SOURCE_BACKED (refresh token, categories, uploads, lecture-upload relation, Content/version and course/content/lesson status-audit candidates)
+SCHEMA_ARTIFACT_STATUS: LOCAL_BOOTSTRAP_SOURCE_BACKED (infra/postgres/study-server/study.sql; not applied)
+LIVE_STATUS: LOCAL_POSTGRES_AUTH_UNVERIFIED (listener responds at 127.0.0.1:5432; role, database and password login are unverified)
+MIGRATION_DIRECTORY_STATUS: USER_DELETED_FROM_WORKTREE (historical artifacts were read from HEAD and consolidated in study.sql)
 RUNTIME_DB_HELPER: VERIFIED
 ```
 
-Current source establishes a Neon PostgreSQL connection URL in
-`app/core/constants.py` and sync SQLAlchemy helpers. Register references
-`users`; login/refresh references `users` and the source-backed
-`refresh_tokens` table. On 2026-11-21, live metadata was verified for
+## Local bootstrap status (2026-12-09)
+
+The current Study Server defaults to local PostgreSQL at `127.0.0.1:5432`,
+database `study2work_study`, role `study2work` and schema `public`. Its ignored
+`apps/study-server/.env` has a blank password because no local credential was
+provided. A TCP listener responds on port 5432, but database authentication,
+role/database existence, schema creation and application startup have not been
+verified. `get_settings()` reads only DB and pool settings from that fixed `.env`
+path, with process environment precedence; no Neon fallback is configured.
+
+`infra/postgres/study-server/study.sql` is the Study-only bootstrap for an
+existing empty database. It consolidates definitions recovered from the
+historically deleted base DDL and migrations, covers the 32 relations referenced
+by current API query modules plus legacy `payments`, and includes the local support tables now used by APIs #99, #100 and #103. API #102 reads existing
+`enrollments` and `discussions` data and adds no snapshot table. The #99/#100 source uses discussion moderation state and action audit rows; #103 stores UUID Operation and export artifact metadata. Export bytes and signed download
+URLs remain outside PostgreSQL. The bootstrap has not been applied and does not
+create database roles/databases, seed data, or upgrade a populated schema.
+
+The remainder of this page retains source-derived API/schema details and dated
+Neon observations from prior investigations. References to deleted SQL paths
+describe historical definitions read from `HEAD`, not files in the current
+worktree or proof of the local database state.
+
+Historical evidence: on 2026-11-21, live metadata was verified for
 `neondb/dao_van_hung`: the Admin row was active, `refresh_tokens` was absent,
 then migration 002 was applied and the six expected columns and four indexes
-were confirmed from a new connection. This evidence covers that relation in
-that schema only; other tables and deployments remain unverified.
+were confirmed from a new connection. This covered that relation in that schema
+only and is not evidence for the current local database.
 
 At each PostgreSQL transaction begin, `build_engine()` applies only the
 validated `Settings.db_schema` using transaction-local
 `set_config('search_path', quote_ident(:schema), true)`. This is repeated for
 each transaction on the pooled engine; setup errors propagate. The engine does
 not append `public`, create the schema, or check live schema existence or
-permissions. Schema is not sent in Neon startup options.
+permissions.
 
-`infra/postgres/02_study_db.sql` is part of the checked-in V1-PILOT bootstrap
-artifact. `migrations/002_refresh_tokens.sql`, `migrations/003_categories.sql`,
-and legacy migrations `004_uploads.sql` and `005_lesson_uploads.sql` plus
-`006_contents.sql` are migration artifacts; source inspection alone does not
-establish live application status. Migration 002 is live-verified only for the
-specific `neondb/dao_van_hung` target recorded above.
+The legacy `infra/postgres/02_study_db.sql`, Study `DB.sql`, and migrations
+002–020 are historical artifacts (some outside this scope's directory); the
+Study migration files are deleted from the current worktree. Their definitions
+were consulted from `HEAD` to prepare the new local bootstrap. Source inspection
+alone does not establish live application status. Migration 002 was verified
+only for the historical `neondb/dao_van_hung` target recorded above.
 The merged API
 #08/#09 queries reference `courses` and `lessons`, but do not establish that
 those relations exist in the configured live schema. Do not treat the pilot DDL
 as proof that every described table is available to the current runtime.
 
 Current runtime details:
-- runtime core parses `constants.URL_DATABASE`, uses `postgresql+psycopg` and
-  preserves Neon SSL/channel-binding query options;
+- runtime config assembles a local PostgreSQL URL from DB components, uses
+  `postgresql+psycopg`, and does not configure cloud-specific connection options;
 - `alembic.ini` references migration setup/directory that is absent and is not sufficient schema evidence.
 
 `/api/v1/test/db` only declares `SELECT NOW()`; health readiness only reports configuration label and does not probe the DB.
+
+On 2026-12-08, read-only metadata checks against Neon project `study_server`,
+its default branch `production`, and database `neondb` found both application
+schemas: `dao_van_hung` and `nguyen_anh_duc`. The source default is
+`DB_SCHEMA=dao_van_hung`, but the deployed environment override is not visible
+from this workspace. At inspection, `dao_van_hung` lacked 16 of 32
+table relations referenced by current API query modules, including
+`categories`, `uploads`, `contents`, `orders`, notification/support relations,
+and learner achievements. It also lacked `discussions.title`,
+`notifications.operation_id`, `quiz_questions.question_type`,
+`quiz_choices.sort_order`, and the resource visibility/storage columns.
+`nguyen_anh_duc` contained 28 of those 32 relations and had the quiz
+`question_type`, discussion title, notification operation, and resource
+visibility/storage columns; it still lacked `quiz_choices.sort_order` plus
+`content_review_audit_logs`, `course_status_audit_logs`,
+`lesson_status_audit_logs`, and `discussion_reports`. Those four relations are
+missing from both schemas. At the aggregate row check, DAO had zero quiz
+questions and Nguyen had four, all with a supported non-null question type.
+Current APIs #88/#89 write `quiz_choices.sort_order`
+and cannot do so against either schema. The effective server search path was
+not observed: the local `.env` file is absent, there were no other active DB
+sessions during the check, and Neon query logs showed no `set_config` records in
+the previous 24 hours. Migration source alone does not prove which schema the
+deployed API uses or which manual migrations were applied. Do not apply a
+schema-specific corrective migration until that target is verified. The local
+Alembic history command cannot run because its configured `alembic` directory
+is absent.
+
+### Historical migration coverage for the 2026-12-08 schema gaps
+
+The source artifacts provide only candidate coverage; they do not prove which
+statements ran or define the deployment migration command. Migrations
+`003`–`014` use unqualified relations and therefore require the intended
+schema in the migration session's `search_path`. Migrations `015`, `016`,
+`017`, `018`, and `020` name `nguyen_anh_duc` directly for the relevant
+objects. The configured Alembic directory is absent, so the migration
+execution path remains unidentified.
+
+| Candidate live schema | Missing object coverage in historical SQL read from HEAD | Remaining migration gap |
+|---|---|---|
+| `dao_van_hung` | With the migration session pointed at DAO, `003`–`014` contain candidate DDL for 13 of the 16 absent relations: categories, uploads, lesson uploads, contents, content versions, the three support relations, notification deliveries, the three audit tables, and discussion reports. Migrations `009` and `013` also contain candidate DDL for `notifications.operation_id`, `quiz_questions.question_type`, and `quiz_choices.sort_order`. | No DAO-targeted source migration covers `orders`, `notification_recipients`, or `user_achievements`, or `discussions.title` and `resources.visibility`/`storage_key`; existing related migrations `015`, `016`, `018`, and `020` target Nguyen. Migration `013` leaves `question_type` nullable and does not carry migration `017`'s Nguyen-only backfill/default/NOT NULL policy. |
+| `nguyen_anh_duc` | With the migration session pointed at Nguyen, unqualified migrations `010`, `011`, `012`, and `014` contain candidate DDL for its four absent audit/report relations; `013` contains candidate DDL for missing `quiz_choices.sort_order`. Its `question_type` column is present and NOT NULL in live metadata, consistent with migration `017`'s explicit Nguyen target. | The source artifacts cover the observed missing relation/column names, subject to exact live column/constraint compatibility checks and the unknown migration execution path. |
+
+These are table/selected-column coverage comparisons, not approved migration
+plans. Before any write, verify the deployed `DB_SCHEMA`, inspect every target
+table/column/constraint required by the selected API set, and identify the
+approved migration runner. DAO would also need reviewed DAO-specific DDL for
+the uncovered objects and the quiz question-type policy.
 
 `refresh_tokens` stores `user_id`, an HMAC `token_hash`, `expires_at`,
 `revoked_at` and `created_at`. The raw refresh token is returned only to the
@@ -127,7 +196,7 @@ The endpoint locks candidate `assignment_submissions` and LEFT JOINs assignments
 
 ## API #58 Mentor support requests
 
-The current source adds a legacy BIGINT fallback in `infra/postgres/study-server/DB.sql` and migration 008: `support_requests` links a course and student, `support_messages` links a request and author, and `support_message_uploads` stores ordered message-to-upload links. The API scopes through `courses.mentor_id`; asset reads also constrain owner, course, role-appropriate purpose and `UPLOADED` status. The collection/detail shapes, these tables/columns, lifecycle values, ownership policy and attachment link are DERIVED implementation choices because the current runtime schema and live DB were not inspected. API #59 reads the same request/message/upload tables and does not add a migration. Migration 008 is a checked-in artifact only and was not applied to a live database.
+Historical DDL at `HEAD` and migration 008 define a legacy BIGINT fallback: `support_requests` links a course and student, `support_messages` links a request and author, and `support_message_uploads` stores ordered message-to-upload links. The API scopes through `courses.mentor_id`; asset reads also constrain owner, course, role-appropriate purpose and `UPLOADED` status. The collection/detail shapes, these tables/columns, lifecycle values, ownership policy and attachment link are DERIVED implementation choices because the current runtime schema and live DB were not inspected. API #59 reads the same request/message/upload tables and does not add a migration. Migration 008 is historical source only and was not applied to a live database.
 
 
 ## API #59 Mentor support-request detail
@@ -378,3 +447,14 @@ APIs #31/#32 derive `passed` from existing `quiz_attempts.score`,
 comparison against the inclusive 0..100 percentage threshold. No column or
 migration is required for this projection. The approved task did not apply any
 migration or write database rows; live schema/deployment remains unverified.
+
+
+## API #99/#100/#103 schema boundary (2026-12-09)
+
+Current Study source now queries `discussions.moderation_status`,
+`discussions.deleted_at`, `discussion_moderation_events`, `study_operations`
+and `study_export_assets`. The DDL is present only in the user-owned local
+bootstrap `infra/postgres/study-server/study.sql`, which is untracked and has
+not been applied. API #102 reads `enrollments` and `discussions`. Fake-session
+tests do not establish relation/column presence, constraints, timestamp
+semantics, or query plans in the local database or any deployed schema.

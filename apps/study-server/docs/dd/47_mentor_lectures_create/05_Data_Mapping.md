@@ -15,7 +15,7 @@ status: "Draft — Needs Confirmation"
 
 ~~~text
 0. Validate Mentor Bearer JWT.
-1. Validate path/body types and ranges; accept content as a required Markdown string; parse asset_refs JSON string into an ordered int64 ID array; allow [], reject duplicates and invalid values.
+1. Validate path/body types and ranges; accept content as a required Markdown string; parse `asset_refs` JSON string containing canonical decimal-string IDs or legacy JSON integer elements into an ordered int64 array; allow [], reject duplicates and invalid values.
 2. Read course by path ID; return 404 if missing and 403 unless `courses.mentor_id` equals the authenticated Mentor. Do not filter course status.
 3. Resolve every non-empty asset ID from uploads where owner is the same Mentor, purpose is LECTURE and course_id matches path; any unresolved ID returns the same 404.
 4. Insert lessons with the Markdown content unchanged, status `PUBLISHED` and database `CURRENT_TIMESTAMP` for both required timestamps.
@@ -32,7 +32,7 @@ The API route, module and HTTP tests are source-backed. Legacy BIGINT DDL and mi
 | course_id | Path | Signed int64 | Q1 reads course; Q2 filters uploads; M1 sets lessons.course_id | data.course_id | Legacy BIGINT source; live schema not verified. |
 | title | Body | Required string; maximum 200 | M1 sets lessons.name | data.title | No minimum or trim rule. |
 | content | Body | Required string containing Markdown | M1 stores the string unchanged in lessons.content | data.content | T041-approved Markdown string; response preserves exact submitted text. |
-| asset_refs | Body | JSON text array of unique signed int64 IDs; empty array allowed | Q2 reads uploads with owner/purpose/course predicates | data.assets[] | Any ID not resolved in scope returns generic 404. |
+| asset_refs | Body | JSON text array of unique canonical decimal-string IDs; legacy integer elements remain accepted; empty array allowed | Q2 reads uploads with owner/purpose/course predicates | data.assets[] | Normalize exact text to signed-int64 for SQL; any ID not resolved in scope returns generic 404. |
 | order | Body | Required signed int32 | M1 sets lessons.sort_order | data.order | No positivity rule. |
 
 ## Query Matrix
@@ -57,7 +57,7 @@ Q2 must project `id`, `file_name`, `url`, `content_type`, `size_bytes` and `stat
 | Response field | Type | Source type | Table/column or generator | Transform | Null/empty rule | Gap |
 |---|---|---|---|---|---|---|
 | data.assets[] | UploadAsset[] | Persisted API #34 metadata | uploads row | Resolve exact ID and rebuild in request order | Empty input → `[]` | Any unresolved ID maps to generic 404. |
-| data.assets[].id | int64 | Persisted | uploads.id | Direct | Required per item | API #34 BIGINT artifact; live schema unknown. |
+| data.assets[].id | decimal-string | Persisted signed-int64 | uploads.id | Exact decimal serialization | Required per item | API #34 BIGINT artifact; response text preserves JavaScript precision; live schema unknown. |
 | data.assets[].name | string | Persisted | uploads.file_name | file_name → name | Required per item | API #34 fallback is `upload`. |
 | data.assets[].url | uri | Persisted | uploads.url | Direct | Required per item | Public URL from API #34. |
 | data.assets[].content_type | string | Persisted | uploads.content_type | Direct | Required per item | API #34 metadata. |

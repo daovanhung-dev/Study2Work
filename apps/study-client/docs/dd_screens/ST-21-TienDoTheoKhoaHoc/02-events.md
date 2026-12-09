@@ -1,13 +1,19 @@
 # ST-21 — Events (đặc tả xử lý)
 
-## Current-source reconciliation — 2026-11-20
+## Current-source reconciliation — 2026-12-05
 
-ST-21 reacts to `courseId` route changes and cancels stale #37 reads. Before
-rendering, the page checks the success code, course identity, nonnegative
-counts, completed ≤ total, exact source percentage and `has_content` derived
-from whether published lesson count is nonzero. #37 still supplies only an
-aggregate for PUBLISHED lessons; it does not provide per-lesson states or
-timestamps requested by the design.
+ST-21 reacts to `courseId` route changes and cancels stale #37 reads. The
+server returns a decimal-string `course_id` plus completed/total counts for
+lessons, quizzes and assignments. Before rendering, the page checks the
+success code, exact course identity, six nonnegative counts, completed ≤ total
+per category, safe aggregate sums, exact floor percentage and `has_content`.
+The task-local #37 aggregate uses PUBLISHED lessons/quizzes, all assignment
+rows because checked-in DDL has no assignment publication status, and owned
+completion predicates. Owner confirmation and live schema/deployment remain
+open. #37 does not provide per-lesson states or timestamps requested by the
+inventory.
+
+> Detailed event text below is preserved from the earlier source DD snapshot; use this reconciliation for current API/client behavior.
 
 ## 1. Event index
 | Event ID trong package | Source Event ID / heading | Chi tiết |

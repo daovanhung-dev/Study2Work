@@ -13,7 +13,9 @@
         <a class="error-card__action" routerLink="/login">Đăng nhập</a>
       }
 
-      <a class="error-card__back" [routerLink]="returnTo()">Quay lại</a>
+      @if (returnTo(); as returnPath) {
+        <a class="error-card__back" [routerLink]="returnPath">Quay lại</a>
+      }
 
       @if (error.traceId) {
         <study-sh05-trace-card [traceId]="error.traceId" />

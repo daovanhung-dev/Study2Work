@@ -34,8 +34,8 @@
 .source-badge {
   padding: 5px 12px;
   border-radius: 999px;
-  color: #1f438c;
-  background: #e6edff;
+  color: var(--ocean-deep);
+  background: var(--ocean-soft);
   font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
@@ -94,7 +94,7 @@ h1 {
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
-  box-shadow: 0 2px 8px rgb(7 27 54 / 3%);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--text-primary) 4%, transparent);
 }
 
 .snapshot-warning {
@@ -104,10 +104,10 @@ h1 {
   gap: 16px;
   margin: 16px;
   padding: 14px 16px;
-  border: 1px solid #c88927;
+  border: 1px solid var(--warning);
   border-radius: 12px;
   color: var(--text-primary);
-  background: #fff8e9;
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
 }
 
 .snapshot-warning strong {
@@ -126,17 +126,17 @@ h1 {
   flex: 0 0 auto;
   min-height: 44px;
   padding: 9px 13px;
-  border: 1px solid #c88927;
+  border: 1px solid var(--warning);
   border-radius: 9px;
-  color: #76520a;
-  background: #fff;
+  color: var(--warning);
+  background: var(--surface);
   font: inherit;
   font-size: 13px;
   font-weight: 650;
 }
 
 .snapshot-warning button:focus-visible {
-  outline: 3px solid rgb(200 137 39 / 35%);
+  outline: 3px solid var(--ocean-primary);
   outline-offset: 2px;
 }
 
@@ -218,7 +218,7 @@ input:disabled,
 select:disabled {
   cursor: not-allowed;
   color: var(--text-muted);
-  background: #f6f9fa;
+  background: var(--page-background);
   opacity: 0.78;
 }
 
@@ -282,7 +282,7 @@ select:disabled {
   padding: 5px 9px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: #f6f8fc;
+  background: var(--page-background);
   overflow-wrap: anywhere;
 }
 
@@ -323,7 +323,7 @@ select:disabled {
 .page-action--secondary {
   border-color: var(--border);
   color: var(--text-muted);
-  background: #edf2ff;
+  background: var(--ocean-soft);
 }
 
 .page-action--primary {
@@ -364,11 +364,11 @@ select:disabled {
 }
 
 .table-action:hover {
-  background: #edf2ff;
+  background: var(--ocean-soft);
 }
 
 .table-action:focus-visible {
-  outline: 3px solid rgb(42 101 214 / 38%);
+  outline: 3px solid var(--ocean-primary);
   outline-offset: 2px;
 }
 

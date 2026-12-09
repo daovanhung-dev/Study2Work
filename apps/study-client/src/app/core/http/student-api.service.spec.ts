@@ -29,7 +29,7 @@ describe('StudentApiService API #04 refresh/replay', () => {
 
   afterEach(() => http.verify());
 
-  it('refreshes once after an API #04 401 and retries the profile read with the new token', async () => {
+  it('preserves the session and does not refresh or replay after an ambiguous API #04 401', async () => {
     await signIn(session, http);
     const profile = firstValueFrom(api.request(STUDY_SERVER_APIS.API_004));
 
@@ -37,21 +37,12 @@ describe('StudentApiService API #04 refresh/replay', () => {
       status: 401,
       statusText: 'Unauthorized',
     });
-    const refresh = http.expectOne('/api/v1/auth/refresh');
-    expect(refresh.request.method).toBe('POST');
-    expect(refresh.request.body).toEqual({ refresh_token: 'refresh-token-1' });
-    refresh.flush(successEnvelope(studentPayload({
-      access_token: 'access-token-2',
-      refresh_token: 'refresh-token-2',
-    })));
 
-    const retriedProfile = http.expectOne('/api/v1/users/me');
-    expect(retriedProfile.request.headers.get('Authorization')).toBe('Bearer access-token-2');
-    retriedProfile.flush(successEnvelope({ email: 'student@example.test', role: 'STUDENT' }));
-
-    await expect(profile).resolves.toMatchObject({ success: true });
+    await expect(profile).rejects.toBeInstanceOf(HttpErrorResponse);
     expect(session.isAuthenticated()).toBe(true);
     http.expectNone('/api/v1/auth/refresh');
+    http.expectNone('/api/v1/users/me');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('does not refresh after API #04 returns 403 and sends a safe SH-05 route handoff', async () => {
@@ -70,26 +61,21 @@ describe('StudentApiService API #04 refresh/replay', () => {
     });
   });
 
-  it('ends the session after the single profile retry also returns 401', async () => {
+  it('does not pass a protected route back to SH-05 after a 403', async () => {
     await signIn(session, http);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/student/profile');
     const profile = firstValueFrom(api.request(STUDY_SERVER_APIS.API_004));
-    http.expectOne('/api/v1/users/me').flush(authError(401), {
-      status: 401,
-      statusText: 'Unauthorized',
-    });
-    http.expectOne('/api/v1/auth/refresh').flush(successEnvelope(studentPayload({
-      access_token: 'access-token-2',
-      refresh_token: 'refresh-token-2',
-    })));
-    http.expectOne('/api/v1/users/me').flush(authError(401), {
-      status: 401,
-      statusText: 'Unauthorized',
+    http.expectOne('/api/v1/users/me').flush(authError(403), {
+      status: 403,
+      statusText: 'Forbidden',
     });
 
     await expect(profile).rejects.toBeInstanceOf(HttpErrorResponse);
-    expect(session.isAuthenticated()).toBe(false);
-    http.expectNone('/api/v1/auth/refresh');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/forbidden', {
+      state: { sh05Error: expect.objectContaining({ kind: 'access-denied' }) },
+    });
   });
+
 });
 
 async function signIn(session: StudentSessionService, http: HttpTestingController): Promise<void> {

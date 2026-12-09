@@ -17,6 +17,7 @@ export type StudyIconName =
   | 'info'
   | 'layers'
   | 'lock'
+  | 'mail'
   | 'person'
   | 'refresh'
   | 'search'

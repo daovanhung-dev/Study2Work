@@ -1,24 +1,23 @@
 # Study declared API surface
 
-Global status: current source wires numbered API routes #01–#98, #101 and
-user-approved #104/#105 through `app/api/v1.py`; APIs #99, #100, #102 and #103 have no current route/module. Current local full
-Study verification after the API #18 auth fix is 1492 passed, 0 failed; see
-`tests.md`. Older route-count and branch-backed HTTP sections below are dated
+Global status: current source wires numbered API routes #01–#105 through
+`app/api/v1.py`, including APIs #99, #100, #102 and #103. API #18 polls notification and community-export Operations. The #99/#100/#102/#103 schema additions remain in an unapplied local bootstrap.
+Full Study Server verification on 2026-12-07 is 1,583 passed, 0 failed and one
+upstream Starlette/httpx TestClient deprecation warning; see `tests.md`. Older
+route-count and branch-backed HTTP sections below are dated
 historical checkpoints and are not current totals.
 
 Role module ownership follows the actor mapping: Guest #01–#03/#05–#12/#15;
 Student #04/#13–#14/#16–#17/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67;
-Admin #68–#98, #101 and #104–#105. For SH-07 notification tracking, API #18 is reconciled to UUID
-and owner-only access for Student/Mentor/Admin; generic lifecycle/result remains
-unresolved. API #34 accepts
-both Student and Mentor. API #17 remains fail-closed with HTTP 503 until its
-payment provider is configured. API #101 is now source-wired from an approved
-AD-01 slice while its DD remains Draft; APIs #99, #100, #102 and #103 remain
-absent pending their own implementation decisions.
+Admin #68–#105. API #18 uses UUID and owner-only access for Student/Mentor/Admin; source covers notification dispatch and community export, while other generic operation kinds remain unresolved. API #34 accepts
+both Student and Mentor and serializes `uploads.id` as exact decimal text. Shared `UploadAsset.id` responses in APIs #34, #47, #48 and #54–#60 use decimal strings. API #35 accepts decimal-string `upload_id` values plus legacy JSON integers and returns `files[].id` as decimal text. API #47 accepts decimal-string asset references plus legacy integer array entries and returns decimal-string asset IDs. Focused fake-DB tests cover the precision boundary; live database/schema and external-client compatibility remain unverified. API #17 remains fail-closed with HTTP 503 until its
+payment provider is configured. API #101 remains source-wired for four AD-01 record counts. API #102 and #103 are now source-wired with the approved local metric/date/export decisions; all aggregate queries remain live-schema-unverified.
 
-API #98's current handler is wired but differs from its Draft DD: the response
-contains the discussion thread/comments, derives title from content, and does
-not read report records. Keep that source/DD discrepancy explicit.
+API #98 currently returns the discussion thread/comments, derives title from
+content, maps `moderation_status` to `Discussion.status`, and does not read
+report records. It keeps Admin access to soft-deleted detail and retained
+replies. These local source choices are now recorded in the API #98 DD; report
+projection and live schema remain unverified.
 
 ### `POST /api/v1/admin/courses` — API #104 (user-approved extension)
 
@@ -255,15 +254,17 @@ follow-up request.
 
 ### Student enrollment/order source gates — APIs #15 and #16
 
-API #15 has a route/module/query/model and existing focused test source. The
-current validator requires a valid Student Bearer identity for the lookup; a
-missing or invalid identity returns the declared generic 404 response. The
+API #15 has a route/module/query/model and focused regression tests. The
+validator requires Student Bearer identity and passes through the shared
+authentication response: missing/invalid identity returns 401 and a
+non-Student role returns 403, before course/enrollment queries. Missing course
+or the current Student's missing enrollment returns the declared 404. The
 query selects only that Student's latest enrollment for the course
 (`ORDER BY e.id DESC LIMIT 1`); the course-wide fallback was removed. The
-response includes `user_id`. The approved AC-12 caller now sends Student Bearer
-auth, while the API catalog still declares Public/no-Bearer; preserve this as a
-contract discrepancy pending canonical update. Existing test source still
-describes anonymous behavior and is stale; no tests were run for this change.
+response includes `user_id`. The API catalog and AC-12 client now agree on
+Student Bearer and 401/403/404 semantics. The focused API #15 suite passes 11
+tests; duplicate-enrollment selection remains unresolved and live DB/deployment
+behavior is not verified.
 
 API #16 now has route/module/model/query source, but no focused test package is
 present. It validates Student Bearer auth and a nonempty provider string,
@@ -271,6 +272,32 @@ derives positive amount from `courses.price`, hardcodes currency `VND`, and
 attempts to insert into `orders` with `PENDING` status. The checked-in DDL has
 no `orders` table, so live persistence is not established. Client descriptor
 #16 remains `UNWIRED`; do not infer a usable Order endpoint from route presence.
+
+### `GET /api/v1/quizzes/{quiz_id}` — API #28
+
+Mounted through `student/api_28_quizzes_detail` and protected by Student Bearer
+auth. The query returns a quiz only when `quizzes.status='PUBLISHED'` and an
+`enrollments.status='ACTIVE'` row exists for the authenticated Student and the
+quiz course. It applies this predicate before questions/choices are read, so
+unavailable or ineligible quizzes use the existing 404 path. This
+`PUBLISHED`/`ACTIVE` gate is a DERIVED task-local interpretation of AC-16 and
+needs owner confirmation. The question projection returns the stored
+`question_type` as `type`; the current Admin #88 writer and Student #31 grader
+use `SINGLE_CHOICE`, `MULTIPLE_CHOICE`, and `TRUE_FALSE`. Existing rows with a
+null type are not assigned an inferred type and remain a live-data release
+check. Focused #28/#29 regression tests and the #28 type-projection regression
+pass; live schema/database/deployment behavior is not verified.
+
+### `POST /api/v1/quizzes/{quiz_id}/attempts` — API #29
+
+Mounted through `student/api_29_quizzes_attempts` and protected by Student
+Bearer auth. The handler checks the same `PUBLISHED` + caller's `ACTIVE`
+enrollment predicate before checking for a current attempt, then repeats the
+predicate in the attempt `INSERT ... SELECT`. If eligibility closes before the
+write, the gated insert returns no row and the handler returns the existing 404
+without committing. The task-local predicate is DERIVED and needs owner
+confirmation; attempt limits/resume/idempotency, live schema and deployment
+remain unverified.
 
 ### `GET /api/v1/mentor/courses`
 
@@ -651,7 +678,7 @@ Adds one path and operation (OpenAPI: 57 paths / 68 operations at the time this 
 
 ### `GET /api/v1/admin/discussions/{discussion_id}` — API #98
 
-Adds a separate path and operation; OpenAPI had 58 `/api/v1` paths / 69 operations at that historical checkpoint. The source route is wired and uses the ADMIN guard. Its current response includes the discussion thread/comments, derives `title` from content, and does not query or return report records. The DD remains `Draft — Needs Confirmation` and labels the runtime `UNWIRED`, while requiring thread + report detail and leaving title/report/status decisions open. The HTTP success, role/auth, malformed ID, not-found and query failure/rollback behaviors are characterized in the added tests; do not treat source behavior as an approved DD resolution. Live PostgreSQL HTTP details are in the dated test report.
+Adds a separate path and operation; OpenAPI had 58 `/api/v1` paths / 69 operations at that historical checkpoint. The source route uses the ADMIN guard, returns the thread/comments, derives `title` from content, maps `moderation_status` to `Discussion.status`, retains Admin access to soft-deleted detail, and does not query/return report records. The DD now records these implementation decisions; focused HTTP tests characterize fake-source behavior. Live schema/report ingestion remain unverified.
 
 ### `GET /api/v1/admin/reports/summary` — API #101
 
@@ -688,17 +715,20 @@ route declarations are not evidence that migrations are deployed or handlers
 have passed tests. APIs #16–#17, #19–#20 and #31 use Student modules; #18 uses Shared;
 #35–#45 use Student modules. API #17 is intentionally
 fail-closed: it returns 503 before any Payment/Operation read or write until a
-payment provider is configured. API #18 uses UUID Operation IDs to match
-producers #63/#64/#93. Its current query is notification-specific and
-owner-bound; the dedicated HTTP suite passes 8 tests. The catalog and selected
-SH-07 slice use owner-only access for Student/Mentor/Admin; wrong-role is 403,
-missing/non-owner is 404. Generic operation lifecycle, result and non-notification
-producer contracts remain unresolved.
+payment provider is configured. API #18 uses UUID Operation IDs to match producers #63/#64/#93 and API #103.
+The current source first checks notification delivery, then owner-bound
+`COMMUNITY_IMPACT_EXPORT` rows; other Operation kinds remain unsupported. The
+shared guard permits Student/Mentor/Admin but enforces owner-only access;
+wrong-role is 403 and missing/non-owner is 404. Export results receive a new
+300-second signed URL during 24-hour artifact retention. Generic lifecycle and
+results for other producer kinds remain unresolved. Supporting local tables
+are in the unapplied bootstrap.
 
 API #19 creates an Enrollment and initial lesson progress in one transaction;
-paid courses require a PAID Order. API #31 grades supported objective question
-types only and updates the attempt to GRADED; #30 stores multiple selected
-choices and #32 groups them per question. API #38 reads explicit award records;
+paid courses require a PAID Order. API #30 stores selected choice IDs and
+rejects multiple selections for `SINGLE_CHOICE` and `TRUE_FALSE` before choice
+lookup/write. API #31 grades the supported objective types and updates the
+attempt to GRADED; API #32 groups selected choices by question. API #38 reads explicit award records;
 there is no award producer in this implementation. APIs #43-45 project
 StudentNotification from supported legacy columns and per-user read state,
 without channels/status/scheduled_at. At the 2026-11-15 implementation checkpoint
@@ -713,8 +743,10 @@ supported objective question types. It compares exact decimals using
 `passing_score` is an inclusive 0..100 percentage; status remains `GRADED`.
 API #32 derives the same outcome from existing score/question/config columns.
 No new database column or migration was added for `passed`. This is source
-state only; the amended behavior has not been tested and migrations remain
-unapplied.
+state only; the 2026-12-07 focused #31 regression suite now covers authorization,
+closed/foreign attempts, score validation, grading, unsupported types and
+rollback using fake DB sessions. Live schema/deployment and migrations remain
+unverified.
 
 ## Student learning-source update — 2026-11-17
 
@@ -726,8 +758,10 @@ verification.
 - **#20 `GET /users/me/courses`** requires Student Bearer auth and queries the
   current `enrollments`/`courses` relations. It returns a paged `CourseSummary`
   projection (`course_id`, name/description/thumbnail/price, course and
-  enrollment status, enrolled_at). Its runtime shape conflicts with the
-  catalog's `UserProfile`; no focused #20 test package was found.
+  enrollment status, enrolled_at). Its `items` + `pagination` response matches
+  the current catalog `ApiEnvelope<Page<CourseSummary>>` and ST-24 client
+  projection. No focused #20 test package was found; deployment remains
+  unverified.
 - **#21 `GET /users/me/progress`** has focused route/module tests, but the
   current handler returns the authenticated user's `UserProfile`; it does not
   calculate progress. Do not use it as the ST-08 course-progress projection.
@@ -742,11 +776,27 @@ verification.
   `status=PUBLISHED`; ST-11 calls #24 after handoff. The catalog/DD remains
   Draft. The #22/#23 publication discrepancy, DB schema/deployment and live
   runtime remain separate limitations.
-- **#37 `GET /users/me/progress/{course_id}`** returns a current
-  `CourseProgress` aggregate from published lessons and completed lesson
-  progress for the authenticated Student. No focused #37 tests were found; it
-  is course-level only, not a lesson tree.
+- **#37 `GET /users/me/progress/{course_id}`** requires Student auth plus an
+  ACTIVE enrollment and returns decimal-string `course_id` with lesson, quiz,
+  and assignment completed/total counts, equal-item floor percentage, and
+  `has_content`. The query counts PUBLISHED lessons/quizzes and all assignment
+  rows because checked-in assignment DDL has no publication status; completion
+  uses owned lesson COMPLETED/completed_at, quiz GRADED, and assignment
+  SUBMITTED predicates with `EXISTS` so each resource counts once. Focused
+  route tests pass; aggregate/access rules are task-local DERIVED and await
+  owner confirmation. The response remains course-level, not a lesson tree.
 - **#38 `GET /users/me/achievements`** returns a current `AchievementPage` from
   recorded award rows; no award producer or focused #38 test package was
   found. **#43 `GET /users/me/notifications`** has route/module/query source,
   with no focused #43 tests found.
+
+
+## Current local implementation: Admin discussion and community reports
+
+- `PATCH /api/v1/admin/discussions/{discussion_id}/moderate` (#99): ADMIN; `HIDE|LOCK|WARN`; state and audit share one transaction; one-item Discussion Page response.
+- `DELETE /api/v1/admin/discussions/{discussion_id}` (#100): ADMIN; soft-delete plus DELETE event; repeated deletion is 404; replies/reports/history remain stored.
+- `GET /api/v1/admin/reports/community-impact` (#102): ADMIN; ISO inclusive range and #101 default; four metrics with `learning|community` segment; invalid input is 422.
+- `GET /api/v1/admin/reports/community-impact/export` (#103): ADMIN; URL-encoded JSON filters and CSV/XLSX/PDF; each accepted request inserts a distinct UUID Operation and returns 202. Run `uv run python -m app.service.report_export.worker` separately.
+- API #18 is owner-only and polls #103; it signs an available download URL for 300 seconds during the 24-hour artifact retention.
+
+Focused tests use fake sessions/providers. `infra/postgres/study-server/study.sql` is user-owned, untracked and unapplied; live database, storage and deployment behavior are not verified.

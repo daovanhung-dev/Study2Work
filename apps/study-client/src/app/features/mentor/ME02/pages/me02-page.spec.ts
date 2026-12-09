@@ -116,6 +116,7 @@ describe('ME02Page', () => {
     expect(page.page()).toBe(1);
     expect(page.total()).toBe(0);
     expect(harness.routeNativeElement?.textContent).toContain('Chưa có khóa học');
+    expect(harness.routeNativeElement?.textContent).toContain('0 khóa học theo bộ lọc hiện tại');
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')).toBeNull();
   });
 
@@ -157,6 +158,7 @@ describe('ME02Page', () => {
     expect(page.error()).not.toBeNull();
     expect(root.querySelector('.me02-course-list')).toBeNull();
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('failed');
+    expect(root.textContent).not.toContain('0 khóa học theo bộ lọc hiện tại');
 
     root.querySelector<HTMLButtonElement>('[role="alert"] button')?.click();
     harness.fixture.detectChanges();

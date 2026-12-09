@@ -100,7 +100,7 @@ describe('studentRoutes', () => {
     expect(coursesRoute?.component).toBe(ST08Page);
     expect(coursesRoute?.data).toEqual({ apiIds: [20, 21], shell: 'custom' });
     expect(courseRoute?.component).toBe(ST09Page);
-    expect(courseRoute?.data).toEqual({ apiIds: [9, 20, 37], shell: 'custom' });
+    expect(courseRoute?.data).toEqual({ apiIds: [9, 20, 37], shell: 'portal' });
   });
 
   it('maps the lesson entitlement transition to APIs #22–#24 and keeps media locked', () => {
@@ -125,9 +125,9 @@ describe('studentRoutes', () => {
       { path: 'pay/:orderId', page: ST06Page, apiIds: [17, 18], shell: 'custom' },
       { path: 'enroll/result/:courseId', page: ST07Page, apiIds: [18, 19, 20], shell: 'custom' },
       { path: 'courses', page: ST08Page, apiIds: [20, 21], shell: 'custom' },
-      { path: 'courses/:courseId', page: ST09Page, apiIds: [9, 20, 37], shell: 'custom' },
+      { path: 'courses/:courseId', page: ST09Page, apiIds: [9, 20, 37], shell: 'portal' },
       { path: 'lessons/:lessonId/start', page: ST10Page, apiIds: [22, 23, 24], shell: 'custom' },
-      { path: 'lessons/:lessonId', page: ST11Page, apiIds: [24, 25, 26, 27], shell: 'portal' },
+      { path: 'lessons/:lessonId', page: ST11Page, apiIds: [24, 25, 26, 27], shell: 'legacy' },
       { path: 'lessons/:lessonId/resources', page: ST12Page, apiIds: [12, 26], shell: 'portal' },
       { path: 'quizzes/:quizId', page: ST13Page, apiIds: [28, 29], shell: 'portal' },
       { path: 'quizzes/:quizId/attempts/:attemptId', page: ST14Page, apiIds: [28, 29, 30], shell: 'exam' },
