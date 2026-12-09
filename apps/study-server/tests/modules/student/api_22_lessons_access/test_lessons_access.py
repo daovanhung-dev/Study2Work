@@ -1,4 +1,4 @@
-"""Unit test cho API #22 kiểm tra quyền truy cập bài học (GET /api/v1/lessons/{lesson_id}/access)."""
+"""Unit test API #22 kiểm tra quyền truy cập bài học."""
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ def make_lesson() -> dict[str, Any]:
 
 def override_db(session: FakeSession):
     """Dependency override cho database session."""
+
     def dependency():
         yield session
 
@@ -236,4 +237,3 @@ def test_lesson_access_db_failure(
     assert payload["success"] is False
     assert payload["businessCode"] == "DESIGN_INTERNAL_ERROR"
     assert session.rollback_count == 1
-

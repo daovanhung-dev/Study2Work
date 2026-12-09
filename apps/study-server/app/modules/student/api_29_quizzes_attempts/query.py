@@ -56,4 +56,3 @@ WHERE q.id = :quiz_id
   )
 RETURNING id, quiz_id, status, started_at, submitted_at, score
 """
-

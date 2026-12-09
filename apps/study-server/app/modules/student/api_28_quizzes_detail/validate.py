@@ -57,4 +57,3 @@ def quiz_not_found(
         message=message,
         trace_id=trace_id,
     )
-

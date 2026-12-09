@@ -76,6 +76,7 @@ def make_tokens() -> IssuedTokens:
 
 def override_db(session: FakeSession):
     """Tạo dependency thay thế database để route dùng FakeSession mà không mở kết nối thật."""
+
     def dependency():
         """Yield FakeSession được giữ trong closure cho request kiểm thử."""
         yield session
@@ -158,13 +159,13 @@ def test_login_rejects_inactive_account(
     monkeypatch.setattr(auth_view, "query_one", lambda db, query, params: make_user(status=status))
 
     error = auth_view.login(
-            user_data=LoginRequest(
-                email="student@example.com",
-                password="correct horse battery staple",
-            ),
-            db=session,  # type: ignore[arg-type]
-            trace_id="trace-id",
-        )
+        user_data=LoginRequest(
+            email="student@example.com",
+            password="correct horse battery staple",
+        ),
+        db=session,  # type: ignore[arg-type]
+        trace_id="trace-id",
+    )
 
     assert isinstance(error, JSONResponse)
     assert error.status_code == 403
@@ -179,13 +180,13 @@ def test_login_hides_unknown_or_wrong_credentials(
     monkeypatch.setattr(auth_view, "query_one", lambda db, query, params: None)
 
     error = auth_view.login(
-            user_data=LoginRequest(
-                email="student@example.com",
-                password="wrong password",
-            ),
-            db=session,  # type: ignore[arg-type]
-            trace_id="trace-id",
-        )
+        user_data=LoginRequest(
+            email="student@example.com",
+            password="wrong password",
+        ),
+        db=session,  # type: ignore[arg-type]
+        trace_id="trace-id",
+    )
 
     assert isinstance(error, JSONResponse)
     assert error.status_code == 401
@@ -204,13 +205,13 @@ def test_login_rolls_back_database_error(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(auth_view, "query_one", fail_query)
 
     error = auth_view.login(
-            user_data=LoginRequest(
-                email="student@example.com",
-                password="password",
-            ),
-            db=session,  # type: ignore[arg-type]
-            trace_id="trace-id",
-        )
+        user_data=LoginRequest(
+            email="student@example.com",
+            password="password",
+        ),
+        db=session,  # type: ignore[arg-type]
+        trace_id="trace-id",
+    )
 
     assert isinstance(error, JSONResponse)
     assert error.status_code == 500
@@ -231,13 +232,13 @@ def test_login_maps_token_issuance_error_response_to_internal_error(
     )
 
     error = auth_view.login(
-            user_data=LoginRequest(
-                email="student@example.com",
-                password="correct horse battery staple",
-            ),
-            db=session,  # type: ignore[arg-type]
-            trace_id="trace-id",
-        )
+        user_data=LoginRequest(
+            email="student@example.com",
+            password="correct horse battery staple",
+        ),
+        db=session,  # type: ignore[arg-type]
+        trace_id="trace-id",
+    )
 
     assert isinstance(error, JSONResponse)
     assert error.status_code == 500
@@ -326,10 +327,10 @@ def test_refresh_rejects_invalid_token(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(auth_view, "query_one", lambda db, query, params: None)
 
     error = auth_view.refresh(
-            user_data=RefreshRequest(refresh_token="missing-token"),
-            db=session,  # type: ignore[arg-type]
-            trace_id="trace-id",
-        )
+        user_data=RefreshRequest(refresh_token="missing-token"),
+        db=session,  # type: ignore[arg-type]
+        trace_id="trace-id",
+    )
 
     assert isinstance(error, JSONResponse)
     assert error.status_code == 401

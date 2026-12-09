@@ -359,13 +359,8 @@ def test_admin_content_approval_openapi_matches_catalog_without_request_body(
 ) -> None:
     """OpenAPI khai báo path int64, Authorization và đúng response set #80."""
 
-    operation = client.app.openapi()["paths"][
-        "/api/v1/admin/content/{content_id}/approve"
-    ]["patch"]
-    parameters = {
-        (item["name"], item["in"]): item
-        for item in operation["parameters"]
-    }
+    operation = client.app.openapi()["paths"]["/api/v1/admin/content/{content_id}/approve"]["patch"]
+    parameters = {(item["name"], item["in"]): item for item in operation["parameters"]}
 
     assert parameters[("content_id", "path")]["required"] is True
     assert parameters[("content_id", "path")]["schema"]["format"] == "int64"
@@ -388,16 +383,20 @@ def test_pending_and_content_detail_routes_remain_reachable(
 
     monkeypatch.setattr(pending_view, "query_one", lambda *_args: {"total": 0})
     monkeypatch.setattr(pending_view, "query_many", lambda *_args: [])
-    monkeypatch.setattr(detail_view, "query_one", lambda *_args: {
-        "id": 901,
-        "course_id": 501,
-        "content_type": "QUIZ",
-        "title": "Reviewable quiz",
-        "payload": {"question_count": 4},
-        "status": "PENDING_REVIEW",
-        "parent_id": None,
-        "order": 2,
-    })
+    monkeypatch.setattr(
+        detail_view,
+        "query_one",
+        lambda *_args: {
+            "id": 901,
+            "course_id": 501,
+            "content_type": "QUIZ",
+            "title": "Reviewable quiz",
+            "payload": {"question_count": 4},
+            "status": "PENDING_REVIEW",
+            "parent_id": None,
+            "order": 2,
+        },
+    )
 
     pending = client.get(
         "/api/v1/admin/content/pending",

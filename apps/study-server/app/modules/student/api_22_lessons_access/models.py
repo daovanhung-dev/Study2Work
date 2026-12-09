@@ -15,4 +15,3 @@ class LessonResponse(BaseModel):
     video_url: str | None = None
     order: int
     status: str
-

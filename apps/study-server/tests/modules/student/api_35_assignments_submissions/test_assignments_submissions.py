@@ -82,7 +82,9 @@ def test_create_submission_preserves_large_upload_id_as_exact_decimal_text(
     assert session.rollback_count == 0
 
 
-def test_validate_submission_keeps_legacy_integer_upload_id(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_validate_submission_keeps_legacy_integer_upload_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     allow_student(monkeypatch)
 
     result = submission_validate.validate_submission_request(

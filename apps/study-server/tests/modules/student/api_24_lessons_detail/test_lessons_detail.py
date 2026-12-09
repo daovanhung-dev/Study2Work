@@ -41,6 +41,7 @@ def make_lesson(
 
 def override_db(session: FakeSession):
     """Dependency override cho database session."""
+
     def dependency():
         yield session
 
@@ -56,7 +57,7 @@ def test_lesson_detail_success(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Kiểm tra trường hợp thành công khi bài học và khóa học đều PUBLISHED và học viên đã ghi danh."""
+    """Kiểm tra bài học PUBLISHED có thể xem bởi học viên đã ghi danh."""
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: valid_claims())
@@ -269,4 +270,3 @@ def test_lesson_detail_db_failure(
     assert payload["success"] is False
     assert payload["businessCode"] == "DESIGN_INTERNAL_ERROR"
     assert session.rollback_count == 1
-

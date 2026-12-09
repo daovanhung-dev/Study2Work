@@ -27,6 +27,7 @@ class FakeSession:
 
 def override_db(session: FakeSession):
     """Tạo dependency thay thế database để route dùng FakeSession mà không mở kết nối thật."""
+
     def dependency():
         """Yield FakeSession được giữ trong closure cho request kiểm thử."""
         yield session
@@ -158,7 +159,10 @@ def test_course_search_count_and_list_cast_null_keyword_filter(
 
     result_count = courses_view.count_published_courses_search(object(), q=None)  # type: ignore[arg-type]
     result_rows = courses_view.find_published_courses_search(
-        object(), q=None, page=1, sort=None  # type: ignore[arg-type]
+        object(),
+        q=None,
+        page=1,
+        sort=None,  # type: ignore[arg-type]
     )
 
     assert result_count == {"total": 1, "missing_mentor_count": 0}

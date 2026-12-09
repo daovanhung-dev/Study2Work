@@ -21,9 +21,7 @@ from starlette.responses import JSONResponse
 logger = logging.getLogger(__name__)
 
 
-def find_lesson_with_course(
-    db: Session, *, lesson_id: int
-) -> dict[str, Any] | None:
+def find_lesson_with_course(db: Session, *, lesson_id: int) -> dict[str, Any] | None:
     """Truy vấn thông tin bài học cùng trạng thái khóa học cha theo lesson_id."""
     return query_one(
         db,
@@ -32,9 +30,7 @@ def find_lesson_with_course(
     )
 
 
-def find_active_enrollment(
-    db: Session, *, user_id: int, course_id: int
-) -> dict[str, Any] | None:
+def find_active_enrollment(db: Session, *, user_id: int, course_id: int) -> dict[str, Any] | None:
     """Truy vấn bản ghi ghi danh hợp lệ của học viên trong khóa học."""
     return query_one(
         db,
@@ -138,4 +134,3 @@ def get_lesson_detail(
         trace_id=trace_id,
         data=data.model_dump(mode="json"),
     )
-

@@ -98,10 +98,7 @@ def _map_quiz_row(row: Mapping[str, Any]) -> AdminQuizResponse | None:
         or not 1 <= course_id <= MAX_INT64
         or not isinstance(title, str)
         or (duration_minutes is not None and type(duration_minutes) is not int)
-        or (
-            duration_minutes is not None
-            and not -(2**31) <= duration_minutes <= MAX_INT32
-        )
+        or (duration_minutes is not None and not -(2**31) <= duration_minutes <= MAX_INT32)
         or passing_score is None
     ):
         return None

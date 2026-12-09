@@ -199,16 +199,10 @@ def test_get_mentor_submissions_returns_empty_page_without_asset(
         "pagination": {"page": 1, "size": 20, "total": 0, "total_pages": 0},
     }
     assert response.json()["message"] == "No submissions found."
-    count_sql = next(
-        query for query, _params in captured if query == COUNT_MENTOR_SUBMISSIONS
-    )
+    count_sql = next(query for query, _params in captured if query == COUNT_MENTOR_SUBMISSIONS)
     list_sql = next(query for query, _params in captured if query != COUNT_MENTOR_SUBMISSIONS)
-    count_params = next(
-        params for query, params in captured if query == COUNT_MENTOR_SUBMISSIONS
-    )
-    list_params = next(
-        params for query, params in captured if query != COUNT_MENTOR_SUBMISSIONS
-    )
+    count_params = next(params for query, params in captured if query == COUNT_MENTOR_SUBMISSIONS)
+    list_params = next(params for query, params in captured if query != COUNT_MENTOR_SUBMISSIONS)
     assert count_params == {"mentor_id": 1001, "course_id": None, "status": None}
     assert list_params == {
         "mentor_id": 1001,

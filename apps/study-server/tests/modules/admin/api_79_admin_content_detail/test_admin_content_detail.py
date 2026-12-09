@@ -296,10 +296,7 @@ def test_admin_content_openapi_matches_catalog(
     """OpenAPI mô tả signed-int64 path, Content envelope và đúng direct error set."""
 
     operation = client.app.openapi()["paths"]["/api/v1/admin/content/{content_id}"]["get"]
-    parameters = {
-        (item["name"], item["in"]): item
-        for item in operation["parameters"]
-    }
+    parameters = {(item["name"], item["in"]): item for item in operation["parameters"]}
 
     assert parameters[("content_id", "path")]["required"] is True
     assert parameters[("content_id", "path")]["schema"]["format"] == "int64"

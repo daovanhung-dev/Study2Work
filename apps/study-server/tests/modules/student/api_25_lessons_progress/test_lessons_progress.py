@@ -42,6 +42,7 @@ def make_lesson() -> dict[str, Any]:
 
 def override_db(session: FakeSession):
     """Dependency override cho database session."""
+
     def dependency():
         yield session
 

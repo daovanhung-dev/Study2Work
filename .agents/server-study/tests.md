@@ -7,6 +7,13 @@ TEST_SUITE_PRESENT: YES
 TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_09 (1617 passed, 0 failed, 1 upstream warning; fake DB/provider behavior)
 ```
 
+## Full quality-gate verification — 2026-12-09
+
+- `uv run ruff check .` and `uv run ruff format --check .` from `apps/study-server/` — passed across the full Study Server scope.
+- `uv run mypy app` — strict checking passed for 561 source files. Missing third-party annotations are narrowly ignored for the untyped `xlsxwriter` and `reportlab` libraries.
+- Final `uv run pytest` rerun — 1,617 passed, 0 failed, one upstream Starlette/httpx `TestClient` deprecation warning (146.34 seconds).
+- Runtime is separate from this fake-backed suite: after replacing a stale Uvicorn process, local health, `/api/v1/test/db` and `/api/v1/categories` returned HTTP 200 using the current local `study2work` / `study2work_user` settings.
+
 ## Current API #97–#103 and #18 export verification — 2026-12-09
 
 - Focused suite: `uv run pytest tests/modules/admin/api_97_admin_discussions_reported tests/modules/admin/api_98_admin_discussions_detail tests/modules/admin/api_99_admin_discussions_moderate tests/modules/admin/api_100_admin_discussions_delete tests/modules/admin/api_101_admin_reports_summary tests/modules/admin/api_102_admin_reports_community_impact tests/modules/admin/api_103_admin_reports_community_impact_export tests/modules/shared/api_18_operations tests/service/report_export -q` — 64 passed, one upstream Starlette/httpx `TestClient` deprecation warning.

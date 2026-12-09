@@ -2,20 +2,29 @@
 
 ```text
 SCHEMA_ARTIFACT_STATUS: LOCAL_BOOTSTRAP_SOURCE_BACKED (infra/postgres/study-server/study.sql; not applied)
-LIVE_STATUS: LOCAL_POSTGRES_AUTH_UNVERIFIED (listener responds at 127.0.0.1:5432; role, database and password login are unverified)
+LIVE_STATUS: LOCAL_POSTGRES_CONNECTED (Study API DB probe and categories return HTTP 200 on 2026-12-09)
 MIGRATION_DIRECTORY_STATUS: USER_DELETED_FROM_WORKTREE (historical artifacts were read from HEAD and consolidated in study.sql)
 RUNTIME_DB_HELPER: VERIFIED
 ```
 
 ## Local bootstrap status (2026-12-09)
 
-The current Study Server defaults to local PostgreSQL at `127.0.0.1:5432`,
-database `study2work_study`, role `study2work` and schema `public`. Its ignored
-`apps/study-server/.env` has a blank password because no local credential was
-provided. A TCP listener responds on port 5432, but database authentication,
-role/database existence, schema creation and application startup have not been
-verified. `get_settings()` reads only DB and pool settings from that fixed `.env`
-path, with process environment precedence; no Neon fallback is configured.
+The Study Server source defaults to local PostgreSQL at `127.0.0.1:5432`,
+database `study2work_study`, role `study2work` and schema `public`. The current
+ignored `apps/study-server/.env` overrides those defaults to database
+`study2work`, role `study2work_user` and schema `public`; its password is not
+recorded here. On 2026-12-09, PostgreSQL confirmed the role can log in and owns
+the database. A read-only SQLAlchemy connection using Study Server settings
+returned `study2work` / `study2work_user`. After replacing the stale Uvicorn
+process, `GET /api/v1/test/db`, `GET /api/v1/categories`, `/health/live` and
+`/health/ready` all returned HTTP 200. The categories response was successful
+with no active categories. The old process had loaded the nonexistent database
+name `study2workyê`; a second start also failed because that process still
+owned port 3003. This was fixed by stopping it and starting one fresh reloader
+with `VIRTUAL_ENV` unset. No database schema or data was changed. Readiness
+still reports configured dependencies and is not itself a live database
+probe. `get_settings()` reads DB and pool settings from the fixed `.env` path,
+with process environment precedence; no Neon fallback is configured.
 
 `infra/postgres/study-server/study.sql` is the Study-only bootstrap for an
 existing empty database. It consolidates definitions recovered from the

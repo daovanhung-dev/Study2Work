@@ -7,12 +7,6 @@ from typing import Any
 
 from app.core.database import query_many, query_one
 from app.core.responses import ErrorDetail, success_response
-from app.modules.shared.course_catalog.helpers import (
-    course_internal_error,
-    map_course,
-    normalize_course_count,
-)
-from app.modules.shared.course_catalog.models import CoursePage, Pagination
 from app.modules.mentor.api_46_mentor_courses.models import MentorCourseQuery
 from app.modules.mentor.api_46_mentor_courses.query import (
     COUNT_MENTOR_COURSES,
@@ -25,6 +19,12 @@ from app.modules.mentor.api_46_mentor_courses.validate import (
     validate_mentor_courses_query,
     validate_mentor_request,
 )
+from app.modules.shared.course_catalog.helpers import (
+    course_internal_error,
+    map_course,
+    normalize_course_count,
+)
+from app.modules.shared.course_catalog.models import CoursePage, Pagination
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import Any, TypeGuard
 
 from app.core.database import query_one
 from app.core.responses import error_response, success_response
@@ -71,7 +71,7 @@ def _decimal_string(value: Any) -> str | None:
     return format(decimal_value, "f")
 
 
-def _valid_count(value: Any) -> bool:
+def _valid_count(value: Any) -> TypeGuard[int]:
     """Kiểm tra COUNT projection là số nguyên không âm thuộc int64."""
 
     return type(value) is int and 0 <= value <= MAX_INT64

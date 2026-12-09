@@ -40,11 +40,11 @@ def validate_admin_notification_update_request(
 ) -> tuple[int, AdminNotificationUpdateRequest] | JSONResponse:
     """Kiểm tra ID int64 và body chỉ gồm title/content."""
 
-    valid_id_text = (
-        isinstance(notification_id_value, str)
-        and re.fullmatch(r"[0-9]+", notification_id_value) is not None
-    )
-    if not valid_id_text or len(notification_id_value) > 19:
+    if (
+        not isinstance(notification_id_value, str)
+        or re.fullmatch(r"[0-9]+", notification_id_value) is None
+        or len(notification_id_value) > 19
+    ):
         return _validation_error(
             trace_id=trace_id,
             field="notification_id",

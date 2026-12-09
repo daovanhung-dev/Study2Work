@@ -36,4 +36,3 @@ class QuizDetail(BaseModel):
     duration_minutes: int | None = None
     passing_score: str
     questions: list[QuizQuestionItem] = []
-

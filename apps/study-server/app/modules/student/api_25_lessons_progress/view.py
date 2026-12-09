@@ -32,9 +32,7 @@ def find_lesson_by_id(db: Session, *, lesson_id: int) -> dict[str, Any] | None:
     return query_one(db, FIND_LESSON_BY_ID, {"lesson_id": lesson_id})
 
 
-def find_active_enrollment(
-    db: Session, *, user_id: int, course_id: int
-) -> dict[str, Any] | None:
+def find_active_enrollment(db: Session, *, user_id: int, course_id: int) -> dict[str, Any] | None:
     """Truy vấn bản ghi ghi danh hợp lệ của học viên trong khóa học."""
     return query_one(
         db,
@@ -43,9 +41,7 @@ def find_active_enrollment(
     )
 
 
-def find_lesson_progress(
-    db: Session, *, user_id: int, lesson_id: int
-) -> dict[str, Any] | None:
+def find_lesson_progress(db: Session, *, user_id: int, lesson_id: int) -> dict[str, Any] | None:
     """Truy vấn bản ghi tiến độ hiện có của học viên đối với bài học."""
     return query_one(
         db,
@@ -219,4 +215,3 @@ def update_lesson_progress(
         trace_id=trace_id,
         data=data.model_dump(mode="json"),
     )
-

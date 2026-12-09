@@ -30,9 +30,10 @@ logger = logging.getLogger(__name__)
 def format_iso_timestamp(ts: Any) -> str:
     """Chuyển đổi đối tượng thời gian thành chuỗi định dạng ISO 8601 chuẩn."""
     if isinstance(ts, datetime):
-        if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=UTC)
-        return ts.isoformat()
+        timestamp = ts
+        if timestamp.tzinfo is None:
+            timestamp = timestamp.replace(tzinfo=UTC)
+        return timestamp.isoformat()
     return str(ts)
 
 

@@ -145,7 +145,7 @@ def process_one_community_export(
         # Sinh bytes theo format đã lưu trong durable request_data.
         file_bytes, content_type = render_community_impact_export(
             report,
-            export_format=export_format,  # type: ignore[arg-type]
+            export_format=export_format,
         )
         checksum = hashlib.sha256(file_bytes).hexdigest()
         storage_provider.upload(

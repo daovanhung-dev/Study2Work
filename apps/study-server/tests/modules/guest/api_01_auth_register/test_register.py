@@ -53,6 +53,7 @@ def make_created_user() -> dict[str, Any]:
 def override_db(session: FakeSession):
     """Tạo dependency FastAPI thay thế database, để route dùng FakeSession trong kiểm thử mà không
     kết nối database thật."""
+
     def dependency():
         """Yield FakeSession đã được closure giữ lại để request kiểm thử dùng cùng một phiên giả."""
         yield session
@@ -155,14 +156,14 @@ def test_create_user_rejects_duplicate_email(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(auth_view, "find_user_by_email", lambda db, email: {"id": 1})
 
     error = create_user(
-            user_data=RegisterRequest(
-                email="student@example.com",
-                password="password",
-                full_name="Student",
-            ),
-            db=session,  # type: ignore[arg-type]
-            trace_id="trace-id",
-        )
+        user_data=RegisterRequest(
+            email="student@example.com",
+            password="password",
+            full_name="Student",
+        ),
+        db=session,  # type: ignore[arg-type]
+        trace_id="trace-id",
+    )
 
     assert isinstance(error, JSONResponse)
     assert error.status_code == 409
@@ -182,14 +183,14 @@ def test_create_user_rolls_back_database_error(monkeypatch: pytest.MonkeyPatch) 
     )
 
     error = create_user(
-            user_data=RegisterRequest(
-                email="student@example.com",
-                password="password",
-                full_name="Student",
-            ),
-            db=session,  # type: ignore[arg-type]
-            trace_id="trace-id",
-        )
+        user_data=RegisterRequest(
+            email="student@example.com",
+            password="password",
+            full_name="Student",
+        ),
+        db=session,  # type: ignore[arg-type]
+        trace_id="trace-id",
+    )
 
     assert isinstance(error, JSONResponse)
     assert error.status_code == 500
@@ -213,14 +214,14 @@ def test_create_user_maps_email_unique_race_to_conflict(
     )
 
     error = create_user(
-            user_data=RegisterRequest(
-                email="student@example.com",
-                password="password",
-                full_name="Student",
-            ),
-            db=session,  # type: ignore[arg-type]
-            trace_id="trace-id",
-        )
+        user_data=RegisterRequest(
+            email="student@example.com",
+            password="password",
+            full_name="Student",
+        ),
+        db=session,  # type: ignore[arg-type]
+        trace_id="trace-id",
+    )
 
     assert isinstance(error, JSONResponse)
     assert error.status_code == 409

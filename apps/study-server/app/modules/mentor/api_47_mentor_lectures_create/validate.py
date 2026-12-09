@@ -51,14 +51,20 @@ def validate_asset_refs(asset_refs: str, *, trace_id: str) -> list[int] | JSONRe
         return _validation_error(
             trace_id,
             field="asset_refs",
-            message="Input should be a JSON array of unique signed 64-bit integer IDs or decimal strings",
+            message=(
+                "Input should be a JSON array of unique signed 64-bit integer IDs "
+                "or decimal strings"
+            ),
         )
 
     if type(decoded) is not list:
         return _validation_error(
             trace_id,
             field="asset_refs",
-            message="Input should be a JSON array of unique signed 64-bit integer IDs or decimal strings",
+            message=(
+                "Input should be a JSON array of unique signed 64-bit integer IDs "
+                "or decimal strings"
+            ),
         )
 
     # Convert exact decimal text to Python integers only after JSON parsing.
@@ -77,13 +83,19 @@ def validate_asset_refs(asset_refs: str, *, trace_id: str) -> list[int] | JSONRe
             return _validation_error(
                 trace_id,
                 field="asset_refs",
-                message="Input should be a JSON array of unique signed 64-bit integer IDs or decimal strings",
+                message=(
+                    "Input should be a JSON array of unique signed 64-bit integer IDs "
+                    "or decimal strings"
+                ),
             )
         if not INT64_MIN <= asset_id <= INT64_MAX:
             return _validation_error(
                 trace_id,
                 field="asset_refs",
-                message="Input should be a JSON array of unique signed 64-bit integer IDs or decimal strings",
+                message=(
+                    "Input should be a JSON array of unique signed 64-bit integer IDs "
+                    "or decimal strings"
+                ),
             )
         asset_ids.append(asset_id)
 

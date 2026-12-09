@@ -40,6 +40,7 @@ def make_user() -> dict[str, Any]:
 
 def override_db(session: FakeSession):
     """Dependency override cho database session."""
+
     def dependency():
         yield session
 
@@ -163,4 +164,3 @@ def test_user_progress_db_failure(
     assert payload["success"] is False
     assert payload["businessCode"] == "DESIGN_INTERNAL_ERROR"
     assert session.rollback_count == 1
-

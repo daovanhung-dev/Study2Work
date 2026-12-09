@@ -4,7 +4,8 @@ SELECT d.id, d.course_id, d.title, d.content, d.status,
 FROM discussions d
 JOIN users u ON u.id = d.user_id
 WHERE d.id = :discussion_id AND d.parent_id IS NULL AND d.status = 'ACTIVE'
-  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id = d.course_id AND e.status = 'ACTIVE')
+  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id =
+    d.course_id AND e.status = 'ACTIVE')
 LIMIT 1
 """
 

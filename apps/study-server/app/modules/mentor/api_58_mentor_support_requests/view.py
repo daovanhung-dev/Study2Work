@@ -140,9 +140,7 @@ def _append_messages(
             linked_upload_id = row.get("linked_upload_id")
 
             if message_id is None:
-                has_message_fields = any(
-                    row.get(field) is not None for field in _MESSAGE_FIELDS
-                )
+                has_message_fields = any(row.get(field) is not None for field in _MESSAGE_FIELDS)
                 if linked_upload_id is not None or has_message_fields:
                     return False
                 if any(row.get(field) is not None for field in _ASSET_FIELDS):
@@ -268,9 +266,7 @@ def get_mentor_support_requests(
     try:
         # Đọc collection trước; chỉ tải thread khi có request để giảm query thừa.
         request_rows = query_many(db, LIST_MENTOR_SUPPORT_REQUESTS, params)
-        message_rows = (
-            query_many(db, LIST_MENTOR_SUPPORT_MESSAGES, params) if request_rows else []
-        )
+        message_rows = query_many(db, LIST_MENTOR_SUPPORT_MESSAGES, params) if request_rows else []
     except SQLAlchemyError:
         # Giữ truy vấn collection/thread trong cùng transaction đọc và rollback khi lỗi.
         _rollback_safely(db, trace_id=trace_id)
@@ -290,11 +286,7 @@ def get_mentor_support_requests(
         envelope = GetMentorSupportRequestsEnvelope(
             success=True,
             businessCode="DESIGN_RESOURCE_RETRIEVED",
-            message=(
-                "Support requests retrieved."
-                if requests
-                else "No support requests found."
-            ),
+            message=("Support requests retrieved." if requests else "No support requests found."),
             data=requests,
             meta={},
             traceId=trace_id,

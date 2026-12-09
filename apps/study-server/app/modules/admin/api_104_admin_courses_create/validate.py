@@ -110,7 +110,7 @@ def validate_create_admin_course_request(
             )
         )
 
-    if errors:
+    if errors or price is None:
         return _validation_response(trace_id, errors)
 
     return request.model_copy(update={"title": title}), price

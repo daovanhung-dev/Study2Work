@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal, cast
+
 from app.core.responses import ErrorDetail, error_response
 from app.modules.admin.api_101_admin_reports_summary.validate import (
     normalize_admin_report_period,
@@ -46,7 +48,8 @@ def normalize_community_impact_filters(
     )
     if isinstance(period, JSONResponse):
         return period
-    return CommunityImpactQuery(period=period, segment=segment_value)
+    segment = cast(Literal["learning", "community"] | None, segment_value)
+    return CommunityImpactQuery(period=period, segment=segment)
 
 
 def validate_community_impact_request(

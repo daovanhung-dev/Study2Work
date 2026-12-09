@@ -401,9 +401,9 @@ def test_resolve_rolls_back_commit_failure_safely(
 def test_resolve_openapi_has_patch_int64_path_and_no_body(client: TestClient) -> None:
     """OpenAPI exposes PATCH, signed-int64 path and no request body for API #61."""
 
-    operation = client.app.openapi()["paths"][
-        "/api/v1/mentor/support/{request_id}/resolve"
-    ]["patch"]
+    operation = client.app.openapi()["paths"]["/api/v1/mentor/support/{request_id}/resolve"][
+        "patch"
+    ]
     path_parameter = next(item for item in operation["parameters"] if item["name"] == "request_id")
 
     assert path_parameter["schema"]["type"] == "integer"

@@ -81,4 +81,3 @@ def get_user_progress(
         trace_id=trace_id,
         data=profile.model_dump(mode="json"),
     )
-

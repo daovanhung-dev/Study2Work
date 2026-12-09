@@ -49,9 +49,10 @@ def parse_choice_id(answer_raw: Any) -> int | None:
 def format_iso_timestamp(ts: Any) -> str:
     """Chuyển đổi đối tượng thời gian thành chuỗi định dạng ISO 8601 chuẩn."""
     if isinstance(ts, datetime):
-        if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=UTC)
-        return ts.isoformat()
+        timestamp = ts
+        if timestamp.tzinfo is None:
+            timestamp = timestamp.replace(tzinfo=UTC)
+        return timestamp.isoformat()
     return str(ts)
 
 
@@ -73,7 +74,9 @@ def upsert_answer(
     choice_ids: list[int],
 ) -> None:
     """Thay toàn bộ lựa chọn của một câu hỏi bằng các answer row đã chọn."""
-    db.execute(text(DELETE_QUESTION_ANSWERS), {"attempt_id": attempt_id, "question_id": question_id})
+    db.execute(
+        text(DELETE_QUESTION_ANSWERS), {"attempt_id": attempt_id, "question_id": question_id}
+    )
     for choice_id in choice_ids:
         db.execute(
             text(INSERT_ANSWER),
@@ -142,10 +145,9 @@ def save_attempt_answer(
             choice_ids = [parsed_choice_id] if parsed_choice_id is not None else []
         else:
             choice_ids = payload.choice_ids
-            if (
-                any(type(choice_id) is not int or choice_id <= 0 for choice_id in choice_ids)
-                or len(choice_ids) != len(set(choice_ids))
-            ):
+            if any(type(choice_id) is not int or choice_id <= 0 for choice_id in choice_ids) or len(
+                choice_ids
+            ) != len(set(choice_ids)):
                 return error_response(
                     status_code=422,
                     business_code="DESIGN_VALIDATION_ERROR",
@@ -190,7 +192,11 @@ def save_attempt_answer(
         for row in answer_rows:
             grouped_answers.setdefault(row["question_id"], []).append(row["choice_id"])
         for answer_question_id, selected_ids in grouped_answers.items():
-            answers.append(QuizAnswerItem(question_id=answer_question_id, choice_ids=selected_ids, text_answer=None))
+            answers.append(
+                QuizAnswerItem(
+                    question_id=answer_question_id, choice_ids=selected_ids, text_answer=None
+                )
+            )
 
         # Ánh xạ thành model QuizAttemptDetail theo contract
         attempt_detail = QuizAttemptDetail(

@@ -9,9 +9,16 @@ from sqlalchemy.orm import Session
 from starlette.responses import JSONResponse
 
 
-def create_payment(*, authorization: str | None, payload: CreatePaymentRequest, db: Session, trace_id: str) -> dict[str, Any] | JSONResponse:
+def create_payment(
+    *, authorization: str | None, payload: CreatePaymentRequest, db: Session, trace_id: str
+) -> dict[str, Any] | JSONResponse:
     validated = validate_payment_request(authorization, payload, trace_id=trace_id)
     if isinstance(validated, JSONResponse):
         return validated
     # Provider/protocol is not configured. Fail closed before any Payment or Operation read/write.
-    return error_response(status_code=503, business_code="DESIGN_DEPENDENCY_UNAVAILABLE", message="Payment provider is unavailable.", trace_id=trace_id)
+    return error_response(
+        status_code=503,
+        business_code="DESIGN_DEPENDENCY_UNAVAILABLE",
+        message="Payment provider is unavailable.",
+        trace_id=trace_id,
+    )

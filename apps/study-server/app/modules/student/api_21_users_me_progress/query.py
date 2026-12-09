@@ -15,4 +15,3 @@ FROM users AS u
 WHERE u.id = :user_id
 LIMIT 1
 """
-

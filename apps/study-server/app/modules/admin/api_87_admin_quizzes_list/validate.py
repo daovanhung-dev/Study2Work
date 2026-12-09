@@ -83,10 +83,14 @@ def validate_admin_quizzes_request(
             message="Input should be a valid signed 64-bit integer",
         )
 
-    page = 1 if page_value is None else _parse_signed_integer(
-        page_value,
-        minimum=INT32_MIN,
-        maximum=INT32_MAX,
+    page = (
+        1
+        if page_value is None
+        else _parse_signed_integer(
+            page_value,
+            minimum=INT32_MIN,
+            maximum=INT32_MAX,
+        )
     )
     if page is None:
         return _validation_error(

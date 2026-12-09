@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import Any, TypeGuard
 
 from app.core.database import query_many, query_one
 from app.core.responses import ErrorDetail, error_response, success_response
@@ -109,7 +109,7 @@ def _rollback_safely(db: Session, *, trace_id: str) -> None:
         logger.error("Admin quiz update rollback failed; trace_id=%s", trace_id)
 
 
-def _valid_id(value: Any) -> bool:
+def _valid_id(value: Any) -> TypeGuard[int]:
     """Xác nhận ID trả về là số nguyên dương trong miền BIGSERIAL/int64."""
 
     return type(value) is int and 1 <= value <= MAX_INT64
@@ -334,8 +334,10 @@ def update_admin_quiz(
         if quiz_row is None:
             _rollback_safely(db, trace_id=trace_id)
             return _not_found(trace_id)
-        if not isinstance(quiz_row, Mapping) or quiz_row.get("id") != quiz_id or not _valid_id(
-            quiz_row.get("id")
+        if (
+            not isinstance(quiz_row, Mapping)
+            or quiz_row.get("id") != quiz_id
+            or not _valid_id(quiz_row.get("id"))
         ):
             _rollback_safely(db, trace_id=trace_id)
             logger.error("Admin quiz lock projection invalid; trace_id=%s", trace_id)
@@ -344,12 +346,8 @@ def update_admin_quiz(
             _rollback_safely(db, trace_id=trace_id)
             return _not_found(trace_id)
 
-        question_ids = _locked_ids(
-            query_many(db, LOCK_ADMIN_QUIZ_QUESTIONS, {"quiz_id": quiz_id})
-        )
-        choice_ids = _locked_ids(
-            query_many(db, LOCK_ADMIN_QUIZ_CHOICES, {"quiz_id": quiz_id})
-        )
+        question_ids = _locked_ids(query_many(db, LOCK_ADMIN_QUIZ_QUESTIONS, {"quiz_id": quiz_id}))
+        choice_ids = _locked_ids(query_many(db, LOCK_ADMIN_QUIZ_CHOICES, {"quiz_id": quiz_id}))
         if question_ids is None or choice_ids is None:
             _rollback_safely(db, trace_id=trace_id)
             logger.error("Admin quiz child lock projection invalid; trace_id=%s", trace_id)

@@ -360,9 +360,7 @@ def test_assignment_detail_openapi_declares_int64_path_parameter(
     """Kiểm tra OpenAPI khai báo assignment_id là path parameter bắt buộc kiểu int64."""
     operation = client.app.openapi()["paths"][ENDPOINT]["get"]
     path_parameter = next(
-        parameter
-        for parameter in operation["parameters"]
-        if parameter["name"] == "assignment_id"
+        parameter for parameter in operation["parameters"] if parameter["name"] == "assignment_id"
     )
 
     assert path_parameter == {
@@ -371,4 +369,3 @@ def test_assignment_detail_openapi_declares_int64_path_parameter(
         "required": True,
         "schema": {"type": "integer", "format": "int64"},
     }
-

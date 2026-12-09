@@ -43,4 +43,3 @@ JOIN quiz_questions AS qq ON qq.id = qc.question_id
 WHERE qq.quiz_id = :quiz_id
 ORDER BY qc.id ASC
 """
-

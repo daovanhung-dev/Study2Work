@@ -51,7 +51,8 @@ RETURNING id, quiz_id, status, started_at, submitted_at, score
 
 LIST_GRADED_ANSWERS = """
 SELECT q.id AS question_id,
-       COALESCE(array_agg(a.choice_id ORDER BY a.id) FILTER (WHERE a.choice_id IS NOT NULL), ARRAY[]::BIGINT[]) AS choice_ids,
+       COALESCE(array_agg(a.choice_id ORDER BY a.id) FILTER (WHERE a.choice_id IS NOT NULL),
+    ARRAY[]::BIGINT[]) AS choice_ids,
        CASE WHEN COUNT(a.id) = 0 THEN NULL ELSE BOOL_AND(a.is_correct) END AS correct,
        CASE WHEN COUNT(a.id) = 0 THEN NULL ELSE SUM(a.score_received) END AS score
 FROM quiz_questions q
