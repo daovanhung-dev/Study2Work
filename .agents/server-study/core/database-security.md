@@ -339,3 +339,17 @@ fallback. The count/list queries are read-only and do not commit; SQL or
 projection failures rollback to safe 500, while invalid page returns local
 DERIVED 422. Fake-session tests do not verify live schema, grants, migration or
 deployment.
+
+
+## API #99/#100/#102/#103 transaction and access boundaries (2026-12-09)
+
+All four routes use the shared `ADMIN` guard before custom path/query/body
+validation. #99 and #100 lock a non-deleted Discussion and commit their state or
+tombstone together with its audit event; failures roll back. #102 is read-only.
+#103 commits one owner-bound durable Operation before HTTP 202. Its worker uses
+`FOR UPDATE SKIP LOCKED`, separate DB transactions around storage work, and
+bounded retries. API #18 validates the caller and UUID, then filters export
+Operations by both owner ID and kind; Admin has no ownership bypass. Signed URLs
+are generated at poll time and are not persisted. Tests use fake sessions and
+providers. The user-owned `study.sql` is untracked and unapplied, so live
+constraints, locking, storage authorization and deployment are not verified.

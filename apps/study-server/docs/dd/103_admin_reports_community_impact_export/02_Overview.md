@@ -6,8 +6,11 @@ api_name: "Xuất báo cáo tác động cộng đồng"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Overview"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
+
+> Implementation status: this sheet preserves its original workbook-derived design evidence. For current accepted behavior and local source status, follow [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md); those decisions supersede conflicting pre-implementation text below.
+
 
 # Overview
 
@@ -28,7 +31,7 @@ status: "Draft — Needs Confirmation"
 | Response tracking | HTTP 202, data:Operation — DIRECT theo Operation tracking paragraph; mâu thuẫn với endpoint row |
 | Errors | 401 DESIGN_AUTHENTICATION_REQUIRED; 403 DESIGN_ACCESS_DENIED; 503 DESIGN_DEPENDENCY_UNAVAILABLE; 500 DESIGN_INTERNAL_ERROR |
 | AC-38 position | #101 summary → #102 community metrics → optional #103 export hoặc nhánh view-only |
-| Runtime state | UNWIRED / NOT_FOUND; không có route/module/query/test/export worker cho #103 |
+| Runtime state | Route/module and focused fake-source tests are present; bootstrap schema/live DB/deployment remain unverified. |
 | Side effects | Chấp nhận job; generate file và lưu tạm nếu server-side — logical effect DIRECT, physical implementation SOURCE_REQUIRED |
 | Transaction | Acceptance/queue atomicity và operation lifecycle chưa được chỉ định. |
 

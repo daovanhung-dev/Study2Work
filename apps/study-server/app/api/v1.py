@@ -12,8 +12,6 @@ from app.core.database import get_db, get_engine
 from app.core.trace import get_trace_id
 from app.modules.admin.api_68_admin_users_list.models import GetAdminUsersEnvelope
 from app.modules.admin.api_68_admin_users_list.view import get_admin_users
-from app.modules.admin.api_105_admin_users_create.models import CreateAdminUserEnvelope
-from app.modules.admin.api_105_admin_users_create.view import create_admin_user
 
 # Nhập các thành phần từ những package nghiệp vụ của ứng dụng.
 from app.modules.admin.api_69_admin_user_detail.models import GetAdminUserEnvelope
@@ -32,8 +30,6 @@ from app.modules.admin.api_72_admin_user_delete.models import DeleteAdminUserEnv
 from app.modules.admin.api_72_admin_user_delete.view import delete_admin_user
 from app.modules.admin.api_73_admin_courses_list.models import GetAdminCoursesEnvelope
 from app.modules.admin.api_73_admin_courses_list.view import get_admin_courses
-from app.modules.admin.api_104_admin_courses_create.models import CreateAdminCourseEnvelope
-from app.modules.admin.api_104_admin_courses_create.view import create_admin_course
 from app.modules.admin.api_74_admin_course_detail.models import GetAdminCourseDetailEnvelope
 from app.modules.admin.api_74_admin_course_detail.view import get_admin_course_detail
 from app.modules.admin.api_75_admin_course_update.models import (
@@ -121,11 +117,38 @@ from app.modules.admin.api_98_admin_discussions_detail.models import (
     GetAdminDiscussionDetailEnvelope,
 )
 from app.modules.admin.api_98_admin_discussions_detail.view import get_admin_discussion_detail
+from app.modules.admin.api_99_admin_discussions_moderate.models import (
+    ModerateDiscussionEnvelope,
+)
+from app.modules.admin.api_99_admin_discussions_moderate.view import (
+    moderate_admin_discussion,
+)
+from app.modules.admin.api_100_admin_discussions_delete.models import (
+    DeleteAdminDiscussionEnvelope,
+)
+from app.modules.admin.api_100_admin_discussions_delete.view import (
+    delete_admin_discussion,
+)
 from app.modules.admin.api_101_admin_reports_summary.models import (
     GetAdminReportSummaryEnvelope,
 )
 from app.modules.admin.api_101_admin_reports_summary.view import get_admin_report_summary
-from app.modules.shared.course_catalog.constants import DEFAULT_PAGE, DEFAULT_SIZE
+from app.modules.admin.api_102_admin_reports_community_impact.models import (
+    GetCommunityImpactEnvelope,
+)
+from app.modules.admin.api_102_admin_reports_community_impact.view import (
+    get_community_impact_report,
+)
+from app.modules.admin.api_103_admin_reports_community_impact_export.models import (
+    CommunityExportOperationEnvelope,
+)
+from app.modules.admin.api_103_admin_reports_community_impact_export.view import (
+    request_community_impact_export,
+)
+from app.modules.admin.api_104_admin_courses_create.models import CreateAdminCourseEnvelope
+from app.modules.admin.api_104_admin_courses_create.view import create_admin_course
+from app.modules.admin.api_105_admin_users_create.models import CreateAdminUserEnvelope
+from app.modules.admin.api_105_admin_users_create.view import create_admin_user
 from app.modules.guest.api_01_auth_register.models import RegisterRequest
 from app.modules.guest.api_01_auth_register.view import create_user
 from app.modules.guest.api_02_auth_verify_email_send.models import VerifyEmailSendRequest
@@ -134,7 +157,6 @@ from app.modules.guest.api_02_auth_verify_email_send.view import (
 )
 from app.modules.guest.api_03_auth_login.models import LoginRequest, RefreshRequest
 from app.modules.guest.api_03_auth_login.view import login, refresh
-from app.modules.student.api_04_users_me.view import get_current_user
 from app.modules.guest.api_05_categories.models import CategoryQuery
 from app.modules.guest.api_05_categories.view import get_categories
 from app.modules.guest.api_06_courses.models import CourseQuery
@@ -148,52 +170,10 @@ from app.modules.guest.api_10_courses_reviews.view import get_course_reviews
 from app.modules.guest.api_11_courses_resources.view import (
     get_course_resources as get_course_resources_view,
 )
-
+from app.modules.guest.api_12_resources_detail.view import get_resource_detail
 from app.modules.guest.api_15_courses_enrollment_status.view import (
     get_enrollment_status as get_enrollment_status_view,
 )
-from app.modules.student.api_16_orders.models import CreateOrderRequest
-from app.modules.student.api_16_orders.view import create_order
-from app.modules.student.api_17_payments.models import CreatePaymentRequest
-from app.modules.student.api_17_payments.view import create_payment
-from app.modules.shared.api_18_operations.view import get_operation
-from app.modules.student.api_19_courses_enrollments.models import CreateEnrollmentRequest
-from app.modules.student.api_19_courses_enrollments.view import create_enrollment
-from app.modules.student.api_20_users_me_courses.view import get_user_courses
-
-from app.modules.student.api_21_users_me_progress.view import (
-    get_user_progress as get_user_progress_view,
-)
-from app.modules.student.api_22_lessons_access.view import (
-    check_lesson_access as check_lesson_access_view,
-)
-from app.modules.student.api_23_lessons_start.view import (
-    start_lesson as start_lesson_view,
-)
-from app.modules.student.api_24_lessons_detail.view import (
-    get_lesson_detail as get_lesson_detail_view,
-)
-from app.modules.student.api_25_lessons_progress.models import (
-    LessonProgressUpdateRequest,
-)
-from app.modules.student.api_25_lessons_progress.view import (
-    update_lesson_progress as update_lesson_progress_view,
-)
-
-from app.modules.guest.api_12_resources_detail.view import get_resource_detail
-from app.modules.student.api_13_users_me_avatar.models import AvatarUploadRequest
-from app.modules.student.api_13_users_me_avatar.view import upload_avatar
-from app.modules.student.api_14_users_me_profile.models import ProfileUpdateRequest
-from app.modules.student.api_14_users_me_profile.view import update_profile
-from app.modules.student.api_26_lessons_resources.view import get_lesson_resources
-from app.modules.student.api_27_lessons_next.view import get_next_lesson
-from app.modules.student.api_28_quizzes_detail.view import get_quiz_detail
-from app.modules.student.api_29_quizzes_attempts.view import create_quiz_attempt
-from app.modules.student.api_30_attempts_answers.models import SaveAnswerRequest
-from app.modules.student.api_30_attempts_answers.view import save_attempt_answer
-from app.modules.student.api_31_attempts_submit.view import submit_attempt
-from app.modules.student.api_32_attempts_result.view import get_attempt_result
-from app.modules.student.api_33_assignments_detail.view import get_assignment_detail
 from app.modules.mentor.api_46_mentor_courses.models import MentorCourseQuery
 from app.modules.mentor.api_46_mentor_courses.view import get_mentor_courses
 from app.modules.mentor.api_47_mentor_lectures_create.models import (
@@ -306,8 +286,49 @@ from app.modules.mentor.api_67_mentor_student_progress.models import (
 from app.modules.mentor.api_67_mentor_student_progress.view import (
     get_mentor_student_progress,
 )
+from app.modules.shared.api_18_operations.view import get_operation
 from app.modules.shared.api_34_uploads.models import UploadPurpose
 from app.modules.shared.api_34_uploads.view import create_upload
+from app.modules.shared.course_catalog.constants import DEFAULT_PAGE, DEFAULT_SIZE
+from app.modules.student.api_04_users_me.view import get_current_user
+from app.modules.student.api_13_users_me_avatar.models import AvatarUploadRequest
+from app.modules.student.api_13_users_me_avatar.view import upload_avatar
+from app.modules.student.api_14_users_me_profile.models import ProfileUpdateRequest
+from app.modules.student.api_14_users_me_profile.view import update_profile
+from app.modules.student.api_16_orders.models import CreateOrderRequest
+from app.modules.student.api_16_orders.view import create_order
+from app.modules.student.api_17_payments.models import CreatePaymentRequest
+from app.modules.student.api_17_payments.view import create_payment
+from app.modules.student.api_19_courses_enrollments.models import CreateEnrollmentRequest
+from app.modules.student.api_19_courses_enrollments.view import create_enrollment
+from app.modules.student.api_20_users_me_courses.view import get_user_courses
+from app.modules.student.api_21_users_me_progress.view import (
+    get_user_progress as get_user_progress_view,
+)
+from app.modules.student.api_22_lessons_access.view import (
+    check_lesson_access as check_lesson_access_view,
+)
+from app.modules.student.api_23_lessons_start.view import (
+    start_lesson as start_lesson_view,
+)
+from app.modules.student.api_24_lessons_detail.view import (
+    get_lesson_detail as get_lesson_detail_view,
+)
+from app.modules.student.api_25_lessons_progress.models import (
+    LessonProgressUpdateRequest,
+)
+from app.modules.student.api_25_lessons_progress.view import (
+    update_lesson_progress as update_lesson_progress_view,
+)
+from app.modules.student.api_26_lessons_resources.view import get_lesson_resources
+from app.modules.student.api_27_lessons_next.view import get_next_lesson
+from app.modules.student.api_28_quizzes_detail.view import get_quiz_detail
+from app.modules.student.api_29_quizzes_attempts.view import create_quiz_attempt
+from app.modules.student.api_30_attempts_answers.models import SaveAnswerRequest
+from app.modules.student.api_30_attempts_answers.view import save_attempt_answer
+from app.modules.student.api_31_attempts_submit.view import submit_attempt
+from app.modules.student.api_32_attempts_result.view import get_attempt_result
+from app.modules.student.api_33_assignments_detail.view import get_assignment_detail
 from app.modules.student.api_35_assignments_submissions.models import CreateSubmissionRequest
 from app.modules.student.api_35_assignments_submissions.view import create_submission
 from app.modules.student.api_36_submissions_detail.view import get_submission_detail
@@ -3669,6 +3690,99 @@ async def get_admin_discussion_detail_endpoint(
     )
 
 
+# API #99 admin_discussions_moderate
+@router.patch(
+    "/admin/discussions/{discussion_id}/moderate",
+    status_code=status.HTTP_200_OK,
+    response_model=ModerateDiscussionEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        404: {"description": "DESIGN_RESOURCE_NOT_FOUND"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "discussion_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64", "minimum": 1},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def moderate_admin_discussion_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Chuyển raw body/path để API #99 xác thực ADMIN trước khi parse."""
+
+    # Đọc bytes nguyên bản để handler kiểm soát thứ tự auth rồi validate.
+    raw_body = await request.body()
+    return await run_in_threadpool(
+        moderate_admin_discussion,
+        authorization=request.headers.get("Authorization"),
+        discussion_id_value=request.path_params["discussion_id"],
+        body=raw_body,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #100 admin_discussions_delete
+@router.delete(
+    "/admin/discussions/{discussion_id}",
+    status_code=status.HTTP_200_OK,
+    response_model=DeleteAdminDiscussionEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        404: {"description": "DESIGN_RESOURCE_NOT_FOUND"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "discussion_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64", "minimum": 1},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def delete_admin_discussion_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Chuyển raw path cho API #100 để auth chạy trước signed-int64 parsing."""
+
+    return await run_in_threadpool(
+        delete_admin_discussion,
+        authorization=request.headers.get("Authorization"),
+        discussion_id_value=request.path_params["discussion_id"],
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
 # API #85 admin_lesson_status
 @router.patch(
     "/admin/lessons/{lesson_id}/status",
@@ -3996,6 +4110,118 @@ async def admin_report_summary_endpoint(
         authorization=request.headers.get("Authorization"),
         from_value=request.query_params.get("from"),
         to_value=request.query_params.get("to"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #102 admin_reports_community_impact
+@router.get(
+    "/admin/reports/community-impact",
+    status_code=status.HTTP_200_OK,
+    response_model=GetCommunityImpactEnvelope,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "from",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "format": "date"},
+            },
+            {
+                "name": "to",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "format": "date"},
+            },
+            {
+                "name": "segment",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "enum": ["learning", "community"]},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def admin_community_impact_report_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Chuyển raw query cho API #102 để ADMIN guard chạy trước parse."""
+
+    return await run_in_threadpool(
+        get_community_impact_report,
+        authorization=request.headers.get("Authorization"),
+        from_value=request.query_params.get("from"),
+        to_value=request.query_params.get("to"),
+        segment_value=request.query_params.get("segment"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #103 admin_reports_community_impact_export
+@router.get(
+    "/admin/reports/community-impact/export",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=CommunityExportOperationEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        503: {"description": "DESIGN_DEPENDENCY_UNAVAILABLE"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "filters",
+                "in": "query",
+                "required": False,
+                "schema": {
+                    "type": "string",
+                    "description": "URL-encoded JSON object: {from,to,segment}",
+                },
+            },
+            {
+                "name": "format",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "enum": ["CSV", "XLSX", "PDF"], "default": "CSV"},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def admin_community_impact_export_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> JSONResponse:
+    """Chuyển raw query cho API #103 để auth chạy trước việc parse filters/format."""
+
+    return await run_in_threadpool(
+        request_community_impact_export,
+        authorization=request.headers.get("Authorization"),
+        filters_value=request.query_params.get("filters"),
+        format_value=request.query_params.get("format"),
         db=db,
         trace_id=get_trace_id(request),
     )

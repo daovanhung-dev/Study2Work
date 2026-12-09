@@ -6,7 +6,7 @@ api_name: "Xuất báo cáo tác động cộng đồng"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Cover"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
 
 # Study2Work — API Detail Design
@@ -20,13 +20,17 @@ status: "Draft — Needs Confirmation"
 | Endpoint | /api/v1/admin/reports/community-impact/export |
 | Actor | Admin |
 | Authentication | Bearer JWT |
-| Query | filters?:string, format?:string |
+| Query | `filters?:URL-encoded JSON {from,to,segment}`, `format?:CSV\|XLSX\|PDF` (default CSV) |
 | Request body | Không có |
-| Contract response theo endpoint row | ApiEnvelope<Report> |
+| Approved implementation response | `ApiEnvelope<Operation>` |
 | HTTP success | 202 DESIGN_OPERATION_ACCEPTED |
-| Errors | 401, 403, 503, 500; xem 06_Error.md |
-| DD status | Draft — Needs Confirmation |
-| Runtime status | UNWIRED / NOT_FOUND trong Study source hiện tại |
+| Errors | 401, 403, 422, 503, 500; xem 06_Error.md |
+| DD status | Implemented locally; bootstrap schema unapplied |
+| Runtime status | Route/module and focused fake-source tests present; live DB/deployment unverified |
+
+## Implementation resolution — 2026-12-09
+
+The current Study route accepts JSON `filters` (`from`, `to`, `segment` only) and CSV/XLSX/PDF (`CSV` default), returning a newly persisted UUID Operation with HTTP 202. A separate worker renders and uploads the export; API #18 owner-polls it and signs an available artifact for 300 seconds during its 24-hour retention. Invalid input returns 422. See [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md). The local bootstrap is unapplied; DB, object storage and deployment are unverified.
 
 ## Mục đích
 

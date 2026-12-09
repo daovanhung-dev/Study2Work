@@ -71,3 +71,7 @@
 ## Current source implementation note (2026-11-16)
 
 API #18 is routed in `app/api/v1.py` and implemented under `app/modules/shared/api_18_operations/`. Its current query projects notification operations only and binds the lookup to the authenticated owner ID. For SH-07, the user selected UUID path, Student/Mentor/Admin role eligibility with owner-only access, 403 for disallowed roles and 404 for missing/non-owner records. The catalog/DD request and error sections are updated. The API DD remains Draft for generic lifecycle/results and non-notification producer mappings.
+
+## Community export extension (2026-12-09)
+
+API #18 now owner-polls `COMMUNITY_IMPACT_EXPORT` Operations in addition to the existing notification branch. It returns no result while queued/running, a fresh 300-second signed URL while the artifact remains in the 24-hour retention window, and metadata without a URL after expiry. Focused fake-source tests cover owner polling, URL signing and expiry. The supporting Study bootstrap remains untracked and unapplied; no live DB, object-storage or deployment behavior is claimed. Other generic operation kinds remain unresolved.

@@ -6,7 +6,7 @@ api_name: "Lấy dữ liệu tác động cộng đồng"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Cover"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
 
 # Study2Work — API Detail Design
@@ -20,13 +20,17 @@ status: "Draft — Needs Confirmation"
 | Endpoint | `/api/v1/admin/reports/community-impact` |
 | Actor | Admin |
 | Authentication | Bearer JWT |
-| Query | `from?:string`, `to?:string`, `segment?:string` |
+| Query | `from?:YYYY-MM-DD`, `to?:YYYY-MM-DD`, `segment?:learning\|community` |
 | Request body | Không có |
 | Direct response | `ApiEnvelope<Report>` |
 | Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED` |
-| Errors | 401, 403, 500; xem [06_Error.md](./06_Error.md) |
-| DD status | `Draft — Needs Confirmation` |
-| Runtime status | `UNWIRED / NOT_FOUND` trong Study source hiện tại |
+| Errors | 401, 403, 422, 500; xem [06_Error.md](./06_Error.md) |
+| DD status | Implemented locally; bootstrap schema unapplied |
+| Runtime status | Route/module and focused fake-source tests present; live DB/deployment unverified |
+
+## Implementation resolution — 2026-12-09
+
+The current Study route uses the API #101 ISO date parser, inclusive dates and 30-day default, plus the optional `learning|community` segment. It returns the four approved enrollment/completion/topic/reply metrics or the selected two-metric segment; bad dates/ranges/segments return 422. API and exporter share one report builder. See [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md). Local schema and deployment are unverified.
 
 ## Mục đích
 

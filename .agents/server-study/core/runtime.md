@@ -5,7 +5,7 @@ including public API #2 verify-email dispatch, API #5 categories, API #6
 courses, API #7 course search, API #46 Mentor courses, API #47 Mentor lecture
 creation, API #48 lecture detail, API #49–#53 Content routes, API #54 Mentor
 submissions, API #55 submission detail, API #56 grade, API #57 feedback and
-API #58 support requests, API #59 support-request detail, API #60 reply, API #61 resolve, API #62 course-student roster, API #63 notification dispatch, API #64 notification status, API #65 course progress, API #66 course activity analytics, API #67 Student progress and Admin APIs #68–#92. Mentor routes #46–#67 and Admin routes #68–#92 have current HTTP test modules;
+API #58 support requests, API #59 support-request detail, API #60 reply, API #61 resolve, API #62 course-student roster, API #63 notification dispatch, API #64 notification status, API #65 course progress, API #66 course activity analytics, API #67 Student progress and Admin APIs #68–#105, including #99/#100 discussion moderation/deletion and #101–#103 report/export. Mentor routes #46–#67 and Admin routes #68–#92 have current HTTP test modules;
 the full suite result is recorded in `tests.md` (1217 local tests passed; 54 API paths / 63 operations).
 
 The local Study API startup address is `127.0.0.1:3003`. Containerized startup
@@ -490,3 +490,17 @@ fine-grained permission remain unverified. Focused tests: 19; linked #87–#91:
 ## API #98 Admin discussion detail — current source and DD boundary
 
 `GET /api/v1/admin/discussions/{discussion_id}` added a path template and operation at the historical 58-path / 69-operation checkpoint. The route and ADMIN guard are wired. The current source loads the discussion and direct comments, derives a title snippet from content, and does not read `discussion_reports`; response is a single discussion/thread shape. The DD is still Draft and says `UNWIRED`; it requests report detail and has unresolved title/report/status choices. Characterization tests were added; source behavior remains a discrepancy, not an approved contract. Full suite at that historical checkpoint: 1326 passed (current post-move suite: 1484 passed; see `tests.md`).
+
+
+## API #99–#103 and export polling (2026-12-09)
+
+The router now composes #99/#100 discussion mutations, #102 community impact
+report and #103 export acceptance. API #99 uses the shared ADMIN guard and
+atomically writes moderation state/audit; #100 atomically sets the soft-delete
+tombstone and audit. #97 hides tombstones and #98 retains Admin detail access.
+API #102 and the export worker share a report builder. #103 commits a new
+`COMMUNITY_IMPACT_EXPORT` Operation before returning 202. Run the worker as a
+separate process with `uv run python -m app.service.report_export.worker`.
+API #18 owner-polls it and creates a 300-second signed URL while the artifact
+is within its 24-hour retention. Focused tests use fakes; the supporting local
+bootstrap is unapplied and live DB/storage/deployment behavior is unverified.

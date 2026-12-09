@@ -70,7 +70,7 @@ def install_queries(
             "id": 701,
             "course_id": 55,
             "content": "  Cần   xem xét\nphản ánh này. ",
-            "status": "ACTIVE",
+            "status": "VISIBLE",
             "author_id": 8,
             "author_full_name": "Nguyễn An",
             "author_avatar_url": "https://example.test/avatar.png",
@@ -155,6 +155,8 @@ def test_get_admin_discussion_detail_maps_thread_without_report_fields(
     assert response.status_code == 200
     payload = response.json()
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
+    assert "d.moderation_status AS status" in captured[0][0]
+    assert "deleted_at IS NULL" not in captured[0][0]
     item = payload["data"]["items"][0]
     assert item["title"] == "Cần xem xét phản ánh này."
     assert item["content"] == "  Cần   xem xét\nphản ánh này. "

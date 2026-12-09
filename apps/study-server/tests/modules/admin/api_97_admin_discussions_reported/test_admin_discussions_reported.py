@@ -63,7 +63,7 @@ def discussion_row(**overrides: Any) -> dict[str, Any]:
         "id": 701,
         "course_id": 55,
         "content": "  Cần   xem xét\nphản ánh này. ",
-        "status": "ACTIVE",
+        "status": "VISIBLE",
         "author_id": 8,
         "author_full_name": "Nguyễn An",
         "author_avatar_url": "https://example.test/avatar.png",
@@ -162,7 +162,7 @@ def test_get_admin_reported_discussions_returns_page_and_is_read_only(
                 "full_name": "Nguyễn An",
                 "avatar_url": "https://example.test/avatar.png",
             },
-            "status": "ACTIVE",
+            "status": "VISIBLE",
             "comments": [],
         }
     ]
@@ -174,12 +174,15 @@ def test_get_admin_reported_discussions_returns_page_and_is_read_only(
         "offset": 20,
     }
     assert "COUNT(DISTINCT d.id)" in captured[0][0]
+    assert "d.deleted_at IS NULL" in captured[0][0]
     assert "r.status IN ('OPEN', 'IN_REVIEW')" in captured[0][0]
     assert "r.reason_code = CAST(:reason AS VARCHAR)" in captured[0][0]
     assert "r.severity = CAST(:severity AS VARCHAR)" in captured[0][0]
     assert "r.reason_code = CAST(:reason AS VARCHAR)" in captured[1][0]
     assert "r.severity = CAST(:severity AS VARCHAR)" in captured[1][0]
     assert "DISTINCT ON (r.discussion_id)" in captured[1][0]
+    assert "d.moderation_status AS status" in captured[1][0]
+    assert "d.deleted_at IS NULL" in captured[1][0]
     assert "ORDER BY r.created_at DESC, d.id DESC" in captured[1][0]
     assert response.headers["X-Trace-Id"] == payload["traceId"]
     assert session.commit_count == 0

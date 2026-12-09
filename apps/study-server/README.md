@@ -93,3 +93,18 @@ Ollama cũng lấy URL, model và timeout từ `app/core/constants.py`; chỉ
 override trực tiếp qua `OllamaService(...)` được hỗ trợ. Các giá trị JWT,
 Ollama và object storage trong `.env.example` chưa được nạp vào `Settings` từ
 file `.env`; API #13 vẫn đọc cấu hình object storage từ process environment.
+
+## Community impact export worker
+
+API #103 accepts an export Operation; run the worker separately from the API
+server after configuring Study DB and object storage:
+
+```bash
+uv run python -m app.service.report_export.worker
+```
+
+For one export/cleanup cycle use `uv run python -m app.service.report_export.worker --once`.
+Export artifacts are retained for 24 hours; API #18 signs owner-bound download
+URLs for 300 seconds. The local bootstrap defines supporting tables but must
+be applied to an explicitly selected local database before these routes can
+run against PostgreSQL.

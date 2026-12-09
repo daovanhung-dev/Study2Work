@@ -450,3 +450,13 @@ APIs #31/#32 derive `passed` from existing `quiz_attempts.score`,
 comparison against the inclusive 0..100 percentage threshold. No column or
 migration is required for this projection. The approved task did not apply any
 migration or write database rows; live schema/deployment remains unverified.
+
+## API #99/#100/#103 schema boundary (2026-12-09)
+
+Current Study source now queries `discussions.moderation_status`,
+`discussions.deleted_at`, `discussion_moderation_events`, `study_operations`
+and `study_export_assets`. The DDL is present only in the user-owned local
+bootstrap `infra/postgres/study-server/study.sql`, which is untracked and has
+not been applied. API #102 reads `enrollments` and `discussions`. Fake-session
+tests do not establish relation/column presence, constraints, timestamp
+semantics, or query plans in the local database or any deployed schema.

@@ -116,7 +116,11 @@ folders remain role-local. Existing test package paths follow actor ownership.
 | `admin/api_95_admin_notifications_delete` | `SOURCE_BACKED_WITH_DERIVED_CONTRACT` | API #95 Admin notification delete; shared ADMIN guard, queued-only legacy candidate deletion and DeleteResult timestamp mapping are DERIVED; live schema/cascade and provider cancellation unverified |
 | `admin/api_96_admin_notifications_status` | `SOURCE_BACKED_WITH_DERIVED_CONTRACT` | API #96 Admin notification status; shared ADMIN guard, legacy BIGINT notification/outbox aggregate and status precedence are DERIVED; live schema/retry grain unverified |
 | `admin/api_97_admin_discussions_reported` | `SOURCE_BACKED_WITH_DERIVED_CONTRACT` | API #97 read-only Admin report queue; shared ADMIN guard and Study-local `discussion_reports` BIGINT candidate; queue grain, filters, Page, title/comments and invalid-page 422 are DERIVED; live schema and report ingestion unverified |
+| `admin/api_99_admin_discussions_moderate` | `SOURCE_BACKED_LOCAL_SCHEMA_UNAPPLIED` | API #99 HIDE/LOCK/WARN; HIDE/LOCK update `moderation_status`, WARN is audit-only; atomic event and one-item Discussion Page; focused fake-source tests; local schema unapplied |
+| `admin/api_100_admin_discussions_delete` | `SOURCE_BACKED_LOCAL_SCHEMA_UNAPPLIED` | API #100 soft-delete via `deleted_at` and atomic DELETE event; preserves replies/reports/history; #97 hides tombstones and #98 retains detail; local schema unapplied |
 | `admin/api_101_admin_reports_summary` | `SOURCE_BACKED_WITH_DERIVED_CONTRACT` | API #101 Admin report summary; shared ADMIN guard, inclusive date bounds and four local COUNT sources; KPI mapping/population and date policy remain DERIVED/unapproved, API DD remains Draft, and live schema/timestamp semantics are unverified |
+| `admin/api_102_admin_reports_community_impact` | `SOURCE_BACKED_LOCAL_SCHEMA_UNAPPLIED` | API #102 four accepted metrics, #101 inclusive ISO date/default policy, optional learning/community projection; shares builder with export; live relation semantics unverified |
+| `admin/api_103_admin_reports_community_impact_export` | `SOURCE_BACKED_LOCAL_SCHEMA_UNAPPLIED` | API #103 creates durable UUID Operation and is processed by the separate export worker; CSV/XLSX/PDF, 24-hour artifact retention and #18 owner polling; DB/storage/deployment unverified |
 | `admin/api_104_admin_courses_create` | `SOURCE_BACKED_WITH_DERIVED_CONTRACT` | User-approved AD-06 extension outside AC-32/AC_UNICA; shared ADMIN guard, active Mentor recheck, atomic DRAFT insert and shared Course projection; 6 focused fake-DB tests pass; live schema/deployment unverified |
 | `admin/api_105_admin_users_create` | `SOURCE_BACKED_WITH_DERIVED_CONTRACT` | User-approved AD-02 extension outside AC_UNICA; shared ADMIN guard, selected STUDENT/MENTOR/ADMIN role, Argon2id password hash, ACTIVE insert and safe UserProfile; 15 focused fake-DB tests pass; live schema/deployment unverified |
 | `shared/api_34_uploads` | `SOURCE_BACKED` | API #34 multipart Student/Mentor upload; purpose-bound role/course checks, S3-compatible UUID object key and legacy BIGINT `uploads` metadata transaction |
@@ -151,7 +155,7 @@ AC-33/request shape; focused tests use fake DB queries, so migration
 Shared course catalog boundary:
 `shared/course_catalog` contains only response models and pure helpers
 used by APIs #6–#8.
-| Other Study domain modules | `NOT_FOUND`/`UNWIRED` except individually indexed APIs through #98 and #101 | Require source/contract before implementation |
+| Other Study domain modules | Check each numbered route/module inventory; APIs #99–#103 are now locally source-backed | Require source/contract before implementation; local schema and external dependencies may remain unverified |
 
 
 ## API #51 Mentor Content update
@@ -482,7 +486,24 @@ ingestion.
 
 ## API #98 Admin discussion detail
 
-`admin/api_98_admin_discussions_detail` is wired at `GET /api/v1/admin/discussions/{discussion_id}` with the shared ADMIN auth guard and direct Discussion/comment reads. Current source derives the title from content and omits report records. The DD still says `UNWIRED` and leaves report/title semantics open; preserve that discrepancy. Dedicated tests characterize current source only; see the 2026-11-01 API report for branch-backed HTTP evidence.
+`admin/api_98_admin_discussions_detail` is wired at `GET /api/v1/admin/discussions/{discussion_id}` with the shared ADMIN auth guard and direct Discussion/comment reads. Current source derives the title from content and omits report records. The source maps `moderation_status` to Discussion.status, keeps soft-deleted detail available to Admin, derives title from content and omits report records; live schema and report projection remain unverified. Dedicated tests characterize current source only; see the 2026-11-01 API report for branch-backed HTTP evidence.
+
+## API #99–#103 local implementation (2026-12-09)
+
+API #99 locks an active Discussion, applies HIDE/LOCK moderation state or
+records WARN without state mutation, and appends an event atomically. API #100
+sets `deleted_at` and records DELETE atomically; it does not cascade replies or
+reports. API #97 excludes tombstones while #98 still returns Admin detail.
+
+API #102 uses the #101 date helper and one shared report builder for four
+learning/community counts. API #103 inserts one UUID `COMMUNITY_IMPACT_EXPORT`
+Operation per accepted request. The separate
+`app.service.report_export.worker` claims/retries jobs, renders CSV/XLSX/PDF,
+uploads through the existing object-storage provider and stores expiring
+metadata. API #18 signs the owner’s URL for 300 seconds while the artifact is
+within its 24-hour retention. These paths are covered by focused fake-source
+tests; the local bootstrap remains unapplied and DB/storage/deployment remain
+unverified. See each API DD `PLAN_RESULT.md`.
 
 ## APIs #16-20, #31, #35-45 implementation source (2026-11-15)
 
@@ -490,16 +511,15 @@ ingestion.
   price snapshot in VND. Migration 015 adds schema-qualified `orders`.
 - #17 `student/api_17_payments`: validates Student and request, then returns 503
   because no gateway adapter/protocol is configured. No DB reads/writes occur.
-- #18 `shared/api_18_operations`: reads the owner's notification operation and
-  delivery aggregate by UUID. Status projection is QUEUED, FAILED, or SENT;
-  `kind` is `NOTIFICATION_DISPATCH`. Other operation kinds are not queried.
-  The auth guard accepts `STUDENT`, `MENTOR`, and `ADMIN` per AC diagrams while
-  the lookup remains owner-bound; missing/non-owned records currently return
-  404. A missing required role argument was fixed. Dedicated HTTP tests: 8;
-  full Study suite: 1492 passed. Fake DB tests do not verify live schema or
-  deployment; generic lifecycle/result and non-notification producer questions
-  remain open. For SH-07, the catalog and source use UUID and owner-only access
-  for Student/Mentor/Admin.
+- #18 `shared/api_18_operations`: polls notification dispatch and
+  `COMMUNITY_IMPACT_EXPORT` Operations by UUID. Notification status projection
+  is QUEUED, FAILED, or SENT; export status comes from `study_operations`.
+  Export results are owner-bound and include a fresh 300-second signed URL
+  during the artifact's 24-hour retention. The auth guard accepts STUDENT,
+  MENTOR and ADMIN while keeping every lookup owner-bound; wrong role is 403
+  and missing/non-owner is 404. Focused tests cover both branches. Other
+  operation kinds remain unspecified; fake DB/provider tests do not verify
+  live schema or deployment.
 - #19 `student/api_19_courses_enrollments`: locks a PUBLISHED Course, rejects an
   active duplicate, requires a PAID Order for a paid Course, and atomically
   inserts Enrollment plus initial published-lesson progress.

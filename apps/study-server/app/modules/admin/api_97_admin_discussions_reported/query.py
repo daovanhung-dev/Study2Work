@@ -5,6 +5,7 @@ SELECT COUNT(DISTINCT d.id)::BIGINT AS total
 FROM discussions AS d
 JOIN discussion_reports AS r ON r.discussion_id = d.id
 WHERE r.status IN ('OPEN', 'IN_REVIEW')
+  AND d.deleted_at IS NULL
   AND (CAST(:reason AS VARCHAR) IS NULL OR r.reason_code = CAST(:reason AS VARCHAR))
   AND (CAST(:severity AS VARCHAR) IS NULL OR r.severity = CAST(:severity AS VARCHAR))
 """
@@ -24,7 +25,7 @@ SELECT
     d.id,
     d.course_id,
     d.content,
-    d.status,
+    d.moderation_status AS status,
     u.id AS author_id,
     u.full_name AS author_full_name,
     u.avatar_url AS author_avatar_url,
@@ -32,6 +33,7 @@ SELECT
 FROM latest_matching_reports AS r
 JOIN discussions AS d ON d.id = r.discussion_id
 LEFT JOIN users AS u ON u.id = d.user_id
+WHERE d.deleted_at IS NULL
 ORDER BY r.created_at DESC, d.id DESC
 LIMIT :limit OFFSET :offset
 """

@@ -1,11 +1,20 @@
 # Study tests status
 
-Current source note (2026-12-07): full Study Server suite passes after the shared UploadAsset response and Student quiz question-type changes. APIs #34/#47/#48/#54–#60 serialize `UploadAsset.id` as decimal text; API #35 returns `files[].id` as text and preserves exact upload IDs through validation/DB binding. API #28 returns stored question type, API #30 validates selection count by type, and API #31 has a seven-case regression package. API #47 `content` remains the T041-approved Markdown string and API #63 keeps strict text. The full suite uses test fakes for most database/provider paths; it does not verify live schema or deployment.
+Current source note (2026-12-09): full Study Server suite passes after the shared UploadAsset response, API #28–#31 updates and Admin APIs #99–#103 implementation. APIs #34/#47/#48/#54–#60 serialize `UploadAsset.id` as decimal text; API #35 returns `files[].id` as text and preserves exact upload IDs through validation/DB binding. API #28 returns stored question type, API #30 validates selection count by type, and API #31 has a seven-case regression package. API #47 `content` remains the T041-approved Markdown string and API #63 keeps strict text. The full suite uses test fakes for most database/provider paths; it does not verify live schema or deployment.
 
 ```text
 TEST_SUITE_PRESENT: YES
-TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_07 (1593 passed, 0 failed, 1 upstream warning; fake DB/provider behavior)
+TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_09 (1617 passed, 0 failed, 1 upstream warning; fake DB/provider behavior)
 ```
+
+## Current API #97–#103 and #18 export verification — 2026-12-09
+
+- Focused suite: `uv run pytest tests/modules/admin/api_97_admin_discussions_reported tests/modules/admin/api_98_admin_discussions_detail tests/modules/admin/api_99_admin_discussions_moderate tests/modules/admin/api_100_admin_discussions_delete tests/modules/admin/api_101_admin_reports_summary tests/modules/admin/api_102_admin_reports_community_impact tests/modules/admin/api_103_admin_reports_community_impact_export tests/modules/shared/api_18_operations tests/service/report_export -q` — 64 passed, one upstream Starlette/httpx `TestClient` deprecation warning.
+- Coverage includes ADMIN guard order, moderation/audit, soft-delete and retained detail, four report metrics/date/segment behavior, export acceptance/worker/rendering/retry, API #18 owner poll/signed URL/expiry and API #97/#98 regressions.
+- Targeted Ruff check passes for the new modules/tests and changed API #101 validator. Ruff route/middleware check passes with pre-existing `E501` long lines excluded; focused format check reports 33 files already formatted.
+- The first full-suite run had 1,616 passes and one failure in the newly added expiry assertion because the test expected `Z` instead of the source's `+00:00` encoding. The assertion was corrected and the full rerun passed.
+- Full suite rerun: `uv run pytest -q` — 1,617 passed, 0 failed, one upstream Starlette/httpx `TestClient` deprecation warning (157.66 seconds).
+- Tests use fake DB sessions/providers. They do not verify local PostgreSQL authentication/schema, object-storage integration, worker deployment or production behavior. `study.sql` remains untracked and unapplied.
 
 ## Current full Study verification — 2026-12-07
 

@@ -1,7 +1,7 @@
 # Study declared API surface
 
-Global status: current source wires numbered API routes #01–#98, #101 and
-user-approved #104/#105 through `app/api/v1.py`; APIs #99, #100, #102 and #103 have no current route/module.
+Global status: current source wires numbered API routes #01–#105 through
+`app/api/v1.py`, including APIs #99, #100, #102 and #103. API #18 polls notification and community-export Operations. The #99/#100/#102/#103 schema additions remain in an unapplied local bootstrap.
 Full Study Server verification on 2026-12-07 is 1,583 passed, 0 failed and one
 upstream Starlette/httpx TestClient deprecation warning; see `tests.md`. Older
 route-count and branch-backed HTTP sections below are dated
@@ -9,18 +9,15 @@ historical checkpoints and are not current totals.
 
 Role module ownership follows the actor mapping: Guest #01–#03/#05–#12/#15;
 Student #04/#13–#14/#16–#17/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67;
-Admin #68–#98, #101 and #104–#105. For SH-07 notification tracking, API #18 is reconciled to UUID
-and owner-only access for Student/Mentor/Admin; generic lifecycle/result remains
-unresolved. API #34 accepts
+Admin #68–#105. API #18 uses UUID and owner-only access for Student/Mentor/Admin; source covers notification dispatch and community export, while other generic operation kinds remain unresolved. API #34 accepts
 both Student and Mentor and serializes `uploads.id` as exact decimal text. Shared `UploadAsset.id` responses in APIs #34, #47, #48 and #54–#60 use decimal strings. API #35 accepts decimal-string `upload_id` values plus legacy JSON integers and returns `files[].id` as decimal text. API #47 accepts decimal-string asset references plus legacy integer array entries and returns decimal-string asset IDs. Focused fake-DB tests cover the precision boundary; live database/schema and external-client compatibility remain unverified. API #17 remains fail-closed with HTTP 503 until its
-payment provider is configured. API #101 is source-wired locally for four
-AD-01 record counts; metric mapping, date rules and report-specific permission
-remain unapproved, and its DD remains Draft. APIs #99, #100, #102 and #103 remain
-absent pending their own implementation decisions.
+payment provider is configured. API #101 remains source-wired for four AD-01 record counts. API #102 and #103 are now source-wired with the approved local metric/date/export decisions; all aggregate queries remain live-schema-unverified.
 
-API #98's current handler is wired but differs from its Draft DD: the response
-contains the discussion thread/comments, derives title from content, and does
-not read report records. Keep that source/DD discrepancy explicit.
+API #98 currently returns the discussion thread/comments, derives title from
+content, maps `moderation_status` to `Discussion.status`, and does not read
+report records. It keeps Admin access to soft-deleted detail and retained
+replies. These local source choices are now recorded in the API #98 DD; report
+projection and live schema remain unverified.
 
 ### `POST /api/v1/admin/courses` — API #104 (user-approved extension)
 
@@ -681,7 +678,7 @@ Adds one path and operation (OpenAPI: 57 paths / 68 operations at the time this 
 
 ### `GET /api/v1/admin/discussions/{discussion_id}` — API #98
 
-Adds a separate path and operation; OpenAPI had 58 `/api/v1` paths / 69 operations at that historical checkpoint. The source route is wired and uses the ADMIN guard. Its current response includes the discussion thread/comments, derives `title` from content, and does not query or return report records. The DD remains `Draft — Needs Confirmation` and labels the runtime `UNWIRED`, while requiring thread + report detail and leaving title/report/status decisions open. The HTTP success, role/auth, malformed ID, not-found and query failure/rollback behaviors are characterized in the added tests; do not treat source behavior as an approved DD resolution. Live PostgreSQL HTTP details are in the dated test report.
+Adds a separate path and operation; OpenAPI had 58 `/api/v1` paths / 69 operations at that historical checkpoint. The source route uses the ADMIN guard, returns the thread/comments, derives `title` from content, maps `moderation_status` to `Discussion.status`, retains Admin access to soft-deleted detail, and does not query/return report records. The DD now records these implementation decisions; focused HTTP tests characterize fake-source behavior. Live schema/report ingestion remain unverified.
 
 ### `GET /api/v1/admin/reports/summary` — API #101
 
@@ -718,12 +715,14 @@ route declarations are not evidence that migrations are deployed or handlers
 have passed tests. APIs #16–#17, #19–#20 and #31 use Student modules; #18 uses Shared;
 #35–#45 use Student modules. API #17 is intentionally
 fail-closed: it returns 503 before any Payment/Operation read or write until a
-payment provider is configured. API #18 uses UUID Operation IDs to match
-producers #63/#64/#93. Its current query is notification-specific and
-owner-bound; the dedicated HTTP suite passes 8 tests. The catalog and selected
-SH-07 slice use owner-only access for Student/Mentor/Admin; wrong-role is 403,
-missing/non-owner is 404. Generic operation lifecycle, result and non-notification
-producer contracts remain unresolved.
+payment provider is configured. API #18 uses UUID Operation IDs to match producers #63/#64/#93 and API #103.
+The current source first checks notification delivery, then owner-bound
+`COMMUNITY_IMPACT_EXPORT` rows; other Operation kinds remain unsupported. The
+shared guard permits Student/Mentor/Admin but enforces owner-only access;
+wrong-role is 403 and missing/non-owner is 404. Export results receive a new
+300-second signed URL during 24-hour artifact retention. Generic lifecycle and
+results for other producer kinds remain unresolved. Supporting local tables
+are in the unapplied bootstrap.
 
 API #19 creates an Enrollment and initial lesson progress in one transaction;
 paid courses require a PAID Order. API #30 stores selected choice IDs and
@@ -790,3 +789,14 @@ verification.
   recorded award rows; no award producer or focused #38 test package was
   found. **#43 `GET /users/me/notifications`** has route/module/query source,
   with no focused #43 tests found.
+
+
+## Current local implementation: Admin discussion and community reports
+
+- `PATCH /api/v1/admin/discussions/{discussion_id}/moderate` (#99): ADMIN; `HIDE|LOCK|WARN`; state and audit share one transaction; one-item Discussion Page response.
+- `DELETE /api/v1/admin/discussions/{discussion_id}` (#100): ADMIN; soft-delete plus DELETE event; repeated deletion is 404; replies/reports/history remain stored.
+- `GET /api/v1/admin/reports/community-impact` (#102): ADMIN; ISO inclusive range and #101 default; four metrics with `learning|community` segment; invalid input is 422.
+- `GET /api/v1/admin/reports/community-impact/export` (#103): ADMIN; URL-encoded JSON filters and CSV/XLSX/PDF; each accepted request inserts a distinct UUID Operation and returns 202. Run `uv run python -m app.service.report_export.worker` separately.
+- API #18 is owner-only and polls #103; it signs an available download URL for 300 seconds during the 24-hour artifact retention.
+
+Focused tests use fake sessions/providers. `infra/postgres/study-server/study.sql` is user-owned, untracked and unapplied; live database, storage and deployment behavior are not verified.
