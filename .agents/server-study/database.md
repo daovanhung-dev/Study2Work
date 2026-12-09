@@ -1,41 +1,65 @@
 # Study database status
 
 ```text
-SCHEMA_ARTIFACT_STATUS: PILOT_DDL_CHECKED_IN; LIVE_STATUS: PARTIALLY_VERIFIED (Neon `study_server/production/neondb`; both app schemas inspected 2026-12-08; effective runtime schema unknown)
-MIGRATION_DIRECTORY_STATUS: SOURCE_BACKED (refresh token, categories, uploads, lecture-upload relation, Content/version and course/content/lesson status-audit candidates)
+SCHEMA_ARTIFACT_STATUS: LOCAL_BOOTSTRAP_SOURCE_BACKED (infra/postgres/study-server/study.sql; not applied)
+LIVE_STATUS: LOCAL_POSTGRES_AUTH_UNVERIFIED (listener responds at 127.0.0.1:5432; role, database and password login are unverified)
+MIGRATION_DIRECTORY_STATUS: USER_DELETED_FROM_WORKTREE (historical artifacts were read from HEAD and consolidated in study.sql)
 RUNTIME_DB_HELPER: VERIFIED
 ```
 
-Current source establishes a Neon PostgreSQL connection URL in
-`app/core/constants.py` and sync SQLAlchemy helpers. Register references
-`users`; login/refresh references `users` and the source-backed
-`refresh_tokens` table. On 2026-11-21, live metadata was verified for
+## Local bootstrap status (2026-12-09)
+
+The current Study Server defaults to local PostgreSQL at `127.0.0.1:5432`,
+database `study2work_study`, role `study2work` and schema `public`. Its ignored
+`apps/study-server/.env` has a blank password because no local credential was
+provided. A TCP listener responds on port 5432, but database authentication,
+role/database existence, schema creation and application startup have not been
+verified. `get_settings()` reads only DB and pool settings from that fixed `.env`
+path, with process environment precedence; no Neon fallback is configured.
+
+`infra/postgres/study-server/study.sql` is the Study-only bootstrap for an
+existing empty database. It consolidates definitions recovered from the
+historically deleted base DDL and migrations, covers the 32 relations referenced
+by current API query modules plus legacy `payments`, and includes practical
+future tables for unwired APIs #99, #100 and #103. API #102 reads existing
+`enrollments` and `discussions` data and adds no snapshot table. The #99/#100
+design adds discussion moderation state and action audit rows; #103 stores
+UUID operation and export artifact metadata. Export bytes and signed download
+URLs remain outside PostgreSQL. The bootstrap has not been applied and does not
+create database roles/databases, seed data, or upgrade a populated schema.
+
+The remainder of this page retains source-derived API/schema details and dated
+Neon observations from prior investigations. References to deleted SQL paths
+describe historical definitions read from `HEAD`, not files in the current
+worktree or proof of the local database state.
+
+Historical evidence: on 2026-11-21, live metadata was verified for
 `neondb/dao_van_hung`: the Admin row was active, `refresh_tokens` was absent,
 then migration 002 was applied and the six expected columns and four indexes
-were confirmed from a new connection. This evidence covers that relation in
-that schema only; other tables and deployments remain unverified.
+were confirmed from a new connection. This covered that relation in that schema
+only and is not evidence for the current local database.
 
 At each PostgreSQL transaction begin, `build_engine()` applies only the
 validated `Settings.db_schema` using transaction-local
 `set_config('search_path', quote_ident(:schema), true)`. This is repeated for
 each transaction on the pooled engine; setup errors propagate. The engine does
 not append `public`, create the schema, or check live schema existence or
-permissions. Schema is not sent in Neon startup options.
+permissions.
 
-`infra/postgres/02_study_db.sql` is part of the checked-in V1-PILOT bootstrap
-artifact. `migrations/002_refresh_tokens.sql`, `migrations/003_categories.sql`,
-and legacy migrations `004_uploads.sql` and `005_lesson_uploads.sql` plus
-`006_contents.sql` are migration artifacts; source inspection alone does not
-establish live application status. Migration 002 is live-verified only for the
-specific `neondb/dao_van_hung` target recorded above.
+The legacy `infra/postgres/02_study_db.sql`, Study `DB.sql`, and migrations
+002–020 are historical artifacts (some outside this scope's directory); the
+Study migration files are deleted from the current worktree. Their definitions
+were consulted from `HEAD` to prepare the new local bootstrap. Source inspection
+alone does not establish live application status. Migration 002 was verified
+only for the historical `neondb/dao_van_hung` target recorded above.
 The merged API
 #08/#09 queries reference `courses` and `lessons`, but do not establish that
 those relations exist in the configured live schema. Do not treat the pilot DDL
 as proof that every described table is available to the current runtime.
 
 Current runtime details:
-- runtime core parses `constants.URL_DATABASE`, uses `postgresql+psycopg` and
-  preserves Neon SSL/channel-binding query options;
+- runtime config assembles a local PostgreSQL URL from DB components, uses
+  `postgresql+psycopg`, and does not configure cloud-specific connection options;
 - `alembic.ini` references migration setup/directory that is absent and is not sufficient schema evidence.
 
 `/api/v1/test/db` only declares `SELECT NOW()`; health readiness only reports configuration label and does not probe the DB.
@@ -67,7 +91,7 @@ schema-specific corrective migration until that target is verified. The local
 Alembic history command cannot run because its configured `alembic` directory
 is absent.
 
-### Checked-in migration coverage for the 2026-12-08 schema gaps
+### Historical migration coverage for the 2026-12-08 schema gaps
 
 The source artifacts provide only candidate coverage; they do not prove which
 statements ran or define the deployment migration command. Migrations
@@ -77,7 +101,7 @@ schema in the migration session's `search_path`. Migrations `015`, `016`,
 objects. The configured Alembic directory is absent, so the migration
 execution path remains unidentified.
 
-| Candidate live schema | Missing object coverage in checked-in SQL | Remaining migration gap |
+| Candidate live schema | Missing object coverage in historical SQL read from HEAD | Remaining migration gap |
 |---|---|---|
 | `dao_van_hung` | With the migration session pointed at DAO, `003`–`014` contain candidate DDL for 13 of the 16 absent relations: categories, uploads, lesson uploads, contents, content versions, the three support relations, notification deliveries, the three audit tables, and discussion reports. Migrations `009` and `013` also contain candidate DDL for `notifications.operation_id`, `quiz_questions.question_type`, and `quiz_choices.sort_order`. | No DAO-targeted source migration covers `orders`, `notification_recipients`, or `user_achievements`, or `discussions.title` and `resources.visibility`/`storage_key`; existing related migrations `015`, `016`, `018`, and `020` target Nguyen. Migration `013` leaves `question_type` nullable and does not carry migration `017`'s Nguyen-only backfill/default/NOT NULL policy. |
 | `nguyen_anh_duc` | With the migration session pointed at Nguyen, unqualified migrations `010`, `011`, `012`, and `014` contain candidate DDL for its four absent audit/report relations; `013` contains candidate DDL for missing `quiz_choices.sort_order`. Its `question_type` column is present and NOT NULL in live metadata, consistent with migration `017`'s explicit Nguyen target. | The source artifacts cover the observed missing relation/column names, subject to exact live column/constraint compatibility checks and the unknown migration execution path. |
@@ -175,7 +199,7 @@ The endpoint locks candidate `assignment_submissions` and LEFT JOINs assignments
 
 ## API #58 Mentor support requests
 
-The current source adds a legacy BIGINT fallback in `infra/postgres/study-server/DB.sql` and migration 008: `support_requests` links a course and student, `support_messages` links a request and author, and `support_message_uploads` stores ordered message-to-upload links. The API scopes through `courses.mentor_id`; asset reads also constrain owner, course, role-appropriate purpose and `UPLOADED` status. The collection/detail shapes, these tables/columns, lifecycle values, ownership policy and attachment link are DERIVED implementation choices because the current runtime schema and live DB were not inspected. API #59 reads the same request/message/upload tables and does not add a migration. Migration 008 is a checked-in artifact only and was not applied to a live database.
+Historical DDL at `HEAD` and migration 008 define a legacy BIGINT fallback: `support_requests` links a course and student, `support_messages` links a request and author, and `support_message_uploads` stores ordered message-to-upload links. The API scopes through `courses.mentor_id`; asset reads also constrain owner, course, role-appropriate purpose and `UPLOADED` status. The collection/detail shapes, these tables/columns, lifecycle values, ownership policy and attachment link are DERIVED implementation choices because the current runtime schema and live DB were not inspected. API #59 reads the same request/message/upload tables and does not add a migration. Migration 008 is historical source only and was not applied to a live database.
 
 
 ## API #59 Mentor support-request detail

@@ -15,9 +15,9 @@ from app.core.config import Settings, get_settings
 
 
 def build_database_url(config: Settings) -> URL:
-    """Đọc URL database từ Settings, phân tích thành đối tượng URL SQLAlchemy và đổi driver
-    PostgreSQL mặc định sang postgresql+psycopg. Các thành phần query như SSL và channel binding
-    được giữ lại; giá trị bí mật chỉ được mở tại bước phân tích URL."""
+    """Đọc URL PostgreSQL local từ Settings, đổi driver sang postgresql+psycopg và chỉ mở
+    SecretStr tại bước phân tích. Query parameters chỉ được giữ lại khi URL được inject
+    tường minh."""
 
     database_url = make_url(config.database_url.get_secret_value())
     if database_url.drivername == "postgresql":
@@ -110,7 +110,9 @@ def get_db() -> Generator[Session, None, None]:
 
     yield from get_db_from_factory(get_session_factory())
 
+
 # Dùng trong quá trình phát triển API.
+
 
 def execute_query(
     db: Session,
@@ -121,6 +123,7 @@ def execute_query(
     SQLAlchemy Result; không commit hay rollback, vì transaction thuộc trách nhiệm của caller."""
 
     return db.execute(text(query), dict(params or {}))
+
 
 def query_one(
     db: Session,

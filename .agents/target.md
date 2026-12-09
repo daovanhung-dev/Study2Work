@@ -15,3 +15,18 @@
 | 13 | Xác nhận wire contract cho file tham chiếu của API #35 | 0% |
 | 14 | Xác nhận chính sách khôi phục câu trả lời ST-15 sau reload hoặc đổi tab | 0% |
 | 15 | Xác nhận điều kiện truy cập và dữ liệu được hiển thị tại ST-16/API #32 | 0% |
+| 16 | Study Server nạp cấu hình PostgreSQL local | 100% |
+| 17 | Tạo `.env` local cho Study Server | 100% |
+| 18 | Tạo bootstrap SQL đầy đủ cho Study | 100% |
+| 19 | Cập nhật hướng dẫn cấu hình Study local | 100% |
+| 20 | Cập nhật context database Study | 100% |
+| 21 | Xác minh thay đổi Study database | 100% |
+| 22 | Thêm route/module API #99 kiểm duyệt discussion | 0% |
+| 23 | Thêm route/module API #100 soft-delete discussion | 0% |
+| 24 | Đồng bộ projection #97/#98 với moderation và soft-delete | 0% |
+| 25 | Thêm route/module API #102 community impact report | 0% |
+| 26 | Thêm route/module API #103 tạo Operation export | 0% |
+| 27 | Thêm worker export bền vững và mở rộng API #18 polling | 0% |
+| 28 | Cập nhật catalog API và DD cho bốn endpoint | 0% |
+| 29 | Cập nhật context Study Server cho routes/modules/tests | 0% |
+| 30 | Chạy focused/full verification đã được duyệt | 0% |

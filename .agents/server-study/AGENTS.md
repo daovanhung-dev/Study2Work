@@ -7,7 +7,8 @@ CONTEXT_MODE: DEEP
 RUNTIME_STATUS: SOURCE_BACKED (current router wires numbered APIs #01–#98, #101 and user-approved #104/#105; APIs #99, #100, #102 and #103 are absent; role module inventory is in modules/README.md and declared-routes.md)
 TEST_STATUS: VERIFIED_TARGETED_API_105 (2026-11-22 API #105 suite: 15 passed; full Study suite not rerun; see tests.md)
 BUSINESS_MODULE_STATUS: SOURCE_BACKED (register, verify-email dispatch stub, login, refresh, categories, courses, course search, reviews, resource detail, lesson resources/next, quiz detail/attempts/answers, attempt result, assignment detail, avatar upload, upload metadata, profile update, Mentor course list, lecture create/detail, content list/create/update/publish/delete, submission list/detail/grade/feedback, support-request list/detail/reply/resolve, course-student roster, notification dispatch/status, course progress/activity analytics, Admin user listing/create/detail/update/status/delete, course list/create/detail/update/status/delete, pending Content queue, Content detail, approval and rejection, Admin lesson listing/detail/update/status/delete, Admin quiz list/create/update/delete/statistics, Admin notification list/create/update/delete/status, reported-discussion queue, discussion detail and summary report)
-DATABASE_SCHEMA_STATUS: TEMP_BRANCH_SCHEMA_VERIFIED (migrations 002–014; production schema/deployment unverified)
+DATABASE_SCHEMA_STATUS: LOCAL_BOOTSTRAP_SOURCE_BACKED (infra/postgres/study-server/study.sql; not applied; local role/schema unverified)
+LEGACY_MIGRATION_STATUS: USER_DELETED_FROM_WORKTREE (historical definitions were inspected from HEAD only and consolidated into study.sql)
 ```
 
 Canonical page graph: `INDEX.md`.
