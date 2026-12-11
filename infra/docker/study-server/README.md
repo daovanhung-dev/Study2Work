@@ -1,58 +1,94 @@
-# Study Server image package
+# Study Server and Study Web Docker package
 
-This package runs the Study API and its PostgreSQL 17 database as two Docker
-images. The API listens on port `3003`; PostgreSQL stays on the private Compose
-network and is not published on a host port.
+The deployment uses three Docker images: the Study API, PostgreSQL 17, and the
+Angular 22 Study Web client. PostgreSQL stays on the private Compose network;
+the API listens on host port `3003`, and the FE is published only on
+`127.0.0.1:8081` for the host Nginx virtual host.
 
 ## Build and package
 
-From the repository root, run:
+Build the API/PostgreSQL images and fresh-volume seed with:
 
 ```bash
 ./scripts/package_study_images.sh
 ```
 
-The script asks for the Study admin password without echoing it, generates
-separate database and JWT secrets, builds `study-server:local` and
-`study-postgres:17-local`, and writes two image archives plus this Compose file
-and a manifest under `dist/study-server-package/`.
+This script asks for the Study Admin password without echoing it and writes the
+two server/database archives under `dist/study-server-package/`.
 
-The Study admin login is `admin@study2work.example`. The supplied password is
-hashed with the application's Argon2 implementation before the seed SQL is
-added to the PostgreSQL image; plaintext is not written into repository files
-or the image. Database and JWT runtime secrets are embedded in the images as
-requested, so only distribute the package to trusted server operators.
+Build the frontend image and deployment delta with:
 
-## Start on the server
+```bash
+./scripts/package_study_web_image.sh
+```
 
-Copy the package directory to the server, then run:
+This packages `study-web.tar` plus a small CORS-only patch over the existing
+`study-server:local` image as `study-server-cors.tar`. It also writes the
+updated `compose.yaml`, this README, the host Nginx vhost, the patch Dockerfile,
+and a SHA256 manifest under `artifacts/study-web-package/`. It does not rebuild
+PostgreSQL or use an Admin credential. The patch preserves the existing API
+image's Python environment and runtime secrets while adding the default CORS
+settings needed by the browser FE.
+
+The frontend reads `STUDY_API_BASE_URL` at container startup. Its default is
+`http://serverstudy.s2w.click/api/v1`; `STUDY_CORS_ORIGINS` defaults to
+`http://study.s2w.click` for the Study API. Override either variable in the
+Compose environment when deploying to another host.
+
+## Deploy on the server
+
+From the package directory, load the images and start the stack:
 
 ```bash
 docker load -i study-server.tar
 docker load -i study-postgres.tar
-docker compose -f compose.yaml up -d
-docker compose -f compose.yaml ps
+docker load -i study-server-cors.tar
+docker load -i study-web.tar
+docker compose -p study-server-package -f compose.yaml up -d --wait
 ```
 
-The API is available at `http://<server>:3003`. To select another host port,
-set `STUDY_API_PORT` for the Compose command, for example:
+For an FE update to the existing stack, apply the Compose file with the current
+project name so PostgreSQL keeps the same named volume:
 
 ```bash
-STUDY_API_PORT=13003 docker compose -f compose.yaml up -d
+docker load -i study-server-cors.tar
+docker load -i study-web.tar
+docker compose -p study-server-package -f compose.yaml up -d --no-deps --wait study-server study-web
 ```
 
-On the first start with a new volume, PostgreSQL creates the application role,
-loads the Study Server bootstrap schema, inserts the Admin account, and grants
-the app role access to the schema. Later starts reuse the persistent
-`study_postgres_data` volume. Init scripts do not rerun for an existing volume;
-they do not reset an existing account or database.
-
-Check the API with:
+Install the Study Web host route and reload Nginx:
 
 ```bash
-curl --fail http://127.0.0.1:3003/health/live
-curl --fail http://127.0.0.1:3003/api/v1/test/db
+sudo install -m 0644 nginx-study-web.conf /etc/nginx/sites-available/study-web
+sudo ln -sfn /etc/nginx/sites-available/study-web /etc/nginx/sites-enabled/study-web
+sudo nginx -t
+sudo systemctl reload nginx
 ```
 
-The API health route checks process liveness. The second request exercises a
-database query. The Compose PostgreSQL health check gates API startup.
+The API remains available at `http://serverstudy.s2w.click`; the Angular app is
+served at `http://study.s2w.click`. Port `443` is not configured in this
+temporary HTTP deployment. Enable TLS before sending production credentials or
+data over the public network.
+
+## Verify
+
+```bash
+docker compose -p study-server-package -f compose.yaml ps
+curl --fail http://127.0.0.1:8081/health/live
+curl --fail http://study.s2w.click/
+curl --fail http://serverstudy.s2w.click/health/live
+curl --fail http://serverstudy.s2w.click/api/v1/test/db
+```
+
+Check the browser-facing CORS preflight:
+
+```bash
+curl --fail -i -X OPTIONS http://serverstudy.s2w.click/api/v1/categories \
+  -H 'Origin: http://study.s2w.click' \
+  -H 'Access-Control-Request-Method: GET' \
+  -H 'Access-Control-Request-Headers: authorization'
+```
+
+On a new named volume, PostgreSQL initializes the application role, Study
+bootstrap schema, Admin seed, and grants. Existing volumes are retained and
+initialization scripts do not rerun.

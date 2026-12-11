@@ -34,8 +34,9 @@ def _settings_for_request(request: Request) -> Settings:
 def create_app(app_settings: Settings | None = None) -> FastAPI:
     """Tạo FastAPI app và lắp tài liệu API, settings, engine/session factory khi được inject, CORS,
     trace middleware, exception handler và router v1. Trả về app đã compose; engine chỉ được tạo
-    khi caller truyền Settings tường minh."""
+    khi caller truyền Settings tường minh. Runtime Settings mặc định được dùng cho cấu hình CORS."""
 
+    cors_settings = app_settings if app_settings is not None else get_settings()
     docs_enabled = app_settings.enable_docs if app_settings is not None else True
     app = FastAPI(
         title="Study API",
@@ -49,10 +50,10 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
         app.state.session_factory = build_session_factory(app.state.engine)
         app.dependency_overrides[get_db] = lambda: get_db_from_factory(app.state.session_factory)
 
-    if app_settings is not None and app_settings.cors_origins:
+    if cors_settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,
-            allow_origins=app_settings.cors_origins,
+            allow_origins=cors_settings.cors_origins,
             allow_credentials=True,
             allow_methods=["*"],
             allow_headers=["*"],

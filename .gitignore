@@ -39,3 +39,7 @@ storage/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Generated Docker image archives
+/artifacts/*.tar
+/artifacts/**/*.tar

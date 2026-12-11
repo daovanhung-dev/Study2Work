@@ -2,6 +2,13 @@
 
 Current source note (2026-12-09): full Study Server suite passes after the shared UploadAsset response, API #28–#31 updates and Admin APIs #99–#103 implementation. APIs #34/#47/#48/#54–#60 serialize `UploadAsset.id` as decimal text; API #35 returns `files[].id` as text and preserves exact upload IDs through validation/DB binding. API #28 returns stored question type, API #30 validates selection count by type, and API #31 has a seven-case regression package. API #47 `content` remains the T041-approved Markdown string and API #63 keeps strict text. The full suite uses test fakes for most database/provider paths; it does not verify live schema or deployment.
 
+Current focused note (2026-12-11): the production default `create_app()` now
+loads cached runtime settings for CORS middleware. The regression
+`test_create_app_uses_runtime_cors_settings` passes in the focused exception
+module (5 passed); isolated and deployed HTTP preflights returned HTTP 200 with
+the configured Study Web origin. This does not verify authenticated browser
+flows or TLS.
+
 ```text
 TEST_SUITE_PRESENT: YES
 TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_09 (1617 passed, 0 failed, 1 upstream warning; fake DB/provider behavior)

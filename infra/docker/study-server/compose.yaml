@@ -16,6 +16,8 @@ services:
   study-server:
     image: study-server:local
     restart: unless-stopped
+    environment:
+      CORS_ORIGINS: ${STUDY_CORS_ORIGINS:-http://study.s2w.click}
     depends_on:
       postgres:
         condition: service_healthy
@@ -33,6 +35,23 @@ services:
       start_period: 15s
     networks:
       - study-network
+
+  study-web:
+    image: study-web:local
+    restart: unless-stopped
+    environment:
+      STUDY_API_BASE_URL: ${STUDY_API_BASE_URL:-http://serverstudy.s2w.click/api/v1}
+    depends_on:
+      study-server:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
 
 networks:
   study-network:

@@ -28,11 +28,13 @@ readiness; `/health/ready` itself still does not probe the database.
 ### `create_app(app_settings=None)`
 - Purpose: compose FastAPI instance; optionally inject test/runtime settings and DB factory.
 - Calls: `build_engine`, `build_session_factory`, CORS middleware, `TraceIdMiddleware`, exception handlers, router.
-- Side effects: creates engine/session factory when explicit settings supplied; installs dependency override for `get_db`.
+- Side effects: creates engine/session factory when explicit settings supplied; installs dependency override for `get_db`. CORS uses injected settings or cached `get_settings()` when settings are omitted, so the module-level production `app = create_app()` reads `CORS_ORIGINS` from runtime configuration.
 - Declared routes: `/`, `/health/live`, `/health/ready` plus `/api/v1/*` router.
 - Runtime status: source-backed/import-verified for current routes, including API
   #1 register, API #2 verify-email dispatch, API #5 categories, API #6 courses
-  and API #7 course search.
+  and API #7 course search. Default-factory CORS preflight is covered by a
+  focused regression, an isolated Docker image smoke, and the deployed HTTP
+  API preflight; authenticated browser flows are not part of this verification.
 
 ### root/health handlers
 - Intended return: standard success envelope via `success_response`.

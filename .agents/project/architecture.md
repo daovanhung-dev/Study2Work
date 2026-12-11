@@ -4,7 +4,7 @@
 
 | Area | Path | Stack/role |
 |---|---|---|
-| Study Web | `apps/study-client/` | Angular 22 standalone SPA with a router-outlet root and composed Shared SH-01–SH-07, Guest GS-01–GS-03/GS-07 (GS-04–GS-06 tabs), Student ST-01–ST-26, Mentor ME-01–ME-18, and Admin AD-01–AD-25 groups. Screen-specific callers use the relevant API client. Study production routing/deployment remains unverified. |
+| Study Web | `apps/study-client/` | Angular 22 standalone SPA with a router-outlet root and composed Shared SH-01–SH-07, Guest GS-01–GS-03/GS-07 (GS-04–GS-06 tabs), Student ST-01–ST-26, Mentor ME-01–ME-18, and Admin AD-01–AD-25 groups. Screen-specific callers use the relevant API client. HTTP routing at `study.s2w.click` is verified; TLS is not configured. |
 | Study API | `apps/study-server/` | FastAPI + Python + sync SQLAlchemy core; current composition import được |
 | Work mobile | `apps/work-client/mobile/` | Hai Flutter app độc lập; direct Neon SQL + SQLite cache |
 | Work web | `apps/work-client/web/` | React + TypeScript + Vite |
@@ -29,10 +29,15 @@ business module chéo app.
 | Study server | `127.0.0.1:3003` |
 | DB Admin client | `127.0.0.2:3000` |
 | Work client | `127.0.0.2:3001` |
-| Study client | `http://localhost:4200` (Angular CLI development server; deployment address unverified) |
+| Study client | `http://localhost:4200` (Angular CLI development server); deployed at `http://study.s2w.click` |
 
 These are local application endpoints. PostgreSQL, Redis, Ollama and test
 fixture addresses are separate dependencies and retain their existing values.
+
+Study Web is deployed at `http://study.s2w.click`, using
+`http://serverstudy.s2w.click/api/v1` for the Study API while HTTP is temporary.
+FE root/deep routes, runtime API URL, API health/database probe, and CORS are
+verified over HTTP. TLS and authenticated browser workflows remain unverified.
 
 ## Boundary chính
 

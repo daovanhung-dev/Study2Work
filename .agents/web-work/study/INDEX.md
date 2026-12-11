@@ -1,5 +1,18 @@
 # Study Web context index
 
+## Docker image and runtime API configuration — 2026-12-11
+
+The production image is built from `apps/study-client/Dockerfile` and serves
+the Angular SPA through Nginx. `STUDY_API_BASE_URL` is written to
+`/runtime-config.js` at container startup and defaults to
+`http://serverstudy.s2w.click/api/v1`; Compose sets the Study Web HTTP origin
+for API CORS. The package script creates the FE archive and an API image delta
+that applies the tested default-factory CORS fix while preserving the existing
+API runtime configuration. Local image and preflight smokes passed. Remote HTTP
+root/deep routes, runtime API URL, API health/database probe, and CORS preflight
+returned 200 on 2026-12-11. TLS and authenticated browser workflows remain
+unverified.
+
 ## Current local verification — 2026-12-08
 
 The Study Web suite passes 110 spec files / 427 tests. The production build

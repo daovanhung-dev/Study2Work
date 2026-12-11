@@ -1,6 +1,7 @@
 import json
 
 import pytest
+from app.core.config import Settings
 from app.core.middleware import (
     http_exception_handler,
     request_validation_exception_handler,
@@ -25,6 +26,27 @@ def test_create_app_registers_http_exception_handler() -> None:
     assert response.headers[TRACE_HEADER] == TRACE_ID
     assert response.json()["businessCode"] == "HTTP_ERROR"
     assert response.json()["traceId"] == TRACE_ID
+
+
+def test_create_app_uses_runtime_cors_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kiểm tra app mặc định nạp CORS origin từ runtime Settings cho browser FE."""
+    origin = "http://study.s2w.click"
+    settings = Settings(cors_origins=[origin])
+    monkeypatch.setattr("app.main.get_settings", lambda: settings)
+
+    with TestClient(create_app()) as client:
+        response = client.options(
+            "/api/v1/categories",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "authorization",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+    assert response.headers["access-control-allow-credentials"] == "true"
 
 
 def make_request(path: str) -> Request:

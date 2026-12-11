@@ -1,5 +1,17 @@
-/** Base path used by the Study Server API. */
-export const STUDY_API_BASE_PATH = '/api/v1';
+/** Runtime settings that the container writes before Nginx starts. */
+declare global {
+  interface Window {
+    __STUDY_RUNTIME_CONFIG__?: {
+      readonly apiBaseUrl?: string;
+    };
+  }
+}
+
+const runtimeApiBaseUrl =
+  typeof window === 'undefined' ? undefined : window.__STUDY_RUNTIME_CONFIG__?.apiBaseUrl;
+
+/** Base URL used by the Study Server API; local development keeps its same-origin proxy path. */
+export const STUDY_API_BASE_URL = runtimeApiBaseUrl?.replace(/\/+$/, '') || '/api/v1';
 
 export type StudyApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type StudyApiStatus = 'WIRED' | 'STUB' | 'UNWIRED' | 'SOURCE_ONLY';
@@ -9,7 +21,7 @@ export interface StudyApiDescriptor {
   readonly id: StudyApiId;
   readonly relatedApiId?: number;
   readonly method: StudyApiMethod;
-  /** Path relative to STUDY_API_BASE_PATH; dynamic segments use {parameter}. */
+  /** Path relative to STUDY_API_BASE_URL; dynamic segments use {parameter}. */
   readonly path: string;
   readonly status: StudyApiStatus;
 }

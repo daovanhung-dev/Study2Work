@@ -3,7 +3,7 @@ import type { HttpHeaders, HttpParams, HttpResponse } from '@angular/common/http
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { STUDY_API_BASE_PATH, type StudyApiDescriptor } from '../constant/api.constants';
+import { STUDY_API_BASE_URL, type StudyApiDescriptor } from '../constant/api.constants';
 import type { ApiEnvelope } from './api-envelope';
 
 export type { StudyApiMethod } from '../constant/api.constants';
@@ -28,7 +28,7 @@ export class StudyApiService {
 
     const path = resolveApiPath(api, options.pathParams);
 
-    return this.http.request<ApiEnvelope<T>>(api.method, `${STUDY_API_BASE_PATH}${path}`, {
+    return this.http.request<ApiEnvelope<T>>(api.method, `${STUDY_API_BASE_URL}${path}`, {
       body: options.body,
       headers: options.headers,
       params: options.params,
@@ -44,7 +44,7 @@ export class StudyApiService {
 
     const path = resolveApiPath(api, options.pathParams);
 
-    return this.http.request<ApiEnvelope<T>>(api.method, `${STUDY_API_BASE_PATH}${path}`, {
+    return this.http.request<ApiEnvelope<T>>(api.method, `${STUDY_API_BASE_URL}${path}`, {
       body: options.body,
       headers: options.headers,
       params: options.params,
