@@ -8,7 +8,7 @@ import { ST08CoursesService } from '../data-access/st08-courses.service';
 import { ST08Page } from './st08-page';
 
 describe('ST08Page', () => {
-  it('marks the current courses navigation link for assistive technology', async () => {
+  it('renders ST-08 content without a duplicate outer site header', async () => {
     const data = { courses: vi.fn(() => of(envelope(page([activeCourse], 1)))) };
     await TestBed.configureTestingModule({
       imports: [ST08Page],
@@ -22,8 +22,9 @@ describe('ST08Page', () => {
     await harness.navigateByUrl('/student/courses', ST08Page);
 
     const root = harness.routeNativeElement as HTMLElement;
-    expect(root.querySelector<HTMLAnchorElement>('a[href="/student/courses"]')?.getAttribute('aria-current'))
-      .toBe('page');
+    expect(root.querySelector('[data-screen-id="ST-08"]')).not.toBeNull();
+    expect(root.querySelector('h1')?.textContent).toContain('Khóa học của tôi');
+    expect(root.querySelector('study-student-public-frame')).toBeNull();
   });
 
   it('filters to active enrollments and makes the matching request', async () => {

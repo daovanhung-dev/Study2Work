@@ -1,38 +1,4 @@
 <div class="enrollment-screen" data-screen-id="ST-04">
-  <header class="enrollment-header">
-    <div class="enrollment-header__content">
-      <a class="enrollment-brand" routerLink="/" aria-label="Study2Work — trang chủ">
-        Study2Work
-      </a>
-
-      <nav class="enrollment-navigation" aria-label="Điều hướng chính">
-        <a routerLink="/" routerLinkActive="enrollment-navigation__link--active">Trang chủ</a>
-        <a
-          routerLink="/courses"
-          routerLinkActive="enrollment-navigation__link--active"
-          aria-current="page"
-          >Khóa học</a
-        >
-        <a routerLink="/student/courses" routerLinkActive="enrollment-navigation__link--active">Khóa học của tôi</a>
-        <a routerLink="/student/progress" routerLinkActive="enrollment-navigation__link--active">
-          Tiến độ
-        </a>
-      </nav>
-
-      <nav class="enrollment-auth-links" aria-label="Tài khoản">
-        @if (session.isAuthenticated()) {
-          <a routerLink="/student/profile">{{ session.profile()?.full_name || 'Học viên' }}</a>
-          <button class="enrollment-return-button enrollment-return-button--secondary" type="button" (click)="logout()">
-            Đăng xuất
-          </button>
-        } @else {
-          <a routerLink="/login">Đăng nhập</a>
-          <a class="enrollment-auth-links__register" routerLink="/register">Đăng ký</a>
-        }
-      </nav>
-    </div>
-  </header>
-
   <main class="enrollment-main">
     <div class="enrollment-breadcrumb-bar">
       <nav class="enrollment-breadcrumb" aria-label="Breadcrumb">
@@ -139,16 +105,4 @@
       </a>
     </section>
   </main>
-
-  <footer class="enrollment-footer">
-    <div class="enrollment-footer__content">
-      <span class="enrollment-footer__brand">Study2Work</span>
-      <nav aria-label="Điều hướng cuối trang">
-        <a routerLink="/">Trang chủ</a>
-        <a routerLink="/courses">Khóa học</a>
-        <a routerLink="/login">Đăng nhập</a>
-        <a routerLink="/register">Đăng ký</a>
-      </nav>
-    </div>
-  </footer>
 </div>

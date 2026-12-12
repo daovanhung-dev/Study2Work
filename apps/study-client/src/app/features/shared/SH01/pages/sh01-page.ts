@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
+import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
 import { SH01CourseCard } from '../ui/sh01-course-card';
 import { SH01CatalogService } from '../data-access/sh01-catalog.service';
 import {
@@ -22,7 +23,7 @@ type RegionState<T> =
   | { status: 'error' };
 
 @Component({
-  imports: [FormsModule, RouterLink, SH01CourseCard],
+  imports: [FormsModule, PublicSiteLayout, RouterLink, SH01CourseCard],
   selector: 'study-sh01-page',
   styleUrl: './sh01-page.css',
   templateUrl: './sh01-page.html',

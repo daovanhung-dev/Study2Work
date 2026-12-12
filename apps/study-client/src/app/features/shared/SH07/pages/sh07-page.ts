@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
-import { StudyIcon } from '../../../../shared/ui/study-icon';
+import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
 import {
   SH07AuthenticationRequiredError,
   SH07SessionContextRequiredError,
@@ -15,7 +15,7 @@ import {
 import { isOperationUuid, parseSH07Operation, type SH07NotificationOperation } from '../models/sh07-operation.models';
 
 @Component({
-  imports: [RouterLink, StudyIcon],
+  imports: [PublicSiteLayout, RouterLink],
   selector: 'study-sh07-page',
   styleUrl: './sh07-page.css',
   templateUrl: './sh07-page.html',

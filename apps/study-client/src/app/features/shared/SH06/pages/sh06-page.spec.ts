@@ -17,7 +17,8 @@ describe('SH06Page', () => {
 
     expect(root.querySelector('[data-screen-id="SH-06"]')).not.toBeNull();
     expect(root.querySelector('.not-found__code')?.textContent?.trim()).toBe('404');
-    expect(root.querySelector('a[href="/courses"]')?.textContent).toContain('Danh sách khóa học');
+    expect(root.querySelector('.not-found__action--primary')?.getAttribute('href')).toBe('/courses');
+    expect(root.querySelector('.not-found__action--primary')?.textContent).toContain('Danh sách khóa học');
     expect(root.querySelector('.not-found__action--secondary')?.getAttribute('href')).toBe('/');
     expect(root.querySelector('.not-found__action--secondary')?.textContent).toContain('Về trang chủ');
     expect(root.textContent).not.toContain('403');

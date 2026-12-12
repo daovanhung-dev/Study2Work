@@ -21,7 +21,7 @@ describe('SH04Page', () => {
     expect(root.textContent).toContain('Gửi thư thật');
     expect(root.textContent).toContain('Chưa được xác nhận');
     expect(root.querySelector('input, form, button')).toBeNull();
-    expect(root.querySelector('a[href="/login"]')?.textContent).toContain('Quay lại đăng nhập');
+    expect(root.querySelector('main a[href="/login"]')?.textContent).toContain('Quay lại đăng nhập');
   });
 
   it('calls API #02 only after an explicit click and reports accepted without claiming delivery', async () => {

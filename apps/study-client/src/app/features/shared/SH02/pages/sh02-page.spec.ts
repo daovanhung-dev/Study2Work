@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { SH02Page } from './sh02-page';
 
 describe('SH02Page', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [SH02Page] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [SH02Page],
+      providers: [provideRouter([])],
+    }).compileComponents();
   });
 
   it('renders the labeled required fields with login available', () => {

@@ -1,45 +1,4 @@
 <div class="checkout-screen" data-screen-id="ST-05">
-  <header class="checkout-header">
-    <div class="checkout-header__content">
-      <a class="checkout-brand" routerLink="/" aria-label="Study2Work — trang chủ">
-        <span class="checkout-brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="m2.5 8 9.5-5 9.5 5-9.5 5-9.5-5Z" />
-            <path d="M6.5 10.1v5.1c3.5 2.7 7.5 2.7 11 0v-5.1M21.5 8v6" />
-          </svg>
-        </span>
-        <span class="checkout-brand__text">
-          <strong>Study2Work</strong>
-          <small>LMS PLATFORM</small>
-        </span>
-      </a>
-
-      <nav class="checkout-navigation" aria-label="Điều hướng chính">
-        <a routerLink="/" routerLinkActive="checkout-navigation__link--active">Trang chủ</a>
-        <a
-          routerLink="/courses"
-          routerLinkActive="checkout-navigation__link--active"
-          aria-current="page"
-          >Khóa học</a
-        >
-        <span aria-disabled="true">Khóa học của tôi</span>
-        <a routerLink="/student/progress" routerLinkActive="checkout-navigation__link--active">
-          Tiến độ
-        </a>
-      </nav>
-
-      <nav class="checkout-auth-links" aria-label="Tài khoản">
-        @if (session.isAuthenticated()) {
-          <a routerLink="/student/profile">{{ session.profile()?.full_name || 'Học viên' }}</a>
-          <button class="checkout-return-button" type="button" (click)="logout()">Đăng xuất</button>
-        } @else {
-          <a routerLink="/login">Đăng nhập</a>
-          <a class="checkout-auth-links__register" routerLink="/register">Đăng ký</a>
-        }
-      </nav>
-    </div>
-  </header>
-
   <main class="checkout-main">
     <div class="checkout-breadcrumb-bar">
       <nav class="checkout-breadcrumb" aria-label="Breadcrumb">
@@ -93,24 +52,4 @@
       </a>
     </section>
   </main>
-
-  <footer class="checkout-footer">
-    <div class="checkout-footer__content">
-      <a class="checkout-footer__brand" routerLink="/" aria-label="Study2Work — trang chủ">
-        <span class="checkout-brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="m2.5 8 9.5-5 9.5 5-9.5 5-9.5-5Z" />
-            <path d="M6.5 10.1v5.1c3.5 2.7 7.5 2.7 11 0v-5.1M21.5 8v6" />
-          </svg>
-        </span>
-        <span>Study2Work</span>
-      </a>
-      <nav aria-label="Điều hướng cuối trang">
-        <a routerLink="/">Trang chủ</a>
-        <a routerLink="/courses">Khóa học</a>
-        <a routerLink="/login">Đăng nhập</a>
-        <a routerLink="/register">Đăng ký</a>
-      </nav>
-    </div>
-  </footer>
 </div>

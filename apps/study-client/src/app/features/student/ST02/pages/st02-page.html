@@ -1,34 +1,4 @@
 <div class="profile-screen" data-screen-id="ST-02">
-  <header class="profile-header">
-    <div class="profile-header__content">
-      <a class="profile-brand" routerLink="/" aria-label="Study2Work — trang chủ">Study2Work</a>
-
-      <nav class="profile-navigation" aria-label="Điều hướng chính">
-        <a
-          routerLink="/"
-          routerLinkActive="profile-navigation__link--active"
-          [routerLinkActiveOptions]="{ exact: true }"
-        >
-          Trang chủ
-        </a>
-        <a routerLink="/courses" routerLinkActive="profile-navigation__link--active">Khóa học</a>
-        <a routerLink="/student/courses" routerLinkActive="profile-navigation__link--active">
-          Khóa học của tôi
-        </a>
-        <a
-          routerLink="/student/profile"
-          routerLinkActive="profile-navigation__link--active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          aria-current="page"
-        >
-          Hồ sơ cá nhân
-        </a>
-      </nav>
-
-      <span class="profile-account">{{ profile()?.full_name ?? 'Hồ sơ học viên' }}</span>
-    </div>
-  </header>
-
   <main class="profile-content">
     <div class="profile-heading">
       <h1>Hồ sơ cá nhân</h1>
@@ -87,15 +57,4 @@
       }
     </section>
   </main>
-
-  <footer class="profile-footer">
-    <div class="profile-footer__content">
-      <a class="profile-footer__brand" routerLink="/">Study2Work</a>
-      <nav class="profile-footer__navigation" aria-label="Điều hướng cuối trang">
-        <a routerLink="/">Trang chủ</a>
-        <a routerLink="/courses">Khóa học</a>
-        <a routerLink="/student/courses">Khóa học của tôi</a>
-      </nav>
-    </div>
-  </footer>
 </div>
