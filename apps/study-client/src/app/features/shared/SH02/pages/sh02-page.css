@@ -5,9 +5,9 @@
 
 .login-shell {
   display: grid;
-  min-height: 100vh;
+  flex: 1 0 auto;
   place-items: center;
-  padding: 32px 16px;
+  padding: 40px 16px;
   background: var(--page-background);
 }
 

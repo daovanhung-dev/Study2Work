@@ -1,6 +1,7 @@
 # SH-07 data access boundary
 
-No service calls API #18 in this slice. The client descriptor is `UNWIRED`, and
-the backend source only projects notification operations while the generic
-operation contract remains Draft. Add data access only after the canonical ID,
-ownership, lifecycle, producer and result contract is approved.
+`SH07OperationService` calls API #18 (`GET /api/v1/operations/{operation_id}`)
+for the approved notification-only slice (UUID owner-bound lookup, initial load
+plus explicit manual refresh, no polling). Producers are ME-14 (`#63`) and
+AD-20 (`#93`). Generic non-notification operation lifecycle/results (payment,
+export) remain out of scope until their canonical contracts are approved.

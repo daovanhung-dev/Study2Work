@@ -5,7 +5,7 @@
 
 .register-shell {
   display: grid;
-  min-height: 100vh;
+  flex: 1 0 auto;
   place-items: center;
   padding: 40px 16px;
   background: var(--page-background);

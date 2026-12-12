@@ -1,29 +1,13 @@
-import { Component, Input, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, Input } from '@angular/core';
 
-import { StudyIcon } from '../../../../shared/ui/study-icon';
+import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, StudyIcon],
+  imports: [PublicSiteLayout],
   selector: 'study-guest-site-layout',
   styleUrl: './guest-site-layout.css',
   templateUrl: './guest-site-layout.html',
 })
 export class GuestSiteLayout {
   @Input() showSearch = false;
-
-  private readonly router = inject(Router);
-  readonly searchQuery = signal('');
-
-  onSearchInput(event: Event): void {
-    this.searchQuery.set((event.currentTarget as HTMLInputElement).value);
-  }
-
-  submitSearch(event: Event): void {
-    event.preventDefault();
-    const query = this.searchQuery().trim();
-    if (!query) return;
-
-    void this.router.navigate(['/courses/search'], { queryParams: { q: query } });
-  }
 }

@@ -16,32 +16,39 @@ export const sharedRoutes: Routes = [
     children: [
       {
         path: 'forbidden',
+        title: 'Không có quyền truy cập | Study2Work',
         component: SH05Page,
       },
       {
         path: 'not-found',
+        title: 'Không tìm thấy trang | Study2Work',
         component: SH06Page,
       },
       {
         path: 'operations/:operationId',
+        title: 'Theo dõi tác vụ | Study2Work',
         component: SH07Page,
       },
       {
         path: '',
         pathMatch: 'full',
+        title: 'Trang chủ | Study2Work',
         component: SH01Page,
       },
       {
         path: 'login',
+        title: 'Đăng nhập | Study2Work',
         component: SH02Page,
         data: { screenId: 'SH-02', apiIds: [3, 4] },
       },
       {
         path: 'register/verification',
+        title: 'Xác minh email | Study2Work',
         component: SH04Page,
       },
       {
         path: 'register',
+        title: 'Đăng ký tài khoản | Study2Work',
         component: SH03Page,
       },
     ],

@@ -1,7 +1,7 @@
-import { HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SH04RegistrationHandoffService } from '../data-access/sh04-registration-handoff.service';
@@ -21,7 +21,7 @@ describe('SH04Page', () => {
     expect(root.textContent).toContain('Gửi thư thật');
     expect(root.textContent).toContain('Chưa được xác nhận');
     expect(root.querySelector('input, form, button')).toBeNull();
-    expect(root.querySelector('a[href="/login"]')?.textContent).toContain('Quay lại đăng nhập');
+    expect(root.querySelector('main a[href="/login"]')?.textContent).toContain('Quay lại đăng nhập');
   });
 
   it('calls API #02 only after an explicit click and reports accepted without claiming delivery', async () => {
@@ -70,6 +70,26 @@ describe('SH04Page', () => {
 
     expect(sendRequest).toHaveBeenCalledTimes(1);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Trạng thái chưa ánh xạ');
+  });
+
+  it('maps HTTP 422, 500 and network status 0 to distinct non-retrying states (UTC_SH-04)', async () => {
+    for (const [status, expected] of [
+      [422, 'invalid-request'],
+      [500, 'request-error'],
+      [0, 'outcome-unknown'],
+    ] as const) {
+      TestBed.resetTestingModule();
+      const sendRequest = vi.fn(() => throwError(() => new HttpErrorResponse({ status })));
+      const fixture = await createPage({ userId: 73, email: 'student@example.test' }, sendRequest);
+      fixture.detectChanges();
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('.verification-action')!
+        .click();
+      fixture.detectChanges();
+
+      expect(sendRequest).toHaveBeenCalledTimes(1);
+      expect(fixture.componentInstance.state().status).toBe(expected);
+    }
   });
 });
 

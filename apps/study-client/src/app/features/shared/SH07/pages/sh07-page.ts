@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
-import { StudyIcon } from '../../../../shared/ui/study-icon';
+import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
 import {
   SH07AuthenticationRequiredError,
   SH07SessionContextRequiredError,
@@ -15,7 +15,7 @@ import {
 import { isOperationUuid, parseSH07Operation, type SH07NotificationOperation } from '../models/sh07-operation.models';
 
 @Component({
-  imports: [RouterLink, StudyIcon],
+  imports: [PublicSiteLayout, RouterLink],
   selector: 'study-sh07-page',
   styleUrl: './sh07-page.css',
   templateUrl: './sh07-page.html',
@@ -38,8 +38,18 @@ export class SH07Page implements OnInit {
     this.returnTo.set(safeInternalRoute(routeState?.['sh07ReturnTo']));
     const originRole = routeState?.['sh07OriginRole'];
     this.originRole.set(isSH07OriginRole(originRole) ? originRole : null);
-    this.operationId.set(this.route.snapshot.paramMap.get('operationId') ?? '');
-    this.refresh();
+    if (this.route.paramMap) {
+      this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+        const nextOperationId = params.get('operationId') ?? '';
+        this.operationId.set(nextOperationId);
+        this.operation.set(null);
+        this.lastUpdated.set(null);
+        this.refresh();
+      });
+    } else {
+      this.operationId.set(this.route.snapshot.paramMap.get('operationId') ?? '');
+      this.refresh();
+    }
   }
 
   refresh(): void {

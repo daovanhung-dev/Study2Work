@@ -38,11 +38,18 @@
         </div>
 
         @if (catalog.status === 'ready') {
-          <label class="sort-control">
+          <label class="sort-control" for="gs01-sort">
             <span>Sắp xếp</span>
-            <select [value]="selectedSort()" (change)="onSortChange($event)">
+            <select
+              id="gs01-sort"
+              name="sort"
+              [value]="selectedSort()"
+              (change)="onSortChange($event)"
+            >
               @for (option of sortOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
+                <option [value]="option.value" [selected]="option.value === selectedSort()">
+                  {{ option.label }}
+                </option>
               }
             </select>
           </label>

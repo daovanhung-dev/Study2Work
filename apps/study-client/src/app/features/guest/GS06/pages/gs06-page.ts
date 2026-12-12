@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, inject, signal } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, inject, signal } from '@angular/core';
 import type { Subscription } from 'rxjs';
 
 import { isGuestResourceSuccessEnvelope } from '../../shared/models/guest-course.models';

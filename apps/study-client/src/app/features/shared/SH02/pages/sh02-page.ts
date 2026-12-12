@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { SH02LoginError, SH02LoginService } from '../data-access/sh02-login.service';
+import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
+import { StudyBrandLogo } from '../../../../shared/ui/study-brand-logo';
 import { StudyIcon } from '../../../../shared/ui/study-icon';
 
 interface LoginFeedback {
@@ -13,7 +15,7 @@ interface LoginFeedback {
 }
 
 @Component({
-  imports: [StudyIcon],
+  imports: [PublicSiteLayout, StudyBrandLogo, StudyIcon],
   selector: 'study-sh02-page',
   templateUrl: './sh02-page.html',
   styleUrl: './sh02-page.css',

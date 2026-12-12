@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -10,6 +11,8 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
+import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
+import { StudyBrandLogo } from '../../../../shared/ui/study-brand-logo';
 import { SH03RegistrationService } from '../data-access/sh03-registration.service';
 import { SH04RegistrationHandoffService } from '../../SH04/data-access/sh04-registration-handoff.service';
 import type {
@@ -20,12 +23,13 @@ import type {
 } from '../models/sh03-registration.models';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [PublicSiteLayout, ReactiveFormsModule, RouterLink, StudyBrandLogo],
   selector: 'study-sh03-page',
   templateUrl: './sh03-page.html',
   styleUrl: './sh03-page.css',
 })
 export class SH03Page {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly registrationService = inject(SH03RegistrationService);
   private readonly element = inject(ElementRef<HTMLElement>);
   private readonly router = inject(Router);
@@ -78,7 +82,7 @@ export class SH03Page {
     this.isSubmitting.set(true);
     this.registrationService
       .register(request)
-      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: (httpResponse) => {
           const response = httpResponse.body;

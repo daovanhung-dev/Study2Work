@@ -71,6 +71,23 @@ describe('SH07Page', () => {
       .toContain('không thuộc tài khoản hiện tại');
     expect(root.textContent).not.toContain('DESIGN_RESOURCE_NOT_FOUND');
   });
+
+  it('renders SENT and FAILED notification operation statuses and blocks external returnTo (UTC_SH-07)', async () => {
+    for (const [status, expectedText] of [
+      ['SENT', 'Đã hoàn tất'],
+      ['FAILED', 'Không thể hoàn tất'],
+    ] as const) {
+      TestBed.resetTestingModule();
+      const service = { getOperation: vi.fn(() => of(operationEnvelope(status))) };
+      const fixture = await createPage(service, operationId, {
+        sh07ReturnTo: 'https://evil.example/redirect',
+      });
+      fixture.detectChanges();
+
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain(expectedText);
+      expect(fixture.componentInstance.returnTo()).toBe('/');
+    }
+  });
 });
 
 async function createPage(
@@ -90,7 +107,7 @@ async function createPage(
   return TestBed.createComponent(SH07Page);
 }
 
-function operationEnvelope(): ApiEnvelope<unknown> {
+function operationEnvelope(status: 'QUEUED' | 'SENT' | 'FAILED' = 'QUEUED'): ApiEnvelope<unknown> {
   return {
     success: true,
     businessCode: 'DESIGN_OPERATION_RETRIEVED',
@@ -98,7 +115,7 @@ function operationEnvelope(): ApiEnvelope<unknown> {
     data: {
       id: operationId,
       kind: 'NOTIFICATION_DISPATCH',
-      status: 'QUEUED',
+      status,
       owner_id: 42,
       submitted_at: '2026-11-20T10:00:00Z',
       updated_at: '2026-11-20T10:00:00Z',
