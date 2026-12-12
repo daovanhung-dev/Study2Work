@@ -67,6 +67,9 @@ describe('GS02Page', () => {
     harness.fixture.detectChanges();
 
     const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('study-guest-site-layout header.site-header')).not.toBeNull();
+    expect(root.querySelector('study-guest-site-layout footer.site-footer')).not.toBeNull();
+    expect(root.querySelector('a[href="/courses"]')).not.toBeNull();
     expect(root.querySelector('[data-screen-id="GS02"]')).not.toBeNull();
     expect(root.textContent).toContain('React cơ bản');
     expect(root.textContent).toContain('Nguyen Van Mentor');
@@ -348,6 +351,98 @@ describe('GS02Page', () => {
     harness.fixture.detectChanges();
     expect(page.snapshotMismatch()).toBe(false);
     expect(root.querySelector('.pagination')).toBeNull();
+  });
+
+  it('falls back to placeholder cover when search result thumbnail fails to load', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/courses/search?q=react', GS02Page);
+
+    http
+      .expectOne((candidate) => candidate.params.get('q') === 'react')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: [{ ...course(101, 'React cơ bản'), thumbnail_url: 'https://cdn.example.com/broken.png' }],
+            pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    const img = root.querySelector<HTMLImageElement>('img.course-cover');
+    expect(img).not.toBeNull();
+    img!.dispatchEvent(new Event('error'));
+    harness.fixture.detectChanges();
+
+    expect(root.querySelector('img.course-cover')).toBeNull();
+    expect(root.querySelector('.course-cover--empty')).not.toBeNull();
+  });
+
+  it('rejects malformed envelopes and non-PUBLISHED search items', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/courses/search?q=react', GS02Page);
+
+    http
+      .expectOne((candidate) => candidate.params.get('q') === 'react')
+      .flush({ success: true, businessCode: 'WRONG_CODE', data: { items: [], pagination: {} } });
+    harness.fixture.detectChanges();
+    expect(page.state()).toEqual({ status: 'error', query: 'react', page: 1 });
+
+    page.retrySearch();
+    http
+      .expectOne((candidate) => candidate.params.get('q') === 'react')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: [{ ...course(101, 'Draft course'), status: 'DRAFT' }],
+            pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+    expect(page.state()).toEqual({ status: 'error', query: 'react', page: 1 });
+  });
+
+  it('cancels an active search on blank submit and omits empty grid on 0-item mismatch', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/courses/search?q=react', GS02Page);
+    const pending = http.expectOne((candidate) => candidate.params.get('q') === 'react');
+
+    const root = harness.routeNativeElement as HTMLElement;
+    const input = root.querySelector<HTMLInputElement>('#gs02-query')!;
+    input.value = '   ';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(pending.cancelled).toBe(true);
+    expect(page.state()).toEqual({ status: 'prompt' });
+    expect(new URL(TestBed.inject(Location).path(), 'http://localhost').searchParams.has('q')).toBe(
+      false,
+    );
+
+    input.value = 'vue';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    http
+      .expectOne((candidate) => candidate.params.get('q') === 'vue')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: [],
+            pagination: { page: 1, size: 20, total: 2, total_pages: 1 },
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+    expect(page.snapshotMismatch()).toBe(true);
+    expect(root.querySelector('.course-grid')).toBeNull();
   });
 });
 

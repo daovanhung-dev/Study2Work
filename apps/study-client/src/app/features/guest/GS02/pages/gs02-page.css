@@ -96,6 +96,7 @@ p {
 }
 
 .search-button,
+.primary-button,
 .pagination button {
   min-height: 48px;
   padding: 10px 20px;
@@ -109,11 +110,13 @@ p {
 }
 
 .search-button:hover,
+.primary-button:hover,
 .pagination button:not(:disabled):hover {
   background: var(--ocean-hover);
 }
 
-.retry-button {
+.retry-button,
+.state-panel .primary-button {
   margin-top: 12px;
 }
 
@@ -122,6 +125,7 @@ p {
 }
 
 .search-button:focus-visible,
+.primary-button:focus-visible,
 .pagination button:focus-visible {
   outline: 3px solid var(--ocean-primary);
   outline-offset: 3px;
@@ -164,6 +168,7 @@ p {
 }
 
 .state-panel h2,
+.state-panel h3,
 .results-heading h2 {
   margin: 0;
   color: var(--text-primary);
@@ -196,7 +201,7 @@ p {
 
 .course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 20px;
 }
 

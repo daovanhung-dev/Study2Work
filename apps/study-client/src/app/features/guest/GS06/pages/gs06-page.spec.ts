@@ -93,6 +93,51 @@ describe('GS06Page', () => {
     );
     http.expectNone('/api/v1/courses/0/resources');
   });
+
+  it('handles 404, malformed responses, non-PUBLIC visibility, loading state, and padded >19-digit IDs', () => {
+    fixture = TestBed.createComponent(GS06Page);
+    fixture.componentRef.setInput('courseId', '00000000000000000042');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Mã khóa học không hợp lệ.');
+    http.expectNone('/api/v1/courses/00000000000000000042/resources');
+
+    fixture.componentRef.setInput('courseId', '42');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('Đang tải tài liệu');
+    const firstReq = http.expectOne('/api/v1/courses/42/resources');
+
+    fixture.componentRef.setInput('courseId', '43');
+    fixture.detectChanges();
+    expect(firstReq.cancelled).toBe(true);
+
+    http
+      .expectOne('/api/v1/courses/43/resources')
+      .flush({}, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Mã khóa học không hợp lệ.');
+
+    fixture.componentRef.setInput('courseId', '44');
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/courses/44/resources')
+      .flush(
+        successEnvelope([
+          { ...resource(1, 'Tài liệu riêng tư'), visibility: 'PRIVATE' },
+        ]),
+      );
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Không thể tải tài liệu lúc này.');
+
+    fixture.componentRef.setInput('courseId', '45');
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/courses/45/resources')
+      .flush(successEnvelope([resource(4, 'Tệp công khai')]));
+    fixture.detectChanges();
+    expect(root.textContent).toContain('1 tài liệu');
+    expect(root.textContent).toContain('DOCUMENT');
+  });
 });
 
 function resource(id: number, name: string) {
