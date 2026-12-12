@@ -62,6 +62,8 @@ export class GS03Page {
   readonly state = signal<DetailState>({ status: 'loading' });
   readonly selectedTab = signal<CourseDetailTab>('overview');
   readonly curriculumState = signal<GuestCurriculumState>({ status: 'idle' });
+  private readonly failedThumbnailUrl = signal<string | null>(null);
+  private readonly failedMentorAvatarUrl = signal<string | null>(null);
   private activeCourseId = '';
 
   constructor() {
@@ -137,6 +139,22 @@ export class GS03Page {
 
   retryCourse(): void {
     if (this.activeCourseId) this.detailCourseIds.next(this.activeCourseId);
+  }
+
+  hasCourseThumbnail(thumbnailUrl: string | null | undefined): boolean {
+    return Boolean(thumbnailUrl) && this.failedThumbnailUrl() !== thumbnailUrl;
+  }
+
+  onCourseThumbnailError(thumbnailUrl: string | null | undefined): void {
+    this.failedThumbnailUrl.set(thumbnailUrl ?? null);
+  }
+
+  hasMentorAvatar(avatarUrl: string | null | undefined): boolean {
+    return Boolean(avatarUrl) && this.failedMentorAvatarUrl() !== avatarUrl;
+  }
+
+  onMentorAvatarError(avatarUrl: string | null | undefined): void {
+    this.failedMentorAvatarUrl.set(avatarUrl ?? null);
   }
 
   retryCurriculum(): void {

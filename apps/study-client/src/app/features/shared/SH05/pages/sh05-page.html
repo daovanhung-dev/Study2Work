@@ -29,6 +29,7 @@
       <p class="error-card__message" role="status">
         Không có thông tin lỗi hợp lệ để hiển thị. Hãy mở lại trang bạn cần truy cập.
       </p>
+      <a class="error-card__back" [routerLink]="returnTo() ?? '/'">Quay lại trang chủ</a>
     </section>
   </main>
 }

@@ -38,8 +38,18 @@ export class SH07Page implements OnInit {
     this.returnTo.set(safeInternalRoute(routeState?.['sh07ReturnTo']));
     const originRole = routeState?.['sh07OriginRole'];
     this.originRole.set(isSH07OriginRole(originRole) ? originRole : null);
-    this.operationId.set(this.route.snapshot.paramMap.get('operationId') ?? '');
-    this.refresh();
+    if (this.route.paramMap) {
+      this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+        const nextOperationId = params.get('operationId') ?? '';
+        this.operationId.set(nextOperationId);
+        this.operation.set(null);
+        this.lastUpdated.set(null);
+        this.refresh();
+      });
+    } else {
+      this.operationId.set(this.route.snapshot.paramMap.get('operationId') ?? '');
+      this.refresh();
+    }
   }
 
   refresh(): void {

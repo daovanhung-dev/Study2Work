@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { StudentSessionService } from '../../core/auth/student-session.service';
 import { StudentLayout } from '../../layouts/student/student-layout';
 import { StudentPublicFrame } from '../../shared/ui/student-public-frame';
-import { GS03CourseDetailService } from '../guest/GS03/data-access/gs03-course-detail.service';
+import { CourseDetailService } from '../shared/course-catalog/data-access/course-detail.service';
 import { ST04EnrollmentService } from './ST04/data-access/st04-enrollment.service';
 import { ST04Page } from './ST04/pages/st04-page';
 import { ST05Page } from './ST05/pages/st05-page';
@@ -112,7 +112,7 @@ describe('Student screen fixes regression suite', () => {
       providers: [
         provideRouter([{ path: 'student/checkout/:courseId', component: ST05Page }]),
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ courseId: '8' })) } },
-        { provide: GS03CourseDetailService, useValue: courseDetailMock },
+        { provide: CourseDetailService, useValue: courseDetailMock },
         { provide: ST04EnrollmentService, useValue: enrollmentMock },
       ],
     }).compileComponents();
