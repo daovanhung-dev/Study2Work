@@ -9,7 +9,7 @@ from typing import Any, TypeGuard
 
 from app.core.database import query_one
 from app.core.responses import error_response, success_response
-from app.modules.admin.api_91_admin_quizzes_statistics.models import AdminQuizStatistics
+from app.modules.admin.api_91_admin_quizzes_statistics.models import QuizStatistics
 from app.modules.admin.api_91_admin_quizzes_statistics.query import GET_ADMIN_QUIZ_STATISTICS
 from app.modules.admin.api_91_admin_quizzes_statistics.validate import (
     validate_admin_quiz_statistics_request,
@@ -81,8 +81,8 @@ def _map_statistics(
     row: Mapping[str, Any],
     *,
     requested_quiz_id: int,
-) -> AdminQuizStatistics | None:
-    """Xác thực aggregate row và ánh xạ các metric của DD proposal."""
+) -> QuizStatistics | None:
+    """Xác thực aggregate row và ánh xạ các metric của API #91."""
 
     quiz_id = row.get("quiz_id")
     attempt_count = row.get("attempt_count")
@@ -137,7 +137,7 @@ def _map_statistics(
 
     try:
         # Tạo DTO chặt sau khi mọi aggregate invariant đã hợp lệ.
-        return AdminQuizStatistics(
+        return QuizStatistics(
             quiz_id=quiz_id,
             attempt_count=attempt_count,
             submitted_attempt_count=submitted_count,

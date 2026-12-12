@@ -16,19 +16,18 @@
 
   <header class="editor-hero">
     <div>
-      <span class="eyebrow"><study-icon name="users" /> QUẢN TRỊ NGƯỜI DÙNG · API #69 / #70</span>
+      <span class="eyebrow"><study-icon name="users" /> HỒ SƠ NGƯỜI DÙNG</span>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
-      <p class="route-id">User ID từ đường dẫn: <code>{{ userId() || '—' }}</code></p>
     </div>
-    <span class="locked-badge">EDIT / SAVE ĐANG KHÓA</span>
+    <span class="locked-badge">CHỈ XEM</span>
   </header>
 
   <aside class="source-notice" aria-labelledby="source-notice-title">
     <span class="notice-icon"><study-icon name="info" /></span>
     <div>
-      <strong>Hồ sơ được tải từ API #69; chưa có dữ liệu nào được gửi đi</strong>
-      <p>#70 có candidate body trong local source, nhưng catalog không khai báo body và role/permission policy chưa được duyệt. Các giá trị trong biểu mẫu chỉ đọc.</p>
+      <strong>Chức năng chỉnh sửa đang tạm khóa</strong>
+      <p>Thông tin dưới đây chỉ dùng để xem. Quyền và phạm vi dữ liệu được phép chỉnh sửa đang được hoàn thiện.</p>
     </div>
   </aside>
 
@@ -56,58 +55,51 @@
         <header class="section-heading">
           <div>
             <span class="section-icon" aria-hidden="true">▤</span>
-            <div><p class="section-kicker">USER PROFILE</p><h2 id="profile-fields-heading">Thông tin tài khoản</h2></div>
+            <div><p class="section-kicker">HỒ SƠ</p><h2 id="profile-fields-heading">Thông tin tài khoản</h2></div>
           </div>
-          <span class="read-only-badge">CHỈ ĐỌC · API #69</span>
+          <span class="read-only-badge">CHỈ ĐỌC</span>
         </header>
 
         <div class="profile-form">
           <label class="field-group" for="user-name">
             <span>Họ và tên</span>
             <input id="user-name" type="text" [value]="user.full_name" disabled />
-            <small>#70 local candidate nhận tên, nhưng request body chưa được catalog xác nhận.</small>
           </label>
 
           <label class="field-group" for="user-id">
             <span>Mã người dùng</span>
             <input id="user-id" type="text" [value]="userId()" disabled />
-            <small>Giữ nguyên chuỗi route; không chuyển đổi bằng Number ở client.</small>
           </label>
 
           <label class="field-group field-group--full" for="user-email">
-            <span>Địa chỉ email · chỉ đọc</span>
+            <span>Địa chỉ email</span>
             <input id="user-email" type="email" [value]="user.email" disabled />
-            <small>Email có trong #69 và không thuộc body candidate #70.</small>
           </label>
 
           <label class="field-group" for="user-phone">
-            <span>Số điện thoại · chỉ đọc</span>
+            <span>Số điện thoại</span>
             <input id="user-phone" type="text" [value]="user.phone ?? '—'" disabled />
-            <small>Giá trị nullable từ #69; không được sửa hoặc xóa trong trang này.</small>
           </label>
 
           <label class="field-group" for="user-role">
-            <span>Vai trò trả về · chỉ đọc</span>
+            <span>Vai trò</span>
             <input id="user-role" type="text" [value]="user.role" disabled />
-            <small>Hiển thị nguyên văn; không tự ánh xạ nhãn “lecturer”.</small>
           </label>
 
           <label class="field-group" for="user-status">
-            <span>Trạng thái tài khoản · chỉ đọc</span>
+            <span>Trạng thái tài khoản</span>
             <input id="user-status" type="text" [value]="user.status" disabled />
-            <small>Trạng thái không thuộc body #70; action riêng nằm ở AD-05.</small>
           </label>
 
           <label class="field-group field-group--full" for="user-avatar-url">
-            <span>Avatar URL · chỉ đọc</span>
+            <span>URL ảnh đại diện</span>
             <input id="user-avatar-url" type="text" [value]="user.avatar_url ?? '—'" disabled />
-            <small>URL được hiển thị dạng văn bản; trang không tải ảnh hoặc thêm upload.</small>
           </label>
         </div>
 
         <div class="notes-unavailable" role="note">
           <span aria-hidden="true">ⓘ</span>
-          <p>Không hiển thị ghi chú Admin: #69/#70 không có field `adminNotes` hoặc API ghi chú.</p>
+          <p>Ghi chú quản trị chưa khả dụng.</p>
         </div>
 
         <footer class="form-actions">
@@ -118,24 +110,22 @@
 
       <aside class="profile-side-column">
         <section class="preview-card" aria-labelledby="preview-heading">
-          <header class="side-heading"><div><span class="preview-icon"><study-icon name="person" /></span><h2 id="preview-heading">Hồ sơ nguồn</h2></div><span>API #69</span></header>
-          <div class="avatar-placeholder" role="img" aria-label="Không tải avatar">
+          <header class="side-heading"><div><span class="preview-icon"><study-icon name="person" /></span><h2 id="preview-heading">Tóm tắt hồ sơ</h2></div><span>Đang xem</span></header>
+          <div class="avatar-placeholder" role="img" aria-label="Ảnh đại diện chưa được tải">
             <span aria-hidden="true">{{ user.full_name.slice(0, 1) || '?' }}</span>
           </div>
           <h3>{{ user.full_name }}</h3>
-          <p class="email-preview">{{ user.email }}</p>
           <div class="profile-meta">
-            <div><strong>{{ user.role }}</strong><span>Vai trò trả về</span></div>
-            <div><strong>{{ user.status }}</strong><span>Trạng thái trả về</span></div>
+            <div><strong>{{ user.role }}</strong><span>Vai trò</span></div>
+            <div><strong>{{ user.status }}</strong><span>Trạng thái</span></div>
           </div>
-          <p class="source-caption">Không hiển thị tổ chức, actor chỉnh sửa, lịch sử hoạt động hoặc điểm tuân thủ vì #69 không trả các dữ liệu đó.</p>
+          <p class="source-caption">Tóm tắt chỉ gồm thông tin hiện có trong hồ sơ.</p>
         </section>
 
         <section class="contract-card" aria-labelledby="contract-heading">
-          <header class="side-heading"><div><span class="contract-icon"><study-icon name="info" /></span><h2 id="contract-heading">Ranh giới API</h2></div></header>
-          <div class="contract-row"><span class="api-label">API #69</span><div><strong>GET UserProfile</strong><p>Đọc hồ sơ theo raw route ID; không có audit hoặc sync metadata.</p></div></div>
-          <div class="contract-row"><span class="api-label api-label--blocked">API #70</span><div><strong>PUT chưa được client gọi</strong><p>Catalog/AC chưa khai báo body. Local candidate gồm full_name, phone, avatar_url và role.</p></div></div>
-          <p class="source-status">Body và mapping role của #70 còn DERIVED. Trang không tự chọn role option, gửi field thiếu, hoặc tuyên bố token đã được thu hồi sau khi đổi role.</p>
+          <header class="side-heading"><div><span class="contract-icon"><study-icon name="info" /></span><h2 id="contract-heading">Trạng thái chỉnh sửa</h2></div></header>
+          <div class="contract-row"><span class="api-label api-label--blocked">Tạm khóa</span><div><strong>Chưa thể lưu thay đổi</strong><p>Phạm vi trường và quyền chỉnh sửa đang được hoàn thiện.</p></div></div>
+          <p class="source-status">Các thông tin trong trang chỉ ở chế độ xem.</p>
         </section>
       </aside>
     </div>
@@ -143,6 +133,6 @@
 
   <footer class="editor-footer">
     <a routerLink="/admin/users">Danh sách người dùng (AD-02)</a>
-    <span><study-icon name="database" /> Nguồn đọc: GET /api/v1/admin/users/&#123;user_id&#125; · API #69</span>
+    <span><study-icon name="database" /> Thông tin hồ sơ ở chế độ chỉ đọc</span>
   </footer>
 </main>

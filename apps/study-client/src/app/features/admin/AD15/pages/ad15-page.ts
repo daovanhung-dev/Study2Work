@@ -33,7 +33,7 @@ export class AD15Page {
     (page) => {
       if (!isAdminQuizPage(page, this.query().page)) {
         this.clearPageFlags();
-        return { status: 'error', message: 'API #87 trả về trang bài kiểm tra không hợp lệ.' };
+        return { status: 'error', message: 'Dữ liệu bài kiểm tra không đúng định dạng. Vui lòng tải lại.' };
       }
 
       const isOutOfRange = page.items.length === 0
@@ -102,20 +102,5 @@ export class AD15Page {
   private clearPageFlags(): void {
     this.snapshotMismatch.set(false);
     this.pageOutOfRange.set(false);
-  }
-
-  quizDeleteRoute(statisticsRoute: string | undefined): string | null {
-    const match = /^\/admin\/quizzes\/([1-9][0-9]*)\/statistics$/.exec(statisticsRoute ?? '');
-    const quizId = match?.[1];
-    if (!quizId) {
-      return null;
-    }
-
-    const numericId = Number(quizId);
-    if (!Number.isSafeInteger(numericId) || numericId <= 0 || String(numericId) !== quizId) {
-      return null;
-    }
-
-    return `/admin/quizzes/${quizId}/delete`;
   }
 }

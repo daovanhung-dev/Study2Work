@@ -4,7 +4,7 @@ export const AD17_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD17",
   "title": "Thống kê bài kiểm tra",
   "eyebrow": "Quản lý bài kiểm tra",
-  "description": "Đọc projection thống kê từ API #91 hiện tại. Contract catalog và DTO local còn khác nhau; ý nghĩa metric chưa được phê duyệt.",
+  "description": "Tổng hợp lượt làm, số lượt đã chấm và kết quả đạt của bài kiểm tra.",
   "mode": "statistics",
   "metrics": [
     "Lượt làm bài",

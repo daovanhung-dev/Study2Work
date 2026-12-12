@@ -53,4 +53,50 @@ describe('AD18Page', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('9007199254740993');
     http.expectNone((request) => request.url.includes('/admin/quizzes/'));
   });
+
+  it.each(['0', 'quiz-52', '9223372036854775808'])(
+    'marks invalid route ID %s and keeps the delete flow locked',
+    (quizId) => {
+      const fixture = TestBed.createComponent(AD18Page);
+      fixture.detectChanges();
+
+      routeParams.next(convertToParamMap({ quizId }));
+      fixture.detectChanges();
+
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('.status-badge')?.textContent).toContain('Mã Quiz không hợp lệ');
+      expect(root.querySelector('[role="alert"]')?.textContent).toContain('signed 64-bit');
+      expect(root.querySelector<HTMLButtonElement>('.confirm-action button')?.disabled).toBe(true);
+      expect(root.querySelector('textarea')?.disabled).toBe(true);
+      http.expectNone((request) => request.url.includes('/admin/quizzes/'));
+    },
+  );
+
+  it('accepts the maximum positive signed int64 route ID without sending a request', () => {
+    const fixture = TestBed.createComponent(AD18Page);
+    fixture.detectChanges();
+
+    routeParams.next(convertToParamMap({ quizId: '9223372036854775807' }));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Mã bài kiểm tra 9223372036854775807');
+    expect(root.querySelector('.status-badge')?.textContent).toContain('Chưa tải dữ liệu Quiz');
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+    http.expectNone((request) => request.url.includes('/admin/quizzes/'));
+  });
+
+  it('announces a missing route ID and makes no request', () => {
+    const fixture = TestBed.createComponent(AD18Page);
+    fixture.detectChanges();
+
+    routeParams.next(convertToParamMap({}));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Mã bài kiểm tra —');
+    expect(root.querySelector('.status-badge')?.textContent).toContain('Mã Quiz không hợp lệ');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('signed 64-bit');
+    http.expectNone((request) => request.url.includes('/admin/quizzes/'));
+  });
 });

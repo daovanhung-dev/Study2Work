@@ -53,10 +53,16 @@ describe('AD08Page', () => {
     expect(root.textContent).toContain('Mentor Example');
     expect(root.textContent).toContain('PUBLISHED');
     expect(root.textContent).toContain('https://media.example.test/course.jpg');
+    expect(root.textContent).toContain('Thay đổi chưa được lưu');
+    expect(root.textContent).toContain('Lưu thay đổi chưa khả dụng');
+    expect(root.textContent).not.toMatch(/CRS-VN|Production Ready|S3 Multipart|Data Integrity Guarantee|342|14 Chương học/i);
+    expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.getAttribute('aria-describedby')).toBe('title-help');
+    expect(root.querySelector('#title-help')?.textContent).toContain('bản xem trước');
+    expect(root.querySelector<HTMLButtonElement>('.button--primary')?.getAttribute('aria-describedby')).toBe('save-status');
     expect(root.querySelector('img, picture, video, iframe')).toBeNull();
   });
 
-  it('keeps create-like edits local and disables save and thumbnail upload', async () => {
+  it('keeps edits in the local preview and disables save and thumbnail upload', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD08Page);
     fixture.detectChanges();
@@ -83,6 +89,7 @@ describe('AD08Page', () => {
     });
     expect(root.textContent).toContain('Local course title');
     expect(root.textContent).toContain('Local course description');
+    expect(root.textContent).toContain('Các chỉnh sửa chỉ xuất hiện trong bản xem trước');
     expect(root.querySelectorAll<HTMLButtonElement>('button:disabled')).toHaveLength(2);
     expect(root.querySelector('input[type="file"]')).toBeNull();
     http.expectNone((request) => request.method !== 'GET');
@@ -102,6 +109,34 @@ describe('AD08Page', () => {
     expect(root.querySelector('a[href="/admin/courses"]')).not.toBeNull();
   });
 
+  it('does not call #74 for a malformed route ID', () => {
+    routeParams.next(convertToParamMap({ courseId: '12x' }));
+    const fixture = TestBed.createComponent(AD08Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Mã khóa học phải là số nguyên signed 64-bit.');
+    expect(root.querySelector('input[name="title"]')).toBeNull();
+    http.expectNone(() => true);
+  });
+
+  it('shows a safe error state when #74 fails', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD08Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/courses/9007199254740993').flush(null, {
+      status: 500,
+      statusText: 'Internal Server Error',
+    });
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Không thể tải khóa học');
+    expect(root.querySelector('input[name="title"]')).toBeNull();
+    expect(root.textContent).not.toContain('Internal Server Error');
+  });
+
   it('returns to AD-07 using the unchanged route ID and does not call update', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD08Page);
@@ -112,7 +147,7 @@ describe('AD08Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelectorAll('a[href="/admin/courses/9007199254740993"]')).toHaveLength(2);
-    expect(root.textContent).toContain('PUT chưa được client gọi');
+    expect(root.textContent).toContain('Lưu thay đổi chưa khả dụng');
     expect([...root.querySelectorAll<HTMLButtonElement>('button')].every((button) => button.disabled)).toBe(true);
     http.expectNone((request) => request.method === 'PUT');
   });

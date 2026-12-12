@@ -3301,7 +3301,7 @@ async def get_admin_quiz_statistics_endpoint(
     responses={
         401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
         403: {"description": "DESIGN_ACCESS_DENIED"},
-        422: {"description": "DESIGN_VALIDATION_ERROR — DERIVED page validation"},
+        422: {"description": "DESIGN_VALIDATION_ERROR — DERIVED query validation"},
         500: {"description": "DESIGN_INTERNAL_ERROR"},
         503: {"description": "DESIGN_DEPENDENCY_UNAVAILABLE"},
     },
@@ -3620,6 +3620,19 @@ async def get_admin_notification_status_endpoint(
                 "schema": {"type": "string"},
             },
             {
+                "name": "q",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string"},
+                "description": "Exact discussion ID or case-insensitive content substring.",
+            },
+            {
+                "name": "status",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "enum": ["OPEN", "IN_REVIEW"]},
+            },
+            {
                 "name": "page",
                 "in": "query",
                 "required": False,
@@ -3651,6 +3664,8 @@ def get_admin_reported_discussions_endpoint(
         authorization=request.headers.get("Authorization"),
         reason_value=request.query_params.get("reason"),
         severity_value=request.query_params.get("severity"),
+        q_value=request.query_params.get("q"),
+        status_value=request.query_params.get("status"),
         page_value=request.query_params.get("page"),
         db=db,
         trace_id=get_trace_id(request),

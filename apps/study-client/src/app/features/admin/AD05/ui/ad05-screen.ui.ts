@@ -2,22 +2,22 @@ import type { AdminScreenDefinition } from '../../../../shared/ui/admin-screen.m
 
 export const AD05_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | 'description' | 'mode' | 'actions' | 'links'> = {
   "id": "AD05",
-  "title": "Khóa, mở khóa hoặc xóa tài khoản",
+  "title": "Kiểm soát trạng thái tài khoản",
   "eyebrow": "Quản trị người dùng",
-  "description": "Các thao tác này đang tạm dừng trong khi quy tắc về trạng thái tài khoản, phiên đăng nhập và dữ liệu được xác nhận.",
+  "description": "Xem trạng thái tài khoản và các thao tác đang chờ quy tắc được xác nhận.",
   "mode": "actions",
   "actions": [
     {
       "label": "Khóa tài khoản",
-      "reason": "Chưa có trạng thái đích và quy tắc chuyển trạng thái được duyệt."
+      "reason": "Chưa được duyệt quy tắc chuyển trạng thái và ảnh hưởng tới phiên đăng nhập."
     },
     {
       "label": "Mở khóa tài khoản",
-      "reason": "Chưa có trạng thái đích và quy tắc chuyển trạng thái được duyệt."
+      "reason": "Chưa được duyệt quy tắc chuyển trạng thái và ảnh hưởng tới phiên đăng nhập."
     },
     {
-      "label": "Xóa tài khoản",
-      "reason": "Chưa xác nhận chính sách xóa, ảnh hưởng phiên hoặc kiểm toán.",
+      "label": "Đánh dấu xóa",
+      "reason": "Chưa xác nhận chính sách đánh dấu xóa và ảnh hưởng tới dữ liệu liên quan.",
       "destructive": true
     }
   ],

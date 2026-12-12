@@ -85,7 +85,7 @@ export interface AdminQuiz {
   readonly questions: readonly Readonly<Record<string, unknown>>[];
 }
 
-export interface AdminQuizStatistics {
+export interface QuizStatistics {
   readonly quiz_id: number;
   readonly attempt_count: number;
   readonly submitted_attempt_count: number;
@@ -129,4 +129,10 @@ export interface AdminDiscussion {
   readonly author: AdminDiscussionAuthor;
   readonly status: string;
   readonly comments: readonly AdminDiscussionComment[];
+}
+
+export interface AdminDeletedDiscussion {
+  readonly id: number;
+  readonly status: 'deleted';
+  readonly deleted_at: string;
 }

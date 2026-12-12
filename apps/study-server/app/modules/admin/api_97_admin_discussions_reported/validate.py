@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import re
+from typing import cast
 
 from app.core.responses import ErrorDetail, error_response
 from app.modules.admin.api_97_admin_discussions_reported.models import (
     AdminReportedDiscussionsQuery,
+    ReportQueueStatus,
 )
 from app.utils.auth import validate_current_user_request
 from starlette.responses import JSONResponse
@@ -50,6 +52,8 @@ def validate_admin_reported_discussions_request(
     *,
     reason_value: str | None,
     severity_value: str | None,
+    q_value: str | None,
+    status_value: str | None,
     page_value: str | None,
     trace_id: str,
 ) -> AdminReportedDiscussionsQuery | JSONResponse:
@@ -64,6 +68,22 @@ def validate_admin_reported_discussions_request(
     )
     if isinstance(authentication, JSONResponse):
         return authentication
+
+    # Status filter chỉ nhận hai trạng thái đang tồn tại trong active queue.
+    if status_value not in (None, "OPEN", "IN_REVIEW"):
+        return error_response(
+            status_code=422,
+            business_code="DESIGN_VALIDATION_ERROR",
+            message="Dữ liệu đầu vào không hợp lệ.",
+            trace_id=trace_id,
+            errors=[
+                ErrorDetail(
+                    field="status",
+                    code="ENUM",
+                    message="Input should be 'OPEN' or 'IN_REVIEW'",
+                )
+            ],
+        )
 
     # Áp dụng default page 1 và giới hạn dương trong miền signed-int32.
     page = 1 if page_value is None else _parse_int32(page_value)
@@ -84,5 +104,7 @@ def validate_admin_reported_discussions_request(
     return AdminReportedDiscussionsQuery(
         reason=reason_value,
         severity=severity_value,
+        q=q_value,
+        status=cast(ReportQueueStatus | None, status_value),
         page=page,
     )

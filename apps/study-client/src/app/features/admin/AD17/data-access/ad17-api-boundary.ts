@@ -5,5 +5,5 @@ export const AD17_API_BOUNDARY: AdminScreenApiBoundary = {
     "#91"
   ],
   "sourceState": "data-backed",
-  "sourceNote": "Local #91 trả DTO thống kê riêng, khác direct catalog ApiEnvelope<Quiz>; metric/formula và quyền chưa được xác nhận."
+  "sourceNote": "API #91 trả ApiEnvelope<QuizStatistics>; các metric dùng quy tắc tổng hợp được ghi trong DD API #91. API dùng quyền Admin theo guard hiện có."
 };

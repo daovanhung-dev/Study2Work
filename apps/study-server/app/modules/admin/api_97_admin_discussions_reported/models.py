@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from app.modules.shared.course_catalog.models import Pagination
 from pydantic import BaseModel, ConfigDict, Field
@@ -12,6 +12,11 @@ PositiveInt64 = Annotated[
     int,
     Field(strict=True, ge=1, le=2**63 - 1, json_schema_extra={"format": "int64"}),
 ]
+NonNegativeInt64 = Annotated[
+    int,
+    Field(strict=True, ge=0, le=2**63 - 1, json_schema_extra={"format": "int64"}),
+]
+ReportQueueStatus = Literal["OPEN", "IN_REVIEW"]
 
 
 class AdminReportedDiscussionsQuery(BaseModel):
@@ -19,6 +24,8 @@ class AdminReportedDiscussionsQuery(BaseModel):
 
     reason: str | None = None
     severity: str | None = None
+    q: str | None = None
+    status: ReportQueueStatus | None = None
     page: int = 1
 
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -46,6 +53,26 @@ class AdminDiscussionComment(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class AdminReportedDiscussionReport(BaseModel):
+    """Biểu diễn report mới nhất khớp filter trong hàng đợi active."""
+
+    reason_code: str
+    severity: str
+    status: ReportQueueStatus
+    created_at: datetime
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class AdminReportedDiscussionsSummary(BaseModel):
+    """Đếm report active theo trạng thái trên toàn queue, không phụ thuộc filter."""
+
+    open_reports: NonNegativeInt64
+    in_review_reports: NonNegativeInt64
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class AdminReportedDiscussion(BaseModel):
     """Biểu diễn Discussion summary trong hàng chờ kiểm duyệt."""
 
@@ -56,6 +83,8 @@ class AdminReportedDiscussion(BaseModel):
     author: AdminDiscussionAuthor
     status: str
     comments: list[AdminDiscussionComment]
+    report_count: PositiveInt64
+    latest_report: AdminReportedDiscussionReport
 
     model_config = ConfigDict(extra="forbid")
 
@@ -65,6 +94,7 @@ class AdminReportedDiscussionsPage(BaseModel):
 
     items: list[AdminReportedDiscussion]
     pagination: Pagination
+    summary: AdminReportedDiscussionsSummary
 
     model_config = ConfigDict(extra="forbid")
 

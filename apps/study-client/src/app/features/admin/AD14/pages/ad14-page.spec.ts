@@ -30,6 +30,30 @@ describe('AD14Page', () => {
 
   afterEach(() => http.verify());
 
+  it('shows loading while #83 resolves the requested Lesson', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD14Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Đang tải bài học');
+
+    http.expectOne('/api/v1/admin/lessons/9007199254740993').flush(successEnvelope(lesson()));
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Thuộc tính bài giảng');
+  });
+
+  it('rejects a malformed route ID locally without calling #83', async () => {
+    await signIn();
+    routeParams.next(convertToParamMap({ lessonId: 'not-a-number' }));
+    const fixture = TestBed.createComponent(AD14Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Mã bài học phải là số nguyên signed 64-bit.');
+    http.expectNone('/api/v1/admin/lessons/not-a-number');
+  });
+
   it('loads the exact #83 Lesson projection using the raw int64 route ID', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD14Page);
@@ -47,13 +71,17 @@ describe('AD14Page', () => {
     expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.value).toBe('Lesson title');
     expect(root.querySelector<HTMLTextAreaElement>('textarea[name="content"]')?.value).toBe('Plain text content');
     expect(root.querySelector<HTMLInputElement>('input[name="order"]')?.value).toBe('3');
-    expect(root.textContent).toContain('77');
+    expect(root.querySelector<HTMLInputElement>('#lesson-course')?.value).toBe('77');
     expect(root.textContent).toContain('PUBLISHED');
-    expect(root.textContent).toContain('https://media.example.test/lesson.mp4');
+    expect(root.querySelectorAll<HTMLInputElement>('input, textarea')).toHaveLength(5);
+    expect([...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')]
+      .every((control) => control.disabled)).toBe(true);
+    expect(root.textContent).toContain('Chưa được cung cấp');
+    expect(root.textContent).not.toContain('https://media.example.test/lesson.mp4');
     expect(root.querySelector('video, iframe')).toBeNull();
   });
 
-  it('keeps title, content and order edits local while the update buttons remain disabled', async () => {
+  it('keeps all unsupported mutation controls disabled and sends no writes', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD14Page);
     fixture.detectChanges();
@@ -62,24 +90,10 @@ describe('AD14Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    const title = root.querySelector<HTMLInputElement>('input[name="title"]')!;
-    title.value = 'Local title draft';
-    title.dispatchEvent(new Event('input'));
-    const content = root.querySelector<HTMLTextAreaElement>('textarea[name="content"]')!;
-    content.value = 'Local content draft';
-    content.dispatchEvent(new Event('input'));
-    const order = root.querySelector<HTMLInputElement>('input[name="order"]')!;
-    order.value = '8';
-    order.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.draft()).toEqual({
-      title: 'Local title draft',
-      content: 'Local content draft',
-      order: '8',
-    });
+    expect([...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')]
+      .every((control) => control.disabled)).toBe(true);
     expect([...root.querySelectorAll<HTMLButtonElement>('button')].every((button) => button.disabled)).toBe(true);
-    expect(root.textContent).toContain('chỉ là bản nháp trong trang');
+    expect(root.textContent).toContain('chế độ chỉ đọc');
     http.expectNone((request) => request.method !== 'GET');
   });
 
@@ -93,9 +107,9 @@ describe('AD14Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('ARCHIVED');
-    expect(root.textContent).toContain('DRAFT/PUBLISHED/SUSPENDED');
-    expect(root.textContent).toContain('lesson_progress, resources và lesson_uploads');
-    expect(root.textContent).toContain('Response không trả dependency counts');
+    expect(root.textContent).toContain('SUSPENDED');
+    expect(root.textContent).toContain('API #83 không trả dependency');
+    expect(root.textContent).toContain('mapping hoặc quy tắc chuyển trạng thái');
     expect(root.querySelectorAll<HTMLButtonElement>('button:disabled')).toHaveLength(4);
     http.expectNone((request) => request.method === 'PATCH' || request.method === 'PUT' || request.method === 'DELETE');
   });

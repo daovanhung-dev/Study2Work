@@ -2,25 +2,20 @@ import type { AdminScreenDefinition } from '../../../../shared/ui/admin-screen.m
 
 export const AD15_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | 'description' | 'mode' | 'columns' | 'links' | 'filters'> = {
   "id": "AD15",
-  "title": "Danh sách bài kiểm tra",
-  "eyebrow": "Quản lý bài kiểm tra",
-  "description": "Danh sách metadata bài kiểm tra theo API #87. Tìm kiếm và số câu hỏi thực tế không có trong response.",
+  "title": "Quản lý ngân hàng bài kiểm tra",
+  "eyebrow": "Quản trị khảo thí",
+  "description": "Theo dõi danh sách bài kiểm tra, thời lượng và điểm đạt.",
   "mode": "list",
   "columns": [
     "Mã bài kiểm tra",
     "Tên bài kiểm tra",
-    "Mã khóa học",
+    "ID khóa học",
     "Thời lượng (phút)",
     "Điểm đạt"
   ],
-  "links": [
-    {
-      "label": "Tạo bài kiểm tra",
-      "route": "/admin/quizzes/new"
-    }
-  ],
+  "links": [],
   "filters": [
-    { "key": "course", "label": "Mã khóa học", "type": "text", "placeholder": "ID khóa học (int64)" },
-    { "key": "status", "label": "Trạng thái", "type": "text", "placeholder": "Nhập trạng thái chính xác" }
+    { "key": "course", "label": "ID khóa học", "type": "text", "placeholder": "Nhập ID khóa học" },
+    { "key": "status", "label": "Trạng thái", "type": "text", "placeholder": "Nhập trạng thái" }
   ]
 };

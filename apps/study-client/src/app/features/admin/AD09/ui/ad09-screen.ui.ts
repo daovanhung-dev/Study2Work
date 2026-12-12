@@ -4,7 +4,7 @@ export const AD09_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD09",
   "title": "Thao tác khóa học",
   "eyebrow": "Quản lý khóa học",
-  "description": "Trạng thái và thao tác xóa khóa học cần theo đúng quy tắc chuyển trạng thái và phụ thuộc đã duyệt.",
+  "description": "Xem thông tin khóa học và trạng thái hiện tại. Thao tác thay đổi sẽ khả dụng khi các quy tắc được xác nhận.",
   "mode": "actions",
   "actions": [
     {

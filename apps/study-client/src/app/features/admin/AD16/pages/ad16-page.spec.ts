@@ -107,6 +107,7 @@ describe('AD16Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const select = root.querySelector<HTMLSelectElement>('#quiz-course')!;
     expect(select.required).toBe(true);
+    expect(root.querySelector<HTMLInputElement>('input[name="passingScore"]')?.required).toBe(true);
     expect(select.value).toBe('');
     select.value = '42';
     select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -157,7 +158,7 @@ describe('AD16Page', () => {
     http.expectNone('/api/v1/admin/quizzes');
   });
 
-  it('requires a title before the source-supported create request', async () => {
+  it('runs custom title validation when a browser submits the form with an empty title', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD16Page);
     fixture.detectChanges();
@@ -176,7 +177,9 @@ describe('AD16Page', () => {
     fixture.detectChanges();
     expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.required).toBe(true);
 
-    fixture.componentInstance.saveQuiz(new Event('submit', { cancelable: true }));
+    const form = root.querySelector<HTMLFormElement>('.builder-form')!;
+    expect(form.noValidate).toBe(true);
+    form.requestSubmit();
     fixture.detectChanges();
 
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('Hãy nhập tên bài kiểm tra');
@@ -222,7 +225,7 @@ describe('AD16Page', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.saveStatus()).toBe('unconfirmed');
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain('HTTP 201');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Máy chủ chưa xác nhận');
     expect(root.querySelector<HTMLButtonElement>('.button--primary')?.disabled).toBe(true);
     fixture.componentInstance.saveQuiz(new Event('submit', { cancelable: true }));
     http.expectNone('/api/v1/admin/quizzes');
@@ -235,7 +238,7 @@ describe('AD16Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Quiz ID từ đường dẫn: 9007199254740993');
-    expect(root.textContent).toContain('Chưa thể nạp dữ liệu để chỉnh sửa Quiz này');
+    expect(root.textContent).toContain('Chức năng chỉnh sửa đang tạm khóa');
     expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.disabled).toBe(true);
     expect(root.querySelector<HTMLInputElement>('input[name="duration"]')?.disabled).toBe(true);
     expect(root.querySelector<HTMLInputElement>('input[name="passingScore"]')?.disabled).toBe(true);

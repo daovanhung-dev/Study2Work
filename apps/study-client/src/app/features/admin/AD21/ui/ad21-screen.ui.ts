@@ -4,7 +4,7 @@ export const AD21_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD21",
   "title": "Kiểm soát và giám sát trạng thái thông báo",
   "eyebrow": "Thông báo hệ thống",
-  "description": "Trạng thái tổng hợp notification. API hiện tại không trả người nhận hoặc tiến độ theo từng kênh.",
+  "description": "Xem thông tin, kênh và trạng thái tổng hợp hiện có của thông báo.",
   "mode": "status",
   "fields": [
     "Tiêu đề",

@@ -256,7 +256,7 @@ export class AD16Page {
     const course = this.selectedCourse();
     const courseId = course ? normalizeSignedInt64(course.id) : null;
     if (courseId === null) {
-      this.showSaveError('Hãy chọn khóa học có mã số biểu diễn chính xác.');
+      this.showSaveError('Hãy chọn một khóa học hợp lệ.');
       return;
     }
     if (!this.titleDraft.trim()) {
@@ -264,7 +264,7 @@ export class AD16Page {
       return;
     }
     if (this.titleLength > 200) {
-      this.showSaveError('Tên bài kiểm tra vượt quá 200 ký tự theo giới hạn của máy chủ.');
+      this.showSaveError('Tên bài kiểm tra không được vượt quá 200 ký tự.');
       return;
     }
 
@@ -272,11 +272,11 @@ export class AD16Page {
       ? null
       : normalizeSignedInt32(this.durationDraft);
     if (this.durationDraft !== '' && duration === null) {
-      this.showSaveError('Thời lượng phải là số nguyên signed 32-bit hoặc để trống.');
+      this.showSaveError('Thời lượng phải là số nguyên hợp lệ hoặc để trống.');
       return;
     }
     if (!isPassingScore(this.passingScoreDraft)) {
-      this.showSaveError('Điểm đạt phải là chuỗi số thập phân tối đa hai chữ số lẻ và biểu diễn được bằng NUMERIC(5,2).');
+      this.showSaveError('Điểm đạt phải là số thập phân với tối đa hai chữ số sau dấu phẩy.');
       return;
     }
 
@@ -299,7 +299,7 @@ export class AD16Page {
         const envelope = response.body;
         if (response.status !== 201 || !envelope) {
           this.saveStatus.set('unconfirmed');
-          this.saveMessage.set('Phản hồi không xác nhận đúng HTTP 201 của API #88. Hãy kiểm tra AD-15 trước khi gửi lại để tránh tạo trùng.');
+          this.saveMessage.set('Máy chủ chưa xác nhận bài kiểm tra đã được tạo. Hãy kiểm tra danh sách trước khi gửi lại để tránh tạo trùng.');
           return;
         }
         if (envelope.success === true && envelope.businessCode === 'DESIGN_RESOURCE_CREATED'
@@ -310,7 +310,7 @@ export class AD16Page {
         }
         if (envelope.success === true) {
           this.saveStatus.set('unconfirmed');
-          this.saveMessage.set('Yêu cầu đã được chấp nhận nhưng phản hồi không khớp contract #88. Hãy kiểm tra AD-15 trước khi gửi lại để tránh tạo trùng.');
+          this.saveMessage.set('Máy chủ đã nhận yêu cầu nhưng phản hồi chưa đầy đủ. Hãy kiểm tra danh sách trước khi gửi lại để tránh tạo trùng.');
           return;
         }
         this.showSaveError('Study Server không xác nhận việc tạo bài kiểm tra.');
@@ -360,7 +360,7 @@ function coursePageState(
 
   const page = envelope.data;
   if (!isAdminCoursePage(page, requestedPage) || hasAdminPageCountMismatch(page)) {
-    return { status: 'error', message: 'Phản hồi danh sách khóa học không khớp contract #73.' };
+    return { status: 'error', message: 'Danh sách khóa học chưa thể tải. Hãy thử lại.' };
   }
 
   const pagination = page.pagination;
@@ -398,7 +398,7 @@ function createErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 401) return 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.';
     if (error.status === 403) return 'Tài khoản không được phép tạo bài kiểm tra.';
-    if (error.status === 422) return 'Study Server từ chối dữ liệu. Kiểm tra khóa học, cấu hình và cấu trúc câu hỏi.';
+    if (error.status === 422) return 'Thông tin bài kiểm tra chưa hợp lệ. Hãy kiểm tra các trường và thử lại.';
     return 'Không thể tạo bài kiểm tra lúc này. Hãy thử lại sau.';
   }
   return 'Không thể tạo bài kiểm tra lúc này. Hãy thử lại sau.';

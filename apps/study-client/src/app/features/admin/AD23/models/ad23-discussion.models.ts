@@ -1,5 +1,5 @@
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
-import type { AdminDiscussion, AdminPage } from '../../admin-api.models';
+import type { AdminDeletedDiscussion, AdminDiscussion, AdminPage } from '../../admin-api.models';
 
 const MAX_INT64 = 9_223_372_036_854_775_807n;
 
@@ -10,11 +10,12 @@ export function isPositiveSignedInt64DiscussionId(value: string): boolean {
 export function isAD23DiscussionEnvelope(
   value: unknown,
   requestedId: string,
+  expectedBusinessCode = 'DESIGN_RESOURCE_RETRIEVED',
 ): value is ApiEnvelope<AdminPage<AdminDiscussion>> {
   if (
     !isRecord(value) ||
     value['success'] !== true ||
-    value['businessCode'] !== 'DESIGN_RESOURCE_RETRIEVED' ||
+    value['businessCode'] !== expectedBusinessCode ||
     typeof value['message'] !== 'string' ||
     !isRecord(value['meta']) ||
     typeof value['traceId'] !== 'string'
@@ -40,6 +41,35 @@ export function isAD23DiscussionEnvelope(
 
   const discussion = page['items'][0];
   return isAD23Discussion(discussion, expectedId);
+}
+
+export function isAD23DeletedDiscussionEnvelope(
+  value: unknown,
+  requestedId: string,
+): value is ApiEnvelope<AdminDeletedDiscussion> {
+  const expectedId = parsePositiveInt64(requestedId);
+  if (
+    expectedId === null ||
+    !isRecord(value) ||
+    value['success'] !== true ||
+    value['businessCode'] !== 'DESIGN_RESOURCE_DELETED' ||
+    typeof value['message'] !== 'string' ||
+    !isRecord(value['meta']) ||
+    typeof value['traceId'] !== 'string' ||
+    !isRecord(value['data'])
+  ) {
+    return false;
+  }
+
+  const deleted = value['data'];
+  return (
+    typeof deleted['id'] === 'number' &&
+    Number.isSafeInteger(deleted['id']) &&
+    deleted['id'] > 0 &&
+    BigInt(deleted['id']) === expectedId &&
+    deleted['status'] === 'deleted' &&
+    isDateString(deleted['deleted_at'])
+  );
 }
 
 function isAD23Discussion(value: unknown, expectedId: bigint): value is AdminDiscussion {

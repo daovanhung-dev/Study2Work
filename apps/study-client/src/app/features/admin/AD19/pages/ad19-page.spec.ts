@@ -32,9 +32,24 @@ describe('AD19Page', () => {
     const request = http.expectOne('/api/v1/admin/notifications?page=1');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
     expect(request.request.params.keys()).toEqual(['page']);
-    request.flush(successEnvelope(page([
-      notification(901, 'Lịch bảo trì', '<img src=x onerror=alert(1)> Dịch vụ sẽ tạm dừng.', ['EMAIL', 'PUSH'], 'QUEUED'),
-    ], 1, 1, 1)));
+    request.flush(
+      successEnvelope(
+        page(
+          [
+            notification(
+              901,
+              'Lịch bảo trì',
+              '<img src=x onerror=alert(1)> Dịch vụ sẽ tạm dừng.',
+              ['EMAIL', 'PUSH'],
+              'QUEUED',
+            ),
+          ],
+          1,
+          1,
+          1,
+        ),
+      ),
+    );
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
@@ -69,7 +84,9 @@ describe('AD19Page', () => {
     status.dispatchEvent(new Event('change'));
     channel.value = 'PUSH';
     channel.dispatchEvent(new Event('change'));
-    root.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    root
+      .querySelector<HTMLFormElement>('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -81,33 +98,148 @@ describe('AD19Page', () => {
     request.flush(successEnvelope(page([], 1, 0, 0)));
   });
 
+  it('clears the applied filters and reloads the first page', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD19Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/notifications?page=1').flush(successEnvelope(page([], 1, 0, 0)));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const status = root.querySelector<HTMLSelectElement>('#notification-status')!;
+    const channel = root.querySelector<HTMLSelectElement>('#notification-channel')!;
+    status.value = 'FAILED';
+    status.dispatchEvent(new Event('change'));
+    channel.value = 'PUSH';
+    channel.dispatchEvent(new Event('change'));
+    root
+      .querySelector<HTMLFormElement>('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http
+      .expectOne('/api/v1/admin/notifications?status=FAILED&channel=PUSH&page=1')
+      .flush(successEnvelope(page([], 1, 0, 0)));
+    fixture.detectChanges();
+
+    root.querySelector<HTMLButtonElement>('.clear-button')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const request = http.expectOne('/api/v1/admin/notifications?page=1');
+    expect(status.value).toBe('');
+    expect(channel.value).toBe('');
+    expect(request.request.params.keys()).toEqual(['page']);
+    request.flush(successEnvelope(page([], 1, 0, 0)));
+  });
+
+  it('refreshes an empty filtered result with the same applied query', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD19Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/notifications?page=1').flush(successEnvelope(page([], 1, 0, 0)));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const status = root.querySelector<HTMLSelectElement>('#notification-status')!;
+    const channel = root.querySelector<HTMLSelectElement>('#notification-channel')!;
+    status.value = 'QUEUED';
+    status.dispatchEvent(new Event('change'));
+    channel.value = 'EMAIL';
+    channel.dispatchEvent(new Event('change'));
+    root
+      .querySelector<HTMLFormElement>('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http
+      .expectOne('/api/v1/admin/notifications?status=QUEUED&channel=EMAIL&page=1')
+      .flush(successEnvelope(page([], 1, 0, 0)));
+    fixture.detectChanges();
+
+    root.querySelector<HTMLButtonElement>('.empty-refresh-button')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const request = http.expectOne(
+      '/api/v1/admin/notifications?status=QUEUED&channel=EMAIL&page=1',
+    );
+    expect(request.request.params.get('status')).toBe('QUEUED');
+    expect(request.request.params.get('channel')).toBe('EMAIL');
+    expect(request.request.params.get('page')).toBe('1');
+    request.flush(successEnvelope(page([], 1, 0, 0)));
+  });
+
+  it('shows a safe error state for a failed #92 request', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD19Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    http.expectOne('/api/v1/admin/notifications?page=1').flush(
+      {
+        success: false,
+        businessCode: 'DESIGN_DEPENDENCY_UNAVAILABLE',
+        message: 'internal database detail',
+        data: null,
+        meta: {},
+        traceId: 'test-trace',
+      },
+      { status: 503, statusText: 'Service Unavailable' },
+    );
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+      'Không thể tải danh sách thông báo',
+    );
+    expect(root.textContent).toContain('Study Server không thể tải dữ liệu lúc này.');
+    expect(root.textContent).not.toContain('internal database detail');
+  });
+
   it('uses API pagination bounds and loads a valid next page', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD19Page);
     fixture.detectChanges();
     await fixture.whenStable();
-    http.expectOne('/api/v1/admin/notifications?page=1').flush(successEnvelope(notificationPage(
-      1,
-      21,
-      notification(901, 'Thông báo cũ hơn', 'Nội dung', ['EMAIL'], 'SENT'),
-    )));
+    http
+      .expectOne('/api/v1/admin/notifications?page=1')
+      .flush(
+        successEnvelope(
+          notificationPage(
+            1,
+            21,
+            notification(901, 'Thông báo cũ hơn', 'Nội dung', ['EMAIL'], 'SENT'),
+          ),
+        ),
+      );
     fixture.detectChanges();
 
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.pagination-controls button:last-child')!.click();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.pagination-controls button:last-child')!
+      .click();
     fixture.detectChanges();
     await fixture.whenStable();
     const request = http.expectOne('/api/v1/admin/notifications?page=2');
-    request.flush(successEnvelope(notificationPage(
-      2,
-      21,
-      notification(902, 'Thông báo mới hơn', 'Nội dung trang hai', ['PUSH'], 'FAILED'),
-    )));
+    request.flush(
+      successEnvelope(
+        notificationPage(
+          2,
+          21,
+          notification(902, 'Thông báo mới hơn', 'Nội dung trang hai', ['PUSH'], 'FAILED'),
+        ),
+      ),
+    );
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Thông báo mới hơn');
     expect(root.textContent).toContain('Trang 2 / 2');
-    expect(root.querySelector<HTMLButtonElement>('.pagination-controls button:last-child')?.disabled).toBe(true);
+    expect(
+      root.querySelector<HTMLButtonElement>('.pagination-controls button:last-child')?.disabled,
+    ).toBe(true);
   });
 
   it('shows an empty state for an empty source page', async () => {
@@ -129,9 +261,13 @@ describe('AD19Page', () => {
     const fixture = TestBed.createComponent(AD19Page);
     fixture.detectChanges();
     await fixture.whenStable();
-    http.expectOne('/api/v1/admin/notifications?page=1').flush(successEnvelope(page([
-      notification(9007199254740992, 'Mã lớn', 'Nội dung', ['EMAIL'], 'SENT'),
-    ], 1, 1, 1)));
+    http
+      .expectOne('/api/v1/admin/notifications?page=1')
+      .flush(
+        successEnvelope(
+          page([notification(9007199254740992, 'Mã lớn', 'Nội dung', ['EMAIL'], 'SENT')], 1, 1, 1),
+        ),
+      );
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
@@ -144,16 +280,18 @@ describe('AD19Page', () => {
     const login = firstValueFrom(
       TestBed.inject(AdminSessionService).login('admin@example.test', 'password'),
     );
-    http.expectOne('/api/v1/auth/login').flush(successEnvelope({
-      full_name: 'Admin User',
-      email: 'admin@example.test',
-      role: 'ADMIN',
-      access_token: 'access-token-1',
-      refresh_token: 'refresh-token-1',
-      token_type: 'bearer',
-      expires_in: 60,
-      refresh_expires_in: 3600,
-    }));
+    http.expectOne('/api/v1/auth/login').flush(
+      successEnvelope({
+        full_name: 'Admin User',
+        email: 'admin@example.test',
+        role: 'ADMIN',
+        access_token: 'access-token-1',
+        refresh_token: 'refresh-token-1',
+        token_type: 'bearer',
+        expires_in: 60,
+        refresh_expires_in: 3600,
+      }),
+    );
     await login;
   }
 });
@@ -195,9 +333,17 @@ function notificationPage(
   const offset = (pageNumber - 1) * 20;
   const itemCount = Math.min(20, Math.max(total - offset, 0));
   return page(
-    Array.from({ length: itemCount }, (_, index) => index === 0
-      ? firstNotification
-      : notification(2000 + offset + index, `Thông báo ${offset + index + 1}`, 'Nội dung', ['EMAIL'], 'SENT')),
+    Array.from({ length: itemCount }, (_, index) =>
+      index === 0
+        ? firstNotification
+        : notification(
+            2000 + offset + index,
+            `Thông báo ${offset + index + 1}`,
+            'Nội dung',
+            ['EMAIL'],
+            'SENT',
+          ),
+    ),
     pageNumber,
     total,
     total === 0 ? 0 : Math.ceil(total / 20),

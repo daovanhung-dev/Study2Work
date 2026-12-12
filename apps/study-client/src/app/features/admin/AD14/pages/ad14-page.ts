@@ -12,12 +12,6 @@ import { isSignedInt64RouteId } from '../../admin-screen-state';
 import { AD14ApiService } from '../data-access/ad14-api.service';
 import { AD14_SCREEN } from '../models/ad14-screen.model';
 
-interface LessonDraft {
-  readonly title: string;
-  readonly content: string | null;
-  readonly order: string;
-}
-
 type AD14PageState =
   | { readonly status: 'loading' }
   | { readonly status: 'loaded'; readonly lesson: AdminLesson }
@@ -35,14 +29,12 @@ export class AD14Page {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(AD14ApiService);
   readonly lessonId = signal('');
-  readonly draft = signal<LessonDraft | null>(null);
 
   readonly pageState = toSignal(
     this.route.paramMap.pipe(
       switchMap((params) => {
         const lessonId = params.get('lessonId');
         this.lessonId.set(lessonId ?? '');
-        this.draft.set(null);
 
         if (!lessonId) {
           return of<AD14PageState>({ status: 'error', message: 'Thiếu mã bài học trên đường dẫn.' });
@@ -64,13 +56,7 @@ export class AD14Page {
             ) {
               return { status: 'error', message: 'Study Server trả về dữ liệu bài học không hợp lệ.' };
             }
-            const lesson = envelope.data;
-            this.draft.set({
-              title: lesson.title,
-              content: lesson.content,
-              order: String(lesson.order),
-            });
-            return { status: 'loaded', lesson };
+            return { status: 'loaded', lesson: envelope.data };
           }),
           startWith(LOADING_STATE),
           catchError((error: unknown) => of(toPageError(error))),
@@ -91,13 +77,6 @@ export class AD14Page {
   });
 
   readonly isLoading = computed(() => this.pageState().status === 'loading');
-
-  updateDraft(field: keyof LessonDraft, event: Event): void {
-    const target = event.target;
-    const current = this.draft();
-    if (!current || !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
-    this.draft.set({ ...current, [field]: target.value });
-  }
 
   displayCourseId(value: number): string {
     return Number.isSafeInteger(value) ? String(value) : 'Không thể hiển thị chính xác';

@@ -34,6 +34,8 @@ describe('AD09Page', () => {
     await signIn();
     const fixture = TestBed.createComponent(AD09Page);
     fixture.detectChanges();
+    expect(window.getComputedStyle(fixture.nativeElement).display).toBe('block');
+    expect(window.getComputedStyle(fixture.nativeElement.querySelector('main')!).gap).toBe('24px');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Đang tải khóa học');
     await fixture.whenStable();
 
@@ -48,10 +50,10 @@ describe('AD09Page', () => {
     expect(root.textContent).toContain('PUBLISHED');
     expect(root.textContent).toContain('Mentor Example');
     expect(root.textContent).toContain('4850000.00');
-    expect(root.querySelector('.summary-meta div')?.textContent).toContain('ID khóa học');
+    expect(root.querySelector('.summary-meta div')?.textContent).toContain('Mã khóa học');
     expect(root.querySelector('.summary-meta div')?.textContent).toContain('9007199254740993');
-    expect(root.textContent).not.toContain('Mã khóa học trên đường dẫn');
-    expect(root.textContent).toContain('Course ID từ đường dẫn: 9007199254740993');
+    expect(root.textContent).not.toContain('Course ID từ đường dẫn');
+    expect(root.textContent).toContain('Mã khóa học: 9007199254740993');
     expect(root.querySelectorAll('a[href="/admin/courses/9007199254740993"]')).toHaveLength(2);
     expect(root.querySelector('img, picture, video, iframe')).toBeNull();
     http.expectNone((candidate) => candidate.method !== 'GET');
@@ -68,13 +70,15 @@ describe('AD09Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
     expect(buttons.map((button) => button.textContent?.trim())).toEqual([
-      'Cập nhật trạng thái',
-      'Đánh dấu xóa',
+      'Thay đổi trạng thái',
+      'Yêu cầu xóa',
     ]);
     expect(buttons.every((button) => button.disabled)).toBe(true);
     expect(root.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(true);
-    expect(root.textContent).toContain('ARCHIVED');
-    expect(root.textContent).toContain('Không có bước xem trước dependency');
+    expect(root.textContent).toContain('Chưa thể chọn trạng thái mới');
+    expect(root.textContent).toContain('Chưa thể thực hiện thao tác xóa');
+    expect(root.textContent).not.toContain('ARCHIVED');
+    expect(root.textContent).not.toContain('local SQL');
     http.expectNone((candidate) => candidate.method !== 'GET');
   });
 
@@ -102,6 +106,34 @@ describe('AD09Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Không thể tải khóa học');
+    expect(root.querySelector('a[href="/admin/courses"]')).not.toBeNull();
+    expect(root.querySelector('button')).toBeNull();
+  });
+
+  it('rejects an invalid route ID without calling #74', async () => {
+    routeParams.next(convertToParamMap({ courseId: 'course-77' }));
+    const fixture = TestBed.createComponent(AD09Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Mã khóa học phải là số nguyên signed 64-bit.');
+    http.expectNone((request) => request.url.startsWith('/api/v1/admin/courses/'));
+  });
+
+  it('shows a not-found state when #74 returns 404', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD09Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/courses/9007199254740993').flush(
+      {},
+      { status: 404, statusText: 'Not Found' },
+    );
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Không tìm thấy dữ liệu được yêu cầu.');
     expect(root.querySelector('a[href="/admin/courses"]')).not.toBeNull();
     expect(root.querySelector('button')).toBeNull();
   });

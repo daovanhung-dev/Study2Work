@@ -20,6 +20,7 @@ const LOADING_STATE: AD09PageState = { status: 'loading' };
 @Component({
   imports: [RouterLink, StudyIcon],
   selector: 'study-ad09-page',
+  styleUrl: './ad09-page.css',
   templateUrl: './ad09-page.html',
 })
 export class AD09Page {

@@ -30,7 +30,7 @@ describe('AD05Page', () => {
 
   afterEach(() => http.verify());
 
-  it('loads #69 with the exact route ID and shows the user-facing account status', async () => {
+  it('loads #69 with the exact route ID and renders the selected account context', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD05Page);
     fixture.detectChanges();
@@ -48,8 +48,13 @@ describe('AD05Page', () => {
     expect(root.textContent).toContain('user@example.test');
     expect(root.textContent).toContain('Đang hoạt động');
     expect(root.textContent).toContain('MENTOR');
-    expect(root.textContent).toContain('User ID từ đường dẫn: 9007199254740993');
-    expect(root.querySelectorAll('a[href="/admin/users/9007199254740993"]')).toHaveLength(1);
+    expect(root.querySelector('.context-item')?.textContent).toContain('Mã tài khoản');
+    expect(root.querySelector('.context-item')?.textContent).toContain('9007199254740993');
+    expect(root.querySelector('h1')?.textContent).toContain('Kiểm soát trạng thái tài khoản');
+    expect(root.querySelectorAll('.context-item')).toHaveLength(3);
+    expect(root.textContent).toContain('Quyền thao tác');
+    expect(root.textContent).toContain('Chưa được xác nhận');
+    expect(root.querySelectorAll('a[href="/admin/users/9007199254740993"]')).toHaveLength(2);
     http.expectNone((candidate) => candidate.method !== 'GET');
   });
 
@@ -63,17 +68,18 @@ describe('AD05Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
-    expect(buttons.map((button) => button.textContent?.trim())).toEqual([
+    expect(buttons.map((button) => button.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
       'Khóa tài khoản',
       'Mở khóa tài khoản',
       'Đánh dấu xóa',
+      'Xác nhận thao tác',
     ]);
     expect(buttons.every((button) => button.disabled)).toBe(true);
     expect(root.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(true);
-    expect(root.textContent).toContain('Thao tác đang tạm dừng');
-    expect(root.textContent).toContain('Ảnh hưởng tới phiên đăng nhập đang chờ xác nhận');
-    expect(root.textContent).toContain('Ảnh hưởng tới dữ liệu đang chờ xác nhận');
-    expect(root.textContent).not.toMatch(/candidate body|bodyless DELETE|local SQL|retention|API #|GET \/api/i);
+    expect(root.querySelector('label[for="action-reason"]')).not.toBeNull();
+    expect(root.textContent).toContain('Chưa thể thực hiện thao tác');
+    expect(root.textContent).toContain('Ảnh hưởng đang chờ xác nhận');
+    expect(root.textContent).not.toMatch(/RBAC|ISO 27001|kiểm toán|dừng tất cả phiên|thu hồi toàn bộ phiên|xóa vĩnh viễn|candidate body|local SQL|API #|GET \/api/i);
     http.expectNone((candidate) => candidate.method === 'PATCH');
     http.expectNone((candidate) => candidate.method === 'DELETE');
   });

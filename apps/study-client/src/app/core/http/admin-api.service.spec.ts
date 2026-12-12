@@ -135,6 +135,42 @@ describe('AdminSessionService and AdminApiService', () => {
     });
   });
 
+  it('sends authenticated moderation PATCH requests with the supplied reason', async () => {
+    await signIn(session, http);
+    const body = { action: 'HIDE', reason: 'Repeated harassment' };
+    const response = firstValueFrom(adminApi.patch(STUDY_SERVER_APIS.API_099, {
+      pathParams: { discussion_id: '701' },
+      body,
+    }));
+
+    const request = http.expectOne('/api/v1/admin/discussions/701/moderate');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual(body);
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
+    request.flush(successEnvelope({ id: 701 }));
+    await expect(response).resolves.toMatchObject({ data: { id: 701 } });
+  });
+
+  it('sends authenticated bodyless Admin DELETE requests', async () => {
+    await signIn(session, http);
+    const response = firstValueFrom(adminApi.delete(STUDY_SERVER_APIS.API_100, {
+      pathParams: { discussion_id: '701' },
+    }));
+
+    const request = http.expectOne('/api/v1/admin/discussions/701');
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.body).toBeUndefined();
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
+    request.flush(successEnvelope({ id: 701, status: 'deleted' }));
+    await expect(response).resolves.toMatchObject({ data: { status: 'deleted' } });
+  });
+
+  it('rejects PATCH and DELETE requests when the descriptor method does not match', () => {
+    expect(() => adminApi.patch(STUDY_SERVER_APIS.API_098)).toThrow(/WIRED PATCH/);
+    expect(() => adminApi.delete(STUDY_SERVER_APIS.API_098)).toThrow(/WIRED DELETE/);
+    http.expectNone((request) => request.url.startsWith('/api/v1'));
+  });
+
   it('does not issue unauthenticated reads and clears the local session on a protected 401', async () => {
     const withoutSession = firstValueFrom(adminApi.get(STUDY_SERVER_APIS.API_068));
     await expect(withoutSession).rejects.toMatchObject({ code: 'LOGIN_REQUIRED' });

@@ -9,18 +9,18 @@
         <li aria-current="page">Báo cáo thống kê</li>
       </ol>
     </nav>
-    <span class="api-badge">API #91 · Chỉ đọc</span>
+    <span class="api-badge">API #91 <span aria-hidden="true">·</span> Chỉ đọc</span>
   </div>
 
   <header class="statistics-heading">
     <div>
-      <p class="statistics-eyebrow">QUIZ STATISTICS</p>
+      <p class="statistics-eyebrow">KẾT QUẢ BÀI KIỂM TRA</p>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
     <a class="back-link" routerLink="/admin/quizzes">
       <study-icon name="chevron" />
-      Danh sách bài kiểm tra
+      Quay lại danh sách bài kiểm tra
     </a>
   </header>
 
@@ -28,7 +28,7 @@
     <section class="statistics-state" role="status" aria-live="polite">
       <span class="state-icon"><study-icon name="refresh" /></span>
       <strong>Đang tải thống kê</strong>
-      <span>Đang chờ phản hồi từ Study Server.</span>
+      <span>Đang lấy dữ liệu lượt làm bài và kết quả đã ghi nhận.</span>
     </section>
   } @else if (viewState().status === 'error') {
     <section class="statistics-state statistics-state--error" role="alert">
@@ -41,35 +41,39 @@
     <section class="statistics-card" aria-labelledby="statistics-card-heading">
       <div class="statistics-card-heading">
         <div>
-          <p class="statistics-eyebrow">QUIZ ĐƯỢC TRẢ VỀ</p>
-          <h2 id="statistics-card-heading">Mã bài kiểm tra <span>{{ quizId }}</span></h2>
+          <p class="statistics-eyebrow">THỐNG KÊ THEO BÀI KIỂM TRA</p>
+          <h2 id="statistics-card-heading">Quiz #{{ quizId }}</h2>
         </div>
-        <span class="projection-badge">Projection hiện tại của Study Server</span>
+        <span class="projection-badge">Tổng hợp từ lượt làm bài</span>
       </div>
+
+      @if (dataStatusMessage) {
+        <p class="statistics-empty" role="status">{{ dataStatusMessage }}</p>
+      }
 
       <div class="metric-grid">
         @for (metric of metricCards; track metric.label) {
           <article class="metric-card">
-            <span>{{ metric.label }}</span>
+            <span class="metric-label">{{ metric.label }}</span>
             <strong>{{ metric.value }}</strong>
+            <small>{{ metricHint(metric.label) }}</small>
           </article>
         }
       </div>
 
-      <p class="metric-footnote">Dấu “—” hiển thị giá trị null trong response. Công thức và ý nghĩa business của các metric chưa được phê duyệt.</p>
+      <p class="metric-footnote">Dấu “—” nghĩa là chưa có đủ dữ liệu để tính. Điểm trung bình và tỷ lệ đạt chỉ dựa trên lượt đã chấm; lượt đạt được so với mức điểm đạt của bài kiểm tra.</p>
     </section>
   }
 
-  <aside class="contract-note" aria-labelledby="contract-note-heading">
-    <span class="contract-icon"><study-icon name="shield" /></span>
+  <aside class="statistics-method" aria-labelledby="statistics-method-heading">
+    <span class="method-icon"><study-icon name="info" /></span>
     <div>
-      <strong id="contract-note-heading">Giới hạn contract của API #91</strong>
-      <p>Study Server hiện trả DTO thống kê riêng. API catalog vẫn ghi response là <code>ApiEnvelope&lt;Quiz&gt;</code>; schema, công thức metric, NULL/rounding và quyền quiz-management chưa được thống nhất. Màn hình chỉ trình bày projection từ source hiện tại, không khẳng định metric đã được duyệt.</p>
+      <strong id="statistics-method-heading">Cách tính</strong>
+      <p>Lượt nộp là lượt có thời điểm nộp; lượt đã chấm là lượt có điểm. Tỷ lệ đạt lấy số lượt đạt chia cho số lượt đã chấm. Bài kiểm tra chưa có mức điểm đạt sẽ không có số liệu lượt đạt và tỷ lệ đạt.</p>
     </div>
   </aside>
 
-  <div class="statistics-footer">
-    <a class="return-link" routerLink="/admin/quizzes"><study-icon name="chevron" /> Trở về danh sách bài kiểm tra</a>
-    <span class="source-note"><study-icon name="database" /> Nguồn: GET /api/v1/admin/quizzes/&#123;quiz_id&#125;/statistics · API #91</span>
-  </div>
+  <footer class="statistics-footer">
+    <span class="source-note"><study-icon name="database" /> Nguồn dữ liệu: API #91 · Chỉ đọc</span>
+  </footer>
 </main>

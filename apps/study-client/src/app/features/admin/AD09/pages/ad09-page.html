@@ -16,19 +16,19 @@
 
   <header class="actions-hero">
     <div>
-      <span class="eyebrow"><study-icon name="info" /> QUẢN LÝ KHÓA HỌC · API #74 / #76 / #77</span>
+      <span class="eyebrow"><study-icon name="info" /> QUẢN LÝ KHÓA HỌC</span>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
-      <p class="route-id">Course ID từ đường dẫn: <code>{{ courseId() || '—' }}</code></p>
+      <p class="route-id">Mã khóa học: <code>{{ courseId() || '—' }}</code></p>
     </div>
-    <span class="blocked-badge">THAO TÁC ĐANG KHÓA</span>
+    <span class="blocked-badge">TẠM THỜI CHƯA KHẢ DỤNG</span>
   </header>
 
   <aside class="source-notice" aria-labelledby="source-notice-title">
     <span class="notice-icon"><study-icon name="info" /></span>
     <div>
-      <strong id="source-notice-title">Màn hình chỉ đọc chi tiết hiện có</strong>
-      <p>#74 cung cấp dữ liệu khóa học. #76/#77 có route và local handler, nhưng các policy được AD-09 yêu cầu vẫn chưa được xác nhận; trang không gửi yêu cầu thay đổi.</p>
+      <strong id="source-notice-title">Một số thao tác đang tạm khóa</strong>
+      <p>Bạn vẫn có thể xem thông tin khóa học. Thay đổi trạng thái và xóa khóa học sẽ khả dụng khi quy tắc được xác nhận.</p>
     </div>
   </aside>
 
@@ -52,18 +52,17 @@
         <div>
           <span class="summary-icon" aria-hidden="true">▤</span>
           <div>
-            <p class="section-kicker">KHÓA HỌC ĐANG ĐƯỢC XEM</p>
+            <p class="section-kicker">THÔNG TIN KHÓA HỌC</p>
             <h2 id="course-summary-title">{{ course.title }}</h2>
           </div>
         </div>
         <span class="status-chip"><span aria-hidden="true">●</span> {{ course.status }}</span>
       </div>
       <div class="summary-meta">
-        <div><span>ID khóa học</span><strong>{{ courseId() }}</strong></div>
+        <div><span>Mã khóa học</span><strong>{{ courseId() }}</strong></div>
         <div><span>Giảng viên</span><strong>{{ course.mentor.full_name }}</strong></div>
         <div><span>Học phí (VND)</span><strong>{{ course.price }}</strong></div>
       </div>
-      <p class="summary-note">Trạng thái được hiển thị nguyên văn từ response. Màn hình không tự gán trạng thái đó vào lựa chọn chuyển đổi.</p>
     </section>
 
     <div class="action-grid">
@@ -75,13 +74,13 @@
             <h2 id="status-action-title">Cập nhật trạng thái</h2>
           </div>
         </header>
-        <p class="card-copy">API #76 có candidate status trong local source, nhưng body, enum, transition, hiệu lực truy cập và permission của màn hình chưa được phê duyệt.</p>
+        <p class="card-copy">Quy tắc chuyển trạng thái chưa được xác nhận nên thao tác này hiện chưa khả dụng.</p>
         <div class="contract-note" id="status-gate">
-          <strong>Chưa thể chọn trạng thái đích</strong>
-          <span>Mockup dùng <code>ARCHIVED</code>, giá trị này không có trong candidate model hiện tại. Các giá trị local khác cũng chưa phải contract đã duyệt.</span>
+          <strong>Chưa thể chọn trạng thái mới</strong>
+          <span>Trạng thái hiện tại vẫn được giữ nguyên. Bạn có thể quay lại chi tiết khóa học để tiếp tục xem thông tin.</span>
         </div>
         <button class="action-button action-button--primary" type="button" disabled aria-describedby="status-gate">
-          Cập nhật trạng thái
+          Thay đổi trạng thái
         </button>
       </section>
 
@@ -89,17 +88,17 @@
         <header class="card-heading">
           <span class="card-icon card-icon--red" aria-hidden="true">⌫</span>
           <div>
-            <p class="section-kicker">THAO TÁC CÓ ẢNH HƯỞNG LÂU DÀI</p>
-            <h2 id="delete-action-title">Đánh dấu xóa khóa học</h2>
+            <p class="section-kicker">THAO TÁC CẦN XÁC NHẬN</p>
+            <h2 id="delete-action-title">Yêu cầu xóa khóa học</h2>
           </div>
         </header>
-        <p class="card-copy">API #77 hiện là bodyless DELETE và local SQL đặt status thành <code>DELETED</code>; đây không phải contract permanent-delete như nội dung Stitch mô tả.</p>
+        <p class="card-copy">Chính sách xóa và cách xử lý dữ liệu liên kết chưa được xác nhận.</p>
         <div class="contract-note contract-note--danger" id="delete-gate">
-          <strong>Không có bước xem trước dependency</strong>
-          <span>Local handler kiểm tra enrollment, Content còn hoạt động, Lesson, Quiz và Assignment. Tập kiểm tra, repeat/restore và lifecycle chưa được chủ sở hữu policy xác nhận.</span>
+          <strong>Chưa thể thực hiện thao tác xóa</strong>
+          <span>Thông tin khóa học và dữ liệu liên quan vẫn được giữ nguyên.</span>
         </div>
         <button class="action-button action-button--danger" type="button" disabled aria-describedby="delete-gate">
-          Đánh dấu xóa
+          Yêu cầu xóa
         </button>
       </section>
     </div>
@@ -108,9 +107,9 @@
       <div>
         <p class="section-kicker">GHI CHÚ THAO TÁC</p>
         <h2 id="reason-title">Lý do thay đổi</h2>
-        <p>#76 candidate body chỉ có status; #77 không nhận body. Chưa có field lý do để gửi hoặc lưu.</p>
+        <p>Trường lý do sẽ khả dụng khi quy tắc ghi nhận thao tác được xác nhận.</p>
       </div>
-      <textarea aria-label="Lý do thay đổi chưa khả dụng" rows="3" disabled placeholder="Chưa có request contract cho trường lý do"></textarea>
+      <textarea aria-label="Lý do thao tác chưa khả dụng" rows="3" disabled placeholder="Trường này hiện chưa khả dụng"></textarea>
     </section>
   }
 
@@ -118,6 +117,6 @@
     <a class="footer-link" [routerLink]="isCourseIdValid() ? ['/admin/courses', courseId()] : '/admin/courses'">
       {{ isCourseIdValid() ? 'Quay về chi tiết khóa học' : 'Danh sách khóa học' }}
     </a>
-    <span><study-icon name="database" /> Nguồn đọc: GET /api/v1/admin/courses/&#123;course_id&#125; · API #74</span>
+    <span><study-icon name="database" /> Thông tin khóa học được tải từ hệ thống quản trị.</span>
   </footer>
 </main>

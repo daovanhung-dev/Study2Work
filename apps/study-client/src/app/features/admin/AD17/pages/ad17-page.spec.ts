@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AdminSessionService } from '../../../../core/auth/admin-session.service';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
-import type { AdminQuizStatistics } from '../../admin-api.models';
+import type { QuizStatistics } from '../../admin-api.models';
 import { AD17Page } from './ad17-page';
 
 describe('AD17Page', () => {
@@ -30,7 +30,7 @@ describe('AD17Page', () => {
 
   afterEach(() => http.verify());
 
-  it('shows the exact current #91 projection and its catalog contract boundary', async () => {
+  it('renders the supported #91 aggregate metrics without prototype-only analytics', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD17Page);
     fixture.detectChanges();
@@ -43,16 +43,12 @@ describe('AD17Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
-    expect(text).toContain('Mã bài kiểm tra 44');
-    expect(text).toContain('Lượt làm bài120');
-    expect(text).toContain('Lượt nộp bài105');
-    expect(text).toContain('Lượt đã chấm100');
-    expect(text).toContain('Điểm trung bình82.7500');
-    expect(text).toContain('Lượt đạt75');
-    expect(text).toContain('Tỷ lệ đạt (%)75.000');
-    expect(text).toContain('ApiEnvelope<Quiz>');
-    expect(text).toContain('không khẳng định metric đã được duyệt');
+    expect(text).toContain('Quiz #44');
+    expect(text).toContain('82.7500');
+    expect(text).toContain('75.000');
+    expect(text).toContain('API #91');
     expect(root.querySelectorAll('.metric-card')).toHaveLength(6);
+    expect(root.querySelector('.contract-note')).toBeNull();
     expect(text).not.toContain('Phổ điểm');
     expect(text).not.toContain('Kiểm tra kết nối dữ liệu');
   });
@@ -95,7 +91,7 @@ describe('AD17Page', () => {
     expect(root.querySelector('.metric-card')).toBeNull();
   });
 
-  it('keeps null score metrics unavailable when the local source has no graded attempts', async () => {
+  it('shows a useful empty state and zero/null values when there are no attempts', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD17Page);
     fixture.detectChanges();
@@ -106,16 +102,51 @@ describe('AD17Page', () => {
       submitted_attempt_count: 0,
       graded_attempt_count: 0,
       average_score: null,
-      passed_attempt_count: null,
+      passed_attempt_count: 0,
       pass_rate_percent: null,
     })));
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Chưa có lượt làm bài cho bài kiểm tra này.');
     expect(root.textContent).toContain('Lượt làm bài0');
     expect(root.textContent).toContain('Điểm trung bình—');
-    expect(root.textContent).toContain('Lượt đạt—');
-    expect(root.textContent).toContain('ý nghĩa business của các metric chưa được phê duyệt');
+    expect(root.textContent).toContain('Lượt đạt0');
+    expect(root.textContent).toContain('Tỷ lệ đạt (%)—');
+  });
+
+  it('explains pending grading when attempts exist without scores', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD17Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    http.expectOne('/api/v1/admin/quizzes/44/statistics').flush(successEnvelope(statistics({
+      attempt_count: 2,
+      submitted_attempt_count: 1,
+      graded_attempt_count: 0,
+      average_score: null,
+      passed_attempt_count: 0,
+      pass_rate_percent: null,
+    })));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Chưa có lượt làm bài nào được chấm.');
+    expect(root.textContent).toContain('Lượt nộp bài1');
+    expect(root.textContent).toContain('Lượt đạt0');
+    expect(root.textContent).toContain('Điểm trung bình—');
+    expect(root.textContent).toContain('Tỷ lệ đạt (%)—');
+  });
+
+  it('rejects an out-of-range quizId before making an API request', async () => {
+    await signIn();
+    routeParams.next(convertToParamMap({ quizId: '9223372036854775808' }));
+    const fixture = TestBed.createComponent(AD17Page);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('signed 64-bit');
+    http.expectNone('/api/v1/admin/quizzes/9223372036854775808/statistics');
   });
 
   async function signIn(): Promise<void> {
@@ -136,7 +167,7 @@ describe('AD17Page', () => {
   }
 });
 
-function statistics(overrides: Partial<AdminQuizStatistics> = {}): AdminQuizStatistics {
+function statistics(overrides: Partial<QuizStatistics> = {}): QuizStatistics {
   return {
     quiz_id: 44,
     attempt_count: 120,

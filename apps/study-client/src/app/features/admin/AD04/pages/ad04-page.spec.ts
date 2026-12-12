@@ -15,7 +15,7 @@ describe('AD04Page', () => {
   let routeParams: BehaviorSubject<ParamMap>;
 
   beforeEach(async () => {
-    routeParams = new BehaviorSubject(convertToParamMap({ userId: '9007199254740993' }));
+    routeParams = new BehaviorSubject(convertToParamMap({ userId: '77' }));
     await TestBed.configureTestingModule({
       imports: [AD04Page],
       providers: [
@@ -30,14 +30,14 @@ describe('AD04Page', () => {
 
   afterEach(() => http.verify());
 
-  it('loads only #69 using the exact route ID and displays its profile projection', async () => {
+  it('loads #69 and displays the matching profile projection', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD04Page);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Đang tải hồ sơ');
     await fixture.whenStable();
 
-    const request = http.expectOne('/api/v1/admin/users/9007199254740993');
+    const request = http.expectOne('/api/v1/admin/users/77');
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
     request.flush(successEnvelope(profile()));
@@ -48,20 +48,56 @@ describe('AD04Page', () => {
     expect(root.textContent).toContain('user@example.test');
     expect(root.textContent).toContain('MENTOR');
     expect(root.textContent).toContain('ACTIVE');
+    expect(root.querySelector<HTMLInputElement>('#user-id')?.value).toBe('77');
     expect(root.querySelector<HTMLInputElement>('#user-phone')?.value).toBe('0900000000');
     expect(root.querySelector<HTMLInputElement>('#user-avatar-url')?.value).toBe('https://media.example.test/avatar.png');
-    expect(root.textContent).toContain('User ID từ đường dẫn: 9007199254740993');
-    expect(root.querySelectorAll('a[href="/admin/users/9007199254740993"]')).toHaveLength(2);
+    expect(root.querySelectorAll('a[href="/admin/users/77"]')).toHaveLength(2);
     expect(root.querySelector('img, picture, video, iframe')).toBeNull();
     http.expectNone((candidate) => candidate.method !== 'GET');
   });
+
+  it('preserves the exact large route ID in the #69 request path', async () => {
+    await signIn();
+    routeParams.next(convertToParamMap({ userId: '9007199254740993' }));
+    const fixture = TestBed.createComponent(AD04Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const request = http.expectOne('/api/v1/admin/users/9007199254740993');
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      success: false,
+      businessCode: 'DESIGN_RESOURCE_NOT_FOUND',
+      message: 'User not found.',
+      data: null,
+      meta: {},
+      traceId: 'test-trace',
+    }, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Không thể tải hồ sơ người dùng');
+    http.expectNone('/api/v1/admin/users/9007199254740992');
+  });
+
+  it.each(['not-a-number', '9223372036854775808', '-9223372036854775809'])(
+    'does not request #69 for invalid route ID %s',
+    async (userId) => {
+      routeParams.next(convertToParamMap({ userId }));
+      const fixture = TestBed.createComponent(AD04Page);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Mã người dùng không hợp lệ.');
+      http.expectNone((request) => request.url.startsWith('/api/v1/admin/users/'));
+    },
+  );
 
   it('keeps all profile controls and Save disabled and never calls #70', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD04Page);
     fixture.detectChanges();
     await fixture.whenStable();
-    http.expectOne('/api/v1/admin/users/9007199254740993').flush(successEnvelope(profile()));
+    http.expectOne('/api/v1/admin/users/77').flush(successEnvelope(profile()));
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
@@ -70,8 +106,8 @@ describe('AD04Page', () => {
     expect(inputs.every((input) => input.disabled)).toBe(true);
     expect(root.querySelector<HTMLButtonElement>('button')?.disabled).toBe(true);
     expect(root.querySelector('textarea')).toBeNull();
-    expect(root.textContent).toContain('adminNotes');
-    expect(root.textContent).toContain('PUT chưa được client gọi');
+    expect(root.textContent).toContain('Ghi chú quản trị chưa khả dụng.');
+    expect(root.textContent).toContain('Chưa thể lưu thay đổi');
     http.expectNone((candidate) => candidate.method === 'PUT');
     http.expectNone((candidate) => candidate.method === 'PATCH');
   });
@@ -81,7 +117,7 @@ describe('AD04Page', () => {
     const fixture = TestBed.createComponent(AD04Page);
     fixture.detectChanges();
     await fixture.whenStable();
-    http.expectOne('/api/v1/admin/users/9007199254740993').flush({
+    http.expectOne('/api/v1/admin/users/77').flush({
       success: false,
       businessCode: 'DESIGN_RESOURCE_NOT_FOUND',
       message: 'User not found.',
@@ -93,7 +129,7 @@ describe('AD04Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Không thể tải hồ sơ người dùng');
-    expect(root.querySelector('a[href="/admin/users/9007199254740993"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/admin/users/77"]')).not.toBeNull();
     expect(root.querySelector('button')).toBeNull();
   });
 
@@ -105,8 +141,18 @@ describe('AD04Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Thiếu mã người dùng trên đường dẫn.');
-    http.expectNone('/api/v1/admin/users/9007199254740993');
+    http.expectNone('/api/v1/admin/users/77');
     http.expectNone((candidate) => candidate.url === '/api/v1/admin/users');
+  });
+
+  it('shows a session error without calling #69 when no Admin session exists', async () => {
+    const fixture = TestBed.createComponent(AD04Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Phiên Admin không còn hiệu lực. Hãy đăng nhập lại.');
+    http.expectNone((request) => request.url.startsWith('/api/v1/admin/users/'));
   });
 
   async function signIn(): Promise<void> {

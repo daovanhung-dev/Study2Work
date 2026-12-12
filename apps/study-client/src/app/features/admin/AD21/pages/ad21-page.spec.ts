@@ -44,16 +44,26 @@ describe('AD21Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
     expect(root.querySelector('h1')?.textContent?.trim()).toBe('Kiểm soát và giám sát trạng thái thông báo');
+    expect(root.querySelector('.detail-eyebrow')?.textContent?.trim()).toBe('Thông báo hệ thống');
     expect(text).toContain('Lịch bảo trì');
     expect(text).toContain('Dịch vụ sẽ tạm dừng lúc 22:00.');
-    expect(text).toContain('EMAIL, PUSH');
     expect(text).toContain('QUEUED');
     expect(text).toContain('13/11/2026');
     expect(root.querySelector('.identity-grid')?.textContent).toContain('901');
     expect(root.querySelector('.identity-grid')?.textContent).toContain('Chưa liên kết');
-    expect(root.querySelector('.notification-fields')?.textContent).toContain('Không có trong response API #96');
-    expect(root.querySelector('.data-boundary')?.textContent).toContain('API không trả người nhận');
-    expect(root.querySelector('.aggregate-status .status-badge')?.getAttribute('data-status')).toBe('QUEUED');
+    expect(root.querySelector('.notification-fields')?.textContent).toContain('Chưa được cung cấp cho màn hình này');
+    expect(root.querySelector('.data-boundary')?.textContent).toContain('Chưa có thông tin người nhận');
+    expect(Array.from(root.querySelectorAll('.channel-chip')).map((chip) => chip.textContent?.trim()))
+      .toEqual(['EMAIL', 'PUSH']);
+    const channelCards = Array.from(root.querySelectorAll('.channel-status-card'));
+    expect(channelCards.map((card) => card.querySelector('.channel-status-name')?.textContent?.trim()))
+      .toEqual(['EMAIL', 'PUSH']);
+    expect(channelCards.every((card) => card.textContent?.includes('Chưa có trạng thái riêng'))).toBe(true);
+    expect(root.querySelector('.identity-grid .status-badge')?.getAttribute('data-status')).toBe('QUEUED');
+    expect(root.querySelector('#notification-update-note')?.textContent)
+      .toContain('Chức năng cập nhật đang chờ xác nhận chính sách');
+    expect(root.querySelector('.notification-action--update')?.getAttribute('aria-describedby'))
+      .toBe('notification-update-note');
     expect(root.querySelector('a[href="/admin/notifications"]')).not.toBeNull();
     expect(text).not.toContain('0 / 0');
     expect(text).not.toContain('In-App');
@@ -71,9 +81,20 @@ describe('AD21Page', () => {
       .toBe('Theo dõi qua cổng tác vụ bất đồng bộ (SH-07)');
     expect(actions[2].querySelector('.operation-status')?.textContent?.trim()).toBe('Đang khóa');
     expect(root.querySelector('.operation-note')?.textContent)
-      .toContain('API #18 backend route đã có nhưng client chưa wired handoff/poller cho SH-07');
+      .toContain('Chưa có mã tác vụ liên kết');
     expect(actions.every((button) => button.disabled)).toBe(true);
     expect(http.match((candidate) => ['POST', 'PUT', 'PATCH', 'DELETE'].includes(candidate.method))).toHaveLength(0);
+  });
+
+  it('rejects an out-of-range notification route ID before requesting #96', async () => {
+    routeParams.next(convertToParamMap({ notificationId: '9223372036854775808' }));
+    const fixture = TestBed.createComponent(AD21Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Mã thông báo trên đường dẫn phải là số nguyên dương trong giới hạn signed 64-bit.');
+    http.expectNone('/api/v1/admin/notifications/9223372036854775808/status');
   });
 
   it('preserves the int64 route path as text and suppresses an unsafe ID display', async () => {
@@ -106,6 +127,28 @@ describe('AD21Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Không thể tải trạng thái thông báo');
     expect(root.textContent).toContain('Không tìm thấy dữ liệu được yêu cầu.');
+    expect(root.querySelector('a[href="/admin/notifications"]')).not.toBeNull();
+  });
+
+  it.each([
+    { status: 401, message: 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.' },
+    { status: 403, message: 'Tài khoản không được phép xem dữ liệu này.' },
+    { status: 500, message: 'Study Server không thể tải dữ liệu lúc này.' },
+  ])('shows the documented #96 error state for HTTP $status', async ({ status, message }) => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD21Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    http.expectOne('/api/v1/admin/notifications/901/status').flush({}, {
+      status,
+      statusText: status === 500 ? 'Internal Server Error' : 'Request Failed',
+    });
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(message);
+    expect(root.querySelector('.notification-fields')).toBeNull();
     expect(root.querySelector('a[href="/admin/notifications"]')).not.toBeNull();
   });
 

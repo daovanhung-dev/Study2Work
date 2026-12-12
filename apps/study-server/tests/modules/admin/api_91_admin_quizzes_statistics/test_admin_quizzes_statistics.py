@@ -417,7 +417,7 @@ def test_statistics_openapi_has_exact_path_errors_and_no_body_or_query(
     assert quiz_id["required"] is True
     assert quiz_id["schema"]["format"] == "int64"
     assert quiz_id["schema"]["minimum"] == 1
-    response_schema = client.app.openapi()["components"]["schemas"]["AdminQuizStatistics"][
+    response_schema = client.app.openapi()["components"]["schemas"]["QuizStatistics"][
         "properties"
     ]
     assert response_schema["quiz_id"]["format"] == "int64"

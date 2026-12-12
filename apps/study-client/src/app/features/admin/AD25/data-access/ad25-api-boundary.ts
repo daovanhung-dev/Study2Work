@@ -1,10 +1,7 @@
 import type { AdminScreenApiBoundary } from '../../../../shared/ui/admin-screen.model';
 
 export const AD25_API_BOUNDARY: AdminScreenApiBoundary = {
-  "apiReferences": [
-    "#103",
-    "#18"
-  ],
-  "sourceState": "api-absent",
-  "sourceNote": "#103 không có Study Server route/worker; #18 có route nhưng chỉ đọc notification operations. T041 duyệt UUID owner-only và status policy cho export, nhưng producer/result/artifact mapping chưa có; không gửi request hoặc tạo file giả."
+  apiReferences: ['#103', '#18'],
+  sourceState: 'data-backed',
+  sourceNote: 'Study Server có #103 tạo COMMUNITY_IMPACT_EXPORT và #18 owner-poll Operation, trả link ký mới khi artifact còn hạn. Worker, database bootstrap, object storage và môi trường triển khai cần được cấu hình riêng.'
 };

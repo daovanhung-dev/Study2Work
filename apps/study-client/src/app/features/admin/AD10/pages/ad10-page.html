@@ -3,12 +3,11 @@
     <nav aria-label="Đường dẫn kiểm duyệt">
       <ol><li>Quản trị đào tạo</li><li aria-hidden="true">›</li><li aria-current="page">Kiểm duyệt nội dung</li></ol>
     </nav>
-    <span class="api-badge">API #78</span>
   </div>
 
   <header class="queue-heading">
     <div>
-      <p class="queue-eyebrow">HÀNG ĐỢI QUẢN TRỊ</p>
+      <p class="queue-eyebrow">{{ definition.eyebrow }}</p>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
@@ -17,16 +16,15 @@
   <section class="filter-panel" aria-labelledby="filter-heading">
     <div class="filter-panel-heading">
       <h2 id="filter-heading"><study-icon name="filter" /> Lọc hàng đợi</h2>
-      <span class="source-badge">PENDING_REVIEW</span>
     </div>
     <form class="filter-grid" aria-label="Bộ lọc nội dung chờ kiểm duyệt" (submit)="submitFilters($event)">
       <label for="content-type">
         <span>Loại nội dung</span>
-        <input id="content-type" type="text" placeholder="Giá trị type chính xác" [value]="filterType()" (input)="setFilterType($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
+        <input id="content-type" type="text" placeholder="Ví dụ: VIDEO" [value]="filterType()" (input)="setFilterType($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
       </label>
       <label for="course-id">
         <span>Mã khóa học</span>
-        <input id="course-id" type="text" inputmode="numeric" placeholder="ID khóa học (int64)" [value]="filterCourse()" (input)="setFilterCourse($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
+        <input id="course-id" type="text" placeholder="Nhập mã khóa học" [value]="filterCourse()" (input)="setFilterCourse($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
       </label>
       <div class="filter-actions">
         <button class="apply-button" type="submit" [disabled]="viewState().status === 'loading'"><study-icon name="search" /> Áp dụng</button>
@@ -34,7 +32,7 @@
         <button class="refresh-button" type="button" (click)="refreshQueue()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới hàng đợi</button>
       </div>
     </form>
-    <p class="filter-note"><study-icon name="info" /> Bộ lọc dùng query `type` và `course`; mã khóa học được giữ dạng văn bản để không làm tròn int64.</p>
+    <p class="filter-note"><study-icon name="info" /> Lọc theo loại nội dung hoặc mã khóa học.</p>
   </section>
 
   <section class="content-table-panel" aria-label="Danh sách nội dung chờ kiểm duyệt">
@@ -58,9 +56,9 @@
           } @else if (pageOutOfRange()) {
             <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang này không còn nội dung</strong><span>Hàng đợi đã thay đổi; hãy quay lại trang đầu để xem dữ liệu hiện có.</span><button type="button" (click)="returnToFirstPage()">Về trang đầu</button></td></tr>
           } @else if (snapshotMismatch() && (viewState().rows?.length ?? 0) === 0) {
-            <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang chưa đồng bộ</strong><span>API #78 trả về số dòng khác với tổng ở thời điểm đọc; không coi đây là danh sách rỗng.</span><button type="button" (click)="refreshQueue()">Tải lại trang này</button></td></tr>
+            <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Dữ liệu hàng đợi chưa đồng bộ</strong><span>Số lượng nội dung và danh sách chưa khớp. Hãy tải lại để xem dữ liệu mới nhất.</span><button type="button" (click)="refreshQueue()">Tải lại trang này</button></td></tr>
           } @else if ((viewState().rows?.length ?? 0) === 0) {
-            <tr><td class="table-state" colspan="7"><span class="state-mark"><study-icon name="book" /></span><strong>Không có nội dung phù hợp</strong><span>API #78 trả về trang rỗng cho bộ lọc hiện tại.</span></td></tr>
+            <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="book" /></span><strong>{{ hasAppliedFilters() ? 'Không tìm thấy nội dung phù hợp' : 'Chưa có nội dung đang chờ kiểm duyệt' }}</strong><span>{{ hasAppliedFilters() ? 'Thử thay đổi hoặc xóa bộ lọc để xem nội dung khác.' : 'Nội dung cần kiểm duyệt sẽ xuất hiện tại đây.' }}</span></td></tr>
           } @else {
             @for (row of viewState().rows ?? []; track row.values[0]) {
               <tr>
@@ -88,10 +86,10 @@
       <div class="pagination-bar">
         <p>
           @if (viewState().pagination; as pagination) {
-            <strong>{{ pagination.total }}</strong> nội dung phù hợp
+            <strong>{{ pagination.total }}</strong> {{ hasAppliedFilters() ? 'nội dung phù hợp' : 'nội dung trong hàng đợi' }}
             @if (pagination.totalPages > 0) { · Trang <strong>{{ pagination.page }} / {{ pagination.totalPages }}</strong> }
           } @else {
-            Response không có metadata phân trang.
+            Chưa có thông tin phân trang.
           }
         </p>
         @if (viewState().pagination; as pagination) {
@@ -105,12 +103,5 @@
         }
       </div>
     }
-    <div class="source-note"><study-icon name="database" /><span>Nguồn: GET /api/v1/admin/content/pending · #78 · status=PENDING_REVIEW</span></div>
   </section>
-
-  <aside class="data-boundary">
-    <span class="boundary-icon"><study-icon name="shield" /></span>
-    <div><strong>Trường dữ liệu hiện có</strong><p>Danh sách chỉ hiển thị ID, tiêu đề, mã khóa học, loại nội dung, thứ tự và trạng thái. API không trả người gửi, thời điểm gửi hoặc phiên bản review.</p></div>
-    <span class="source-badge">Page&lt;Content&gt;</span>
-  </aside>
 </main>

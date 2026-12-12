@@ -23,3 +23,186 @@
 | 21 | Xác minh thay đổi Study database | 100% |
 | 22 | Khởi tạo tài khoản admin Study trong database mới | 90% |
 | 23 | Xuất hai image archive kèm hướng dẫn chạy server | 90% |
+| 24 | Khởi động Study Web và mở được luồng AD01 | 50% |
+| 26 | Xác minh API #101 trả số liệu AD01 đúng contract | 55% |
+| 27 | Đồng bộ AD01 với bố cục và logic đã chốt | 25% |
+| 28 | Tạo bộ UTC có truy vết cho AD01 | 0% |
+| 29 | Chạy kiểm thử và xác nhận demo AD01 | 0% |
+| 33 | Tạo schema thử nghiệm AD06 biệt lập | 100% |
+| 34 | Khởi động hoặc xác nhận Study Server AD06 phản hồi | 100% |
+| 35 | Khởi động Study Web và mở route AD06 | 100% |
+| 36 | Đối chiếu giao diện desktop AD06 với DD và Stitch | 100% |
+| 37 | Sửa sai lệch giao diện AD06 đã xác minh | 50% |
+| 38 | Xác minh luồng danh sách và phân trang AD06 | 25% |
+| 39 | Xác minh luồng tạo khóa học AD06 | 20% |
+| 40 | Xác minh giao diện AD06 ở tablet và mobile | 25% |
+| 41 | Chạy test Angular tập trung AD06 | 50% |
+| 42 | Chạy test Study Server cho API #68/#73/#104 | 50% |
+| 43 | Xóa fixture AD06 và dừng dịch vụ do task khởi chạy | 0% |
+| 33 | Chuẩn hóa trạng thái hiển thị AD14 theo DD và design Study Web | 0% |
+| 34 | Xác minh luồng đọc AD14 bằng test tập trung | 0% |
+| 35 | Kiểm tra AD14 trên demo cục bộ | 0% |
+| 36 | Thu hồi fixture và dịch vụ demo tạm | 0% |
+| 33 | Khởi động Study Server nếu cần và xác nhận API health | 0% |
+| 34 | Khởi động Study Web nếu cần và mở được route AD07 | 0% |
+| 35 | Xác minh DB demo là local/test trước khi tạo fixture | 0% |
+| 36 | Tạo fixture khóa học và mentor giả cho AD07 | 0% |
+| 37 | Xác minh API #74 trả đúng fixture theo contract | 0% |
+| 38 | Đối chiếu UI/UX/logic AD07 trên browser với DD và Stitch | 0% |
+| 39 | Chạy test Angular tập trung cho AD07 | 0% |
+| 40 | Chạy pytest tập trung cho API #74 | 0% |
+| 41 | Xác minh fixture AD07 đã được xóa sau demo | 0% |
+| 42 | Build Study Web sau các thay đổi AD07 | 0% |
+| 34 | Khởi động Study Web local và mở route AD-04 | 50% |
+| 35 | Kiểm tra GET #69 qua AD-04 trên runtime local | 25% |
+| 36 | Đối chiếu giao diện và tương tác AD-04 với DD/marker | 50% |
+| 37 | Sửa mismatch AD-04 đã được xác minh | 75% |
+| 38 | Chạy regression test tập trung cho AD-04 | 20% |
+| 36 | Kiểm thử AD08 trên browser local | 0% |
+| 61 | Kiểm tra API #74 với fixture AD09 | 0% |
+| 62 | Chụp và đối chiếu AD09 trên browser desktop/mobile | 0% |
+| 33 | Xác nhận Study Web và Study API local khởi động | 0% |
+| 34 | Đối chiếu AD-10 với DD và Stitch | 0% |
+| 35 | Sửa sai lệch UI/UX AD-10 đã xác minh | 0% |
+| 36 | Xác minh API #78 theo DD và source | 0% |
+| 37 | Chạy kiểm thử tập trung cho AD-10 và API #78 | 0% |
+| 38 | Kiểm thử route AD-10 trên trình duyệt local | 0% |
+| 43 | Đối chiếu AD-23 với DD, Stitch và API #97–#100 | 0% |
+| 44 | Bổ sung controls moderation và validation lý do AD-23 | 0% |
+| 45 | Kết nối HIDE/LOCK/WARN AD-23 với API #99 | 0% |
+| 46 | Thêm xác nhận xóa mềm AD-23 qua API #100 | 0% |
+| 47 | Đồng bộ DD và Stitch AD-23 theo contract hiện hành | 0% |
+| 48 | Chạy test Angular tập trung AD-23 | 0% |
+| 49 | Chạy test Study Server tập trung API #97–#100 | 0% |
+| 50 | Khởi động Study Server local và xác nhận health | 0% |
+| 51 | Khởi động Study Web local và mở route AD-23 | 0% |
+| 52 | Tạo fixture local tạm cho demo AD-23 | 0% |
+| 53 | Kiểm thử tương tác AD-23 trên browser local | 0% |
+| 54 | Dọn fixture AD-23 và xác nhận DB sạch | 0% |
+| 55 | Build Study Web sau thay đổi AD-23 | 0% |
+| 82 | Kiểm tra AD18 trên browser với phiên Admin biệt lập | 0% |
+| 44 | Mở AD-19 qua shell Admin | 0% |
+| 45 | Đối chiếu AD-19 responsive với tài liệu | 50% |
+| 47 | Sửa sai lệch AD-19 đã tái hiện | 75% |
+| 56 | Rà soát DD và source hiện tại của AD16 | 0% |
+| 57 | Sửa UI/UX luồng tạo AD16 theo DD | 0% |
+| 58 | Giữ Edit AD16 khóa theo contract | 0% |
+| 59 | Xác minh AD16 trên local demo | 0% |
+| 60 | Xác nhận trạng thái demo AD25 trong workspace | 0% |
+| 61 | Căn chỉnh cấu hình AD25 theo contract #102/#103 | 0% |
+| 62 | Kết nối AD25 với API #103 | 0% |
+| 63 | Kết nối AD25 với API #18 | 0% |
+| 64 | Đồng bộ tài liệu AD25 với contract hiện hành | 0% |
+| 65 | Xác minh regression AD25 trên frontend và backend | 0% |
+| 66 | Kiểm thử tương tác AD25 trên browser local | 0% |
+| 67 | Thu hồi fixture demo AD25 biệt lập | 0% |
+| 60 | Xác nhận Study Web local phục vụ route AD05 | 0% |
+| 61 | Xác nhận Study Server local có health | 0% |
+| 62 | Xác nhận DB local kết nối qua API | 0% |
+| 63 | Đối chiếu AD05 theo Stitch và DD với source | 0% |
+| 64 | Đối chiếu API #69 với DD và source backend | 0% |
+| 65 | Căn chỉnh bố cục responsive AD05 theo thiết kế | 0% |
+| 66 | Giữ cổng #71/#72 và nội dung chính sách an toàn | 0% |
+| 67 | Chạy test Angular tập trung AD05 | 0% |
+| 68 | Build Study Web | 0% |
+| 69 | Chạy pytest tập trung API #69 | 0% |
+| 70 | Kiểm thử trực quan AD05 qua phiên Admin | 0% |
+| 71 | Kiểm thử trực quan AD-02 qua phiên Admin trên browser local | 0% |
+| 72 | Xác minh API #68 trả dữ liệu theo contract với phiên Admin | 0% |
+| 73 | Xác minh tạo user API #105 và refresh cùng query trên AD-02 | 0% |
+| 74 | Khởi tạo DB biệt lập cho demo AD15 | 0% |
+| 75 | Khởi động Study Server AD15 | 0% |
+| 76 | Khởi động Study Web AD15 | 0% |
+| 77 | Đối chiếu UI/UX/logic AD15 | 0% |
+| 78 | Sửa sai lệch frontend AD15 | 0% |
+| 79 | Sửa lỗi API #87 nếu tái hiện | 0% |
+| 80 | Xác minh AD15 sau sửa | 0% |
+| 81 | Dọn môi trường demo AD15 | 0% |
+| 74 | Xác nhận Study Server local sẵn sàng cho AD11 | 0% |
+| 75 | Mở route AD11 trên Study Web local | 0% |
+| 76 | Đối chiếu AD11 với Stitch và DD | 0% |
+| 77 | Sửa sai lệch AD11 có bằng chứng | 0% |
+| 78 | Xác minh API #79–#81 theo DD và source | 0% |
+| 79 | Kiểm thử tương tác AD11 trên browser | 0% |
+| 80 | Dọn fixture và dịch vụ demo AD11 | 0% |
+| 60 | Xác nhận DB local an toàn để tạo fixture AD-22 | 0% |
+| 61 | Xác nhận Study Server khỏe mạnh hoặc khởi động trên loopback | 0% |
+| 62 | Xác nhận Study Web route AD-22 mở được hoặc khởi động trên loopback | 0% |
+| 63 | Mở rộng API #97 với metadata report, tìm kiếm và trạng thái active | 0% |
+| 64 | Đồng bộ UI AD-22 với contract và thiết kế | 0% |
+| 65 | Thêm regression test backend cho API #97 | 0% |
+| 66 | Thêm regression test frontend cho AD-22 | 0% |
+| 67 | Xác minh AD-22 trên trình duyệt với fixture tạm | 0% |
+| 68 | Dọn fixture AD-22 do task tạo | 0% |
+| 69 | Đồng bộ DD API #97 và DD màn AD-22 | 0% |
+| 82 | Xác nhận Study Web local phục vụ route AD05 | 0% |
+| 83 | Xác nhận Study Server local có health | 0% |
+| 84 | Xác nhận DB local kết nối qua API | 0% |
+| 85 | Đối chiếu AD05 theo Stitch và DD với source | 0% |
+| 86 | Đối chiếu API #69 với DD và source backend | 0% |
+| 87 | Căn chỉnh bố cục responsive AD05 theo thiết kế | 0% |
+| 88 | Giữ cổng #71/#72 và nội dung chính sách an toàn | 0% |
+| 89 | Chạy test Angular tập trung AD05 | 0% |
+| 90 | Build Study Web | 0% |
+| 91 | Chạy pytest tập trung API #69 | 0% |
+| 92 | Kiểm thử trực quan AD05 qua phiên Admin | 0% |
+| 93 | Tạo UTC AD25 truy vết DD cho kiểm thử | 0% |
+| 94 | Khởi chạy PostgreSQL tạm cho demo AD17 | 0% |
+| 95 | Tạo và ghi nhận fixture Admin/Quiz/attempt cho AD17 | 0% |
+| 96 | Khởi động Study API và xác minh API #91 thật | 0% |
+| 97 | Khởi động Study Web và mở route AD17 | 0% |
+| 98 | Đồng bộ contract API #91 về QuizStatistics | 0% |
+| 99 | Căn chỉnh UI/UX và trạng thái AD17 theo DD | 0% |
+| 100 | Đồng bộ test empty-state với API #91 | 0% |
+| 101 | Chạy test Angular tập trung AD17 | 0% |
+| 102 | Chạy pytest tập trung API #91 | 0% |
+| 103 | Kiểm thử AD17 trên trình duyệt desktop/mobile | 0% |
+| 104 | Dọn fixture và container PostgreSQL AD17 | 0% |
+| 105 | Cập nhật context và xác minh registry Study | 0% |
+| 106 | Xác nhận Study Server local phản hồi health | 0% |
+| 107 | Mở được route AD13 trên Study Web local | 0% |
+| 108 | Tạo fixture Admin, Course và Lesson tạm trong DB local | 0% |
+| 109 | Xác minh API #83 trả đúng fixture Lesson | 0% |
+| 110 | Đối chiếu giao diện desktop AD13 với tài liệu | 0% |
+| 111 | Kiểm tra bố cục AD13 ở viewport mobile | 0% |
+| 112 | Kiểm tra trạng thái và điều hướng AD13 trên browser | 0% |
+| 113 | Sửa sai lệch AD13 đã tái hiện | 0% |
+| 114 | Chạy kiểm thử Angular tập trung AD13 | 0% |
+| 115 | Chạy pytest tập trung API #83 | 0% |
+| 116 | Dọn fixture và dịch vụ tạm của AD13 | 0% |
+| 117 | Mở route AD20 bằng phiên Admin local | 0% |
+| 118 | Đối chiếu AD20 trên viewport desktop | 0% |
+| 119 | Đối chiếu AD20 trên viewport mobile | 0% |
+| 120 | Xác minh luồng AD20 qua API #68, #93 và #18 | 0% |
+| 121 | Chạy Angular test tập trung AD20 | 0% |
+| 122 | Chạy pytest tập trung API #68 | 0% |
+| 123 | Chạy pytest tập trung API #93 | 0% |
+| 124 | Chạy pytest tập trung API #18 | 0% |
+| 125 | Tạo UTC JSON có truy vết cho AD20 | 0% |
+| 126 | Kiểm tra độ phủ UTC JSON AD20 | 0% |
+| 127 | Tạo workbook UTC AD20 bốn trang tính | 0% |
+| 128 | Kiểm tra cấu trúc workbook UTC AD20 | 0% |
+| 129 | Dọn đúng các dòng notification test do AD20 tạo | 0% |
+| 70 | Tạo UTC spec truy vết cho AD-22 | 0% |
+| 71 | Sinh UTC Excel bốn sheet cho AD-22 | 0% |
+| 72 | Xác minh coverage và cấu trúc UTC AD-22 | 0% |
+| 211 | Khởi chạy PostgreSQL tạm cho demo AD17 | 0% |
+| 212 | Tạo và ghi nhận fixture Admin/Quiz/attempt cho AD17 | 0% |
+| 213 | Khởi động Study API và xác minh API #91 thật | 0% |
+| 214 | Khởi động Study Web và mở route AD17 | 0% |
+| 215 | Đồng bộ contract API #91 về QuizStatistics | 0% |
+| 216 | Căn chỉnh UI/UX và trạng thái AD17 theo DD | 0% |
+| 217 | Đồng bộ test empty-state với API #91 | 0% |
+| 218 | Chạy test Angular tập trung AD17 | 0% |
+| 219 | Chạy pytest tập trung API #91 | 0% |
+| 220 | Kiểm thử AD17 trên trình duyệt desktop/mobile | 0% |
+| 221 | Dọn fixture và container PostgreSQL AD17 | 0% |
+| 222 | Cập nhật context và xác minh registry Study | 0% |
+| 223 | Mở route AD03 trên browser bằng phiên Admin local | 0% |
+| 224 | So sánh bố cục AD03 trên viewport desktop với Stitch | 0% |
+| 225 | So sánh bố cục AD03 trên viewport mobile với Study design | 0% |
+| 226 | Sửa sai lệch UI/UX AD03 đã tái hiện | 0% |
+| 227 | Xác minh API #69 với phiên Admin và user_id demo | 0% |
+| 228 | Sửa lỗi backend API #69 sau khi tái hiện | 0% |
+| 238 | Chạy kiểm thử Angular tập trung cho AD21 | 80% |
+| 240 | Kiểm thử trực quan AD21 trên browser local có phiên Admin | 0% |

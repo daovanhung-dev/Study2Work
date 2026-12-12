@@ -33,6 +33,31 @@ export class AD17Page {
   get metricCards() {
     return this.viewState().metrics?.filter((metric) => metric.label !== 'Mã Quiz') ?? [];
   }
+
+  get dataStatusMessage(): string | undefined {
+    const attempts = this.metricCards.find((metric) => metric.label === 'Lượt làm bài')?.value;
+    const graded = this.metricCards.find((metric) => metric.label === 'Lượt đã chấm')?.value;
+
+    if (attempts === '0') {
+      return 'Chưa có lượt làm bài cho bài kiểm tra này.';
+    }
+    if (graded === '0') {
+      return 'Chưa có lượt làm bài nào được chấm. Điểm trung bình và tỷ lệ đạt sẽ hiển thị khi có điểm.';
+    }
+    return undefined;
+  }
+
+  metricHint(label: string): string {
+    switch (label) {
+      case 'Lượt làm bài': return 'Tất cả lượt gắn với bài kiểm tra.';
+      case 'Lượt nộp bài': return 'Lượt đã ghi nhận thời điểm nộp.';
+      case 'Lượt đã chấm': return 'Lượt có điểm số được ghi nhận.';
+      case 'Điểm trung bình': return 'Trung bình các lượt đã chấm.';
+      case 'Lượt đạt': return 'Điểm bằng hoặc cao hơn mức đạt.';
+      case 'Tỷ lệ đạt (%)': return 'Lượt đạt trên tổng lượt đã chấm.';
+      default: return '';
+    }
+  }
 }
 
 function isPositiveSignedInt64QuizId(value: string): boolean {

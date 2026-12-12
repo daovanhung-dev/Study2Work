@@ -41,9 +41,13 @@ describe('AD10Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
     const headers = root.querySelector('thead')?.textContent ?? '';
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Hàng đợi kiểm duyệt nội dung');
     expect(text).toContain('Cell Structure');
     expect(text).toContain('Cell Membrane');
-    expect(text).toContain('PENDING_REVIEW');
+    expect(text).toContain('Đang chờ duyệt');
+    expect(text).not.toContain('PENDING_REVIEW');
+    expect(text).not.toContain('API #78');
+    expect(text).not.toContain('Page<Content>');
     expect(text).toContain('42');
     expect(text).toContain('VIDEO');
     expect(text).toContain('ARTICLE');
@@ -68,6 +72,7 @@ describe('AD10Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const typeInput = root.querySelector<HTMLInputElement>('#content-type')!;
     const courseInput = root.querySelector<HTMLInputElement>('#course-id')!;
+    expect(courseInput.inputMode).toBe('');
     typeInput.value = 'VIDEO';
     typeInput.dispatchEvent(new Event('input'));
     courseInput.value = '9223372036854775807';
@@ -80,6 +85,17 @@ describe('AD10Page', () => {
     expect(request.request.params.keys()).toEqual(['type', 'course', 'page']);
     expect(request.request.params.get('course')).toBe('9223372036854775807');
     request.flush(successEnvelope(page([], 1, 0, 0)));
+    fixture.detectChanges();
+
+    courseInput.value = '-9223372036854775808';
+    courseInput.dispatchEvent(new Event('input'));
+    root.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const negativeRequest = http.expectOne('/api/v1/admin/content/pending?type=VIDEO&course=-9223372036854775808&page=1');
+    expect(negativeRequest.request.params.get('course')).toBe('-9223372036854775808');
+    negativeRequest.flush(successEnvelope(page([], 1, 0, 0)));
   });
 
   it('uses the response pagination bounds and shows a real empty state', async () => {
@@ -91,9 +107,20 @@ describe('AD10Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Không có nội dung phù hợp');
+    expect(root.textContent).toContain('Chưa có nội dung đang chờ kiểm duyệt');
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('Nội dung cần kiểm duyệt sẽ xuất hiện tại đây.');
     expect(root.querySelector('.pagination-controls')).toBeNull();
-    expect(root.textContent).toContain('0 nội dung phù hợp');
+    expect(root.textContent).toContain('0 nội dung trong hàng đợi');
+
+    const typeInput = root.querySelector<HTMLInputElement>('#content-type')!;
+    typeInput.value = 'VIDEO';
+    typeInput.dispatchEvent(new Event('input'));
+    root.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/content/pending?type=VIDEO&page=1').flush(successEnvelope(page([], 1, 0, 0)));
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Không tìm thấy nội dung phù hợp');
   });
 
   it('loads the next page only inside the server pagination range', async () => {

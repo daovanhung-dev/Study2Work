@@ -44,7 +44,7 @@ describe('AD15Page', () => {
     expect(text).toContain('42');
     expect(text).toContain('30');
     expect(text).toContain('70.00');
-    expect(headers).toContain('ID bài kiểm tra');
+    expect(headers).toContain('Mã bài thi');
     expect(headers).toContain('ID khóa học');
     expect(root.querySelector('label[for="quiz-course"]')?.textContent).toContain('ID khóa học');
     expect(headers).toContain('Điểm đạt');
@@ -52,8 +52,11 @@ describe('AD15Page', () => {
     expect(headers).not.toContain('Trạng thái');
     expect(text).not.toContain('0 câu hỏi');
     expect(root.querySelector('a[href="/admin/quizzes/88/statistics"]')).not.toBeNull();
-    expect(root.querySelector('a[href="/admin/quizzes/88/delete"]')?.textContent).toContain('Xóa');
-    expect(root.querySelector('a[href="/admin/quizzes/new"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/admin/quizzes/88/delete"]')).toBeNull();
+    expect(root.querySelector('a[href="/admin/quizzes/new"]')).toBeNull();
+    expect(root.querySelector<HTMLButtonElement>('.create-button')?.disabled).toBe(true);
+    expect(root.querySelector<HTMLInputElement>('#quiz-search')?.disabled).toBe(true);
+    expect(request.request.params.keys()).not.toContain('search');
   });
 
   it('sends the exact course/status keys and preserves the signed-int64 course text', async () => {
@@ -82,7 +85,7 @@ describe('AD15Page', () => {
     request.flush(successEnvelope(page([], 1, 0, 0)));
   });
 
-  it('uses server pagination bounds and displays an actual empty response', async () => {
+  it('shows a real empty response and keeps the empty paginator disabled at 0 / 0', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD15Page);
     fixture.detectChanges();
@@ -91,9 +94,10 @@ describe('AD15Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Không có bài kiểm tra phù hợp');
-    expect(root.textContent).toContain('0 bài kiểm tra phù hợp');
-    expect(root.querySelector('.pagination-controls')).toBeNull();
+    expect(root.textContent).toContain('Chưa có bài kiểm tra phù hợp');
+    expect(root.textContent).toContain('0 bài kiểm tra');
+    expect(root.querySelector('.pagination-controls')?.textContent).toContain('0 / 0');
+    expect(Array.from(root.querySelectorAll<HTMLButtonElement>('.pagination-controls button')).every((button) => button.disabled)).toBe(true);
   });
 
   it('loads the next page within the returned pagination range', async () => {

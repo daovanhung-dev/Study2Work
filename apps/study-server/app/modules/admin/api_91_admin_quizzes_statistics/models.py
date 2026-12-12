@@ -7,8 +7,8 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class AdminQuizStatistics(BaseModel):
-    """Chứa số lượt làm và điểm tổng hợp của một Quiz theo proposal trong DD."""
+class QuizStatistics(BaseModel):
+    """Chứa số liệu attempt được tổng hợp cho API #91."""
 
     quiz_id: int = Field(json_schema_extra={"format": "int64"})
     attempt_count: int = Field(json_schema_extra={"format": "int64"})
@@ -22,12 +22,12 @@ class AdminQuizStatistics(BaseModel):
 
 
 class GetAdminQuizStatisticsEnvelope(BaseModel):
-    """Khai báo envelope thành công cho response QuizStatistics dạng DERIVED."""
+    """Khai báo envelope thành công của API #91."""
 
     success: bool
     businessCode: str
     message: str
-    data: AdminQuizStatistics
+    data: QuizStatistics
     meta: dict[str, Any]
     traceId: str
 

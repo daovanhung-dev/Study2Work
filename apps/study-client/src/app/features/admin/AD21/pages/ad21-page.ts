@@ -28,6 +28,16 @@ export class AD21Page {
   valueFor(label: string): string {
     return this.viewState().fields?.find((field) => field.label === label)?.value ?? '—';
   }
+
+  channelNames(): readonly ('EMAIL' | 'PUSH')[] {
+    const value = this.valueFor('Kênh');
+    if (value === '—') return [];
+
+    return value
+      .split(',')
+      .map((channel) => channel.trim())
+      .filter((channel): channel is 'EMAIL' | 'PUSH' => channel === 'EMAIL' || channel === 'PUSH');
+  }
 }
 
 function isPositiveSignedInt64NotificationId(value: string): boolean {

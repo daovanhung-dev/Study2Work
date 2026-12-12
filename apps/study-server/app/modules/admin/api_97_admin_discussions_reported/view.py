@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
+from datetime import datetime
 from typing import Any
 
 from app.core.database import query_many, query_one
@@ -11,12 +12,15 @@ from app.core.responses import error_response, success_response
 from app.modules.admin.api_97_admin_discussions_reported.models import (
     AdminDiscussionAuthor,
     AdminReportedDiscussion,
+    AdminReportedDiscussionReport,
     AdminReportedDiscussionsPage,
     AdminReportedDiscussionsQuery,
+    AdminReportedDiscussionsSummary,
     GetAdminReportedDiscussionsEnvelope,
 )
 from app.modules.admin.api_97_admin_discussions_reported.query import (
     COUNT_ADMIN_REPORTED_DISCUSSIONS,
+    COUNT_ADMIN_REPORTED_DISCUSSION_SUMMARY,
     LIST_ADMIN_REPORTED_DISCUSSIONS,
 )
 from app.modules.admin.api_97_admin_discussions_reported.validate import (
@@ -55,9 +59,14 @@ def _rollback_safely(db: Session, *, trace_id: str) -> None:
 
 
 def _query_parameters(query: AdminReportedDiscussionsQuery) -> dict[str, Any]:
-    """Gom filter exact-match dùng chung cho count và list query."""
+    """Gom filter report dùng chung cho count và list query."""
 
-    return {"reason": query.reason, "severity": query.severity}
+    return {
+        "reason": query.reason,
+        "severity": query.severity,
+        "q": query.q,
+        "status": query.status,
+    }
 
 
 def _normalize_count_row(count_row: Any, *, trace_id: str) -> int | None:
@@ -95,6 +104,11 @@ def _map_discussion_row(
     author_id = row.get("author_id")
     author_full_name = row.get("author_full_name")
     author_avatar_url = row.get("author_avatar_url")
+    report_count = row.get("report_count")
+    report_reason_code = row.get("latest_report_reason_code")
+    report_severity = row.get("latest_report_severity")
+    report_status = row.get("latest_report_status")
+    report_created_at = row.get("latest_report_created_at")
     if (
         type(discussion_id) is not int
         or not 1 <= discussion_id <= MAX_INT64
@@ -106,6 +120,12 @@ def _map_discussion_row(
         or not 1 <= author_id <= MAX_INT64
         or not isinstance(author_full_name, str)
         or (author_avatar_url is not None and not isinstance(author_avatar_url, str))
+        or type(report_count) is not int
+        or not 1 <= report_count <= MAX_INT64
+        or not isinstance(report_reason_code, str)
+        or not isinstance(report_severity, str)
+        or report_status not in {"OPEN", "IN_REVIEW"}
+        or not isinstance(report_created_at, datetime)
     ):
         logger.error("Admin reported discussion row mapping failed; trace_id=%s", trace_id)
         return None
@@ -123,6 +143,13 @@ def _map_discussion_row(
             ),
             status=status,
             comments=[],
+            report_count=report_count,
+            latest_report=AdminReportedDiscussionReport(
+                reason_code=report_reason_code,
+                severity=report_severity,
+                status=report_status,
+                created_at=report_created_at,
+            ),
         )
     except (TypeError, ValidationError):
         logger.error("Admin reported discussion projection failed; trace_id=%s", trace_id)
@@ -133,6 +160,7 @@ def _map_page(
     rows: Any,
     *,
     total: int,
+    summary: AdminReportedDiscussionsSummary,
     query: AdminReportedDiscussionsQuery,
     trace_id: str,
 ) -> AdminReportedDiscussionsPage | None:
@@ -164,6 +192,7 @@ def _map_page(
                 total=total,
                 total_pages=total_pages,
             ),
+            summary=summary,
         )
     except (TypeError, ValidationError):
         return None
@@ -174,6 +203,8 @@ def get_admin_reported_discussions(
     authorization: str | None,
     reason_value: str | None,
     severity_value: str | None,
+    q_value: str | None,
+    status_value: str | None,
     page_value: str | None,
     db: Session,
     trace_id: str,
@@ -185,13 +216,15 @@ def get_admin_reported_discussions(
         authorization,
         reason_value=reason_value,
         severity_value=severity_value,
+        q_value=q_value,
+        status_value=status_value,
         page_value=page_value,
         trace_id=trace_id,
     )
     if isinstance(validated_query, JSONResponse):
         return validated_query
 
-    # Dùng cùng filter cho COUNT và lấy hai mươi Discussion có report mới nhất.
+    # Dùng cùng filter cho total và list; summary đếm active report độc lập filter.
     base_parameters = _query_parameters(validated_query)
     page_parameters = {
         **base_parameters,
@@ -200,6 +233,7 @@ def get_admin_reported_discussions(
     }
     try:
         count_row = query_one(db, COUNT_ADMIN_REPORTED_DISCUSSIONS, base_parameters)
+        summary_row = query_one(db, COUNT_ADMIN_REPORTED_DISCUSSION_SUMMARY, {})
         rows = query_many(db, LIST_ADMIN_REPORTED_DISCUSSIONS, page_parameters)
     except SQLAlchemyError:
         # GET chỉ đọc; rollback khi DB lỗi trước khi dựng lỗi an toàn.
@@ -212,9 +246,31 @@ def get_admin_reported_discussions(
     if total is None:
         _rollback_safely(db, trace_id=trace_id)
         return _internal_error(trace_id)
+    if not isinstance(summary_row, Mapping):
+        _rollback_safely(db, trace_id=trace_id)
+        return _internal_error(trace_id)
+    open_reports = summary_row.get("open_reports")
+    in_review_reports = summary_row.get("in_review_reports")
+    if (
+        type(open_reports) is not int
+        or not 0 <= open_reports <= MAX_INT64
+        or type(in_review_reports) is not int
+        or not 0 <= in_review_reports <= MAX_INT64
+    ):
+        _rollback_safely(db, trace_id=trace_id)
+        return _internal_error(trace_id)
+    try:
+        summary = AdminReportedDiscussionsSummary(
+            open_reports=open_reports,
+            in_review_reports=in_review_reports,
+        )
+    except (TypeError, ValidationError):
+        _rollback_safely(db, trace_id=trace_id)
+        return _internal_error(trace_id)
     page = _map_page(
         rows,
         total=total,
+        summary=summary,
         query=validated_query,
         trace_id=trace_id,
     )

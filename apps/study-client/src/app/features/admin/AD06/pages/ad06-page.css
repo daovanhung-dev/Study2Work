@@ -1,8 +1,8 @@
-:host {
+study-admin-layout study-ad06-page {
   display: block;
 }
 
-:host main.course-catalog {
+study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id="AD06"] {
   display: grid;
   width: min(calc(100% - 64px), 1120px);
   gap: 24px;
@@ -764,6 +764,25 @@ tbody tr:hover {
 }
 
 @media (max-width: 1023px) {
+  study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id="AD06"] {
+    width: min(calc(100% - 48px), 880px);
+  }
+
+  .catalog-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .catalog-actions {
+    flex-wrap: wrap;
+  }
+
+  .control-note {
+    justify-self: start;
+    margin: 0;
+  }
+
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -774,7 +793,7 @@ tbody tr:hover {
 }
 
 @media (max-width: 767px) {
-  :host main.course-catalog {
+  study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id="AD06"] {
     width: calc(100% - 32px);
     gap: 16px;
     padding-block: 20px 32px;
@@ -804,7 +823,7 @@ tbody tr:hover {
 
   .control-note {
     justify-self: start;
-    margin-top: -8px;
+    margin: 0;
   }
 
   .create-dialog__header,

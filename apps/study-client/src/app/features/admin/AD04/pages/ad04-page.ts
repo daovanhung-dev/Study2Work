@@ -48,7 +48,7 @@ export class AD04Page {
           this.isUserIdValid.set(false);
           return of<AD04PageState>({
             status: 'error',
-            message: 'Mã người dùng phải là số nguyên signed 64-bit.',
+            message: 'Mã người dùng không hợp lệ.',
             invalidRouteId: true,
           });
         }

@@ -1,65 +1,69 @@
 <main class="quiz-catalog page-width" data-screen-id="AD15">
   <div class="catalog-breadcrumbs">
-    <nav aria-label="Đường dẫn bài kiểm tra">
-      <ol><li>Quản trị đào tạo</li><li aria-hidden="true">›</li><li aria-current="page">Quản lý bài kiểm tra</li></ol>
+    <nav aria-label="Đường dẫn điều hướng">
+      <ol><li>Quản trị khảo thí</li><li aria-hidden="true">›</li><li aria-current="page">Danh sách bài kiểm tra</li></ol>
     </nav>
-    <span class="api-badge">API #87</span>
   </div>
 
   <header class="catalog-heading">
     <div>
-      <p class="catalog-eyebrow">QUIZ MANAGEMENT</p>
+      <p class="catalog-eyebrow">{{ definition.eyebrow }}</p>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
-    <a class="create-link" routerLink="/admin/quizzes/new"><span class="plus-mark" aria-hidden="true">+</span> Tạo bài kiểm tra</a>
+    <button class="create-button" type="button" disabled aria-label="Tạo bài kiểm tra hiện chưa khả dụng">
+      <span class="plus-mark" aria-hidden="true">+</span> Tạo bài kiểm tra
+    </button>
   </header>
 
   <section class="filter-panel" aria-labelledby="filter-heading">
     <div class="filter-panel-heading">
-      <h2 id="filter-heading"><study-icon name="filter" /> Bộ lọc danh sách</h2>
-      <span class="source-badge">Metadata Quiz</span>
+      <h2 id="filter-heading"><study-icon name="filter" /> Lọc danh sách</h2>
     </div>
     <form class="filter-grid" aria-label="Bộ lọc bài kiểm tra" (submit)="submitFilters($event)">
+      <label class="search-field" for="quiz-search">
+        <span>Tìm kiếm</span>
+        <input id="quiz-search" type="search" placeholder="Tìm kiếm chưa khả dụng" disabled aria-describedby="filter-note" />
+      </label>
       <label for="quiz-course">
         <span>ID khóa học</span>
-        <input id="quiz-course" type="text" inputmode="numeric" placeholder="ID khóa học (int64)" [value]="filterCourse()" (input)="setFilterCourse($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
+        <input id="quiz-course" type="text" inputmode="numeric" placeholder="Nhập ID khóa học" [value]="filterCourse()" (input)="setFilterCourse($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
       </label>
       <label for="quiz-status">
-        <span>Trạng thái chính xác</span>
-        <input id="quiz-status" type="text" placeholder="Giá trị status của server" [value]="filterStatus()" (input)="setFilterStatus($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
+        <span>Trạng thái</span>
+        <input id="quiz-status" type="text" placeholder="Nhập trạng thái" [value]="filterStatus()" (input)="setFilterStatus($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
       </label>
       <div class="filter-actions">
-        <button class="apply-button" type="submit" [disabled]="viewState().status === 'loading'"><study-icon name="search" /> Áp dụng</button>
+        <button class="apply-button" type="submit" [disabled]="viewState().status === 'loading'"><study-icon name="filter" /> Áp dụng</button>
         <button class="clear-button" type="button" (click)="clearFilters()" [disabled]="viewState().status === 'loading'">Xóa lọc</button>
         <button class="refresh-button" type="button" (click)="refreshQuizzes()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới</button>
       </div>
     </form>
-    <p class="filter-note"><study-icon name="info" /> Bộ lọc gửi chính xác `course` và `status`; không có bộ lọc tìm kiếm theo từ khóa.</p>
+    <p class="filter-note" id="filter-note">Tìm kiếm theo từ khóa hiện chưa khả dụng. Bộ lọc trạng thái áp dụng theo đúng giá trị đã nhập.</p>
   </section>
 
   <section class="quiz-table-panel" aria-label="Danh sách bài kiểm tra">
     @if (viewState().status === 'loaded' && snapshotMismatch()) {
       <div class="snapshot-warning" role="status" aria-live="polite">
-        <div><strong>Số lượng và danh sách bài kiểm tra chưa đồng nhất</strong><p>Các dòng API trả về vẫn được giữ lại; tổng và phân trang đang ẩn cho đến khi tải lại.</p></div>
+        <div><strong>Danh sách chưa được cập nhật</strong><p>Dữ liệu vừa thay đổi. Hãy tải lại để xem số lượng và kết quả mới nhất.</p></div>
         <button type="button" (click)="refreshQuizzes()"><study-icon name="refresh" /> Tải lại trang này</button>
       </div>
     }
     <div class="table-scroll" role="region" aria-label="Bảng metadata bài kiểm tra" tabindex="0">
       <table>
-        <caption class="visually-hidden">Metadata bài kiểm tra trả về từ API #87</caption>
-        <thead><tr><th scope="col">ID bài kiểm tra</th><th scope="col">Tên bài kiểm tra</th><th scope="col">ID khóa học</th><th scope="col">Thời lượng (phút)</th><th scope="col">Điểm đạt</th><th scope="col">Thao tác</th></tr></thead>
+        <caption class="visually-hidden">Danh sách bài kiểm tra</caption>
+        <thead><tr><th scope="col">Mã bài thi</th><th scope="col">Tên bài kiểm tra</th><th scope="col">ID khóa học</th><th scope="col">Thời lượng (phút)</th><th scope="col">Điểm đạt</th><th scope="col">Thao tác</th></tr></thead>
         <tbody>
           @if (viewState().status === 'loading') {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải danh sách bài kiểm tra…</strong><span>Đang chờ phản hồi từ Study Server.</span></td></tr>
+            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải danh sách bài kiểm tra…</strong><span>Vui lòng chờ trong giây lát.</span></td></tr>
           } @else if (viewState().status === 'error') {
-            <tr><td class="table-state table-state--error" colspan="6" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải danh sách bài kiểm tra</strong><span>{{ viewState().message }}</span></td></tr>
+            <tr><td class="table-state table-state--error" colspan="6" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải danh sách bài kiểm tra</strong><span>{{ viewState().message }}</span><button type="button" (click)="refreshQuizzes()">Thử lại</button></td></tr>
           } @else if (pageOutOfRange()) {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang này không còn bài kiểm tra</strong><span>Danh sách đã thay đổi; hãy quay lại trang đầu để xem dữ liệu hiện có.</span><button type="button" (click)="returnToFirstPage()">Về trang đầu</button></td></tr>
+            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang này không còn bài kiểm tra</strong><span>Danh sách đã thay đổi. Hãy quay lại trang đầu để xem kết quả hiện có.</span><button type="button" (click)="returnToFirstPage()">Về trang đầu</button></td></tr>
           } @else if (snapshotMismatch() && (viewState().rows?.length ?? 0) === 0) {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang chưa đồng bộ</strong><span>API #87 trả về số dòng khác với tổng ở thời điểm đọc; không coi đây là danh sách rỗng.</span><button type="button" (click)="refreshQuizzes()">Tải lại trang này</button></td></tr>
+            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Danh sách chưa được cập nhật</strong><span>Dữ liệu vừa thay đổi. Hãy tải lại để xem kết quả mới nhất.</span><button type="button" (click)="refreshQuizzes()">Tải lại danh sách</button></td></tr>
           } @else if ((viewState().rows?.length ?? 0) === 0) {
-            <tr><td class="table-state" colspan="6"><span class="state-mark"><study-icon name="book" /></span><strong>Không có bài kiểm tra phù hợp</strong><span>API #87 trả về trang rỗng cho bộ lọc hiện tại.</span><button class="empty-refresh-button" type="button" (click)="refreshQuizzes()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới danh sách bài kiểm tra</button></td></tr>
+            <tr><td class="table-state" colspan="6"><span class="state-mark"><study-icon name="book" /></span><strong>Chưa có bài kiểm tra phù hợp</strong><span>Thay đổi bộ lọc hoặc làm mới danh sách để thử lại.</span><button class="empty-refresh-button" type="button" (click)="refreshQuizzes()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới danh sách</button></td></tr>
           } @else {
             @for (row of viewState().rows ?? []; track row.values[0]) {
               <tr>
@@ -71,13 +75,10 @@
                 <td>
                   @if (row.route) {
                     <div class="row-actions">
-                      <a class="row-action" [routerLink]="row.route">Thống kê <study-icon name="chevron" /></a>
-                      @if (quizDeleteRoute(row.route); as deleteRoute) {
-                        <a class="row-action" [routerLink]="deleteRoute" [attr.aria-label]="'Xóa bài kiểm tra ' + row.values[0]">Xóa <study-icon name="chevron" /></a>
-                      }
+                      <a class="row-action" [routerLink]="row.route">Xem thống kê <study-icon name="chevron" /></a>
                     </div>
                   } @else {
-                    <button class="row-action" type="button" disabled aria-label="Không thể mở thao tác do ID bài kiểm tra vượt khả năng biểu diễn an toàn"><span>Không thể mở</span></button>
+                    <button class="row-action" type="button" disabled aria-label="Không thể mở thống kê cho bài kiểm tra này">Không thể mở</button>
                   }
                 </td>
               </tr>
@@ -89,31 +90,22 @@
 
     @if (viewState().status === 'loaded' && !snapshotMismatch() && !pageOutOfRange()) {
       <div class="pagination-bar">
-        <p>
-          @if (viewState().pagination; as pagination) {
-            <strong>{{ pagination.total }}</strong> bài kiểm tra phù hợp
-            @if (pagination.totalPages > 0) { · Trang <strong>{{ pagination.page }} / {{ pagination.totalPages }}</strong> }
-          } @else {
-            Response không có metadata phân trang.
-          }
-        </p>
         @if (viewState().pagination; as pagination) {
-          @if (pagination.totalPages > 0) {
-            <nav class="pagination-controls" aria-label="Phân trang bài kiểm tra">
-              <button type="button" (click)="changePage(pagination.page - 1)" [disabled]="pagination.page <= 1"><study-icon name="chevron" /> Trước</button>
-              <span>Trang {{ pagination.page }}</span>
-              <button type="button" (click)="changePage(pagination.page + 1)" [disabled]="pagination.page >= pagination.totalPages">Sau <study-icon name="chevron" /></button>
-            </nav>
-          }
+        <p aria-live="polite">
+          <strong>{{ pagination.total }}</strong> bài kiểm tra
+        </p>
+        <nav class="pagination-controls" aria-label="Phân trang bài kiểm tra">
+          <button type="button" aria-label="Trang trước" (click)="changePage(pagination.page - 1)" [disabled]="pagination.totalPages === 0 || pagination.page <= 1"><study-icon name="chevron" /></button>
+          <span>{{ pagination.totalPages === 0 ? '0 / 0' : pagination.page + ' / ' + pagination.totalPages }}</span>
+          <button type="button" aria-label="Trang sau" (click)="changePage(pagination.page + 1)" [disabled]="pagination.totalPages === 0 || pagination.page >= pagination.totalPages"><study-icon name="chevron" /></button>
+        </nav>
         }
       </div>
     }
-    <div class="source-note"><study-icon name="database" /><span>Nguồn: GET /api/v1/admin/quizzes · #87 · page size 20</span></div>
   </section>
 
-  <aside class="data-boundary">
-    <span class="boundary-icon"><study-icon name="shield" /></span>
-    <div><strong>Metadata danh sách hiện có</strong><p>API trả ID bài kiểm tra, tiêu đề, ID khóa học, thời lượng và điểm đạt. API không trả trạng thái Quiz hoặc danh sách câu hỏi thực tế; mảng `questions` rỗng không phải số câu hỏi.</p></div>
-    <span class="source-badge">Page&lt;Quiz&gt;</span>
+  <aside class="data-note" aria-label="Thông tin hiển thị">
+    <span class="boundary-icon"><study-icon name="info" /></span>
+    <div><strong>Thông tin hiển thị</strong><p>Danh sách hiện có tên, ID khóa học, thời lượng và điểm đạt. Số câu hỏi và trạng thái chưa được cung cấp.</p></div>
   </aside>
 </main>
