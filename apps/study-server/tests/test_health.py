@@ -81,6 +81,7 @@ def test_unhandled_error_keeps_trace_header_and_hides_details(
     client_without_server_exception: TestClient,
 ) -> None:
     """Kiểm tra exception nội bộ giữ trace header nhưng không làm lộ message nhạy cảm."""
+
     def fail_request() -> None:
         """Phát sinh lỗi chứa thông tin nhạy cảm để xác nhận handler không trả detail đó."""
         raise RuntimeError("database password should not be exposed")

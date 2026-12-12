@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!study.sql
+!init/
+!init/00-create-app-role.sh
+!init/30-grant-app-role.sh

@@ -66,7 +66,9 @@ def test_validate_submit_attempt_requires_a_student_session() -> None:
 
 def test_submit_attempt_rejects_a_foreign_attempt(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
-    monkeypatch.setattr(submit_view, "query_one", lambda db, query, params: attempt_row(user_id=2002))
+    monkeypatch.setattr(
+        submit_view, "query_one", lambda db, query, params: attempt_row(user_id=2002)
+    )
     session = FakeSession()
 
     result = submit_attempt(
@@ -85,7 +87,9 @@ def test_submit_attempt_rejects_a_foreign_attempt(monkeypatch: pytest.MonkeyPatc
 
 def test_submit_attempt_rejects_an_already_closed_attempt(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
-    monkeypatch.setattr(submit_view, "query_one", lambda db, query, params: attempt_row(status="GRADED"))
+    monkeypatch.setattr(
+        submit_view, "query_one", lambda db, query, params: attempt_row(status="GRADED")
+    )
     session = FakeSession()
 
     result = submit_attempt(
@@ -101,19 +105,27 @@ def test_submit_attempt_rejects_an_already_closed_attempt(monkeypatch: pytest.Mo
     assert session.commit_count == 0
 
 
-def test_submit_attempt_rejects_invalid_scoring_before_writing(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_submit_attempt_rejects_invalid_scoring_before_writing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
     monkeypatch.setattr(
         submit_view,
         "query_one",
-        lambda db, query, params: attempt_row() if query == LOCK_SUBMIT_ATTEMPT else pytest.fail("must not finalize invalid quiz"),
+        lambda db, query, params: (
+            attempt_row()
+            if query == LOCK_SUBMIT_ATTEMPT
+            else pytest.fail("must not finalize invalid quiz")
+        ),
     )
     monkeypatch.setattr(
         submit_view,
         "query_many",
-        lambda db, query, params: [{"id": 301, "question_type": "SINGLE_CHOICE", "score": "0"}]
-        if query == LIST_QUIZ_QUESTIONS
-        else pytest.fail("must not read answers for invalid scoring"),
+        lambda db, query, params: (
+            [{"id": 301, "question_type": "SINGLE_CHOICE", "score": "0"}]
+            if query == LIST_QUIZ_QUESTIONS
+            else pytest.fail("must not read answers for invalid scoring")
+        ),
     )
     session = FakeSession()
 
@@ -131,7 +143,9 @@ def test_submit_attempt_rejects_invalid_scoring_before_writing(monkeypatch: pyte
     assert session.executed == []
 
 
-def test_submit_attempt_grades_exact_choice_sets_and_commits(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_submit_attempt_grades_exact_choice_sets_and_commits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: student_claims())
     finalize_params: dict[str, Any] = {}
 
@@ -165,8 +179,18 @@ def test_submit_attempt_grades_exact_choice_sets_and_commits(monkeypatch: pytest
             return [{"id": 101}] if params["question_id"] == 301 else [{"id": 201}]
         if query == LIST_GRADED_ANSWERS:
             return [
-                {"question_id": 301, "choice_ids": [101], "correct": True, "score": Decimal("2.00")},
-                {"question_id": 302, "choice_ids": [202], "correct": False, "score": Decimal("0.00")},
+                {
+                    "question_id": 301,
+                    "choice_ids": [101],
+                    "correct": True,
+                    "score": Decimal("2.00"),
+                },
+                {
+                    "question_id": 302,
+                    "choice_ids": [202],
+                    "correct": False,
+                    "score": Decimal("0.00"),
+                },
             ]
         pytest.fail("unexpected API #31 query")
 

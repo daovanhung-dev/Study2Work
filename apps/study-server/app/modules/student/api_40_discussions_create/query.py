@@ -5,8 +5,10 @@ LIMIT 1
 """
 
 INSERT_ROOT_DISCUSSION = """
-INSERT INTO discussions (course_id, user_id, parent_id, title, content, status, created_at, updated_at)
-VALUES (:course_id, :user_id, NULL, :title, :content, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+INSERT INTO discussions (course_id, user_id, parent_id, title, content, status, created_at,
+    updated_at)
+VALUES (:course_id, :user_id, NULL, :title, :content, 'ACTIVE', CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP)
 RETURNING id, course_id, title, content, status, created_at
 """
 

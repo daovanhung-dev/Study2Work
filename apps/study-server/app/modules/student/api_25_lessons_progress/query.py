@@ -70,4 +70,3 @@ SET
 WHERE id = :progress_id
 RETURNING id
 """
-

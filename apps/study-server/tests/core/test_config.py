@@ -115,6 +115,50 @@ def test_get_settings_reads_study_env_and_prefers_process_environment(
     assert settings.database_pool_size == 7
 
 
+def test_get_settings_reads_process_application_settings(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Kiểm tra runtime settings từ process environment được nạp mà không đọc secret từ .env."""
+    env_file = tmp_path / ".env"
+    env_file.write_text("")
+    monkeypatch.setattr(config_module, "STUDY_ENV_FILE", env_file)
+    for name in (*config_module.DATABASE_ENV_FIELDS, *config_module.PROCESS_ENV_FIELDS):
+        monkeypatch.delenv(name, raising=False)
+
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("ENABLE_DOCS", "false")
+    monkeypatch.setenv("CORS_ORIGINS", "https://study.example, https://admin.example")
+    monkeypatch.setenv("JWT_ALGORITHM", "HS256")
+    monkeypatch.setenv("JWT_SECRET_KEY", "runtime-test-signing-secret-at-least-32")
+    monkeypatch.setenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "11")
+    monkeypatch.setenv("JWT_REFRESH_TOKEN_EXPIRE_DAYS", "2")
+    monkeypatch.setenv("JWT_ISSUER", "study-server-test")
+    monkeypatch.setenv("JWT_AUDIENCE", "study-client-test")
+    monkeypatch.setenv("REFRESH_TOKEN_PEPPER", "runtime-test-refresh-pepper-at-least-32")
+    get_settings.cache_clear()
+
+    try:
+        settings = get_settings()
+    finally:
+        get_settings.cache_clear()
+
+    assert settings.app_env == "production"
+    assert settings.enable_docs is False
+    assert settings.cors_origins == ["https://study.example", "https://admin.example"]
+    assert settings.jwt_algorithm == "HS256"
+    assert settings.jwt_secret_key is not None
+    assert settings.jwt_secret_key.get_secret_value() == "runtime-test-signing-secret-at-least-32"
+    assert settings.jwt_access_token_expire_minutes == 11
+    assert settings.jwt_refresh_token_expire_days == 2
+    assert settings.jwt_issuer == "study-server-test"
+    assert settings.jwt_audience == "study-client-test"
+    assert settings.refresh_token_pepper is not None
+    assert (
+        settings.refresh_token_pepper.get_secret_value()
+        == "runtime-test-refresh-pepper-at-least-32"
+    )
+
+
 def test_settings_reject_unsafe_database_schema() -> None:
     """Kiểm tra schema chứa ký tự không được phép bị từ chối bằng lỗi cấu hình an toàn."""
     with pytest.raises(RuntimeError, match="Invalid application settings") as error:

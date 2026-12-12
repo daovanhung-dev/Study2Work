@@ -113,12 +113,9 @@ def _validated_scope(
         return None
     course_id = row.get("course_id")
     matched_count = row.get("matched_count")
-    if (
-        type(course_id) is not int
-        or course_id < 1
-        or type(matched_count) is not int
-        or matched_count != recipient_count
-    ):
+    if type(course_id) is not int or course_id < 1:
+        return None
+    if type(matched_count) is not int or matched_count != recipient_count:
         return None
     return True
 
@@ -142,11 +139,10 @@ def _map_notification_insert(row: dict[str, Any] | None) -> tuple[int, datetime]
 def _map_delivery_insert(row: dict[str, Any] | None) -> bool:
     """Xác nhận INSERT outbox đã trả về một delivery ID hợp lệ."""
 
-    return (
-        isinstance(row, Mapping)
-        and type(row.get("id")) is int
-        and row.get("id") > 0
-    )
+    if not isinstance(row, Mapping):
+        return False
+    delivery_id = row.get("id")
+    return type(delivery_id) is int and delivery_id > 0
 
 
 def _query_error_response(exc: SQLAlchemyError, trace_id: str) -> JSONResponse:

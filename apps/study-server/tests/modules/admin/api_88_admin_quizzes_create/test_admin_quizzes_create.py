@@ -73,22 +73,30 @@ def request_body(
 ) -> dict[str, str]:
     """Tạo outer body với hai member giữ đúng JSON string types theo catalog."""
 
-    selected_config = config if config is not None else {
-        "course_id": 9001,
-        "title": "Quiz minh họa",
-        "duration_minutes": 30,
-        "passing_score": "70.00",
-    }
-    selected_questions = questions if questions is not None else [
-        {
-            "text": "Câu hỏi minh họa?",
-            "type": "SINGLE_CHOICE",
-            "choices": [
-                {"text": "Phương án A", "is_correct": True},
-                {"text": "Phương án B", "is_correct": False},
-            ],
+    selected_config = (
+        config
+        if config is not None
+        else {
+            "course_id": 9001,
+            "title": "Quiz minh họa",
+            "duration_minutes": 30,
+            "passing_score": "70.00",
         }
-    ]
+    )
+    selected_questions = (
+        questions
+        if questions is not None
+        else [
+            {
+                "text": "Câu hỏi minh họa?",
+                "type": "SINGLE_CHOICE",
+                "choices": [
+                    {"text": "Phương án A", "is_correct": True},
+                    {"text": "Phương án B", "is_correct": False},
+                ],
+            }
+        ]
+    )
     return {
         "config": json.dumps(selected_config, ensure_ascii=False),
         "questions": json.dumps(selected_questions, ensure_ascii=False),

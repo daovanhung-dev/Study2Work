@@ -441,9 +441,7 @@ def test_course_reviews_http_database_error_is_safe(
     monkeypatch.setattr(
         reviews_view,
         "query_one",
-        lambda db, query, params: (_ for _ in ()).throw(
-            SQLAlchemyError("database unavailable")
-        ),
+        lambda db, query, params: (_ for _ in ()).throw(SQLAlchemyError("database unavailable")),
     )
 
     response = client.get("/api/v1/courses/5/reviews")

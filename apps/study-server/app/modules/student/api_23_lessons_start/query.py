@@ -42,4 +42,3 @@ SET status = CASE
 END
 RETURNING id
 """
-

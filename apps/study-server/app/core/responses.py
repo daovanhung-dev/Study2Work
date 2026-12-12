@@ -48,23 +48,23 @@ def error_response(
         response_meta["fieldErrors"] = [detail.model_dump() for detail in errors]
 
     response_headers = {
-        key: value
-        for key, value in (headers or {}).items()
-        if key.lower() != "x-trace-id"
+        key: value for key, value in (headers or {}).items() if key.lower() != "x-trace-id"
     }
     response_headers["X-Trace-Id"] = resolved_trace_id
 
     return JSONResponse(
         status_code=status_code,
         headers=response_headers,
-        content=jsonable_encoder({
-            "success": False,
-            "businessCode": business_code,
-            "message": message,
-            "data": data,
-            "meta": response_meta,
-            "traceId": resolved_trace_id,
-        }),
+        content=jsonable_encoder(
+            {
+                "success": False,
+                "businessCode": business_code,
+                "message": message,
+                "data": data,
+                "meta": response_meta,
+                "traceId": resolved_trace_id,
+            }
+        ),
     )
 
 

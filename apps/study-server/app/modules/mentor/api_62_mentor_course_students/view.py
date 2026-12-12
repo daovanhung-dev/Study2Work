@@ -128,10 +128,7 @@ def get_mentor_course_students(
         not isinstance(course, Mapping)
         or type(course.get("id")) is not int
         or course.get("id") != course_id
-        or (
-            course.get("mentor_id") is not None
-            and type(course.get("mentor_id")) is not int
-        )
+        or (course.get("mentor_id") is not None and type(course.get("mentor_id")) is not int)
     ):
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Mentor course students course mapping failed; trace_id=%s", trace_id)

@@ -35,7 +35,8 @@ def parse_course_price(value: str) -> Decimal | None:
     if _DECIMAL_STRING_PATTERN.fullmatch(value) is None:
         return None
     price = Decimal(value)
-    if max(0, -price.as_tuple().exponent) > 2:
+    exponent = price.as_tuple().exponent
+    if not isinstance(exponent, int) or max(0, -exponent) > 2:
         return None
     if abs(price) >= Decimal(10**MAX_COURSE_PRICE_INTEGER_DIGITS):
         return None
@@ -96,7 +97,7 @@ def validate_admin_course_update_request(
             )
         )
 
-    if errors:
+    if errors or price is None:
         return error_response(
             status_code=422,
             business_code="DESIGN_VALIDATION_ERROR",

@@ -27,6 +27,7 @@ class FakeSession:
 
 def override_db(session: FakeSession):
     """Tạo dependency thay thế database để route dùng FakeSession mà không mở kết nối thật."""
+
     def dependency():
         """Yield FakeSession được giữ trong closure cho request kiểm thử."""
         yield session

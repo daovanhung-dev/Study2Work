@@ -507,9 +507,7 @@ def test_get_admin_quizzes_openapi_declares_page_filters_and_error_contract(
     item_schema = page["properties"]["items"]["items"]
     item_name = item_schema["$ref"].rsplit("/", 1)[-1]
     quiz = openapi["components"]["schemas"][item_name]
-    assert {"id", "course_id", "title", "passing_score", "questions"} <= set(
-        quiz["properties"]
-    )
+    assert {"id", "course_id", "title", "passing_score", "questions"} <= set(quiz["properties"])
 
 
 def test_get_admin_quizzes_matches_static_design_error_path(

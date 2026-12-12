@@ -40,4 +40,3 @@ class QuizAttemptDetail(BaseModel):
     submitted_at: str | None = None
     score: str | None = None
     answers: list[QuizAnswerItem] = Field(default_factory=list)
-

@@ -284,7 +284,9 @@ def test_save_attempt_answer_rejects_multiple_choices_for_single_choice_question
     monkeypatch.setattr(
         attempts_answers_view,
         "query_many",
-        lambda *args, **kwargs: pytest.fail("invalid single-choice answer must be rejected before lookup"),
+        lambda *args, **kwargs: pytest.fail(
+            "invalid single-choice answer must be rejected before lookup"
+        ),
     )
 
     result = save_attempt_answer(

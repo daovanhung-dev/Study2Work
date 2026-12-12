@@ -46,6 +46,7 @@ def make_user(*, include_password: bool = False) -> dict[str, Any]:
 
 def override_db(session: FakeSession):
     """Tạo dependency thay thế database để route dùng FakeSession mà không mở kết nối thật."""
+
     def dependency():
         """Yield FakeSession được giữ trong closure cho request kiểm thử."""
         yield session

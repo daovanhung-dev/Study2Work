@@ -3,7 +3,8 @@ SELECT COUNT(*) AS total
 FROM discussions d
 WHERE d.parent_id IS NULL AND d.status = 'ACTIVE'
   AND (CAST(:course_id AS BIGINT) IS NULL OR d.course_id = CAST(:course_id AS BIGINT))
-  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id = d.course_id AND e.status = 'ACTIVE')
+  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id =
+    d.course_id AND e.status = 'ACTIVE')
 """
 
 LIST_ROOT_DISCUSSIONS = """
@@ -13,7 +14,8 @@ FROM discussions d
 JOIN users u ON u.id = d.user_id
 WHERE d.parent_id IS NULL AND d.status = 'ACTIVE'
   AND (CAST(:course_id AS BIGINT) IS NULL OR d.course_id = CAST(:course_id AS BIGINT))
-  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id = d.course_id AND e.status = 'ACTIVE')
+  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id =
+    d.course_id AND e.status = 'ACTIVE')
 ORDER BY d.created_at DESC, d.id DESC
 LIMIT :limit OFFSET :offset
 """

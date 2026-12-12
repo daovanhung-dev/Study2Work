@@ -25,4 +25,3 @@ WHERE e.user_id = :user_id
   AND e.status IN ('ACTIVE', 'COMPLETED')
 LIMIT 1
 """
-

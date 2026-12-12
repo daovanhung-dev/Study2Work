@@ -401,9 +401,7 @@ def test_patch_admin_course_status_rejects_bad_update_identity_and_projection(
 def test_patch_admin_course_status_openapi_matches_catalog_contract(client: TestClient) -> None:
     """OpenAPI exposes PATCH body, int64 path and catalog response statuses."""
 
-    operation = client.app.openapi()["paths"][
-        "/api/v1/admin/courses/{course_id}/status"
-    ]["patch"]
+    operation = client.app.openapi()["paths"]["/api/v1/admin/courses/{course_id}/status"]["patch"]
 
     assert operation["parameters"] == [
         {

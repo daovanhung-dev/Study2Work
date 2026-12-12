@@ -94,9 +94,7 @@ def post_content(
 ):
     """Gửi POST API #50 với Bearer token mặc định hoặc headers của test."""
 
-    request_headers = (
-        {"Authorization": "Bearer valid-token"} if headers is None else headers
-    )
+    request_headers = {"Authorization": "Bearer valid-token"} if headers is None else headers
     return client.post(
         "/api/v1/mentor/content",
         json=request_body() if body is None else body,

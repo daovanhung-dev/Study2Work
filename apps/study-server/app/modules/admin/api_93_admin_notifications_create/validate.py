@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from app.core.responses import ErrorDetail, error_response
+from app.modules.admin.api_92_admin_notifications_list.models import NotificationChannel
 from app.modules.admin.api_93_admin_notifications_create.models import (
     CreateAdminNotificationBody,
     NormalizedAdminNotificationRequest,
@@ -12,7 +15,7 @@ from starlette.responses import JSONResponse
 
 MAX_INT64 = 2**63 - 1
 MAX_TITLE_LENGTH = 200
-_ALLOWED_CHANNELS = {"PUSH", "EMAIL"}
+_ALLOWED_CHANNELS: set[NotificationChannel] = {"PUSH", "EMAIL"}
 
 
 def _validation_response(
@@ -162,9 +165,10 @@ def validate_create_admin_notification_request(
             message="Danh sách channels không được chứa channel trùng.",
         )
 
+    channels = cast(list[NotificationChannel], body.channels)
     return NormalizedAdminNotificationRequest(
         recipient_ids=body.recipients,
         title=body.title,
         content=body.content,
-        channels=body.channels,
+        channels=channels,
     )

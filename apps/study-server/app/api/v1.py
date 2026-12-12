@@ -1,7 +1,19 @@
 from typing import Any
 
 # Nhập các thành phần cần thiết từ FastAPI.
-from fastapi import APIRouter, Depends, File, Form, Header, Path, Query, Request, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Form,
+    Header,
+    Path,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
@@ -357,6 +369,7 @@ router = APIRouter(
     prefix="/api/v1",
     tags=["api v1"],
 )
+required_body = Body(...)
 db_dependency = Depends(get_db)
 category_query_dependency = Depends()
 verification_provider_dependency = Depends(get_verification_email_provider)
@@ -736,6 +749,7 @@ def course_resources(
         trace_id=get_trace_id(request),
     )
 
+
 # API #04 users_me
 @router.get(
     "/users/me",
@@ -916,6 +930,7 @@ def update_current_profile(
         trace_id=get_trace_id(request),
     )
 
+
 # API #15 courses_enrollment_status
 @router.get(
     "/courses/{course_id}/enrollment-status",
@@ -971,7 +986,7 @@ def lesson_access(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Nhận lesson_id, Header Authorization, Session và trace ID rồi chuyển cho check_lesson_access."""
+    """Nhận request và chuyển tiếp tới check_lesson_access."""
     return check_lesson_access_view(
         lesson_id=lesson_id,
         authorization=authorization,
@@ -992,7 +1007,7 @@ def lesson_start(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Nhận lesson_id, Header Authorization, Session và trace ID rồi chuyển cho start_lesson."""
+    """Nhận request và chuyển tiếp tới start_lesson."""
     return start_lesson_view(
         lesson_id=lesson_id,
         authorization=authorization,
@@ -1013,7 +1028,7 @@ def lesson_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Nhận lesson_id, Header Authorization, Session và trace ID rồi chuyển cho get_lesson_detail."""
+    """Nhận request và chuyển tiếp tới get_lesson_detail."""
     return get_lesson_detail_view(
         lesson_id=lesson_id,
         authorization=authorization,
@@ -1035,7 +1050,7 @@ def lesson_progress(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Nhận lesson_id, body tiến độ, Header Authorization, Session và trace ID rồi chuyển cho update_lesson_progress."""
+    """Nhận request và chuyển tiếp tới update_lesson_progress."""
     return update_lesson_progress_view(
         lesson_id=lesson_id,
         progress_data=progress_data,
@@ -1043,6 +1058,7 @@ def lesson_progress(
         db=db,
         trace_id=get_trace_id(request),
     )
+
 
 # API #26 lessons_resources
 @router.get(
@@ -1613,7 +1629,7 @@ def post_mentor_submission_grade(
         ...,
         json_schema_extra={"type": "integer", "format": "int64"},
     ),
-    grade_request: GradeSubmissionRequest = ...,
+    grade_request: GradeSubmissionRequest = required_body,
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
@@ -1641,7 +1657,7 @@ def post_mentor_submission_feedback(
         ...,
         json_schema_extra={"type": "integer", "format": "int64"},
     ),
-    feedback_request: FeedbackSubmissionRequest = ...,
+    feedback_request: FeedbackSubmissionRequest = required_body,
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
@@ -3835,7 +3851,12 @@ def create_order_endpoint(
     request: Request,
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_order(authorization=request.headers.get("Authorization"), payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_order(
+        authorization=request.headers.get("Authorization"),
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #17 payments — 202 when accepted; currently fail-closed with 503 before persistence.
@@ -3845,7 +3866,12 @@ def create_payment_endpoint(
     request: Request,
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_payment(authorization=request.headers.get("Authorization"), payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_payment(
+        authorization=request.headers.get("Authorization"),
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #18 operations
@@ -3853,7 +3879,16 @@ def create_payment_endpoint(
     "/operations/{operation_id}",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "operation_id", "in": "path", "required": True, "schema": {"type": "string", "format": "uuid"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "operation_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "format": "uuid"},
+            }
+        ]
+    },
 )
 def operation_detail(
     request: Request,
@@ -3861,7 +3896,12 @@ def operation_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_operation(authorization=authorization, operation_id_raw=operation_id, db=db, trace_id=get_trace_id(request))
+    return get_operation(
+        authorization=authorization,
+        operation_id_raw=operation_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #19 course enrollment
@@ -3869,7 +3909,16 @@ def operation_detail(
     "/courses/{course_id}/enrollments",
     status_code=status.HTTP_201_CREATED,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "course_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "course_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def create_enrollment_endpoint(
     payload: CreateEnrollmentRequest,
@@ -3878,7 +3927,13 @@ def create_enrollment_endpoint(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_enrollment(authorization=authorization, course_id_raw=course_id, payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_enrollment(
+        authorization=authorization,
+        course_id_raw=course_id,
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #20 current user's courses
@@ -3890,7 +3945,13 @@ def user_courses(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_user_courses(authorization=authorization, page_raw=page, status_filter=status_filter, db=db, trace_id=get_trace_id(request))
+    return get_user_courses(
+        authorization=authorization,
+        page_raw=page,
+        status_filter=status_filter,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #31 submit and grade an objective quiz attempt
@@ -3898,7 +3959,16 @@ def user_courses(
     "/attempts/{attempt_id}/submit",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "attempt_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "attempt_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def submit_quiz_attempt(
     request: Request,
@@ -3906,7 +3976,12 @@ def submit_quiz_attempt(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return submit_attempt(authorization=authorization, attempt_id_raw=attempt_id, db=db, trace_id=get_trace_id(request))
+    return submit_attempt(
+        authorization=authorization,
+        attempt_id_raw=attempt_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #35 assignment submission
@@ -3914,7 +3989,16 @@ def submit_quiz_attempt(
     "/assignments/{assignment_id}/submissions",
     status_code=status.HTTP_201_CREATED,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "assignment_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "assignment_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def assignment_submission(
     payload: CreateSubmissionRequest,
@@ -3923,7 +4007,13 @@ def assignment_submission(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_submission(authorization=authorization, assignment_id_raw=assignment_id, payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_submission(
+        authorization=authorization,
+        assignment_id_raw=assignment_id,
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #36 Student submission detail
@@ -3931,7 +4021,16 @@ def assignment_submission(
     "/submissions/{submission_id}",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "submission_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "submission_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def student_submission_detail(
     request: Request,
@@ -3939,7 +4038,12 @@ def student_submission_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_submission_detail(authorization=authorization, submission_id_raw=submission_id, db=db, trace_id=get_trace_id(request))
+    return get_submission_detail(
+        authorization=authorization,
+        submission_id_raw=submission_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #37 course-specific lesson progress
@@ -3947,7 +4051,16 @@ def student_submission_detail(
     "/users/me/progress/{course_id}",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "course_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "course_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def course_progress_detail(
     request: Request,
@@ -3955,7 +4068,9 @@ def course_progress_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_course_progress(authorization=authorization, course_id_raw=course_id, db=db, trace_id=get_trace_id(request))
+    return get_course_progress(
+        authorization=authorization, course_id_raw=course_id, db=db, trace_id=get_trace_id(request)
+    )
 
 
 # API #38 recorded achievements
@@ -3966,7 +4081,9 @@ def user_achievements(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_achievements(authorization=authorization, course_id_raw=course_id, db=db, trace_id=get_trace_id(request))
+    return get_achievements(
+        authorization=authorization, course_id_raw=course_id, db=db, trace_id=get_trace_id(request)
+    )
 
 
 # API #39 discussion list
@@ -3979,7 +4096,14 @@ def discussion_list(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_discussions(authorization=authorization, course_id_raw=course_id, page_raw=page, sort_raw=sort, db=db, trace_id=get_trace_id(request))
+    return get_discussions(
+        authorization=authorization,
+        course_id_raw=course_id,
+        page_raw=page,
+        sort_raw=sort,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #40 create root discussion
@@ -3990,7 +4114,9 @@ def create_student_discussion(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_discussion(authorization=authorization, payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_discussion(
+        authorization=authorization, payload=payload, db=db, trace_id=get_trace_id(request)
+    )
 
 
 # API #41 add direct comment
@@ -3998,7 +4124,16 @@ def create_student_discussion(
     "/discussions/{discussion_id}/comments",
     status_code=status.HTTP_201_CREATED,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "discussion_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "discussion_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def create_student_discussion_comment(
     payload: CreateDiscussionCommentRequest,
@@ -4007,7 +4142,13 @@ def create_student_discussion_comment(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return add_discussion_comment(authorization=authorization, discussion_id_raw=discussion_id, payload=payload, db=db, trace_id=get_trace_id(request))
+    return add_discussion_comment(
+        authorization=authorization,
+        discussion_id_raw=discussion_id,
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #42 reload discussion thread
@@ -4015,7 +4156,16 @@ def create_student_discussion_comment(
     "/discussions/{discussion_id}",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "discussion_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "discussion_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def student_discussion_detail(
     request: Request,
@@ -4023,11 +4173,18 @@ def student_discussion_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_discussion_detail(authorization=authorization, discussion_id_raw=discussion_id, db=db, trace_id=get_trace_id(request))
+    return get_discussion_detail(
+        authorization=authorization,
+        discussion_id_raw=discussion_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #43 list Student notifications
-@router.get("/users/me/notifications", status_code=status.HTTP_200_OK, response_model=dict[str, Any])
+@router.get(
+    "/users/me/notifications", status_code=status.HTTP_200_OK, response_model=dict[str, Any]
+)
 def student_notifications(
     request: Request,
     unread_only: bool = Query(default=False),
@@ -4035,7 +4192,13 @@ def student_notifications(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_notifications(authorization=authorization, unread_only=unread_only, page_raw=page, db=db, trace_id=get_trace_id(request))
+    return get_notifications(
+        authorization=authorization,
+        unread_only=unread_only,
+        page_raw=page,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #44 mark one Student notification read
@@ -4043,7 +4206,16 @@ def student_notifications(
     "/notifications/{notification_id}/read",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "notification_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "notification_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def mark_student_notification_read(
     request: Request,
@@ -4051,17 +4223,26 @@ def mark_student_notification_read(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return mark_notification_read(authorization=authorization, notification_id_raw=notification_id, db=db, trace_id=get_trace_id(request))
+    return mark_notification_read(
+        authorization=authorization,
+        notification_id_raw=notification_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #45 mark all current Student notifications read
-@router.patch("/notifications/read-all", status_code=status.HTTP_200_OK, response_model=dict[str, Any])
+@router.patch(
+    "/notifications/read-all", status_code=status.HTTP_200_OK, response_model=dict[str, Any]
+)
 def mark_all_student_notifications_read(
     request: Request,
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return mark_all_notifications_read(authorization=authorization, db=db, trace_id=get_trace_id(request))
+    return mark_all_notifications_read(
+        authorization=authorization, db=db, trace_id=get_trace_id(request)
+    )
 
 
 # API #101 admin_reports_summary

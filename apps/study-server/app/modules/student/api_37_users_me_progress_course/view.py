@@ -7,7 +7,9 @@ from app.core.database import query_one
 from app.core.responses import error_response, success_response
 from app.modules.student.api_37_users_me_progress_course.models import CourseProgress
 from app.modules.student.api_37_users_me_progress_course.query import COURSE_PROGRESS
-from app.modules.student.api_37_users_me_progress_course.validate import validate_course_progress_request
+from app.modules.student.api_37_users_me_progress_course.validate import (
+    validate_course_progress_request,
+)
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -16,7 +18,9 @@ from starlette.responses import JSONResponse
 logger = logging.getLogger(__name__)
 
 
-def get_course_progress(*, authorization: str | None, course_id_raw: str, db: Session, trace_id: str) -> dict[str, Any] | JSONResponse:
+def get_course_progress(
+    *, authorization: str | None, course_id_raw: str, db: Session, trace_id: str
+) -> dict[str, Any] | JSONResponse:
     validated = validate_course_progress_request(authorization, course_id_raw, trace_id=trace_id)
     if isinstance(validated, JSONResponse):
         return validated
@@ -24,7 +28,12 @@ def get_course_progress(*, authorization: str | None, course_id_raw: str, db: Se
     try:
         row = query_one(db, COURSE_PROGRESS, {"course_id": course_id, "user_id": user_id})
         if row is None:
-            return error_response(status_code=404, business_code="DESIGN_RESOURCE_NOT_FOUND", message="Course progress not found.", trace_id=trace_id)
+            return error_response(
+                status_code=404,
+                business_code="DESIGN_RESOURCE_NOT_FOUND",
+                message="Course progress not found.",
+                trace_id=trace_id,
+            )
         completed_lessons = int(row["completed_lessons"])
         total_lessons = int(row["total_lessons"])
         completed_quizzes = int(row["completed_quizzes"])
@@ -48,5 +57,15 @@ def get_course_progress(*, authorization: str | None, course_id_raw: str, db: Se
     except (SQLAlchemyError, ValidationError, KeyError, TypeError):
         db.rollback()
         logger.exception("Course progress query failed; trace_id=%s", trace_id)
-        return error_response(status_code=500, business_code="DESIGN_INTERNAL_ERROR", message="Course progress could not be retrieved.", trace_id=trace_id)
-    return success_response(business_code="DESIGN_RESOURCE_RETRIEVED", message="Course progress retrieved.", trace_id=trace_id, data=data.model_dump(mode="json"))
+        return error_response(
+            status_code=500,
+            business_code="DESIGN_INTERNAL_ERROR",
+            message="Course progress could not be retrieved.",
+            trace_id=trace_id,
+        )
+    return success_response(
+        business_code="DESIGN_RESOURCE_RETRIEVED",
+        message="Course progress retrieved.",
+        trace_id=trace_id,
+        data=data.model_dump(mode="json"),
+    )

@@ -271,4 +271,3 @@ def test_create_admin_course_rolls_back_when_projection_or_commit_fails(
     assert commit_response.status_code == 500
     assert commit_session.commit_count == 1
     assert commit_session.rollback_count == 1
-

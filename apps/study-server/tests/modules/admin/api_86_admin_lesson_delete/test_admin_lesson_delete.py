@@ -114,9 +114,7 @@ def install_delete_queries(
             if dependency_row is _UNSET
             else dependency_row
         ),
-        SOFT_DELETE_ADMIN_LESSON: (
-            deleted_lesson_row() if deleted_row is _UNSET else deleted_row
-        ),
+        SOFT_DELETE_ADMIN_LESSON: (deleted_lesson_row() if deleted_row is _UNSET else deleted_row),
     }
 
     def query_one(_db: Any, query: str, params: dict[str, Any]) -> Any:
@@ -352,4 +350,3 @@ def test_delete_openapi_has_int64_path_catalog_errors_and_no_body(
     assert parameters["Authorization"]["in"] == "header"
     assert "requestBody" not in operation
     assert set(operation["responses"]) >= {"200", "401", "403", "404", "422", "500"}
-

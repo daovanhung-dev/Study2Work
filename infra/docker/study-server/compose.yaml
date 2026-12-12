@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: study-postgres:17-local
+    restart: unless-stopped
+    volumes:
+      - study_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d study2work"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    networks:
+      - study-network
+
+  study-server:
+    image: study-server:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${STUDY_API_PORT:-3003}:3003"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:3003/health/live', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - study-network
+
+networks:
+  study-network:
+    driver: bridge
+
+volumes:
+  study_postgres_data:

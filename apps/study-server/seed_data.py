@@ -1,14 +1,14 @@
 from datetime import datetime
 
-from sqlalchemy import text
-
 from app.core.database import get_engine
+from sqlalchemy import text
 
 
 def get_or_create_user(connection, email, full_name, role):
     """Lấy user theo email hoặc tạo mới user phục vụ test API #10."""
-    row = connection.execute(
-        text("""
+    row = (
+        connection.execute(
+            text("""
             INSERT INTO users (
                 full_name,
                 email,
@@ -31,22 +31,26 @@ def get_or_create_user(connection, email, full_name, role):
             DO UPDATE SET full_name = EXCLUDED.full_name
             RETURNING id
         """),
-        {
-            "full_name": full_name,
-            "email": email,
-            "password_hash": "seed-only-not-a-real-password-hash",
-            "role": role,
-            "now": datetime.now(),
-        },
-    ).mappings().one()
+            {
+                "full_name": full_name,
+                "email": email,
+                "password_hash": "seed-only-not-a-real-password-hash",
+                "role": role,
+                "now": datetime.now(),
+            },
+        )
+        .mappings()
+        .one()
+    )
 
     return int(row["id"])
 
 
 def get_or_create_course(connection, mentor_id, name, status):
     """Lấy khóa học seed đã có hoặc tạo mới khóa học theo trạng thái."""
-    row = connection.execute(
-        text("""
+    row = (
+        connection.execute(
+            text("""
             SELECT id
             FROM courses
             WHERE mentor_id = :mentor_id
@@ -55,18 +59,22 @@ def get_or_create_course(connection, mentor_id, name, status):
             ORDER BY id
             LIMIT 1
         """),
-        {
-            "mentor_id": mentor_id,
-            "name": name,
-            "status": status,
-        },
-    ).mappings().first()
+            {
+                "mentor_id": mentor_id,
+                "name": name,
+                "status": status,
+            },
+        )
+        .mappings()
+        .first()
+    )
 
     if row is not None:
         return int(row["id"])
 
-    row = connection.execute(
-        text("""
+    row = (
+        connection.execute(
+            text("""
             INSERT INTO courses (
                 mentor_id,
                 name,
@@ -87,14 +95,17 @@ def get_or_create_course(connection, mentor_id, name, status):
             )
             RETURNING id
         """),
-        {
-            "mentor_id": mentor_id,
-            "name": name,
-            "description": "Du lieu seed de test API #10",
-            "status": status,
-            "now": datetime.now(),
-        },
-    ).mappings().one()
+            {
+                "mentor_id": mentor_id,
+                "name": name,
+                "description": "Du lieu seed de test API #10",
+                "status": status,
+                "now": datetime.now(),
+            },
+        )
+        .mappings()
+        .one()
+    )
 
     return int(row["id"])
 
@@ -107,8 +118,9 @@ def get_or_create_discussion(
     content,
 ):
     """Lấy review/reply đã có hoặc tạo mới để tránh chèn trùng khi chạy lại."""
-    row = connection.execute(
-        text("""
+    row = (
+        connection.execute(
+            text("""
             SELECT id
             FROM discussions
             WHERE course_id = :course_id
@@ -118,19 +130,23 @@ def get_or_create_discussion(
             ORDER BY id
             LIMIT 1
         """),
-        {
-            "course_id": course_id,
-            "user_id": user_id,
-            "parent_id": parent_id,
-            "content": content,
-        },
-    ).mappings().first()
+            {
+                "course_id": course_id,
+                "user_id": user_id,
+                "parent_id": parent_id,
+                "content": content,
+            },
+        )
+        .mappings()
+        .first()
+    )
 
     if row is not None:
         return int(row["id"])
 
-    row = connection.execute(
-        text("""
+    row = (
+        connection.execute(
+            text("""
             INSERT INTO discussions (
                 course_id,
                 user_id,
@@ -151,14 +167,17 @@ def get_or_create_discussion(
             )
             RETURNING id
         """),
-        {
-            "course_id": course_id,
-            "user_id": user_id,
-            "parent_id": parent_id,
-            "content": content,
-            "now": datetime.now(),
-        },
-    ).mappings().one()
+            {
+                "course_id": course_id,
+                "user_id": user_id,
+                "parent_id": parent_id,
+                "content": content,
+                "now": datetime.now(),
+            },
+        )
+        .mappings()
+        .one()
+    )
 
     return int(row["id"])
 
@@ -215,9 +234,7 @@ def main():
 
         # Tạo 21 review gốc để có dữ liệu cho trang 1 và trang 2.
         for index in range(1, 22):
-            reviewer_id = (
-                student_a_id if index % 2 == 1 else student_b_id
-            )
+            reviewer_id = student_a_id if index % 2 == 1 else student_b_id
             review_id = get_or_create_discussion(
                 connection,
                 published_course_id,

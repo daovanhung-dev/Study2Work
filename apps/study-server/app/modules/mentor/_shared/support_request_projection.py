@@ -37,18 +37,17 @@ def map_support_request(row: Mapping[str, Any], request_id: int) -> SupportReque
     # Không xây response từ FK hoặc parent projection thiếu, sai kiểu hay không khớp.
     if type(row.get("id")) is not int or row.get("id") != request_id:
         return None
-    if type(row.get("course_id")) is not int or row.get("course_id") < 1:
+    course_id = row.get("course_id")
+    if type(course_id) is not int or course_id < 1:
         return None
-    if (
-        type(row.get("parent_course_id")) is not int
-        or row.get("parent_course_id") != row.get("course_id")
-    ):
+    if type(row.get("parent_course_id")) is not int or row.get("parent_course_id") != course_id:
         return None
     if type(row.get("mentor_id")) is not int:
         return None
-    if type(row.get("student_id")) is not int or row.get("student_id") < 1:
+    student_id = row.get("student_id")
+    if type(student_id) is not int or student_id < 1:
         return None
-    if row.get("student_user_id") != row.get("student_id"):
+    if row.get("student_user_id") != student_id:
         return None
 
     try:
@@ -117,9 +116,8 @@ def append_support_messages(
                 continue
             if type(message_id) is not int or message_id < 1:
                 return False
-            if (
-                type(row.get("author_id")) is not int
-                or row.get("author_user_id") != row.get("author_id")
+            if type(row.get("author_id")) is not int or row.get("author_user_id") != row.get(
+                "author_id"
             ):
                 return False
 

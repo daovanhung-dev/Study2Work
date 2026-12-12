@@ -178,14 +178,11 @@ def test_create_notification_queues_all_recipients_and_channels(
         "recipient_ids": [2002, 2001],
         "recipient_count": 2,
     }
-    inserted_notifications = [
-        params for query, params in captured if query == INSERT_NOTIFICATION
-    ]
+    inserted_notifications = [params for query, params in captured if query == INSERT_NOTIFICATION]
     assert [params["user_id"] for params in inserted_notifications] == [2002, 2001]
     assert all(params["sender_id"] == 1001 for params in inserted_notifications)
     assert all(
-        params["content"] == "Thông báo lớp học hôm nay."
-        for params in inserted_notifications
+        params["content"] == "Thông báo lớp học hôm nay." for params in inserted_notifications
     )
     assert len({params["operation_id"] for params in inserted_notifications}) == 1
     inserted_deliveries = [
