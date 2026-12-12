@@ -1,0 +1,116 @@
+:root {
+  --admin-page-detail-max: 1120px;
+  --admin-page-wide-max: 1440px;
+  --admin-page-gutter: 48px;
+  --admin-page-gap: 24px;
+}
+
+study-admin-layout main.page-width[data-screen-id] {
+  box-sizing: border-box;
+  width: min(calc(100% - 96px), var(--admin-page-detail-max)) !important;
+  max-width: var(--admin-page-detail-max) !important;
+  margin-inline: auto !important;
+  padding-block: 24px 40px !important;
+  row-gap: var(--admin-page-gap) !important;
+}
+
+study-admin-layout main.page-width[data-screen-id="AD01"],
+study-admin-layout main.page-width[data-screen-id="AD02"],
+study-admin-layout main.page-width[data-screen-id="AD06"],
+study-admin-layout main.page-width[data-screen-id="AD10"],
+study-admin-layout main.page-width[data-screen-id="AD12"],
+study-admin-layout main.page-width[data-screen-id="AD15"],
+study-admin-layout main.page-width[data-screen-id="AD17"],
+study-admin-layout main.page-width[data-screen-id="AD19"],
+study-admin-layout main.page-width[data-screen-id="AD22"],
+study-admin-layout main.page-width[data-screen-id="AD24"],
+study-admin-layout main.page-width[data-screen-id="AD25"] {
+  width: min(calc(100% - 96px), var(--admin-page-wide-max)) !important;
+  max-width: var(--admin-page-wide-max) !important;
+}
+
+study-admin-layout .header-main.page-width,
+study-admin-layout .page-footer .page-width {
+  box-sizing: border-box;
+  width: min(calc(100% - 96px), var(--admin-page-wide-max)) !important;
+  max-width: var(--admin-page-wide-max) !important;
+  margin-inline: auto !important;
+}
+
+study-admin-layout main.page-width[data-screen-id] h1 {
+  font-size: clamp(28px, 2.35vw, 36px) !important;
+  font-weight: 700;
+  line-height: 1.2 !important;
+  letter-spacing: -0.025em;
+}
+
+study-admin-layout main.page-width[data-screen-id] h2 {
+  line-height: 1.3;
+}
+
+study-admin-layout main.page-width[data-screen-id] :is(input, select, textarea, button) {
+  box-sizing: border-box;
+  font: inherit;
+}
+
+study-admin-layout main.page-width[data-screen-id] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, button) {
+  min-height: 44px;
+}
+
+study-admin-layout main.page-width[data-screen-id] :focus-visible {
+  outline: 3px solid var(--sky-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  :root { --admin-page-gap: 20px; }
+
+  study-admin-layout main.page-width[data-screen-id],
+  study-admin-layout main.page-width[data-screen-id="AD01"],
+  study-admin-layout main.page-width[data-screen-id="AD02"],
+  study-admin-layout main.page-width[data-screen-id="AD06"],
+  study-admin-layout main.page-width[data-screen-id="AD10"],
+  study-admin-layout main.page-width[data-screen-id="AD12"],
+  study-admin-layout main.page-width[data-screen-id="AD15"],
+  study-admin-layout main.page-width[data-screen-id="AD17"],
+  study-admin-layout main.page-width[data-screen-id="AD19"],
+  study-admin-layout main.page-width[data-screen-id="AD22"],
+  study-admin-layout main.page-width[data-screen-id="AD24"],
+  study-admin-layout main.page-width[data-screen-id="AD25"] {
+    width: calc(100% - 48px) !important;
+    max-width: none !important;
+    padding-block: 20px 32px !important;
+  }
+
+  study-admin-layout .header-main.page-width,
+  study-admin-layout .page-footer .page-width {
+    width: calc(100% - 48px) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  study-admin-layout main.page-width[data-screen-id],
+  study-admin-layout main.page-width[data-screen-id="AD01"],
+  study-admin-layout main.page-width[data-screen-id="AD02"],
+  study-admin-layout main.page-width[data-screen-id="AD06"],
+  study-admin-layout main.page-width[data-screen-id="AD10"],
+  study-admin-layout main.page-width[data-screen-id="AD12"],
+  study-admin-layout main.page-width[data-screen-id="AD15"],
+  study-admin-layout main.page-width[data-screen-id="AD17"],
+  study-admin-layout main.page-width[data-screen-id="AD19"],
+  study-admin-layout main.page-width[data-screen-id="AD22"],
+  study-admin-layout main.page-width[data-screen-id="AD24"],
+  study-admin-layout main.page-width[data-screen-id="AD25"] {
+    width: calc(100% - 32px) !important;
+    padding-block: 16px 28px !important;
+  }
+
+  study-admin-layout .header-main.page-width,
+  study-admin-layout .page-footer .page-width {
+    width: calc(100% - 32px) !important;
+  }
+
+  study-admin-layout main.page-width[data-screen-id] h1 {
+    font-size: clamp(26px, 7vw, 32px) !important;
+  }
+}

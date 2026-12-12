@@ -1,25 +1,22 @@
-<section class="metrics-section" aria-labelledby="metrics-title">
-  <h2 id="metrics-title" class="visually-hidden">Các chỉ số tổng quan</h2>
+@if (state === 'ready' && metrics.length) {
+  <section class="metrics-section" aria-labelledby="metrics-title">
+    <h2 id="metrics-title" class="visually-hidden">Các chỉ số tổng quan</h2>
 
-  <div class="metrics-grid">
-    @for (metric of metrics; track metric.title) {
-      <article
-        class="metric-card"
-        [attr.aria-label]="metric.title + ': ' + (state === 'ready' ? metric.value : state === 'loading' ? 'đang tải' : 'chưa khả dụng')"
-      >
-        <div class="metric-card-top">
-          <h3>{{ metric.title }}</h3>
-          <span class="metric-icon"><study-ad01-icon [name]="metric.icon" /></span>
-        </div>
-        <p class="metric-value">{{ metric.value }}</p>
-        <p class="metric-description">{{ metric.description }}</p>
-        <div class="metric-availability">
-          <study-ad01-icon name="info" />
-          @if (state === 'loading') { <span>Đang tải số liệu</span> }
-          @else if (state === 'ready') { <span>Trong kỳ báo cáo</span> }
-          @else { <span>Số liệu chưa khả dụng</span> }
-        </div>
-      </article>
-    }
-  </div>
-</section>
+    <div class="metrics-grid">
+      @for (metric of metrics; track metric.title) {
+        <article class="metric-card" [attr.aria-label]="metric.title + ': ' + metric.value">
+          <div class="metric-card-top">
+            <h3>{{ metric.title }}</h3>
+            <span class="metric-icon"><study-ad01-icon [name]="metric.icon" /></span>
+          </div>
+          <p class="metric-value">{{ metric.value }}</p>
+          <p class="metric-description">{{ metric.description }}</p>
+          <div class="metric-availability">
+            <study-ad01-icon name="info" />
+            <span>Trong kỳ báo cáo</span>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+}

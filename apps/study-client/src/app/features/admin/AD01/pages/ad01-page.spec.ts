@@ -73,7 +73,7 @@ describe('AD01Page', () => {
     expect(getRecent).toHaveBeenCalledTimes(2);
   });
 
-  it('shows loading until the API response arrives', () => {
+  it('shows no placeholder metrics while the API response is loading', () => {
     const pendingResponse = new Subject<ApiEnvelope<unknown>>();
     getSummary.mockImplementation(() => pendingResponse as Observable<ApiEnvelope<unknown>>);
     const fixture = TestBed.createComponent(AD01Page);
@@ -81,11 +81,12 @@ describe('AD01Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('.context-status')?.textContent).toContain('Đang tải số liệu');
-    expect(Array.from(root.querySelectorAll('.metric-value')).every((node) => node.textContent?.trim() === '— —')).toBe(true);
+    expect(root.querySelectorAll('.metric-card')).toHaveLength(0);
 
     pendingResponse.next(reportEnvelope(createAD01DateRange('last30')));
     fixture.detectChanges();
     expect(root.querySelector('.context-status')?.textContent).toContain('Số liệu đã cập nhật');
+    expect(root.querySelectorAll('.metric-card')).toHaveLength(4);
   });
 
   it('shows a retryable error and recovers after a successful retry', () => {

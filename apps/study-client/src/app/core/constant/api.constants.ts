@@ -219,7 +219,7 @@ export const STUDY_SERVER_APIS = {
     status: 'WIRED',
   },
   API_101: { id: 101, method: 'GET', path: '/admin/reports/summary', status: 'WIRED' },
-  API_102: { id: 102, method: 'GET', path: '/admin/reports/community-impact', status: 'UNWIRED' },
+  API_102: { id: 102, method: 'GET', path: '/admin/reports/community-impact', status: 'WIRED' },
   API_103: {
     id: 103,
     method: 'GET',

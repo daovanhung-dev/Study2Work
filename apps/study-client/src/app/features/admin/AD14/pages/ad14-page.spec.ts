@@ -76,7 +76,7 @@ describe('AD14Page', () => {
     expect(root.querySelectorAll<HTMLInputElement>('input, textarea')).toHaveLength(5);
     expect([...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')]
       .every((control) => control.disabled)).toBe(true);
-    expect(root.textContent).toContain('Chưa được cung cấp');
+    expect(root.querySelector<HTMLInputElement>('#lesson-content-type')?.value).toBe('Chưa được cung cấp');
     expect(root.textContent).not.toContain('https://media.example.test/lesson.mp4');
     expect(root.querySelector('video, iframe')).toBeNull();
   });
@@ -106,10 +106,10 @@ describe('AD14Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('ARCHIVED');
-    expect(root.textContent).toContain('SUSPENDED');
+    expect(root.textContent).toContain('API hiện tại chưa hỗ trợ cập nhật trạng thái phát hành');
     expect(root.textContent).toContain('API #83 không trả dependency');
-    expect(root.textContent).toContain('mapping hoặc quy tắc chuyển trạng thái');
+    expect(root.textContent).not.toContain('Mockup có ARCHIVED');
+    expect(root.textContent).not.toContain('source local dùng SUSPENDED');
     expect(root.querySelectorAll<HTMLButtonElement>('button:disabled')).toHaveLength(4);
     http.expectNone((request) => request.method === 'PATCH' || request.method === 'PUT' || request.method === 'DELETE');
   });

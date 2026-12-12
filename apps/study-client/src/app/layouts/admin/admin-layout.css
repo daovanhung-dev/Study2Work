@@ -196,7 +196,7 @@
 }
 
 .page-width {
-  width: min(calc(100% - 64px), 1480px);
+  width: min(calc(100% - 64px), 1440px);
   margin-inline: auto;
 }
 

@@ -1,5 +1,8 @@
 @if (session.isAuthenticated()) {
   <div class="mentor-shell">
+    @if (session.persistenceWarning()) {
+      <p class="session-storage-warning" role="status">Không thể lưu refresh token trên thiết bị; phiên hiện chỉ hoạt động trong tab này.</p>
+    }
     <header class="mentor-header">
       <a class="mentor-brand" routerLink="/mentor" aria-label="Study2Work Mentor Portal">
         <span class="mentor-mark" aria-hidden="true">S</span>
@@ -28,6 +31,16 @@
       <p class="mentor-eyebrow">Study2Work · Mentor Portal</p>
       <h1 id="mentor-access-title">Đăng nhập Mentor</h1>
       <p class="mentor-access-copy">Dùng tài khoản Mentor để mở không gian giảng dạy.</p>
+      @if (session.restoreError()) {
+        <div class="mentor-restore-error" role="alert">
+          <span>Chưa thể khôi phục phiên. Kiểm tra kết nối rồi thử lại.</span>
+          <button type="button" [disabled]="isRestoringSession()" (click)="retryRestore()">
+            {{ isRestoringSession() ? 'Đang kết nối…' : 'Thử khôi phục' }}
+          </button>
+        </div>
+      } @else if (isRestoringSession()) {
+        <p class="mentor-restore-status" role="status">Đang khôi phục phiên…</p>
+      }
       <form class="mentor-access-form" (submit)="signIn($event, mentorEmail.value, mentorPassword.value)">
         <label for="mentor-email">Email</label>
         <input #mentorEmail id="mentor-email" type="email" autocomplete="username" required [disabled]="isSigningIn()" />
@@ -36,7 +49,7 @@
         @if (signInError()) { <p class="mentor-access-error" role="alert">{{ signInError() }}</p> }
         <button type="submit" [disabled]="isSigningIn()">{{ isSigningIn() ? 'Đang xác thực…' : 'Đăng nhập' }}</button>
       </form>
-      <p class="mentor-session-note">Phiên được giữ trong bộ nhớ tab và kiểm tra role tại Study Server.</p>
+      <p class="mentor-session-note">Refresh token được lưu trên thiết bị để khôi phục phiên; access token chỉ giữ trong bộ nhớ.</p>
     </section>
   </main>
 }

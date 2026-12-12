@@ -15,6 +15,7 @@ import { StudyIcon } from '../../shared/ui/study-icon';
 export class AdminLayout {
   readonly session = inject(AdminSessionService);
   readonly isSigningIn = signal(false);
+  readonly isRestoringSession = signal(false);
   readonly signInError = signal<string | null>(null);
 
   constructor(readonly router: Router) {}
@@ -37,6 +38,12 @@ export class AdminLayout {
 
   signOut(): void {
     this.session.endLocalSession();
+  }
+
+  retryRestore(): void {
+    if (this.isRestoringSession()) return;
+    this.isRestoringSession.set(true);
+    void this.session.restoreSession().finally(() => this.isRestoringSession.set(false));
   }
 
   get isUsersRoute(): boolean {

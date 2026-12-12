@@ -47,13 +47,6 @@ const METRIC_ICONS: Record<AD01MetricKey, AD01MetricCardModel['icon']> = {
   discussion_records_created: 'activity',
 };
 
-const PLACEHOLDER_LABELS: Record<AD01MetricKey, string> = {
-  user_records_created: 'Tài khoản được tạo',
-  course_records_created: 'Khóa học được tạo',
-  enrollment_records_created: 'Lượt ghi danh được tạo',
-  discussion_records_created: 'Bản ghi thảo luận được tạo',
-};
-
 /** Tạo kỳ date inclusive theo các ngày lịch Việt Nam, không phụ thuộc timezone trình duyệt. */
 export function createAD01DateRange(period: AD01PeriodKey, now = new Date()): AD01DateRange {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -122,16 +115,16 @@ export function parseAD01ReportSummary(
   };
 }
 
-/** Tạo bốn card cùng thứ tự API, giữ nguyên giá trị count dạng chuỗi. */
+/** Tạo card từ đúng bốn metric mà API #101 đã trả về. */
 export function createAD01MetricCards(
-  metrics?: readonly AD01ReportMetric[],
+  metrics: readonly AD01ReportMetric[],
 ): AD01MetricCardModel[] {
   return METRIC_ORDER.map((key, index) => {
-    const metric = metrics?.[index];
+    const metric = metrics[index];
     return {
       key,
-      title: metric?.label ?? PLACEHOLDER_LABELS[key],
-      value: metric ? formatCount(metric.value) : '— —',
+      title: metric.label,
+      value: formatCount(metric.value),
       description: 'Số bản ghi trong kỳ báo cáo',
       icon: METRIC_ICONS[key],
     };

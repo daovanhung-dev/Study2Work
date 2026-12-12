@@ -114,6 +114,10 @@
       </div>
     </header>
 
+    @if (session.persistenceWarning()) {
+      <p class="session-storage-warning" role="status">Phiên này chỉ dùng được trên tab hiện tại vì trình duyệt không cho phép lưu refresh token.</p>
+    }
+
     <router-outlet />
 
     <footer class="page-footer">
@@ -132,6 +136,17 @@
       <p class="admin-access-eyebrow">Study2Work · Admin portal</p>
       <h1 id="admin-access-title">Đăng nhập quản trị</h1>
       <p class="admin-access-description">Dùng tài khoản Admin để mở khu vực quản trị.</p>
+
+      @if (session.restoreError()) {
+        <div class="admin-restore-error" role="alert">
+          <span>Chưa thể khôi phục phiên. Kiểm tra kết nối rồi thử lại.</span>
+          <button type="button" [disabled]="isRestoringSession()" (click)="retryRestore()">
+            {{ isRestoringSession() ? 'Đang kết nối…' : 'Thử khôi phục' }}
+          </button>
+        </div>
+      } @else if (isRestoringSession()) {
+        <p class="admin-restore-status" role="status">Đang khôi phục phiên…</p>
+      }
 
       <form class="admin-access-form" (submit)="signIn($event, adminEmail.value, adminPassword.value)">
         <label for="admin-email">Email</label>
@@ -162,7 +177,7 @@
           {{ isSigningIn() ? 'Đang xác thực…' : 'Đăng nhập' }}
         </button>
       </form>
-      <p class="admin-access-note">Phiên chỉ được giữ trong bộ nhớ của tab này. Đóng hoặc tải lại trang sẽ yêu cầu đăng nhập lại.</p>
+      <p class="admin-access-note">Refresh token được lưu trên thiết bị để khôi phục phiên; access token chỉ giữ trong bộ nhớ.</p>
     </section>
   </main>
 }

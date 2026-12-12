@@ -43,7 +43,7 @@ export class AD01Page implements OnInit, OnDestroy {
   status: 'loading' | 'ready' | 'error' = 'loading';
   errorMessage = '';
   report: AD01ReportSummary | null = null;
-  metrics = createAD01MetricCards();
+  metrics: ReturnType<typeof createAD01MetricCards> = [];
   activityStatus: 'loading' | 'ready' | 'error' = 'loading';
   activityError = '';
   activities: AD01ActivityItem[] = [];
@@ -77,7 +77,7 @@ export class AD01Page implements OnInit, OnDestroy {
     this.reportRequest?.unsubscribe();
     this.selectedRange = createAD01DateRange(this.selectedPeriod);
     this.report = null;
-    this.metrics = createAD01MetricCards();
+    this.metrics = [];
     this.errorMessage = '';
     this.status = 'loading';
 

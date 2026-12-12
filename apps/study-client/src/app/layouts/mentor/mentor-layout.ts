@@ -14,6 +14,7 @@ import { MentorSessionError, MentorSessionService } from '../../core/auth/mentor
 export class MentorLayout {
   readonly session = inject(MentorSessionService);
   readonly isSigningIn = signal(false);
+  readonly isRestoringSession = signal(false);
   readonly signInError = signal<string | null>(null);
 
   signIn(event: Event, email: string, password: string): void {
@@ -32,6 +33,12 @@ export class MentorLayout {
 
   signOut(): void {
     this.session.endLocalSession();
+  }
+
+  retryRestore(): void {
+    if (this.isRestoringSession()) return;
+    this.isRestoringSession.set(true);
+    void this.session.restoreSession().finally(() => this.isRestoringSession.set(false));
   }
 }
 

@@ -224,3 +224,17 @@
 | 256 | Chuyển shell Admin sang thanh bên responsive                                     |                    100% |
 | 257 | Tái bố cục dashboard AD-01 và trạng thái feed                                    |                    100% |
 | 258 | Xác minh build, API cục bộ và giao diện Admin                                     |                    100% |
+| 259 | Khôi phục phiên Admin sau tải lại trang | 85% |
+| 260 | Khôi phục phiên Student sau tải lại trang | 85% |
+| 261 | Khôi phục phiên Mentor sau tải lại trang | 85% |
+| 262 | Đồng bộ xoay vòng refresh token giữa các tab | 80% |
+| 263 | Chuẩn hóa khung chiều rộng Admin | 100% |
+| 264 | Dùng mẫu tiêu đề và vùng thao tác Admin thống nhất | 75% |
+| 265 | Chuẩn hóa nhóm màn người dùng và khóa học | 50% |
+| 266 | Chuẩn hóa nhóm kiểm duyệt, bài học và bài kiểm tra | 50% |
+| 267 | Chuẩn hóa nhóm thông báo và thảo luận | 50% |
+| 268 | Chuẩn hóa nhóm báo cáo Admin | 90% |
+| 269 | Dọn placeholder do UI tạo trong Admin | 90% |
+| 270 | Kiểm tra accessibility và responsive Admin | 40% |
+| 271 | Kiểm tra phiên xác thực ba vai trò | 95% |
+| 272 | Xác minh Study Web sau thay đổi | 100% |

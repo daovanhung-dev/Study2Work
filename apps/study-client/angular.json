@@ -70,7 +70,8 @@
               "src/app/features/admin/AD22/pages/ad22-page.css",
               "src/app/features/admin/AD24/pages/ad24-page.css",
               "src/app/features/admin/AD11/pages/ad11-page.css",
-              "src/app/features/admin/AD25/pages/ad25-page.css"
+              "src/app/features/admin/AD25/pages/ad25-page.css",
+              "src/admin-design-system.css"
             ]
           },
           "configurations": {

@@ -23,6 +23,7 @@ export class StudentLayout {
   private readonly router = inject(Router);
   readonly session = inject(StudentSessionService);
   readonly loginBusy = signal(false);
+  readonly isRestoringSession = signal(false);
   readonly loginError = signal<string | null>(null);
   email = '';
   password = '';
@@ -68,5 +69,11 @@ export class StudentLayout {
 
   logout(): void {
     this.session.endLocalSession();
+  }
+
+  retryRestore(): void {
+    if (this.isRestoringSession()) return;
+    this.isRestoringSession.set(true);
+    void this.session.restoreSession().finally(() => this.isRestoringSession.set(false));
   }
 }
