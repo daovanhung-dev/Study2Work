@@ -1,5 +1,11 @@
 # Study tests status
 
+Current focused note (2026-12-12): API #106 recent Admin status activity has
+7 passing route tests. Coverage includes ADMIN guard order, three audit sources,
+rolling 24-hour/top-10 SQL contract, safe response projection, empty results,
+malformed rows and safe database failure. The tests use fake sessions and do not
+prove local PostgreSQL schema or deployment.
+
 Current source note (2026-12-09): full Study Server suite passes after the shared UploadAsset response, API #28–#31 updates and Admin APIs #99–#103 implementation. APIs #34/#47/#48/#54–#60 serialize `UploadAsset.id` as decimal text; API #35 returns `files[].id` as text and preserves exact upload IDs through validation/DB binding. API #28 returns stored question type, API #30 validates selection count by type, and API #31 has a seven-case regression package. API #47 `content` remains the T041-approved Markdown string and API #63 keeps strict text. The full suite uses test fakes for most database/provider paths; it does not verify live schema or deployment.
 
 Current focused note (2026-12-11): the production default `create_app()` now

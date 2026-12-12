@@ -5,6 +5,7 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
+import { AD01ActivityService } from '../data-access/ad01-activity.service';
 import { AD01ReportService } from '../data-access/ad01-report.service';
 import { createAD01DateRange } from '../models/ad01-report.model';
 import type { AD01DateRange } from '../models/ad01-report.model';
@@ -12,14 +13,17 @@ import { AD01Page } from './ad01-page';
 
 describe('AD01Page', () => {
   let getSummary: ReturnType<typeof vi.fn>;
+  let getRecent: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     getSummary = vi.fn((range: AD01DateRange) => of(reportEnvelope(range)));
+    getRecent = vi.fn(() => of(activityEnvelope([])));
     await TestBed.configureTestingModule({
       imports: [AD01Page],
       providers: [
         provideRouter([]),
         { provide: AD01ReportService, useValue: { getSummary } },
+        { provide: AD01ActivityService, useValue: { getRecent } },
       ],
     }).compileComponents();
   });
@@ -42,7 +46,7 @@ describe('AD01Page', () => {
     ]);
     expect(root.querySelector('.context-status')?.textContent).toContain('Số liệu đã cập nhật');
     expect(root.querySelector('#services-title')?.textContent).toContain('vận hành máy chủ');
-    expect(root.textContent).toContain('Chưa có nguồn trạng thái được kết nối');
+    expect(root.querySelector('.services-empty')?.textContent).toContain('Chưa có nguồn dữ liệu vận hành');
   });
 
   it('uses inclusive Vietnam calendar dates for today, seven days and thirty days', () => {
@@ -66,6 +70,7 @@ describe('AD01Page', () => {
     fixture.detectChanges();
     expect(getSummary).toHaveBeenCalledTimes(3);
     expect(getSummary).toHaveBeenLastCalledWith(createAD01DateRange('last7'));
+    expect(getRecent).toHaveBeenCalledTimes(2);
   });
 
   it('shows loading until the API response arrives', () => {
@@ -100,20 +105,78 @@ describe('AD01Page', () => {
     expect(root.querySelector('.context-status')?.textContent).toContain('Số liệu đã cập nhật');
   });
 
-  it('keeps the health and audit controls unavailable and preserves safe shortcuts', () => {
+  it('keeps unknown service health neutral and preserves safe shortcuts', () => {
     const fixture = TestBed.createComponent(AD01Page);
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    const auditButton = root.querySelector<HTMLButtonElement>('.secondary-button');
-    expect(auditButton?.disabled).toBe(true);
-    expect(Array.from(root.querySelectorAll('.service-state')).every((state) => state.textContent?.trim() === 'Chưa khả dụng')).toBe(true);
+    expect(root.querySelector<HTMLButtonElement>('.activity-refresh')?.disabled).toBe(false);
+    expect(root.textContent).toContain('Chưa có hoạt động trong 24 giờ qua');
+    expect(root.querySelector('.services-empty')?.textContent).toContain('Trạng thái máy chủ chưa khả dụng');
     const shortcuts = Array.from(root.querySelectorAll<HTMLAnchorElement>('.shortcut-card[href]'));
     expect(shortcuts.map((link) => link.getAttribute('href'))).toEqual([
       '/admin/users',
       '/admin/courses',
       '/admin/content/pending',
     ]);
+  });
+
+  it('renders a populated activity feed with actor, target and status transition', () => {
+    getRecent.mockReturnValueOnce(of(activityEnvelope([sampleActivity()])));
+    const fixture = TestBed.createComponent(AD01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.activity-item')).toHaveLength(1);
+    expect(root.textContent).toContain('Thay đổi trạng thái khóa học');
+    expect(root.textContent).toContain('Đại số tuyến tính');
+    expect(root.textContent).toContain('Mai Nguyen');
+    expect(root.textContent).toContain('Bản nháp');
+    expect(root.textContent).toContain('Đã xuất bản');
+  });
+
+  it('shows independent activity loading state until API #106 responds', () => {
+    const pendingResponse = new Subject<ApiEnvelope<unknown>>();
+    getRecent.mockReturnValueOnce(pendingResponse as Observable<ApiEnvelope<unknown>>);
+    const fixture = TestBed.createComponent(AD01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.activity-state[role="status"]')?.textContent).toContain('Đang tải hoạt động');
+
+    pendingResponse.next(activityEnvelope([sampleActivity()]));
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.activity-item')).toHaveLength(1);
+  });
+
+  it('shows a retryable activity error without hiding report metrics', () => {
+    getRecent
+      .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })))
+      .mockReturnValueOnce(of(activityEnvelope([sampleActivity()])));
+    const fixture = TestBed.createComponent(AD01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.activity-state--error')?.textContent).toContain('Chưa thể tải hoạt động');
+    expect(root.querySelectorAll('.metric-card')).toHaveLength(4);
+    root.querySelector<HTMLButtonElement>('.activity-retry')?.click();
+    fixture.detectChanges();
+
+    expect(getRecent).toHaveBeenCalledTimes(2);
+    expect(root.querySelector('.activity-state--error')).toBeNull();
+    expect(root.querySelectorAll('.activity-item')).toHaveLength(1);
+  });
+
+  it('rejects malformed activity projection and exposes only a safe retry state', () => {
+    const malformed = sampleActivity();
+    malformed['target_type'] = 'LESSON';
+    getRecent.mockReturnValueOnce(of(activityEnvelope([malformed])));
+    const fixture = TestBed.createComponent(AD01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.activity-state--error')?.textContent).toContain('không đúng định dạng');
+    expect(root.querySelectorAll('.activity-item')).toHaveLength(0);
   });
 });
 
@@ -134,5 +197,30 @@ function reportEnvelope(period: AD01DateRange): ApiEnvelope<unknown> {
     },
     meta: {},
     traceId: '00000000-0000-4000-8000-000000000000',
+  };
+}
+
+function activityEnvelope(data: unknown[]): ApiEnvelope<unknown> {
+  return {
+    success: true,
+    businessCode: 'DESIGN_RESOURCE_RETRIEVED',
+    message: 'Recent activity retrieved.',
+    data,
+    meta: {},
+    traceId: '00000000-0000-4000-8000-000000000000',
+  };
+}
+
+function sampleActivity(): Record<string, unknown> {
+  return {
+    id: 'course_status_changed:21',
+    activity_type: 'COURSE_STATUS_CHANGED',
+    actor_name: 'Mai Nguyen',
+    target_type: 'COURSE',
+    target_id: '42',
+    target_name: 'Đại số tuyến tính',
+    previous_status: 'DRAFT',
+    new_status: 'PUBLISHED',
+    occurred_at: '2026-12-12T07:00:00+00:00',
   };
 }

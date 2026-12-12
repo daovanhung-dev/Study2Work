@@ -5,25 +5,79 @@
         <study-ad01-icon name="activity" />
         <h2 id="activity-title">Hoạt động hệ thống gần đây</h2>
       </div>
-      <span class="state-label state-label--compact">Chưa khả dụng</span>
-    </div>
-
-    <div class="empty-state" role="note">
-      <span class="empty-state-icon"><study-ad01-icon name="file" /></span>
-      <h3>Nguồn nhật ký chưa được kết nối</h3>
-      <p>Không thể xác nhận hoạt động đã ghi nhận khi chưa có nguồn nhật ký được xác minh.</p>
-    </div>
-
-    <div class="panel-footer">
-      <span>Dữ liệu hoạt động chưa có nguồn tích hợp.</span>
-      <button class="secondary-button" type="button" disabled aria-describedby="audit-unavailable">
-        <span>Xem nhật ký kiểm toán</span>
-        <study-ad01-icon name="lock" />
-      </button>
-      <span class="visually-hidden" id="audit-unavailable">
-        Nhật ký kiểm toán chưa khả dụng vì chưa có contract nguồn dữ liệu.
+      <span class="state-label state-label--compact" aria-live="polite">
+        @if (activityStatus === 'loading') { Đang tải }
+        @else if (activityStatus === 'error') { Chưa tải được }
+        @else if (activities.length === 0) { 24 giờ qua }
+        @else { {{ activities.length }} hoạt động }
       </span>
     </div>
+
+    <div class="activity-toolbar">
+      <span class="activity-coverage">Thay đổi trạng thái khóa học, nội dung và bài học · 24 giờ qua</span>
+      <button
+        class="activity-refresh"
+        type="button"
+        aria-label="Làm mới hoạt động gần đây"
+        [disabled]="activityStatus === 'loading'"
+        (click)="refreshRequested.emit()"
+      >
+        <study-ad01-icon name="refresh" />
+        <span>Làm mới</span>
+      </button>
+    </div>
+
+    @if (activityStatus === 'loading') {
+      <div class="activity-state" role="status" aria-live="polite">
+        <span class="activity-state-icon"><study-ad01-icon name="refresh" /></span>
+        <h3>Đang tải hoạt động gần đây</h3>
+        <p>Đang cập nhật những thay đổi trạng thái mới nhất.</p>
+      </div>
+    } @else if (activityStatus === 'error') {
+      <div class="activity-state activity-state--error" role="alert">
+        <span class="activity-state-icon"><study-ad01-icon name="info" /></span>
+        <h3>Chưa thể tải hoạt động</h3>
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="activity-retry" (click)="refreshRequested.emit()">Thử lại</button>
+      </div>
+    } @else if (activities.length === 0) {
+      <div class="activity-state" role="status" aria-live="polite">
+        <span class="activity-state-icon"><study-ad01-icon name="file" /></span>
+        <h3>Chưa có hoạt động trong 24 giờ qua</h3>
+        <p>Các thay đổi trạng thái mới sẽ xuất hiện tại đây sau khi được ghi nhận.</p>
+      </div>
+    } @else {
+      <ol class="activity-list" aria-label="Tối đa 10 thay đổi trạng thái gần đây">
+        @for (activity of activities; track activity.id) {
+          <li class="activity-item">
+            <span class="activity-marker" aria-hidden="true">
+              @if (activity.targetType === 'COURSE') {
+                <study-ad01-icon name="book" />
+              } @else if (activity.targetType === 'CONTENT') {
+                <study-ad01-icon name="checklist" />
+              } @else {
+                <study-ad01-icon name="layers" />
+              }
+            </span>
+            <div class="activity-copy">
+              <div class="activity-item-heading">
+                <strong>{{ getActivityLabel(activity.activityType) }}</strong>
+                <time [attr.datetime]="activity.occurredAt">{{ activity.occurredAtLabel }}</time>
+              </div>
+              <p class="activity-target">{{ activity.targetName }} <span>#{{ activity.targetId }}</span></p>
+              <div class="status-transition" aria-label="Thay đổi trạng thái">
+                @if (activity.previousStatus) {
+                  <span class="status-chip">{{ getStatusLabel(activity.previousStatus) }}</span>
+                  <study-ad01-icon name="arrow" />
+                }
+                <span class="status-chip status-chip--current">{{ getStatusLabel(activity.newStatus) }}</span>
+              </div>
+              <p class="activity-actor">Thực hiện bởi <span>{{ activity.actorName }}</span></p>
+            </div>
+          </li>
+        }
+      </ol>
+    }
   </section>
 
   <section class="panel services-panel" aria-labelledby="services-title">
@@ -32,28 +86,15 @@
         <study-ad01-icon name="server" />
         <h2 id="services-title">Thông báo vận hành máy chủ</h2>
       </div>
-      <span class="state-label state-label--compact">Chưa có dữ liệu</span>
+      <span class="state-label state-label--compact">Chưa khả dụng</span>
     </div>
 
-    <ul class="service-list">
-      @for (service of services; track service.title) {
-        <li class="service-row">
-          <span class="service-icon"><study-ad01-icon [name]="service.icon" /></span>
-          <span class="service-copy">
-            <span class="service-name">{{ service.title }}</span>
-            <span class="service-detail">Chưa có nguồn trạng thái được kết nối</span>
-          </span>
-          <span class="service-state">Chưa khả dụng</span>
-        </li>
-      }
-    </ul>
-
-    <aside class="access-note" aria-label="Thông tin quyền truy cập">
-      <study-ad01-icon name="shield" />
+    <div class="activity-state services-empty" role="status">
+      <span class="activity-state-icon"><study-ad01-icon name="server" /></span>
       <span>
-        <strong>Thông tin quyền truy cập</strong>
-        <span>Phiên Admin đã được xác thực để vào khu vực này. Quyền xem báo cáo của API #101 chưa được xác định.</span>
+        <h3>Trạng thái máy chủ chưa khả dụng</h3>
+        <p>Chưa có nguồn dữ liệu vận hành được kết nối.</p>
       </span>
-    </aside>
+    </div>
   </section>
 </div>

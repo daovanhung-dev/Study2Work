@@ -560,3 +560,9 @@ decisions and verification boundaries.
 - `models.py` declares required full name, email, initial password and exact role union `STUDENT|MENTOR|ADMIN`; `validate.py` uses the shared name/email rules, rejects only empty/all-whitespace passwords and passes nonblank password input unchanged to hashing.
 - `view.py` runs shared ADMIN auth before body parsing/query, rejects duplicate email, hashes with the shared Argon2id helper, writes the existing legacy `users` columns with selected role and `ACTIVE`, validates the shared safe UserProfile projection before commit and rolls back failures. Password/hash are not returned.
 - Focused API #105 route tests: 15 passed on 2026-11-22, with fake sessions/hash. No schema migration was added; current live PostgreSQL schema and deployment remain unverified.
+
+## API #106 Admin recent status activity
+
+- `admin/api_106_admin_activity` handles `GET /api/v1/admin/activity` for the user-approved AD-01 activity panel extension.
+- `query.py` unions only existing course, content-review and lesson status audit sources, with a rolling 24-hour bound, newest-first deterministic ordering and `LIMIT 10`. `view.py` runs shared ADMIN auth before the read, validates the complete projection, returns an empty list when there are no rows, and never returns the content-review reason or writes/commits.
+- Focused API #106 route tests: 7 passed on 2026-12-12 using fake DB sessions. The active local audit tables and selected columns were verified on 2026-12-12; course targets use `courses.name` (the local schema has no `courses.title`). No new table or migration was added; deployment schema remains unverified.

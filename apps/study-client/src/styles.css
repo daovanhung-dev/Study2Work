@@ -45,7 +45,7 @@ study-admin-layout main.page-width {
 }
 
 study-admin-layout main.page-width[data-screen-id="AD01"] {
-  width: min(calc(100% - 60px), 1540px);
+  width: min(calc(100% - 64px), 1460px);
 }
 
 study-admin-layout main.page-width[data-screen-id="AD02"] {
@@ -58,7 +58,7 @@ study-admin-layout main.page-width[data-screen-id="AD02"] {
   }
 
   study-admin-layout main.page-width[data-screen-id="AD01"] {
-    width: min(calc(100% - 48px), 880px);
+    width: min(calc(100% - 48px), 900px);
   }
 
   study-admin-layout main.page-width[data-screen-id="AD02"] {
@@ -302,6 +302,7 @@ study-admin-layout .admin-access-card {
 }
 
 study-admin-layout .admin-access-brand { display: grid; width: 48px; height: 48px; margin-bottom: 24px; place-items: center; border-radius: 14px; color: var(--ocean-primary); background: var(--ocean-soft); }
+study-admin-layout .admin-access-brand img { display: block; width: 36px; height: 36px; object-fit: contain; }
 study-admin-layout .admin-access-eyebrow { margin: 0 0 8px; color: var(--text-muted); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 study-admin-layout .admin-access-card h1 { margin: 0; color: var(--ocean-deep); font-size: clamp(26px, 5vw, 32px); letter-spacing: -.03em; }
 study-admin-layout .admin-access-description,

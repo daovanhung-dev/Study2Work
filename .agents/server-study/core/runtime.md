@@ -5,7 +5,7 @@ including public API #2 verify-email dispatch, API #5 categories, API #6
 courses, API #7 course search, API #46 Mentor courses, API #47 Mentor lecture
 creation, API #48 lecture detail, API #49–#53 Content routes, API #54 Mentor
 submissions, API #55 submission detail, API #56 grade, API #57 feedback and
-API #58 support requests, API #59 support-request detail, API #60 reply, API #61 resolve, API #62 course-student roster, API #63 notification dispatch, API #64 notification status, API #65 course progress, API #66 course activity analytics, API #67 Student progress and Admin APIs #68–#105, including #99/#100 discussion moderation/deletion and #101–#103 report/export. Mentor routes #46–#67 and Admin routes #68–#92 have current HTTP test modules;
+API #58 support requests, API #59 support-request detail, API #60 reply, API #61 resolve, API #62 course-student roster, API #63 notification dispatch, API #64 notification status, API #65 course progress, API #66 course activity analytics, API #67 Student progress and Admin APIs #68–#106, including #99/#100 discussion moderation/deletion, #101–#103 report/export and #106 recent status activity. Mentor routes #46–#67 and Admin routes #68–#92 have current HTTP test modules;
 the full suite result is recorded in `tests.md` (1217 local tests passed; 54 API paths / 63 operations).
 
 The local Study API startup address is `127.0.0.1:3003`. Containerized startup

@@ -60,6 +60,11 @@
     }
 
     <study-ad01-metrics [metrics]="metrics" [state]="status" />
-    <study-ad01-overview />
+    <study-ad01-overview
+      [activities]="activities"
+      [activityStatus]="activityStatus"
+      [errorMessage]="activityError"
+      (refreshRequested)="refreshActivity()"
+    />
     <study-ad01-shortcuts />
 </main>

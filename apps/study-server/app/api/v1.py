@@ -161,6 +161,8 @@ from app.modules.admin.api_104_admin_courses_create.models import CreateAdminCou
 from app.modules.admin.api_104_admin_courses_create.view import create_admin_course
 from app.modules.admin.api_105_admin_users_create.models import CreateAdminUserEnvelope
 from app.modules.admin.api_105_admin_users_create.view import create_admin_user
+from app.modules.admin.api_106_admin_activity.models import GetAdminActivityEnvelope
+from app.modules.admin.api_106_admin_activity.view import get_admin_recent_activity
 from app.modules.guest.api_01_auth_register.models import RegisterRequest
 from app.modules.guest.api_01_auth_register.view import create_user
 from app.modules.guest.api_02_auth_verify_email_send.models import VerifyEmailSendRequest
@@ -2158,6 +2160,42 @@ async def create_admin_user_endpoint(
         create_admin_user,
         authorization=request.headers.get("Authorization"),
         raw_body=raw_body,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #106 admin_activity
+@router.get(
+    "/admin/activity",
+    status_code=status.HTTP_200_OK,
+    response_model=GetAdminActivityEnvelope,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def get_admin_activity_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Đọc feed audit read-only; view xác thực ADMIN trước truy vấn."""
+
+    # Chuyển request qua threadpool theo các handler SQL đồng bộ của Study.
+    return await run_in_threadpool(
+        get_admin_recent_activity,
+        authorization=request.headers.get("Authorization"),
         db=db,
         trace_id=get_trace_id(request),
     )

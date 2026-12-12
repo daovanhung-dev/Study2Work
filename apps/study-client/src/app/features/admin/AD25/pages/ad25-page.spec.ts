@@ -1,37 +1,67 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { AD25ApiService } from '../data-access/ad25-api.service';
+import type {
+  AD25ExportFilters,
+  AD25ExportFormat,
+  AD25ExportOperation,
+} from '../models/ad25-export.models';
 import { AD25Page } from './ad25-page';
 
+const failedOperation: AD25ExportOperation = {
+  id: '00000000-0000-4000-8000-000000000000',
+  kind: 'COMMUNITY_IMPACT_EXPORT',
+  status: 'FAILED',
+  submittedAt: '2026-12-12T00:00:00Z',
+  updatedAt: '2026-12-12T00:00:00Z',
+  completedAt: null,
+  result: null,
+};
+
 describe('AD25Page', () => {
+  let submitted: { readonly filters: AD25ExportFilters; readonly format: AD25ExportFormat }[];
+
   beforeEach(async () => {
+    submitted = [];
     await TestBed.configureTestingModule({
       imports: [AD25Page],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: AD25ApiService,
+          useValue: {
+            requestExport: (filters: AD25ExportFilters, format: AD25ExportFormat) => {
+              submitted.push({ filters, format });
+              return of(failedOperation);
+            },
+            getOperation: (_operationId: string) => of(failedOperation),
+          },
+        },
+      ],
     }).compileComponents();
   });
 
-  it('keeps format, scope and period selections local and leaves export unavailable', () => {
+  it('omits the segment for all and preserves each selected segment in export filters', () => {
     const fixture = TestBed.createComponent(AD25Page);
-    const page = fixture.componentInstance;
-
-    expect(page.selectedFormat()).toBe('csv');
-    expect(page.selectedScopes()).toEqual({ course: true, learner: true, impact: false });
-    expect(page.selectedPeriod()).toBe('month');
-
-    page.setFormat('pdf');
-    page.setScope('impact', true);
-    page.setPeriod('custom');
     fixture.detectChanges();
+    const page = fixture.componentInstance;
+    const { from, to } = page.periodRange();
 
-    const root = fixture.nativeElement as HTMLElement;
-    expect(page.selectedFormat()).toBe('pdf');
-    expect(page.selectedScopes().impact).toBe(true);
-    expect(page.selectedPeriod()).toBe('custom');
-    expect(root.querySelector('.format-option--selected strong')?.textContent).toContain('PDF');
-    expect(root.querySelector('.config-submit button')?.hasAttribute('disabled')).toBe(true);
-    expect(root.querySelector('.download-placeholder button')?.hasAttribute('disabled')).toBe(true);
-    expect(root.textContent).toContain('chưa được gửi tới server');
+    page.setSegment('all');
+    page.submitExport();
+    page.setSegment('learning');
+    page.submitExport();
+    page.setSegment('community');
+    page.submitExport();
+
+    expect(submitted).toEqual([
+      { filters: { from, to }, format: 'CSV' },
+      { filters: { from, to, segment: 'learning' }, format: 'CSV' },
+      { filters: { from, to, segment: 'community' }, format: 'CSV' },
+    ]);
+    fixture.destroy();
   });
 });

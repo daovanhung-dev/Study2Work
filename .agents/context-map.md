@@ -215,7 +215,7 @@ Study2Work/
 
 #### `web-work/study-web` subcontext
 
-- Source root: `apps/study-client/` (Angular 22 standalone SPA with a router-outlet root; Shared SH-01–SH-07, Guest GS-01–GS-03/GS-07 with GS-04–GS-06 tabs owned by GS-03, Student ST-01–ST-26, Mentor ME-01–ME-18, and Admin AD-01–AD-25 route groups; 105 numeric API descriptors plus source-only refresh route R-X01; caller wiring and gates vary by screen)
+- Source root: `apps/study-client/` (Angular 22 standalone SPA with a router-outlet root; Shared SH-01–SH-07, Guest GS-01–GS-03/GS-07 with GS-04–GS-06 tabs owned by GS-03, Student ST-01–ST-26, Mentor ME-01–ME-18, and Admin AD-01–AD-25 route groups; 106 numeric API descriptors plus source-only refresh route R-X01; caller wiring and gates vary by screen)
 - Current GS-07 slice: `/resources/:resourceId` consumes and validates the route ID, calls #12 through public or Student API transport based on session, validates resource fields and HTTP(S) URLs, and renders access/error states. MIME-specific preview and URL-expiry UI plus live runtime remain unresolved.
 - Status: `VERIFIED_WITH_UNWIRED_COMPONENTS`
 - Entry: [`.agents/web-work/study/AGENTS.md`](web-work/study/AGENTS.md)

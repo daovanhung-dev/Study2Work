@@ -7,6 +7,7 @@ import { AD01Overview } from '../ui/ad01-overview';
 import { AD01Shortcuts } from '../ui/ad01-shortcuts';
 import { AD01Icon } from '../ui/ad01-icon';
 import { AD01_SCREEN_MODEL } from '../models/ad01-screen.model';
+import { parseAD01Activity, type AD01ActivityItem } from '../models/ad01-activity.model';
 import {
   createAD01DateRange,
   createAD01MetricCards,
@@ -16,6 +17,7 @@ import {
   type AD01ReportSummary,
 } from '../models/ad01-report.model';
 import { AD01ReportService } from '../data-access/ad01-report.service';
+import { AD01ActivityService } from '../data-access/ad01-activity.service';
 
 @Component({
   imports: [AD01Icon, AD01Metrics, AD01Overview, AD01Shortcuts],
@@ -25,8 +27,10 @@ import { AD01ReportService } from '../data-access/ad01-report.service';
 })
 export class AD01Page implements OnInit, OnDestroy {
   private readonly reportService = inject(AD01ReportService);
+  private readonly activityService = inject(AD01ActivityService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private reportRequest: Subscription | null = null;
+  private activityRequest: Subscription | null = null;
 
   readonly screenModel = AD01_SCREEN_MODEL;
   readonly periods = [
@@ -40,13 +44,18 @@ export class AD01Page implements OnInit, OnDestroy {
   errorMessage = '';
   report: AD01ReportSummary | null = null;
   metrics = createAD01MetricCards();
+  activityStatus: 'loading' | 'ready' | 'error' = 'loading';
+  activityError = '';
+  activities: AD01ActivityItem[] = [];
 
   ngOnInit(): void {
     this.loadReport();
+    this.loadActivity();
   }
 
   ngOnDestroy(): void {
     this.reportRequest?.unsubscribe();
+    this.activityRequest?.unsubscribe();
   }
 
   selectPeriod(period: AD01PeriodKey): void {
@@ -56,6 +65,11 @@ export class AD01Page implements OnInit, OnDestroy {
 
   refresh(): void {
     this.loadReport();
+    this.loadActivity();
+  }
+
+  refreshActivity(): void {
+    this.loadActivity();
   }
 
   private loadReport(): void {
@@ -84,6 +98,25 @@ export class AD01Page implements OnInit, OnDestroy {
     });
   }
 
+  private loadActivity(): void {
+    this.activityRequest?.unsubscribe();
+    this.activityStatus = 'loading';
+    this.activityError = '';
+    this.activityRequest = this.activityService.getRecent().subscribe({
+      next: (envelope) => {
+        const activities = parseAD01Activity(envelope);
+        if (activities === null) {
+          this.showActivityError('Phản hồi hoạt động không đúng định dạng.');
+          return;
+        }
+        this.activities = activities;
+        this.activityStatus = 'ready';
+        this.changeDetector.markForCheck();
+      },
+      error: (error: unknown) => this.showActivityError(this.activityMessageFor(error)),
+    });
+  }
+
   private messageFor(error: unknown): string {
     if (error instanceof HttpErrorResponse && error.status === 401) {
       return 'Phiên Admin không còn hợp lệ. Vui lòng đăng nhập lại.';
@@ -94,9 +127,25 @@ export class AD01Page implements OnInit, OnDestroy {
     return 'Không thể tải số liệu. Hãy kiểm tra kết nối rồi thử lại.';
   }
 
+  private activityMessageFor(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 401) {
+      return 'Phiên Admin không còn hợp lệ. Vui lòng đăng nhập lại.';
+    }
+    if (error instanceof HttpErrorResponse && error.status === 403) {
+      return 'Phiên Admin không có quyền xem hoạt động.';
+    }
+    return 'Chưa thể tải hoạt động. Hãy kiểm tra kết nối rồi thử lại.';
+  }
+
   private showError(message: string): void {
     this.errorMessage = message;
     this.status = 'error';
+    this.changeDetector.markForCheck();
+  }
+
+  private showActivityError(message: string): void {
+    this.activityError = message;
+    this.activityStatus = 'error';
     this.changeDetector.markForCheck();
   }
 }

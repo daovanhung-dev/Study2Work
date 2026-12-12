@@ -1,7 +1,7 @@
 # Study declared API surface
 
-Global status: current source wires numbered API routes #01–#105 through
-`app/api/v1.py`, including APIs #99, #100, #102 and #103. API #18 polls notification and community-export Operations. The #99/#100/#102/#103 schema additions remain in an unapplied local bootstrap.
+Global status: current source wires numbered API routes #01–#106 through
+`app/api/v1.py`, including APIs #99, #100, #102, #103 and #106. API #18 polls notification and community-export Operations. The #99/#100/#102/#103 schema additions remain in an unapplied local bootstrap; #106 reads existing audit candidates whose live schema is unverified.
 Full Study Server verification on 2026-12-07 is 1,583 passed, 0 failed and one
 upstream Starlette/httpx TestClient deprecation warning; see `tests.md`. Older
 route-count and branch-backed HTTP sections below are dated
@@ -9,7 +9,7 @@ historical checkpoints and are not current totals.
 
 Role module ownership follows the actor mapping: Guest #01–#03/#05–#12/#15;
 Student #04/#13–#14/#16–#17/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67;
-Admin #68–#105. API #18 uses UUID and owner-only access for Student/Mentor/Admin; source covers notification dispatch and community export, while other generic operation kinds remain unresolved. API #34 accepts
+Admin #68–#106. API #18 uses UUID and owner-only access for Student/Mentor/Admin; source covers notification dispatch and community export, while other generic operation kinds remain unresolved. API #34 accepts
 both Student and Mentor and serializes `uploads.id` as exact decimal text. Shared `UploadAsset.id` responses in APIs #34, #47, #48 and #54–#60 use decimal strings. API #35 accepts decimal-string `upload_id` values plus legacy JSON integers and returns `files[].id` as decimal text. API #47 accepts decimal-string asset references plus legacy integer array entries and returns decimal-string asset IDs. Focused fake-DB tests cover the precision boundary; live database/schema and external-client compatibility remain unverified. API #17 remains fail-closed with HTTP 503 until its
 payment provider is configured. API #101 remains source-wired for four AD-01 record counts. API #102 and #103 are now source-wired with the approved local metric/date/export decisions; all aggregate queries remain live-schema-unverified.
 
@@ -26,6 +26,10 @@ Mounted in `app/api/v1.py` through `admin/api_104_admin_courses_create`. The rou
 ### `POST /api/v1/admin/users` — API #105 (user-approved extension)
 
 Mounted in `app/api/v1.py` through `admin/api_105_admin_users_create`. The route passes the raw body to the view so the shared `ADMIN` guard runs before parsing or data access. Request fields are required `full_name`, `email`, `password` and `role`; role is exactly `STUDENT`, `MENTOR` or `ADMIN`. Name/email use existing shared normalization rules; empty/all-whitespace password is rejected and otherwise passed unchanged to the shared Argon2id hash helper. The handler checks duplicate email, inserts the existing legacy `users` columns with selected role and explicit `ACTIVE`, then returns only the shared safe `UserProfile`. Success is HTTP 201 `DESIGN_RESOURCE_CREATED`; auth failures are 401/403, duplicate email is 409 `DESIGN_STATE_CONFLICT`, validation is 422 and database/projection failures are safe 500 with rollback. Focused route/module suite: 15 passed on 2026-11-22 using fake DB sessions. API #105 is outside AC_UNICA; no migration was added, and candidate DDL does not establish live schema or deployment.
+
+### `GET /api/v1/admin/activity` — API #106 (user-approved extension)
+
+Mounted in `app/api/v1.py` through `admin/api_106_admin_activity`. The route uses the shared `ADMIN` JWT guard before one read-only UNION query over the existing course-status, content-review and lesson-status audit candidates. The query selects at most ten rows from the rolling 24-hour window and sorts by timestamp descending with deterministic type/id tie-breaks. The response is `ApiEnvelope<AdminActivityItem[]>`; it includes actor/target names and IDs, old/new status and timestamp, and excludes content-review reason. Empty activity returns `data: []`; query or malformed projection returns safe 500. Focused route/module tests: 7 passed on 2026-12-12 using fake DB sessions. The active local audit tables and selected columns were verified on 2026-12-12; course targets use `courses.name` (the local schema has no `courses.title`). No migration or audit table was added; deployment schema remains unverified.
 
 ## Composition-root routes
 

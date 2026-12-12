@@ -228,6 +228,7 @@ export const STUDY_SERVER_APIS = {
   },
   API_104: { id: 104, method: 'POST', path: '/admin/courses', status: 'WIRED' },
   API_105: { id: 105, method: 'POST', path: '/admin/users', status: 'WIRED' },
+  API_106: { id: 106, method: 'GET', path: '/admin/activity', status: 'WIRED' },
   API_003_REFRESH: {
     id: 'R-X01',
     relatedApiId: 3,

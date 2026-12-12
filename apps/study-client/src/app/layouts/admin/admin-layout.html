@@ -1,19 +1,19 @@
 @if (session.isAuthenticated()) {
 <div class="admin-shell">
-  <header class="app-header">
-    <div class="header-main page-width">
-      <div class="brand" aria-label="Study2Work LMS, cổng quản trị">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span class="brand-copy">
-          <span class="brand-topline">
-            <span class="brand-name">Study2Work</span>
-            <span class="brand-lms">LMS</span>
-          </span>
-          <span class="brand-product">ADMIN PORTAL</span>
+  <aside class="admin-sidebar" aria-label="Khu vực quản trị">
+    <a class="brand" routerLink="/admin" aria-label="Study2Work, trang tổng quan quản trị">
+      <img class="brand-logo" src="/brand/study2work-mark.png" alt="" />
+      <span class="brand-copy">
+        <span class="brand-topline">
+          <span class="brand-name">Study2Work</span>
+          <span class="brand-lms">LMS</span>
         </span>
-      </div>
+        <span class="brand-product">ADMIN PORTAL</span>
+      </span>
+    </a>
 
-      <nav class="primary-nav" aria-label="Điều hướng quản trị">
+    <p class="sidebar-section-label">Không gian làm việc</p>
+    <nav class="primary-nav" aria-label="Điều hướng quản trị">
         <ul>
           <li>
             <a
@@ -22,6 +22,7 @@
               [class.nav-item--current]="isAdminHome"
               [attr.aria-current]="isAdminHome ? 'page' : null"
             >
+              <study-icon name="dashboard" />
               <span>Tổng quan</span>
             </a>
           </li>
@@ -32,6 +33,7 @@
               [class.nav-item--current]="isUsersRoute"
               [attr.aria-current]="isUsersRoute ? 'page' : null"
             >
+              <study-icon name="users" />
               <span>Người dùng</span>
             </a>
           </li>
@@ -42,6 +44,7 @@
               [class.nav-item--current]="isCoursesRoute"
               [attr.aria-current]="isCoursesRoute ? 'page' : null"
             >
+              <study-icon name="book" />
               <span>Khóa học &amp; Nội dung</span>
             </a>
           </li>
@@ -52,6 +55,7 @@
               [class.nav-item--current]="isModerationRoute"
               [attr.aria-current]="isModerationRoute ? 'page' : null"
             >
+              <study-icon name="checklist" />
               <span>Kiểm duyệt</span>
             </a>
           </li>
@@ -62,13 +66,30 @@
               [class.nav-item--current]="isReportsRoute"
               [attr.aria-current]="isReportsRoute ? 'page' : null"
             >
+              <study-icon name="chart" />
               <span>Báo cáo</span>
             </a>
           </li>
         </ul>
       </nav>
 
-      <div class="header-tools">
+    <div class="sidebar-foot" aria-label="Phiên quản trị đang hoạt động">
+      <span class="sidebar-foot-icon"><study-icon name="shield" /></span>
+      <span>
+        <strong>Quản trị Study2Work</strong>
+        <small>Phiên Admin đang hoạt động</small>
+      </span>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="app-header">
+      <div class="header-main page-width">
+        <div class="header-context">
+          <span>STUDY2WORK</span>
+          <strong>Trung tâm quản trị</strong>
+        </div>
+        <div class="header-tools">
         <a
           class="icon-button"
           [class.icon-button--current]="isNotificationsRoute"
@@ -83,34 +104,31 @@
           <span class="profile-avatar"><study-icon name="person" /></span>
           <span class="profile-copy">
             <span>{{ session.profile()?.full_name }}</span>
-            <span>{{ session.profile()?.role }} / QUẢN TRỊ VIÊN</span>
+            <span>{{ session.profile()?.role }} · QUẢN TRỊ VIÊN</span>
           </span>
         </span>
         <button class="session-exit" type="button" (click)="signOut()" aria-label="Thoát phiên Admin trên thiết bị này">
           Thoát
         </button>
       </div>
-    </div>
-    <div class="session-status-row page-width">
-      <span class="session-status">
-        <study-icon name="info" />
-        <span>Phiên Admin đã xác thực</span>
-      </span>
-    </div>
-  </header>
+      </div>
+    </header>
 
-  <router-outlet />
+    <router-outlet />
 
-  <footer class="page-footer">
-    <div class="page-width footer-content">
-      <p>© Study2Work LMS <span aria-hidden="true">·</span> Hệ thống quản trị trung tâm</p>
-    </div>
-  </footer>
+    <footer class="page-footer">
+      <div class="page-width footer-content">
+        <p>© Study2Work LMS <span aria-hidden="true">·</span> Hệ thống quản trị trung tâm</p>
+      </div>
+    </footer>
+  </div>
 </div>
 } @else {
   <main class="admin-access-shell">
     <section class="admin-access-card" aria-labelledby="admin-access-title">
-      <div class="admin-access-brand" aria-hidden="true"><study-icon name="brand" /></div>
+      <div class="admin-access-brand">
+        <img src="/brand/study2work-mark.png" alt="Study2Work" />
+      </div>
       <p class="admin-access-eyebrow">Study2Work · Admin portal</p>
       <h1 id="admin-access-title">Đăng nhập quản trị</h1>
       <p class="admin-access-description">Dùng tài khoản Admin để mở khu vực quản trị.</p>

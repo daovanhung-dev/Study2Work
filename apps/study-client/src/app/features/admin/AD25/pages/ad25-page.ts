@@ -101,10 +101,11 @@ export class AD25Page {
     this.errorMessage.set('');
     this.operation.set(null);
     const range = this.periodRange();
+    const selectedSegment = this.selectedSegment();
     const filters: AD25ExportFilters = {
       from: range.from,
       to: range.to,
-      ...(this.selectedSegment() === 'all' ? {} : { segment: this.selectedSegment() }),
+      ...(selectedSegment === 'all' ? {} : { segment: selectedSegment }),
     };
 
     this.api.requestExport(filters, this.selectedFormat())
