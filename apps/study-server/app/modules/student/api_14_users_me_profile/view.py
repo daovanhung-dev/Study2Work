@@ -7,9 +7,11 @@ from typing import Any
 
 from app.core.database import query_one
 from app.core.responses import error_response, success_response
-from app.modules.student.api_04_users_me.models import UserProfile
+from app.modules.student.api_04_users_me.models import CurrentUserProfile
 from app.modules.student.api_14_users_me_profile.models import ProfileUpdateRequest
-from app.modules.student.api_14_users_me_profile.query import UPDATE_CURRENT_USER_PROFILE
+from app.modules.student.api_14_users_me_profile.query import (
+    UPDATE_CURRENT_USER_PROFILE,
+)
 from app.modules.student.api_14_users_me_profile.validate import (
     validate_profile_update_request,
 )
@@ -37,6 +39,8 @@ def update_current_user_profile(
             "full_name": user_data.full_name,
             "phone": user_data.phone,
             "avatar_url": user_data.avatar_url,
+            "bio": user_data.bio,
+            "update_bio": "bio" in user_data.model_fields_set,
         },
     )
 
@@ -70,7 +74,7 @@ def update_profile(
             db.rollback()
             return _authentication_error(trace_id)
 
-        profile = UserProfile.model_validate(updated_user)
+        profile = CurrentUserProfile.model_validate(updated_user)
         db.commit()
     except ValidationError:
         db.rollback()

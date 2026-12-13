@@ -1,6 +1,7 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Subject, catchError, defer, map, of, switchMap } from 'rxjs';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 
@@ -19,7 +20,7 @@ type ME02LoadResult =
   | { page: number; status: string; error: unknown };
 
 @Component({
-  imports: [RouterLink, MentorPageHeader],
+  imports: [RouterLink, MentorPageHeader, FormsModule],
   selector: 'study-me02-page',
   styleUrls: ['./me02-page.css', '../../shared/ui/mentor-pages.css'],
   templateUrl: './me02-page.html',
@@ -37,6 +38,57 @@ export class ME02Page implements OnInit {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly failedThumbnailUrls = signal<ReadonlySet<string>>(new Set());
+  readonly showCreate = signal(false);
+  readonly creating = signal(false);
+  readonly createError = signal<string | null>(null);
+  readonly createdCourse = signal<MentorCourse | null>(null);
+  readonly newTitle = signal('');
+  readonly newDescription = signal('');
+  readonly newPrice = signal('0');
+
+  createCourse(): void {
+    if (this.creating()) return;
+    const title = this.newTitle().trim();
+    const price = this.newPrice().trim();
+    if (!title || title.length > 200 || !/^\d{1,10}(?:\.\d{1,2})?$/.test(price)) {
+      this.createError.set(
+        'Nhập tên khóa học tối đa 200 ký tự và học phí không âm, tối đa 2 chữ số thập phân.',
+      );
+      return;
+    }
+    this.creating.set(true);
+    this.createError.set(null);
+    this.createdCourse.set(null);
+    this.data
+      .create({ title, description: this.newDescription().trim() || null, price })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.creating.set(false);
+          if (
+            !isApiEnvelope(response) ||
+            !response.success ||
+            response.businessCode !== 'DESIGN_RESOURCE_CREATED' ||
+            !isMentorCourse(response.data, 'DRAFT')
+          ) {
+            this.createError.set(
+              'Chưa thể xác nhận khóa học đã được tạo. Hãy kiểm tra danh sách trước khi gửi lại.',
+            );
+            return;
+          }
+          this.createdCourse.set(response.data);
+          this.showCreate.set(false);
+          this.newTitle.set('');
+          this.newDescription.set('');
+          this.newPrice.set('0');
+          this.load(1, '');
+        },
+        error: (error) => {
+          this.creating.set(false);
+          this.createError.set(mentorApiErrorMessage(error));
+        },
+      });
+  }
 
   ngOnInit(): void {
     this.requests$
@@ -93,7 +145,10 @@ export class ME02Page implements OnInit {
     try {
       const origin = typeof window === 'undefined' ? null : window.location.origin;
       const url = origin ? new URL(source, origin) : new URL(source);
-      if (url.protocol === 'https:' || (origin !== null && url.protocol === 'http:' && url.origin === origin)) {
+      if (
+        url.protocol === 'https:' ||
+        (origin !== null && url.protocol === 'http:' && url.origin === origin)
+      ) {
         return url.href;
       }
     } catch {
@@ -168,8 +223,13 @@ function isApiEnvelope(value: unknown): value is ApiEnvelope<unknown> {
   );
 }
 
-function isCoursePage(value: unknown, requestedPage: number, requestedStatus: string): value is MentorPage<MentorCourse> {
-  if (!isRecord(value) || !Array.isArray(value['items']) || !isRecord(value['pagination'])) return false;
+function isCoursePage(
+  value: unknown,
+  requestedPage: number,
+  requestedStatus: string,
+): value is MentorPage<MentorCourse> {
+  if (!isRecord(value) || !Array.isArray(value['items']) || !isRecord(value['pagination']))
+    return false;
 
   const pagination = value['pagination'];
   const { page, size, total, total_pages: totalPages } = pagination;

@@ -8,6 +8,7 @@ import {
   distinctUntilChanged,
   map,
   of,
+  forkJoin,
   startWith,
   switchMap,
   tap,
@@ -20,6 +21,7 @@ import type {
   StudentQuiz,
   StudentQuizAnswer,
   StudentQuizQuestion,
+  StudentQuizAttempt,
 } from '../../shared/models/student-api.models';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
 
@@ -101,12 +103,7 @@ export class ST14Page implements OnInit {
   onChoiceChange(questionId: number, choiceId: number, event: Event): void {
     if (!(event.target instanceof HTMLInputElement)) return;
 
-    if (
-      !this.attemptId() ||
-      !this.quizId() ||
-      !this.quiz() ||
-      this.savingQuestionId() !== null
-    ) {
+    if (!this.attemptId() || !this.quizId() || !this.quiz() || this.savingQuestionId() !== null) {
       event.target.checked = this.isSelected(questionId, choiceId);
       return;
     }
@@ -142,21 +139,33 @@ export class ST14Page implements OnInit {
         if (!response.success) {
           this.data.recordSaveOutcome(attemptId, questionId, false);
           if (isCurrent) {
-            this.rollbackAnswer(questionId, previous, 'Câu trả lời chưa được lưu. Vui lòng thử lại.');
+            this.rollbackAnswer(
+              questionId,
+              previous,
+              'Câu trả lời chưa được lưu. Vui lòng thử lại.',
+            );
           }
           return;
         }
         if (response.businessCode !== 'DESIGN_RESOURCE_UPDATED') {
           this.data.recordSaveOutcome(attemptId, questionId, false);
           if (isCurrent) {
-            this.rollbackAnswer(questionId, previous, 'Chưa thể lưu câu trả lời. Vui lòng thử lại.');
+            this.rollbackAnswer(
+              questionId,
+              previous,
+              'Chưa thể lưu câu trả lời. Vui lòng thử lại.',
+            );
           }
           return;
         }
         if (!isStudentQuizAttempt(response.data, attemptId, quizId)) {
           this.data.recordSaveOutcome(attemptId, questionId, false);
           if (isCurrent) {
-            this.rollbackAnswer(questionId, previous, 'Thông tin lượt làm chưa hợp lệ. Hãy tải lại trang.');
+            this.rollbackAnswer(
+              questionId,
+              previous,
+              'Thông tin lượt làm chưa hợp lệ. Hãy tải lại trang.',
+            );
           }
           return;
         }
@@ -165,7 +174,11 @@ export class ST14Page implements OnInit {
         if (!savedAnswers) {
           this.data.recordSaveOutcome(attemptId, questionId, false);
           if (isCurrent) {
-            this.rollbackAnswer(questionId, previous, 'Câu trả lời chưa khớp với bài kiểm tra. Hãy tải lại trang.');
+            this.rollbackAnswer(
+              questionId,
+              previous,
+              'Câu trả lời chưa khớp với bài kiểm tra. Hãy tải lại trang.',
+            );
           }
           return;
         }
@@ -204,10 +217,13 @@ export class ST14Page implements OnInit {
   }
 
   private loadQuiz(quizId: string | null, attemptId: string | null) {
-    if (!quizId || !attemptId) return of({ quizId, attemptId, response: null, error: null });
-    return this.data.quiz(quizId).pipe(
-      map((response) => ({ quizId, attemptId, response, error: null })),
-      catchError((error: unknown) => of({ quizId, attemptId, response: null, error })),
+    if (!quizId || !attemptId)
+      return of({ quizId, attemptId, response: null, attempt: null, error: null });
+    return forkJoin({ quiz: this.data.quiz(quizId), attempt: this.data.attempt(attemptId) }).pipe(
+      map(({ quiz, attempt }) => ({ quizId, attemptId, response: quiz, attempt, error: null })),
+      catchError((error: unknown) =>
+        of({ quizId, attemptId, response: null, attempt: null, error }),
+      ),
     );
   }
 
@@ -236,6 +252,23 @@ export class ST14Page implements OnInit {
       return;
     }
     this.quiz.set(response.data);
+    const attempt = result.attempt;
+    if (
+      !attempt?.success ||
+      attempt.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
+      !isStudentQuizAttempt(attempt.data, result.attemptId, result.quizId)
+    ) {
+      this.quiz.set(null);
+      this.error.set('Không thể khôi phục lượt làm này hoặc lượt làm đã kết thúc.');
+      return;
+    }
+    const selected = toSelectedAnswers(attempt.data.answers, response.data);
+    if (!selected) {
+      this.quiz.set(null);
+      this.error.set('Câu trả lời đã lưu chưa khớp bài kiểm tra.');
+      return;
+    }
+    this.selected.set(selected);
   }
 
   private isCurrentSave(quizId: string, attemptId: string, generation: number): boolean {
@@ -257,6 +290,7 @@ interface QuizResult {
   quizId: string | null;
   attemptId: string | null;
   response: ApiEnvelope<StudentQuiz> | null;
+  attempt: ApiEnvelope<StudentQuizAttempt> | null;
   error: unknown | null;
 }
 

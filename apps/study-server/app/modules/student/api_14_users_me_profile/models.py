@@ -6,10 +6,11 @@ from pydantic import BaseModel, ConfigDict
 
 
 class ProfileUpdateRequest(BaseModel):
-    """Khai báo body cập nhật profile; bio tạm thời bị bỏ qua vì database chưa có cột."""
+    """Khai báo body profile; bio tùy chọn để tương thích client cũ."""
 
     model_config = ConfigDict(extra="ignore")
 
     full_name: str
     phone: str | None
     avatar_url: str | None
+    bio: str | None = None

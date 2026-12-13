@@ -6,7 +6,11 @@
       <span aria-current="page">Kết quả đăng ký khóa học</span>
     </nav>
     <h1>Kết quả đăng ký khóa học</h1>
-    <section class="enrollment-result__card" role="status" aria-labelledby="enrollment-result-title">
+    <section
+      class="enrollment-result__card"
+      role="status"
+      aria-labelledby="enrollment-result-title"
+    >
       <div class="enrollment-result__icon" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
           <rect x="10" y="11" width="28" height="30" rx="3" />
@@ -14,11 +18,22 @@
           <path d="m17 26 6 6 11-12" />
         </svg>
       </div>
-      <h2 id="enrollment-result-title">Chưa thể xác nhận kết quả đăng ký.</h2>
-      <p>
-        Hiện chưa có thông tin kết quả ghi danh để hiển thị. Bạn có thể kiểm tra danh sách khóa học
-        của mình.
-      </p>
+      @if (loading()) {
+        <h2 id="enrollment-result-title">Đang kiểm tra kết quả đăng ký…</h2>
+      } @else if (confirmed()) {
+        <h2 id="enrollment-result-title">Đăng ký thành công</h2>
+        <p>Bạn đã ghi danh khóa học và có thể bắt đầu học.</p>
+        <a [routerLink]="['/student/courses', courseId()]">Vào khóa học</a>
+      } @else {
+        <h2 id="enrollment-result-title">Chưa thể xác nhận kết quả đăng ký.</h2>
+        <p>Chưa tìm thấy ghi danh đang hoạt động cho khóa học này.</p>
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+        @if (courseId()) {
+          <button type="button" (click)="retry()">Kiểm tra lại</button>
+        }
+      }
       <a routerLink="/student/courses">Về khóa học của tôi</a>
     </section>
   </div>

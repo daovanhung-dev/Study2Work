@@ -122,7 +122,9 @@ h1 {
   font-weight: 700;
   text-align: center;
   text-decoration: none;
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 .primary-link:hover {
@@ -187,4 +189,36 @@ h1 {
   .primary-link {
     transition: none;
   }
+}
+
+.lesson-video {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  aspect-ratio: 16 / 9;
+  background: #102330;
+  border-radius: 12px;
+}
+
+:host {
+  --text-muted: #425b6c;
+}
+:host [aria-current='page'],
+:host .api-muted,
+:host .api-heading p,
+:host .quiz-meta dt {
+  color: #425b6c;
+}
+:host .api-eyebrow,
+:host .my-courses__eyebrow {
+  color: #0b5f8a;
+}
+
+:host .api-screen .api-heading p,
+:host .api-screen .api-muted {
+  color: #425b6c;
+}
+:host .api-screen .api-heading .api-eyebrow,
+:host .api-screen .api-heading .my-courses__eyebrow {
+  color: #0b5f8a;
 }

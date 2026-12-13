@@ -28,13 +28,28 @@
   @if (!loading() && !error() && lesson(); as item) {
     <section class="api-stack">
       <article class="api-card lesson-player-card">
-        <div class="lesson-player-placeholder">
-          <span aria-hidden="true">▷</span
-          ><strong>Video bài học hiện chưa khả dụng</strong>
-          <p>
-            Bạn vẫn có thể xem phần nội dung và tài liệu đi kèm bên dưới.
-          </p>
-        </div>
+        @if (videoUrl(); as url) {
+          <video
+            #player
+            class="lesson-video"
+            controls
+            preload="metadata"
+            [src]="url"
+            [attr.aria-label]="item.title"
+            (error)="videoFailed.set(true)"
+            (loadedmetadata)="restorePosition(player)"
+            (timeupdate)="trackPosition(player)"
+            (pause)="trackPosition(player, true)"
+            (ended)="trackPosition(player, true)"
+          >
+            Trình duyệt của bạn không hỗ trợ phát video.
+          </video>
+        } @else {
+          <div class="lesson-player-placeholder">
+            <span aria-hidden="true">▷</span><strong>Video bài học hiện chưa khả dụng</strong>
+            <p>Bạn vẫn có thể xem phần nội dung và tài liệu đi kèm bên dưới.</p>
+          </div>
+        }
         <div class="api-actions">
           <a
             class="api-button secondary"
@@ -51,10 +66,96 @@
           <p class="api-muted">Bài học chưa có nội dung văn bản.</p>
         }
       </article>
-      <aside class="api-message lesson-progress-gate" role="status">
-        <strong>Theo dõi tiến độ và bài học tiếp theo hiện chưa khả dụng.</strong>
-        <p>Bài học sẽ không được tự đánh dấu hoàn thành.</p>
-      </aside>
+      <section class="api-card" aria-label="Tiến độ bài học">
+        <p role="status">
+          {{ positionSaving() ? 'Đang lưu vị trí xem…' : 'Vị trí xem: ' + position() + ' giây' }}
+        </p>
+        @if (positionError()) {
+          <p role="alert">{{ positionError() }}</p>
+          <button
+            class="api-button secondary"
+            type="button"
+            (click)="savePosition()"
+            [disabled]="positionSaving()"
+          >
+            Thử lưu lại vị trí
+          </button>
+        }
+        <div class="api-actions">
+          <a class="api-button secondary" [routerLink]="['/student/courses', item.course_id]"
+            >Về khóa học</a
+          >
+          <button
+            class="api-button"
+            type="button"
+            (click)="complete()"
+            [disabled]="saving() || positionSaving() || completed()"
+          >
+            {{ saving() ? 'Đang lưu…' : completed() ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành' }}
+          </button>
+        </div>
+        @if (saveError()) {
+          <p class="api-error" role="alert">{{ saveError() }}</p>
+        }
+        @if (completed()) {
+          <p role="status">Đã lưu hoàn thành bài học.</p>
+        }
+        @if (nextLoading()) {
+          <p role="status">Đang tìm bài học tiếp theo…</p>
+        }
+        @if (nextLesson(); as next) {
+          <a class="api-button" [routerLink]="['/student/lessons', next.id, 'start']"
+            >Bài tiếp theo: {{ next.title }}</a
+          >
+        }
+        @if (noNext()) {
+          <p role="status">Không tìm thấy bài học tiếp theo trong đề cương.</p>
+        }
+        @if (nextError()) {
+          <div class="api-error" role="alert">
+            <p>{{ nextError() }}</p>
+            <button class="api-button secondary" type="button" (click)="loadNext()">
+              Tìm lại bài tiếp theo
+            </button>
+          </div>
+        }
+      </section>
+    </section>
+  }
+  @if (lesson()) {
+    <section class="api-card" aria-labelledby="lesson-curriculum-title">
+      <h2 id="lesson-curriculum-title">Mục lục khóa học</h2>
+      @if (contentsLoading()) {
+        <p role="status">Đang tải mục lục…</p>
+      } @else if (contentsError()) {
+        <p role="alert">{{ contentsError() }}</p>
+        <button class="api-button secondary" type="button" (click)="loadContents()">
+          Tải lại mục lục
+        </button>
+      } @else if (contents(); as contents) {
+        <ol class="api-list">
+          @for (entry of contents.lessons; track entry.id) {
+            <li>
+              <a
+                [routerLink]="['/student/lessons', entry.id, 'start']"
+                [attr.aria-current]="entry.id === lesson()?.id ? 'page' : null"
+                >{{ entry.title }}</a
+              >
+              <span>
+                ·
+                {{
+                  entry.status === 'COMPLETED'
+                    ? 'Đã hoàn thành'
+                    : entry.status === 'IN_PROGRESS'
+                      ? 'Đang học'
+                      : 'Chưa học'
+                }}
+                · {{ entry.progress_percent }}%</span
+              >
+            </li>
+          }
+        </ol>
+      }
     </section>
   }
 </main>

@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     role VARCHAR(20) NOT NULL,
     avatar_url TEXT NULL,
     phone VARCHAR(20) NULL,
+    bio TEXT NULL,
     status VARCHAR(20) DEFAULT 'ACTIVE',
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL
@@ -193,6 +194,7 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
     lesson_id BIGINT REFERENCES lessons(id),
     status VARCHAR(20) DEFAULT 'NOT_STARTED',
     progress_percent SMALLINT DEFAULT 0,
+    position_seconds INTEGER NOT NULL DEFAULT 0 CHECK(position_seconds >= 0),
     last_accessed_at TIMESTAMP NULL,
     completed_at TIMESTAMP NULL,
     CONSTRAINT uq_lesson_progress_user_lesson UNIQUE (user_id, lesson_id)
@@ -338,10 +340,24 @@ CREATE TABLE IF NOT EXISTS notification_deliveries (
 CREATE INDEX IF NOT EXISTS idx_notification_deliveries_status_queued
     ON notification_deliveries(status, queued_at, id);
 
+CREATE TABLE IF NOT EXISTS orders (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id),
+    course_id BIGINT NOT NULL REFERENCES courses(id),
+    amount NUMERIC(12,2) NOT NULL CHECK(amount > 0),
+    currency VARCHAR(3) NOT NULL DEFAULT 'VND',
+    payment_provider VARCHAR(50) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_pending_user_course
+    ON orders(user_id,course_id) WHERE status='PENDING';
+
 CREATE TABLE IF NOT EXISTS payments (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT REFERENCES users(id),
     course_id BIGINT REFERENCES courses(id),
+    order_id BIGINT UNIQUE REFERENCES orders(id),
     amount NUMERIC(12,2) NOT NULL,
     provider VARCHAR(50) NOT NULL,
     transaction_code VARCHAR(100) UNIQUE,

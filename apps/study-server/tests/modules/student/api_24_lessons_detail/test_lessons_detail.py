@@ -11,6 +11,12 @@ from app.core.database import get_db
 from fastapi.testclient import TestClient
 
 
+@pytest.fixture(autouse=True)
+def no_checkpoint(monkeypatch):
+    """Mặc định chưa có checkpoint; test DB riêng kiểm tra dữ liệu thật."""
+    monkeypatch.setattr(view_module, "query_one", lambda *args, **kwargs: None)
+
+
 class FakeSession:
     def __init__(self) -> None:
         """Khởi tạo session giả lập với bộ đếm rollback."""

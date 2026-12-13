@@ -67,14 +67,32 @@
             <dd>{{ student.email }}</dd>
           </div>
           <div>
+            <dt>Số điện thoại</dt>
+            <dd>{{ student.phone || 'Chưa cập nhật' }}</dd>
+          </div>
+          <div>
             <dt>Vai trò</dt>
             <dd>{{ roleLabel() }}</dd>
+          </div>
+          <div>
+            <dt>Tiểu sử</dt>
+            <dd>{{ student.bio || 'Chưa cập nhật' }}</dd>
           </div>
           <div>
             <dt>Trạng thái tài khoản</dt>
             <dd>{{ statusLabel() }}</dd>
           </div>
         </dl>
+        @if (student.permissions?.length) {
+          <details>
+            <summary>Quyền tài khoản</summary>
+            <ul>
+              @for (permission of student.permissions; track permission) {
+                <li>{{ permissionLabel(permission) }}</li>
+              }
+            </ul>
+          </details>
+        }
 
         <div class="profile-gate__actions">
           <a class="profile-edit" routerLink="/student/profile/edit">

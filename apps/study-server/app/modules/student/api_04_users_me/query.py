@@ -6,6 +6,7 @@ SELECT
     u.role,
     u.avatar_url,
     u.phone,
+    u.bio,
     u.status,
     u.created_at,
     u.updated_at

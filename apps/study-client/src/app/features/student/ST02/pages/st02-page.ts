@@ -34,6 +34,18 @@ export class ST02Page implements OnInit {
     return isSafeHttpUrl(value) ? value : null;
   }
 
+  permissionLabel(permission: string): string {
+    const labels: Record<string, string> = {
+      'profile:read:self': 'Xem hồ sơ cá nhân',
+      'profile:update:self': 'Chỉnh sửa hồ sơ cá nhân',
+      'courses:read:published': 'Xem khóa học',
+      'enrollments:create:self': 'Đăng ký khóa học',
+      'lessons:read:enrolled': 'Học các khóa đã đăng ký',
+      'quizzes:attempt:self': 'Làm bài kiểm tra của khóa đã đăng ký',
+    };
+    return labels[permission] ?? 'Quyền tài khoản';
+  }
+
   roleLabel(): string {
     const role = this.profile()?.role.trim().toUpperCase();
     return role === 'STUDENT' ? 'Học viên' : 'Chưa xác định';

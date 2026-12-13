@@ -11,7 +11,7 @@
         <h1>Tổng quan học tập</h1>
         <p>Theo dõi khóa học, thành tích và thông báo của bạn.</p>
       </div>
-      <span class="student-overview__session">Khu vực học viên</span>
+      <a class="student-overview__session" routerLink="/student/profile">Hồ sơ cá nhân</a>
     </header>
 
     <div class="student-overview__grid">
@@ -29,7 +29,11 @@
             <p class="student-overview__message api-message" role="status">Đang tải khóa học…</p>
           }
           @if (coursesError()) {
-            <div class="student-overview__error api-error" role="group" aria-label="Lỗi tải khóa học">
+            <div
+              class="student-overview__error api-error"
+              role="group"
+              aria-label="Lỗi tải khóa học"
+            >
               <p role="alert">{{ coursesError() }}</p>
               <button class="api-button secondary" type="button" (click)="retryCourses()">
                 Thử tải lại khóa học
@@ -44,7 +48,12 @@
               </button>
             </div>
           }
-          @if (!coursesLoading() && !coursesError() && !coursesSnapshotMismatch() && courses().length === 0) {
+          @if (
+            !coursesLoading() &&
+            !coursesError() &&
+            !coursesSnapshotMismatch() &&
+            courses().length === 0
+          ) {
             <div class="student-overview__message api-message">
               <strong>Bạn chưa có khóa học đang học.</strong>
               <p>Các khóa học bạn đăng ký sẽ xuất hiện tại đây.</p>
@@ -70,22 +79,65 @@
           }
         </section>
 
-        <section class="student-overview__widget api-card" aria-labelledby="overview-progress-title">
+        <section
+          class="student-overview__widget api-card"
+          aria-labelledby="overview-progress-title"
+        >
           <div class="student-overview__widget-heading">
             <div>
               <p class="student-overview__eyebrow">TIẾN ĐỘ</p>
-              <h2 id="overview-progress-title">Tiến độ tổng quan</h2>
+              <h2 id="overview-progress-title">Tiến độ các khóa đang học</h2>
             </div>
-            <span class="student-overview__status student-overview__status--limited">Chưa khả dụng</span>
+            <a routerLink="/student/courses">Tất cả khóa học</a>
           </div>
-          <div class="student-overview__message api-message">
-            <strong>Chưa thể hiển thị tiến độ tổng hợp.</strong>
-            <p>Thông tin tiến độ sẽ xuất hiện tại đây khi dữ liệu học tập được đồng bộ.</p>
-            <a routerLink="/student/progress">Mở trang tiến độ</a>
-          </div>
+          @if (coursesLoading()) {
+            <p role="status">Đang tải khóa học để xem tiến độ…</p>
+          } @else if (coursesError()) {
+            <p role="status">Hãy tải lại danh sách khóa học để xem tiến độ.</p>
+          } @else if (coursesSnapshotMismatch() && !courses().length) {
+            <p role="status">Danh sách khóa học vừa thay đổi. Hãy tải lại để xem tiến độ.</p>
+          } @else if (!courses().length) {
+            <p role="status">Tiến độ sẽ xuất hiện khi bạn đăng ký khóa học.</p>
+          }
+          @for (course of courses().slice(0, 3); track course.course_id) {
+            <div class="overview-course-progress">
+              <a [routerLink]="['/student/courses', course.course_id]">{{ course.name }}</a>
+              @if (progressLoading()[course.course_id]) {
+                <p role="status">Đang tải tiến độ…</p>
+              } @else if (progressErrors()[course.course_id]) {
+                <p role="alert">{{ progressErrors()[course.course_id] }}</p>
+                <button
+                  class="api-button secondary"
+                  type="button"
+                  (click)="retryProgress(course.course_id)"
+                >
+                  Thử tải lại tiến độ
+                </button>
+              } @else if (courseProgress()[course.course_id]; as progress) {
+                @if (progress.has_content) {
+                  <p>
+                    {{ progress.progress_percent }}% · {{ progress.completed_lessons }}/{{
+                      progress.total_lessons
+                    }}
+                    bài học hoàn thành
+                  </p>
+                  <progress
+                    max="100"
+                    [value]="progress.progress_percent"
+                    [attr.aria-label]="'Tiến độ ' + course.name"
+                  ></progress>
+                } @else {
+                  <p>Khóa học chưa có nội dung để tính tiến độ.</p>
+                }
+              }
+            </div>
+          }
         </section>
 
-        <section class="student-overview__widget api-card" aria-labelledby="overview-achievements-title">
+        <section
+          class="student-overview__widget api-card"
+          aria-labelledby="overview-achievements-title"
+        >
           <div class="student-overview__widget-heading">
             <div>
               <p class="student-overview__eyebrow">THÀNH TÍCH</p>
@@ -97,7 +149,11 @@
             <p class="student-overview__message api-message" role="status">Đang tải thành tích…</p>
           }
           @if (achievementsError()) {
-            <div class="student-overview__error api-error" role="group" aria-label="Lỗi tải thành tích">
+            <div
+              class="student-overview__error api-error"
+              role="group"
+              aria-label="Lỗi tải thành tích"
+            >
               <p role="alert">{{ achievementsError() }}</p>
               <button class="api-button secondary" type="button" (click)="retryAchievements()">
                 Thử tải lại thành tích
@@ -112,7 +168,12 @@
               </button>
             </div>
           }
-          @if (!achievementsLoading() && !achievementsError() && !achievementsSnapshotMismatch() && achievements().length === 0) {
+          @if (
+            !achievementsLoading() &&
+            !achievementsError() &&
+            !achievementsSnapshotMismatch() &&
+            achievements().length === 0
+          ) {
             <div class="student-overview__message api-message">
               <strong>Chưa có thành tích được ghi nhận.</strong>
             </div>
@@ -129,7 +190,10 @@
           }
         </section>
 
-        <section class="student-overview__widget api-card" aria-labelledby="overview-notifications-title">
+        <section
+          class="student-overview__widget api-card"
+          aria-labelledby="overview-notifications-title"
+        >
           <div class="student-overview__widget-heading">
             <div>
               <p class="student-overview__eyebrow">CHƯA ĐỌC</p>
@@ -144,14 +208,20 @@
             <p class="student-overview__message api-message" role="status">Đang tải thông báo…</p>
           }
           @if (notificationsError()) {
-            <div class="student-overview__error api-error" role="group" aria-label="Lỗi tải thông báo">
+            <div
+              class="student-overview__error api-error"
+              role="group"
+              aria-label="Lỗi tải thông báo"
+            >
               <p role="alert">{{ notificationsError() }}</p>
               <button class="api-button secondary" type="button" (click)="retryNotifications()">
                 Thử tải lại
               </button>
             </div>
           }
-          @if (!notificationsLoading() && !notificationsError() && notificationsSnapshotMismatch()) {
+          @if (
+            !notificationsLoading() && !notificationsError() && notificationsSnapshotMismatch()
+          ) {
             <div class="student-overview__message api-message" role="status">
               <p>Danh sách thông báo vừa thay đổi. Hãy tải lại để đồng bộ số lượng.</p>
               <button class="api-button secondary" type="button" (click)="retryNotifications()">
@@ -159,7 +229,12 @@
               </button>
             </div>
           }
-          @if (!notificationsLoading() && !notificationsError() && !notificationsSnapshotMismatch() && notifications().length === 0) {
+          @if (
+            !notificationsLoading() &&
+            !notificationsError() &&
+            !notificationsSnapshotMismatch() &&
+            notifications().length === 0
+          ) {
             <div class="student-overview__message api-message">
               <strong>Không có thông báo mới.</strong>
               <p>Thông báo chưa đọc sẽ xuất hiện tại đây.</p>
@@ -171,7 +246,9 @@
                 <li>
                   <strong>{{ item.title }}</strong>
                   <p>{{ item.content }}</p>
-                  <time [attr.datetime]="item.created_at">{{ item.created_at | date: 'medium' }}</time>
+                  <time [attr.datetime]="item.created_at">{{
+                    item.created_at | date: 'medium'
+                  }}</time>
                 </li>
               }
             </ul>

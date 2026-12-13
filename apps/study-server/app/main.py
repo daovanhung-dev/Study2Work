@@ -3,6 +3,8 @@ handler, router và endpoint hệ thống."""
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
 from typing import Any, cast
 
 from fastapi import FastAPI, Request
@@ -66,6 +68,16 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     )
     app.add_exception_handler(Exception, unhandled_exception_handler)
     app.include_router(router)
+    # File avatar local chỉ được phục vụ khi bật cấu hình thử nghiệm tường minh.
+    storage_root = os.environ.get("LOCAL_TEST_STORAGE_DIR")
+    if os.environ.get("APP_ENV") in ("local", "test") and storage_root:
+        from starlette.staticfiles import StaticFiles
+
+        local_root = Path(storage_root).resolve()
+        local_root.mkdir(parents=True, exist_ok=True)
+        app.mount(
+            "/api/v1/local-test-assets", StaticFiles(directory=local_root), name="local-test-assets"
+        )
 
     # API GET /
     @app.get("/", tags=["system"])

@@ -8,6 +8,7 @@ export interface StudentProfileUpdateRequest {
   full_name: string;
   phone: string | null;
   avatar_url: string | null;
+  bio?: string | null;
 }
 
 export interface StudentAvatarUploadResult {

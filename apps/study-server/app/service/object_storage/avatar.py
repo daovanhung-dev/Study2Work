@@ -90,6 +90,12 @@ class S3AvatarStorageProvider:
 def get_avatar_storage_provider() -> AvatarStorageProvider:
     """Tạo provider S3 lazy; thiếu cấu hình chỉ phát sinh lỗi khi endpoint upload được gọi."""
 
+    root = os.environ.get("LOCAL_TEST_STORAGE_DIR")
+    base_url = os.environ.get("LOCAL_TEST_STORAGE_BASE_URL")
+    if os.environ.get("APP_ENV") in ("local", "test") and root and base_url:
+        from app.service.object_storage.local_avatar import LocalAvatarStorageProvider
+
+        return LocalAvatarStorageProvider(root, base_url)
     return S3AvatarStorageProvider()
 
 

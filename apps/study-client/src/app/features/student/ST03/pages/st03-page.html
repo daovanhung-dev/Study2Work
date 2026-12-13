@@ -14,7 +14,7 @@
       </nav>
       <span class="profile-edit-gate-pill">
         <span aria-hidden="true"></span>
-        Tiểu sử chưa thể chỉnh sửa
+        Thông tin cá nhân
       </span>
     </div>
 
@@ -27,9 +27,7 @@
       </span>
       <div class="profile-edit-gate-banner__copy">
         <h1 id="profile-edit-gate-title">Chỉnh sửa hồ sơ học viên</h1>
-        <p>
-          Cập nhật họ tên, số điện thoại và ảnh đại diện. Tiểu sử hiện chỉ có thể xem.
-        </p>
+        <p>Cập nhật họ tên, số điện thoại, tiểu sử và ảnh đại diện.</p>
       </div>
       <a class="profile-edit-button profile-edit-button--secondary" routerLink="/student/profile">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -59,6 +57,7 @@
         [profileError]="profileError()"
         [fullName]="fullName()"
         [phone]="phone()"
+        [bio]="bio()"
         [saving]="saving()"
         [refreshingAfterSave]="refreshingAfterSave()"
         [savedAwaitingRefresh]="savedAwaitingRefresh()"
@@ -66,6 +65,7 @@
         [saveError]="saveError()"
         (fullNameChanged)="setFullName($event)"
         (phoneChanged)="setPhone($event)"
+        (bioChanged)="setBio($event)"
         (retryRequested)="retryProfile()"
         (saveSubmitted)="saveProfile($event)"
       />

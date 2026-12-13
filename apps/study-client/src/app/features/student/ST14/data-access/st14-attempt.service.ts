@@ -20,6 +20,11 @@ import type { StudentQuiz, StudentQuizAttempt } from '../../shared/models/studen
 @Injectable({ providedIn: 'root' })
 export class ST14AttemptService {
   private readonly api = inject(StudentApiService);
+  attempt(attemptId: string) {
+    return this.api.request<StudentQuizAttempt>(STUDY_SERVER_APIS.API_111, {
+      pathParams: { attempt_id: attemptId },
+    });
+  }
   private readonly pendingSaves = new Map<string, Set<Observable<unknown>>>();
   private readonly saveStates = new Map<string, Map<number, 'pending' | 'failed'>>();
 
@@ -79,7 +84,10 @@ export class ST14AttemptService {
 
     return results$.pipe(
       mergeMap((results) => {
-        if (results.some((success) => !success) || (this.saveStates.get(attemptId)?.size ?? 0) > 0) {
+        if (
+          results.some((success) => !success) ||
+          (this.saveStates.get(attemptId)?.size ?? 0) > 0
+        ) {
           return throwError(() => new Error('Answer saves are not confirmed.'));
         }
         return of(undefined);

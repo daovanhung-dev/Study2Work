@@ -21,4 +21,6 @@ class Order(BaseModel):
     amount: Decimal
     currency: Literal["VND"]
     status: str
+    payment_provider: str | None = None
+    test_mode: bool = False
     created_at: datetime

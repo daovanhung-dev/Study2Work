@@ -25,15 +25,77 @@ describe('ST13Page', () => {
       imports: [ST13Page, AttemptRouteStub],
       providers: [
         provideRouter([
-          { path: 'student/quizzes/:quizId/attempts/:attemptId', component: AttemptRouteStub },
+          {
+            path: 'student/quizzes/:quizId/attempts/:attemptId',
+            component: AttemptRouteStub,
+          },
           { path: 'student/quizzes/:quizId', component: ST13Page },
         ]),
-        { provide: ST13QuizService, useValue: { quiz: loadQuiz, start: startAttempt } },
+        {
+          provide: ST13QuizService,
+          useValue: { quiz: loadQuiz, start: startAttempt, history: vi.fn(() => of(apiEnvelope({ items: [], pagination: { page: 1, size: 20, total: 0, total_pages: 0 } }, 'DESIGN_RESOURCE_RETRIEVED'))) },
+        },
       ],
     }).compileComponents();
   });
 
   afterEach(() => TestBed.resetTestingModule());
+
+  it.each(['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE'])(
+    'accepts the source-supported %s question type without creating an attempt',
+    async (type) => {
+      const payload = quiz();
+      payload.questions[0].type = type;
+      loadQuiz.mockReturnValueOnce(of(apiEnvelope(payload, 'DESIGN_RESOURCE_RETRIEVED')));
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/student/quizzes/28', ST13Page);
+      expect(harness.routeNativeElement?.textContent).toContain('Bài kiểm tra an toàn');
+      expect(harness.routeNativeElement?.querySelector('.api-error')).toBeNull();
+      expect(startAttempt).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects an unsupported question type', async () => {
+    const payload = quiz();
+    payload.questions[0].type = 'UNSUPPORTED';
+    loadQuiz.mockReturnValueOnce(of(apiEnvelope(payload, 'DESIGN_RESOURCE_RETRIEVED')));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/quizzes/28', ST13Page);
+    expect(harness.routeNativeElement?.querySelector('.api-error')).not.toBeNull();
+    expect(startAttempt).not.toHaveBeenCalled();
+  });
+
+  it('does not navigate back to an old quiz when a delayed attempt-create finishes', async () => {
+    const pendingStart = new Subject<ReturnType<typeof apiEnvelope<StudentQuizAttempt>>>();
+    startAttempt.mockReturnValueOnce(pendingStart.asObservable());
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/student/quizzes/28', ST13Page);
+    page.start();
+    loadQuiz.mockReturnValueOnce(
+      of(apiEnvelope({ ...quiz(), id: 99 }, 'DESIGN_RESOURCE_RETRIEVED')),
+    );
+    await harness.navigateByUrl('/student/quizzes/99', ST13Page);
+    pendingStart.next(apiEnvelope(attempt(), 'DESIGN_RESOURCE_CREATED'));
+    pendingStart.complete();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/student/quizzes/99');
+    expect(page.starting()).toBe(false);
+  });
+
+  it('does not display an old create error on a newly selected quiz', async () => {
+    const pendingStart = new Subject<ReturnType<typeof apiEnvelope<StudentQuizAttempt>>>();
+    startAttempt.mockReturnValueOnce(pendingStart.asObservable());
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/student/quizzes/28', ST13Page);
+    page.start();
+    loadQuiz.mockReturnValueOnce(
+      of(apiEnvelope({ ...quiz(), id: 99 }, 'DESIGN_RESOURCE_RETRIEVED')),
+    );
+    await harness.navigateByUrl('/student/quizzes/99', ST13Page);
+    pendingStart.error(new HttpErrorResponse({ status: 500 }));
+    expect(page.startError()).toBeNull();
+    expect(page.starting()).toBe(false);
+  });
 
   it('loads the quiz without creating an attempt', async () => {
     const harness = await RouterTestingHarness.create();
@@ -94,9 +156,7 @@ describe('ST13Page', () => {
     const root = harness.routeNativeElement as HTMLElement;
     root.querySelector<HTMLButtonElement>('button[type="button"]')?.click();
     harness.fixture.detectChanges();
-    pendingStart.next(
-      apiEnvelope({ ...attempt(), quiz_id: 99 }, 'DESIGN_RESOURCE_CREATED'),
-    );
+    pendingStart.next(apiEnvelope({ ...attempt(), quiz_id: 99 }, 'DESIGN_RESOURCE_CREATED'));
     pendingStart.complete();
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
