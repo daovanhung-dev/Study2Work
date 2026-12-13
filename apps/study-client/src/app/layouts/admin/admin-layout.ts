@@ -38,6 +38,7 @@ export class AdminLayout {
 
   signOut(): void {
     this.session.endLocalSession();
+    void this.router.navigateByUrl('/');
   }
 
   retryRestore(): void {

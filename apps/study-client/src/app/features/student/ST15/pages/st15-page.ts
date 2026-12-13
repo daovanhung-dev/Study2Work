@@ -5,6 +5,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { distinctUntilChanged, map, tap } from 'rxjs';
 
+import { StudyIcon } from '../../../../shared/ui/study-icon';
 import { ST14AttemptService } from '../../ST14/data-access/st14-attempt.service';
 import { ST15SubmitService } from '../data-access/st15-submit.service';
 import { studentApiErrorMessage } from '../../shared/models/student-api-errors';
@@ -12,7 +13,7 @@ import type { StudentQuizAttempt } from '../../shared/models/student-api.models'
 import { toSafeStudyId } from '../../shared/models/student-api.models';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, StudyIcon],
   selector: 'study-st15-page',
   styleUrls: [
     '../../shared/ui/student-api-page.css',

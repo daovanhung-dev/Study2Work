@@ -22,10 +22,9 @@ import {
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import type { StudentLesson } from '../../shared/models/student-api.models';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
-import { StudentPublicFrame } from '../../../../shared/ui/student-public-frame';
 
 @Component({
-  imports: [RouterLink, StudentPublicFrame],
+  imports: [RouterLink],
   selector: 'study-st10-page',
   styleUrls: ['./st10-page.css', '../../shared/ui/student-api-page.css'],
   templateUrl: './st10-page.html',

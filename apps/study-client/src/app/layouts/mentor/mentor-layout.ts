@@ -1,17 +1,19 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { MentorSessionError, MentorSessionService } from '../../core/auth/mentor-session.service';
+import { StudyBrandLogo } from '../../shared/ui/study-brand-logo';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, StudyBrandLogo],
   selector: 'study-mentor-layout',
   styleUrl: './mentor-layout.css',
   templateUrl: './mentor-layout.html',
 })
 export class MentorLayout {
+  private readonly router = inject(Router);
   readonly session = inject(MentorSessionService);
   readonly isSigningIn = signal(false);
   readonly isRestoringSession = signal(false);
@@ -33,6 +35,7 @@ export class MentorLayout {
 
   signOut(): void {
     this.session.endLocalSession();
+    void this.router.navigateByUrl('/');
   }
 
   retryRestore(): void {

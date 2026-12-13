@@ -1,6 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
 
@@ -8,12 +15,14 @@ import {
   StudentSessionError,
   StudentSessionService,
 } from '../../core/auth/student-session.service';
-import { studentApiErrorMessage } from '../../features/student/shared/models/student-api-errors';
+import { studentApiErrorMessage } from '../../core/http/student-api-errors';
+import { StudyBrandLogo } from '../../shared/ui/study-brand-logo';
+import { StudyIcon } from '../../shared/ui/study-icon';
 
-type StudentShellMode = 'legacy' | 'portal' | 'exam' | 'blank' | 'custom';
+type StudentShellMode = 'portal' | 'focus' | 'custom';
 
 @Component({
-  imports: [FormsModule, RouterLink, RouterOutlet],
+  imports: [FormsModule, RouterLink, RouterLinkActive, RouterOutlet, StudyBrandLogo, StudyIcon],
   selector: 'study-student-layout',
   styleUrl: './student-layout.css',
   templateUrl: './student-layout.html',
@@ -28,7 +37,7 @@ export class StudentLayout {
   email = '';
   password = '';
 
-  shellMode: StudentShellMode = 'legacy';
+  shellMode: StudentShellMode = 'portal';
 
   constructor() {
     this.router.events
@@ -41,10 +50,15 @@ export class StudentLayout {
 
   setShellMode(): void {
     const shell = this.route.firstChild?.snapshot.data['shell'];
-    this.shellMode =
-      shell === 'portal' || shell === 'exam' || shell === 'blank' || shell === 'custom'
-        ? shell
-        : 'legacy';
+    if (shell === 'custom') {
+      this.shellMode = 'custom';
+      return;
+    }
+    if (shell === 'focus' || shell === 'exam' || shell === 'legacy') {
+      this.shellMode = 'focus';
+      return;
+    }
+    this.shellMode = 'portal';
   }
 
   login(): void {
@@ -69,6 +83,7 @@ export class StudentLayout {
 
   logout(): void {
     this.session.endLocalSession();
+    void this.router.navigateByUrl('/');
   }
 
   retryRestore(): void {

@@ -24,10 +24,9 @@ import type {
   StudentCourseProgress,
 } from '../../shared/models/student-api.models';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
-import { StudentPublicFrame } from '../../../../shared/ui/student-public-frame';
 
 @Component({
-  imports: [DatePipe, RouterLink, StudentPublicFrame],
+  imports: [DatePipe, RouterLink],
   selector: 'study-st01-page',
   styleUrls: ['./st01-page.css', '../../shared/ui/student-api-page.css'],
   templateUrl: './st01-page.html',

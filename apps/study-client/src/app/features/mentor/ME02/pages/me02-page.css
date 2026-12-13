@@ -12,7 +12,7 @@
 }
 
 .me02-filter label {
-  color: #314b65;
+  color: var(--ocean-primary);
   font-size: 13px;
   font-weight: 700;
 }
@@ -21,10 +21,10 @@
   min-width: 220px;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid #cad7e3;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
-  color: #203c58;
+  background: var(--surface);
+  color: var(--text-primary);
 }
 
 .me02-filter > .mentor-meta {
@@ -47,7 +47,7 @@
   position: relative;
   min-height: 260px;
   overflow: hidden;
-  background: #eaf2f8;
+  background: var(--page-background);
 }
 
 .me02-course-media img {
@@ -63,7 +63,7 @@
   min-height: 260px;
   place-items: center;
   padding: 24px;
-  color: #637991;
+  color: var(--text-muted);
   font-size: 13px;
   text-align: center;
 }
@@ -76,18 +76,18 @@
   align-items: center;
   min-height: 30px;
   padding: 5px 11px;
-  border: 1px solid #e6d9ba;
+  border: 1px solid var(--warning-border);
   border-radius: 999px;
-  background: #fff8e8;
-  color: #76581b;
+  background: var(--warning-soft);
+  color: var(--warning);
   font-size: 12px;
   font-weight: 750;
 }
 
 .me02-course-status--published {
-  border-color: #bddfcf;
-  background: #effaf4;
-  color: #246947;
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .me02-course-id {
@@ -122,7 +122,7 @@
 
 .me02-course h2 {
   margin: 12px 0 8px;
-  color: #17324b;
+  color: var(--text-primary);
   font-size: clamp(18px, 2vw, 22px);
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -132,7 +132,7 @@
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  color: #60758d;
+  color: var(--text-muted);
   font-size: 13px;
   line-height: 1.6;
   -webkit-box-orient: vertical;
@@ -140,7 +140,7 @@
 }
 
 .me02-course-description--empty {
-  color: #73859a;
+  color: var(--text-muted);
   font-style: italic;
 }
 
@@ -161,7 +161,7 @@
 
 .me02-empty h2 {
   margin: 0;
-  color: #17324b;
+  color: var(--text-primary);
 }
 
 .me02-empty p {
@@ -175,8 +175,8 @@
   place-items: center;
   margin: 0 auto 12px;
   border-radius: 50%;
-  background: #eaf4fa;
-  color: #0b5f8a;
+  background: var(--page-background);
+  color: var(--ocean-primary);
   font-size: 28px;
 }
 

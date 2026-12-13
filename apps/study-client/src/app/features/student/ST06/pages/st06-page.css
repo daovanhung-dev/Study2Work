@@ -390,5 +390,5 @@
 }
 
 :host .payment-brand__text small {
-  color: #0b5f8a;
+  color: var(--ocean-primary);
 }

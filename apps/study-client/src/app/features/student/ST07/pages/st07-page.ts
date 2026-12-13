@@ -14,14 +14,13 @@ import {
   tap,
 } from 'rxjs';
 
-import { StudentPublicFrame } from '../../../../shared/ui/student-public-frame';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
 import { isStudentEnrollment } from '../../shared/models/student-enrollment.guard';
 import { studentApiErrorMessage } from '../../shared/models/student-api-errors';
 import { ST07EnrollmentResultService } from '../data-access/st07-enrollment-result.service';
 
 @Component({
-  imports: [RouterLink, StudentPublicFrame],
+  imports: [RouterLink],
   selector: 'study-st07-page',
   styleUrl: './st07-page.css',
   templateUrl: './st07-page.html',

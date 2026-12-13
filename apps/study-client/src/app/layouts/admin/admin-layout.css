@@ -186,7 +186,9 @@
 .brand:focus-visible,
 .nav-item:focus-visible,
 .icon-button:focus-visible,
-.session-exit:focus-visible {
+.session-exit:focus-visible,
+.admin-access-submit:focus-visible,
+.admin-access-form input:focus-visible {
   outline: 3px solid var(--admin-focus);
   outline-offset: 2px;
 }
@@ -466,118 +468,29 @@
   opacity: 0.7;
 }
 
-.admin-access-submit:focus-visible,
-.admin-access-form input:focus-visible {
-  outline: 3px solid var(--admin-focus);
-  outline-offset: 2px;
-}
-
 @media (max-width: 1100px) {
-  .admin-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .admin-sidebar {
-    position: static;
-    height: auto;
-    min-height: 0;
-    padding: 12px 24px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--admin-border);
-  }
-
-  .brand {
-    align-self: flex-start;
-    padding: 0 2px 11px;
-    border: 0;
-  }
-
-  .sidebar-section-label,
-  .sidebar-foot {
-    display: none;
-  }
-
-  .primary-nav {
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-
-  .primary-nav ul {
-    display: flex;
-    width: max-content;
-    gap: 4px;
-  }
-
-  .nav-item {
-    min-height: 44px;
-    padding-inline: 11px;
-    white-space: nowrap;
-  }
-
-  .admin-main {
-    min-height: 0;
-  }
+  .admin-shell { grid-template-columns: minmax(0, 1fr); }
+  .admin-sidebar { position: static; height: auto; min-height: 0; padding: 12px 24px 0; border-right: 0; border-bottom: 1px solid var(--admin-border); }
+  .brand { align-self: flex-start; padding: 0 2px 11px; border: 0; }
+  .sidebar-section-label, .sidebar-foot { display: none; }
+  .primary-nav { overflow-x: auto; scrollbar-width: thin; }
+  .primary-nav ul { display: flex; width: max-content; gap: 4px; }
+  .nav-item { padding-inline: 11px; white-space: nowrap; }
+  .admin-main { min-height: 0; }
 }
 
 @media (max-width: 767px) {
-  .admin-sidebar {
-    padding: 10px 16px 0;
-  }
-
-  .brand-logo {
-    width: 38px;
-    height: 38px;
-  }
-
-  .brand-product,
-  .profile-copy {
-    display: none;
-  }
-
-  .primary-nav {
-    width: calc(100vw - 32px);
-  }
-
-  .nav-item {
-    min-height: 44px;
-    gap: 7px;
-    padding-inline: 9px;
-    font-size: 11px;
-  }
-
-  .header-main {
-    min-height: 58px;
-  }
-
-  .page-width,
-  .header-main.page-width,
-  .page-footer .page-width,
-  .session-storage-warning {
-    width: calc(100% - 32px);
-  }
-
-  .header-tools {
-    gap: 6px;
-  }
-
-  .icon-button {
-    width: 44px;
-    height: 44px;
-  }
-
-  .profile-identity {
-    padding-left: 8px;
-  }
-
-  .session-exit {
-    min-height: 44px;
-    padding-inline: 9px;
-    font-size: 11px;
-  }
-
-  .admin-access-card {
-    padding: 26px 22px;
-  }
+  .admin-sidebar { padding: 10px 16px 0; }
+  .brand-logo { width: 38px; height: 38px; }
+  .brand-product, .profile-copy { display: none; }
+  .primary-nav { width: calc(100vw - 32px); }
+  .nav-item { gap: 7px; padding-inline: 9px; font-size: 11px; }
+  .header-main { min-height: 58px; }
+  .page-width, .session-storage-warning { width: calc(100% - 32px); }
+  .header-tools { gap: 6px; }
+  .profile-identity { padding-left: 8px; }
+  .session-exit { padding-inline: 9px; font-size: 11px; }
+  .admin-access-card { padding: 26px 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

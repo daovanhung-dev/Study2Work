@@ -1,20 +1,26 @@
 <div class="student-public-frame">
   <header class="student-public-frame__header">
     <div class="student-public-frame__header-inner">
-      <a class="student-public-frame__brand" routerLink="/" aria-label="Study2Work — trang chủ">
-        <span class="student-public-frame__mark" aria-hidden="true">⌂</span>
-        <span><strong>Study2Work</strong><small>LMS PLATFORM</small></span>
-      </a>
+      <study-brand-logo route="/" subtitle="Học viên" ariaLabel="Study2Work — Trang chủ" />
+
       <nav aria-label="Điều hướng chính">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Trang chủ</a>
-        <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
         <a
-          routerLink="/student/courses"
+          routerLink="/"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-        >Khóa học của tôi</a>
-        <a routerLink="/student/progress" routerLinkActive="active">Tiến độ</a>
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Trang chủ
+        </a>
+        <a routerLink="/courses" routerLinkActive="active" ariaCurrentWhenActive="page">Khóa học</a>
+        <a routerLink="/student/courses" routerLinkActive="active" ariaCurrentWhenActive="page">
+          Khóa học của tôi
+        </a>
+        <a routerLink="/student/progress" routerLinkActive="active" ariaCurrentWhenActive="page">
+          Tiến độ
+        </a>
       </nav>
+
       <div class="student-public-frame__account">
         @if (session.isAuthenticated()) {
           <a
@@ -47,7 +53,7 @@
 
   <footer class="student-public-frame__footer">
     <div class="student-public-frame__footer-inner">
-      <a routerLink="/" aria-label="Study2Work — trang chủ">Study2Work</a>
+      <study-brand-logo route="/" size="sm" ariaLabel="Study2Work — Trang chủ" />
       <nav aria-label="Điều hướng cuối trang">
         <a routerLink="/">Trang chủ</a>
         <a routerLink="/courses">Khóa học</a>

@@ -19,12 +19,11 @@ import type {
   StudentPagination,
 } from '../../shared/models/student-api.models';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
-import { StudentPublicFrame } from '../../../../shared/ui/student-public-frame';
 import { isStudentCourseProgress } from '../../shared/models/student-course-progress.guard';
 import type { StudentCourseProgress } from '../../shared/models/student-api.models';
 
 @Component({
-  imports: [DatePipe, RouterLink, StudentPublicFrame],
+  imports: [DatePipe, RouterLink],
   selector: 'study-st08-page',
   styleUrls: ['./st08-page.css', '../../shared/ui/student-api-page.css'],
   templateUrl: './st08-page.html',

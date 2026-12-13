@@ -24,7 +24,7 @@
   } @else if (forbidden()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
       <h2>Không có quyền truy cập</h2>
-      <p>API #49 chỉ trả nội dung của khóa học Mentor trực tiếp sở hữu.</p>
+      <p>Hệ thống chỉ trả nội dung của khóa học Mentor trực tiếp sở hữu.</p>
       <a class="mentor-button mentor-button--light" routerLink="/mentor/courses">Về danh sách khóa học</a>
     </section>
   } @else if (error()) {
@@ -46,7 +46,7 @@
 
       <div class="mentor-notice" role="note">
         <strong>Thao tác đang bị khóa</strong>
-        <span>#52/#53 có source server, nhưng lifecycle, xác nhận và chính sách phụ thuộc chưa được duyệt cho màn hình này.</span>
+        <span>Hệ thống có source server, nhưng lifecycle, xác nhận và chính sách phụ thuộc chưa được duyệt cho màn hình này.</span>
       </div>
 
       <div class="me08-actions" role="group" aria-label="Các thao tác nội dung">
@@ -68,7 +68,7 @@
       </div>
 
       @if (hasChildren()) {
-        <p class="mentor-meta">Course có nội dung con đang hoạt động. API #53 cũng kiểm tra điều kiện này; màn hình không gửi yêu cầu gỡ.</p>
+        <p class="mentor-meta">Course có nội dung con đang hoạt động. Hệ thống cũng kiểm tra điều kiện này; màn hình không gửi yêu cầu gỡ.</p>
       }
       </section>
     }

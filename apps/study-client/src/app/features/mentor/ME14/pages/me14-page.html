@@ -7,7 +7,7 @@
 
   @if (handoffError()) {
     <section class="mentor-card me14-gate" aria-labelledby="me14-gate-heading">
-      <span class="me14-icon" aria-hidden="true">✉</span>
+      <span class="me14-icon" aria-hidden="true"><study-icon name="mail" /></span>
       <h2 id="me14-gate-heading">Chọn người nhận trước</h2>
       <p role="alert">{{ handoffError() }}</p>
       <a class="mentor-button" routerLink="/mentor/notifications/new/recipients">Quay lại chọn người nhận</a>
@@ -77,14 +77,14 @@
 
       <div class="mentor-notice" role="note">
         <strong>Yêu cầu được xác nhận sau khi lưu vào hàng đợi.</strong>
-        <span>API #63 kiểm tra người nhận trong danh sách học viên thuộc phạm vi Mentor và ghi nhận trạng thái QUEUED. Điều này chưa xác nhận email hoặc thông báo đẩy đã được gửi.</span>
+        <span>Hệ thống kiểm tra người nhận trong danh sách học viên thuộc phạm vi Mentor và ghi nhận trạng thái QUEUED. Điều này chưa xác nhận email hoặc thông báo đẩy đã được gửi.</span>
       </div>
 
       @if (submissionError()) {
         <p class="mentor-alert" role="alert">{{ submissionError() }}</p>
       }
       @if (submissionUncertain()) {
-        <p class="mentor-meta" role="note">Không gửi lại trong phiên này vì API #63 không có khóa chống trùng và kết quả lần gửi chưa xác định.</p>
+        <p class="mentor-meta" role="note">Không gửi lại trong phiên này vì hệ thống không có khóa chống trùng và kết quả lần gửi chưa xác định.</p>
       }
       @if (acceptedOperationId()) {
         <p class="mentor-success" role="status">Yêu cầu đã được tiếp nhận. Có thể mở trang theo dõi trạng thái.</p>

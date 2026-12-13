@@ -5,13 +5,14 @@ import { RouterLink } from '@angular/router';
 import { Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 
+import { StudyIcon } from '../../../../shared/ui/study-icon';
 import { ST22AchievementsService } from '../data-access/st22-achievements.service';
 import { isStudentAchievementPage } from '../../shared/models/student-achievement-page.guard';
 import { studentApiErrorMessage, studentEnvelopeError } from '../../shared/models/student-api-errors';
 import type { StudentAchievement, StudentPage, StudentPagination } from '../../shared/models/student-api.models';
 
 @Component({
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, StudyIcon],
   selector: 'study-st22-page',
   styleUrls: [
     '../../shared/ui/student-api-page.css',

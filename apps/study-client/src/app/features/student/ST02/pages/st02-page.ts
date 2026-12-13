@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { ST02ProfileService } from '../data-access/st02-profile.service';
 import {
@@ -10,7 +10,7 @@ import type { StudentProfile } from '../../shared/models/student-api.models';
 import { isSafeHttpUrl, isStudentProfile } from '../../shared/models/student-profile.guard';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink],
   selector: 'study-st02-page',
   styleUrl: './st02-page.css',
   templateUrl: './st02-page.html',

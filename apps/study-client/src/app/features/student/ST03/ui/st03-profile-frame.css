@@ -13,7 +13,7 @@
 
 .profile-edit-header__content,
 .profile-edit-footer__content {
-  width: min(100%, 1440px);
+  width: min(100%, var(--container-workspace));
   margin-inline: auto;
   padding-inline: clamp(16px, 2.5vw, 36px);
 }

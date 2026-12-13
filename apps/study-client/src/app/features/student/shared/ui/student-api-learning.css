@@ -2,27 +2,27 @@
   height: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e5edf4;
+  background: var(--ocean-soft);
 }
 .api-screen .api-progress span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #1678ad;
+  background: var(--ocean-primary);
 }
 .api-screen .api-question {
   padding: 18px;
-  border: 1px solid #e0e7f1;
+  border: 1px solid var(--ocean-soft);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
 }
 .api-screen .api-choice {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 11px;
-  border-top: 1px solid #edf1f5;
-  color: #354e65;
+  border-top: 1px solid var(--page-background);
+  color: var(--ocean-primary);
   font-size: 13px;
 }
 .api-screen .api-choice input {
@@ -31,7 +31,7 @@
 }
 .api-screen .api-answer-state {
   min-height: 20px;
-  color: #667b90;
+  color: var(--text-muted);
   font-size: 11px;
 }
 .api-screen .api-thread {
@@ -41,13 +41,13 @@
 .api-screen .api-comment {
   margin-left: clamp(10px, 3vw, 36px);
   padding: 13px 15px;
-  border-left: 3px solid #bed9eb;
+  border-left: 3px solid var(--border);
   border-radius: 0 9px 9px 0;
-  background: #f5f9fc;
+  background: var(--page-background);
 }
 .api-screen .api-comment p {
   margin: 7px 0 0;
-  color: #4c647b;
+  color: var(--ocean-primary);
   font-size: 13px;
   white-space: pre-wrap;
 }
@@ -58,23 +58,23 @@
   gap: 10px;
   padding: 24px;
   border-radius: 11px;
-  background: #10283d;
+  background: var(--ocean-deep);
   color: #fff;
   text-align: center;
 }
 .api-screen .lesson-player-placeholder > span {
-  color: #81c7e8;
+  color: var(--sky-accent);
   font-size: 42px;
 }
 .api-screen .lesson-player-placeholder p {
   max-width: 58ch;
   margin: 0;
-  color: #d0dce6;
+  color: var(--border);
   font-size: 12px;
 }
 .api-screen .lesson-content,
 .api-screen .submission-content {
-  color: #334e68;
+  color: var(--ocean-primary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -108,15 +108,15 @@
   justify-content: space-between;
   gap: 14px;
   padding: 11px 0;
-  border-bottom: 1px solid #e9eef3;
+  border-bottom: 1px solid var(--ocean-soft);
 }
 .api-screen dt {
-  color: #718399;
+  color: var(--text-muted);
   font-size: 11px;
 }
 .api-screen dd {
   margin: 0;
-  color: #294862;
+  color: var(--ocean-primary);
   font-size: 12px;
   font-weight: 700;
   text-align: right;
@@ -128,9 +128,9 @@
   justify-content: space-between;
   gap: 14px;
   padding: 0 clamp(16px, 4vw, 48px);
-  border-bottom: 1px solid #dfe8f0;
-  background: #fff;
-  color: #435c73;
+  border-bottom: 1px solid var(--ocean-soft);
+  background: var(--surface);
+  color: var(--ocean-primary);
   font-size: 12px;
 }
 .api-screen .exam-topbar a {
@@ -152,19 +152,19 @@
 }
 .api-screen .question-index-grid button {
   min-height: 38px;
-  border: 1px solid #d8e2eb;
+  border: 1px solid var(--ocean-soft);
   border-radius: 7px;
-  background: #fff;
-  color: #415a72;
+  background: var(--surface);
+  color: var(--ocean-primary);
   cursor: pointer;
 }
 .api-screen .question-index-grid button.current {
   border-color: var(--ocean-primary);
-  background: #e9f5fc;
+  background: var(--page-background);
   color: var(--ocean-primary);
 }
 .api-screen .question-index-grid button.answered {
-  box-shadow: inset 0 -3px #36926a;
+  box-shadow: inset 0 -3px var(--success);
 }
 .api-screen .submit-confirm-card {
   display: grid;
@@ -181,7 +181,7 @@
   place-items: center;
   margin-bottom: 16px;
   border-radius: 50%;
-  background: #e9f4fb;
+  background: var(--page-background);
   color: var(--ocean-primary);
   font-size: 27px;
 }
@@ -192,7 +192,7 @@
   gap: 14px;
 }
 .api-screen .result-score > strong {
-  color: #143f63;
+  color: var(--text-primary);
   font-size: clamp(38px, 8vw, 64px);
   letter-spacing: -0.05em;
 }
@@ -201,8 +201,8 @@
   flex-basis: 100%;
 }
 .api-screen .result-failed {
-  background: #fff0e5;
-  color: #915112;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 @media (max-width: 760px) {
   .api-screen .exam-layout {

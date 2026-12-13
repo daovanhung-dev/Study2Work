@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   Subject,
   combineLatest,
@@ -23,7 +23,7 @@ import { toSafeStudyId } from '../../shared/models/student-api.models';
 import { studentApiErrorMessage } from '../../shared/models/student-api-errors';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink],
   selector: 'study-st06-page',
   styleUrl: './st06-page.css',
   templateUrl: './st06-page.html',

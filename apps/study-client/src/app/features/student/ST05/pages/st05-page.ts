@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
@@ -23,7 +23,7 @@ import { studentApiErrorMessage } from '../../shared/models/student-api-errors';
 type CheckoutState = 'loading' | 'unavailable' | 'not-found' | 'error';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink],
   selector: 'study-st05-page',
   styleUrl: './st05-page.css',
   templateUrl: './st05-page.html',

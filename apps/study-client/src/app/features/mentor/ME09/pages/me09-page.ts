@@ -17,6 +17,7 @@ import type { MentorPage, MentorSubmission } from '../../shared/models/mentor-ap
 import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { mentorApiErrorMessage } from '../../shared/models/mentor-api-errors';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
+import { StudyIcon } from '../../../../shared/ui/study-icon';
 
 type ME09Query = { page: number; courseId: string; status: string };
 type ME09Result =
@@ -24,7 +25,7 @@ type ME09Result =
   | { query: ME09Query; error: unknown };
 
 @Component({
-  imports: [DatePipe, RouterLink, MentorPageHeader],
+  imports: [DatePipe, RouterLink, MentorPageHeader, StudyIcon],
   selector: 'study-me09-page',
   styleUrls: ['./me09-page.css', '../../shared/ui/mentor-pages.css'],
   templateUrl: './me09-page.html',

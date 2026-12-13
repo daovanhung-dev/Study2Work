@@ -72,11 +72,9 @@ describe('ST08Page', () => {
     await harness.navigateByUrl('/student/courses', ST08Page);
 
     const root = harness.routeNativeElement as HTMLElement;
-    expect(
-      root
-        .querySelector<HTMLAnchorElement>('a[href="/student/courses"]')
-        ?.getAttribute('aria-current'),
-    ).toBe('page');
+    expect(root.querySelector('[data-screen-id="ST-08"]')).not.toBeNull();
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Khóa học của tôi');
+    expect(root.querySelector('.my-courses__filters button.active')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('filters to active enrollments and makes the matching request', async () => {

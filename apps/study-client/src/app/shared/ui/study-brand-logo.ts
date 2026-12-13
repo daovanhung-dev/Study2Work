@@ -1,10 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { StudyIcon } from './study-icon';
-
 @Component({
-  imports: [RouterLink, StudyIcon],
+  imports: [RouterLink],
   selector: 'study-brand-logo',
   template: `
     @if (interactive) {
@@ -15,9 +13,14 @@ import { StudyIcon } from './study-icon';
         [attr.aria-label]="ariaLabel"
       >
         <span class="study-brand__mark" aria-hidden="true">
-          <study-icon name="book" />
+          <img src="/brand/study2work-mark.png" alt="" width="30" height="30" />
         </span>
-        <span class="study-brand__text">Study2Work</span>
+        <span class="study-brand__copy">
+          <span class="study-brand__text">Study2Work</span>
+          @if (subtitle) {
+            <span class="study-brand__subtitle">{{ subtitle }}</span>
+          }
+        </span>
       </a>
     } @else {
       <div
@@ -27,9 +30,14 @@ import { StudyIcon } from './study-icon';
         [attr.aria-label]="ariaLabel"
       >
         <span class="study-brand__mark" aria-hidden="true">
-          <study-icon name="book" />
+          <img src="/brand/study2work-mark.png" alt="" width="30" height="30" />
         </span>
-        <span class="study-brand__text">Study2Work</span>
+        <span class="study-brand__copy">
+          <span class="study-brand__text">Study2Work</span>
+          @if (subtitle) {
+            <span class="study-brand__subtitle">{{ subtitle }}</span>
+          }
+        </span>
       </div>
     }
   `,
@@ -43,8 +51,8 @@ import { StudyIcon } from './study-icon';
       display: inline-flex;
       min-height: 44px;
       align-items: center;
-      gap: 9px;
-      color: var(--ocean-primary);
+      gap: 10px;
+      color: var(--ocean-deep);
       font-size: 18px;
       font-weight: 750;
       letter-spacing: -0.02em;
@@ -63,14 +71,32 @@ import { StudyIcon } from './study-icon';
       height: 38px;
       flex: 0 0 auto;
       place-items: center;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      color: #fff;
-      background: var(--ocean-primary);
+      background: var(--surface);
+      overflow: hidden;
     }
 
-    .study-brand__mark study-icon {
-      width: 22px;
-      height: 22px;
+    .study-brand__mark img {
+      display: block;
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .study-brand__copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .study-brand__subtitle {
+      margin-top: 2px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
     .study-brand--sm {
@@ -83,9 +109,9 @@ import { StudyIcon } from './study-icon';
       border-radius: 8px;
     }
 
-    .study-brand--sm .study-brand__mark study-icon {
-      width: 19px;
-      height: 19px;
+    .study-brand--sm .study-brand__mark img {
+      width: 24px;
+      height: 24px;
     }
   `,
 })
@@ -93,5 +119,6 @@ export class StudyBrandLogo {
   @Input() route = '/';
   @Input() size: 'md' | 'sm' = 'md';
   @Input() interactive = true;
+  @Input() subtitle = '';
   @Input() ariaLabel = 'Study2Work — Trang chủ';
 }

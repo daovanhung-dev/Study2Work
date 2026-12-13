@@ -28,7 +28,7 @@
   width: 16px;
   height: 16px;
   flex: 0 0 auto;
-  stroke: #8aa0ae;
+  stroke: var(--text-muted);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
@@ -122,8 +122,7 @@ h1 {
   font-weight: 700;
   text-align: center;
   text-decoration: none;
-  transition:
-    background-color 150ms ease,
+  transition: background-color 150ms ease,
     transform 150ms ease;
 }
 
@@ -196,29 +195,29 @@ h1 {
   width: 100%;
   max-height: 65vh;
   aspect-ratio: 16 / 9;
-  background: #102330;
+  background: var(--ocean-deep);
   border-radius: 12px;
 }
 
 :host {
-  --text-muted: #425b6c;
+  --text-muted: var(--ocean-primary);
 }
 :host [aria-current='page'],
 :host .api-muted,
 :host .api-heading p,
 :host .quiz-meta dt {
-  color: #425b6c;
+  color: var(--ocean-primary);
 }
 :host .api-eyebrow,
 :host .my-courses__eyebrow {
-  color: #0b5f8a;
+  color: var(--ocean-primary);
 }
 
 :host .api-screen .api-heading p,
 :host .api-screen .api-muted {
-  color: #425b6c;
+  color: var(--ocean-primary);
 }
 :host .api-screen .api-heading .api-eyebrow,
 :host .api-screen .api-heading .my-courses__eyebrow {
-  color: #0b5f8a;
+  color: var(--ocean-primary);
 }

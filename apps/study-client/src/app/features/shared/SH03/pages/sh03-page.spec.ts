@@ -100,10 +100,11 @@ describe('SH03Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Tài khoản đã được tạo.');
-    expect(root.textContent).toContain('chưa xác nhận email đã được gửi');
-    expect(root.querySelector<HTMLButtonElement>('.verification-continue')?.textContent).toContain(
-      'Tiếp tục yêu cầu xác minh email',
+    expect(root.textContent).toContain('Tạo tài khoản thành công');
+    expect(root.textContent).toContain('student@example.com');
+    expect(root.querySelector('.verification-continue')).toBeNull();
+    expect(root.querySelector('.registration-result a[href="/login"]')?.textContent).toContain(
+      'Đăng nhập ngay',
     );
     expect(root.querySelector('#register-password')).toBeNull();
     http.expectNone('/api/v1/auth/verify-email/send');
