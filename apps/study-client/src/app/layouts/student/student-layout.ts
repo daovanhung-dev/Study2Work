@@ -8,12 +8,13 @@ import {
   StudentSessionError,
   StudentSessionService,
 } from '../../core/auth/student-session.service';
+import { StudyIcon } from '../../shared/ui/study-icon';
 import { studentApiErrorMessage } from '../../features/student/shared/models/student-api-errors';
 
 type StudentShellMode = 'legacy' | 'portal' | 'exam' | 'blank' | 'custom';
 
 @Component({
-  imports: [FormsModule, RouterLink, RouterOutlet],
+  imports: [FormsModule, RouterLink, RouterOutlet, StudyIcon],
   selector: 'study-student-layout',
   styleUrl: './student-layout.css',
   templateUrl: './student-layout.html',
@@ -29,6 +30,12 @@ export class StudentLayout {
   password = '';
 
   shellMode: StudentShellMode = 'legacy';
+  isLearningWorkspace = false;
+
+  get workspaceSection(): 'overview' | 'courses' | 'profile' {
+    if (this.router.url.split('?')[0] === '/student') return 'overview';
+    return this.router.url.startsWith('/student/profile') ? 'profile' : 'courses';
+  }
 
   constructor() {
     this.router.events
@@ -41,6 +48,7 @@ export class StudentLayout {
 
   setShellMode(): void {
     const shell = this.route.firstChild?.snapshot.data['shell'];
+    this.isLearningWorkspace = this.route.firstChild?.snapshot.data['studentWorkspace'] === true;
     this.shellMode =
       shell === 'portal' || shell === 'exam' || shell === 'blank' || shell === 'custom'
         ? shell
