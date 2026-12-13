@@ -78,11 +78,13 @@
         </div>
       </div>
 
-      <div class="course-grid">
-        @for (course of viewState.result.items; track course.id) {
-          <study-gs02-course-card [course]="course" />
-        }
-      </div>
+      @if (viewState.result.items.length > 0) {
+        <div class="course-grid">
+          @for (course of viewState.result.items; track course.id) {
+            <study-gs02-course-card [course]="course" />
+          }
+        </div>
+      }
 
       @if (viewState.result.pagination.total_pages > 1 && !snapshotMismatch()) {
         <nav class="pagination" aria-label="Phân trang kết quả">

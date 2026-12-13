@@ -308,6 +308,120 @@ describe('GS03Page', () => {
     harness.fixture.detectChanges();
     expect(root.textContent).toContain('Kiến thức nền tảng');
   });
+
+  it('falls back to placeholders when course cover and mentor avatar fail to load', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/courses/42', GS03Page);
+
+    http
+      .expectOne('/api/v1/courses/42')
+      .flush(
+        successEnvelope(
+          coursePage([
+            {
+              ...course(42),
+              thumbnail_url: 'https://cdn.example.com/course-broken.png',
+              mentor: {
+                id: 7,
+                full_name: 'Nguyen Van Mentor',
+                avatar_url: 'https://cdn.example.com/avatar-broken.png',
+              },
+            },
+          ]),
+        ),
+      );
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    const coverImg = root.querySelector<HTMLImageElement>('img.course-image');
+    const avatarImg = root.querySelector<HTMLImageElement>('img.mentor-avatar');
+    expect(coverImg).not.toBeNull();
+    expect(avatarImg).not.toBeNull();
+
+    coverImg!.dispatchEvent(new Event('error'));
+    avatarImg!.dispatchEvent(new Event('error'));
+    harness.fixture.detectChanges();
+
+    expect(root.querySelector('img.course-image')).toBeNull();
+    expect(root.querySelector('.course-image--empty')).not.toBeNull();
+    expect(root.querySelector('img.mentor-avatar')).toBeNull();
+    expect(root.querySelector('.mentor-avatar--empty')).not.toBeNull();
+  });
+
+  it('routes invalid or overflow courseId to SH-06 without calling API #08', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/courses/9223372036854775808', SH06Page);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/not-found');
+    http.expectNone('/api/v1/courses/9223372036854775808');
+  });
+
+  it('rejects malformed #08/#09 responses and routes non-PUBLISHED #08 courses to SH-06', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/courses/42', GS03Page);
+    http
+      .expectOne('/api/v1/courses/42')
+      .flush(successEnvelope(coursePage([{ ...course(42), status: 'DRAFT' }])));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/not-found');
+
+    await harness.navigateByUrl('/courses/43?tab=curriculum', GS03Page);
+    http.expectOne('/api/v1/courses/43').flush(successEnvelope(coursePage([course(43)])));
+    http
+      .expectOne('/api/v1/courses/43/curriculum')
+      .flush(
+        successEnvelope(
+          curriculumPage([
+            {
+              id: 1,
+              course_id: 43,
+              title: 'Draft lesson',
+              content: null,
+              video_url: null,
+              order: 1,
+              status: 'DRAFT',
+            },
+          ]),
+        ),
+      );
+    harness.fixture.detectChanges();
+    expect((harness.routeNativeElement as HTMLElement).textContent).toContain(
+      'Chưa thể tải đề cương. Vui lòng thử lại sau.',
+    );
+  });
+
+  it('normalizes unsupported tab, handles ArrowRight/Home keys, preserves query params, and cancels in-flight #09 on tab leave', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/courses/42?tab=unknown&ref=hero', GS03Page);
+    http.expectOne('/api/v1/courses/42').flush(successEnvelope(coursePage([course(42)])));
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('#gs03-tab-overview')?.getAttribute('aria-selected')).toBe('true');
+
+    root.querySelector<HTMLButtonElement>('#gs03-tab-overview')?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/courses/42?tab=curriculum&ref=hero');
+    expect(root.querySelector('#gs03-curriculum [aria-busy="true"]')).not.toBeNull();
+    const pendingCurriculum = http.expectOne('/api/v1/courses/42/curriculum');
+
+    root.querySelector<HTMLButtonElement>('#gs03-tab-curriculum')?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(pendingCurriculum.cancelled).toBe(true);
+    expect(TestBed.inject(Router).url).toBe('/courses/42?ref=hero');
+    expect(root.querySelector('#gs03-tab-overview')?.getAttribute('aria-selected')).toBe('true');
+  });
 });
 
 function course(id: number): GuestPublicCourse {

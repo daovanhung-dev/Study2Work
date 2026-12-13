@@ -37,7 +37,13 @@ describe('GS07Page', () => {
     harness.fixture.detectChanges();
 
     const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.resource-header__eyebrow')?.textContent?.trim()).toBe(
+      'Tài nguyên khóa học',
+    );
+    expect(root.textContent).not.toContain('GS-07');
     expect(root.textContent).toContain('Bài đọc công khai');
+    expect(root.textContent).toContain('DOCUMENT');
+    expect(root.textContent).toContain('Tài liệu công khai');
     const openLink = root.querySelector<HTMLAnchorElement>('.resource-action[target="_blank"]');
     expect(openLink?.href).toBe('https://cdn.example.test/resources/7.pdf');
     expect(openLink?.rel).toBe('noopener noreferrer');
@@ -71,7 +77,7 @@ describe('GS07Page', () => {
 
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.textContent).toContain('Tài liệu riêng tư');
-    expect(root.textContent).toContain('Tài liệu riêng tư');
+    expect(root.textContent).toContain('DOCUMENT');
     expect(root.querySelector<HTMLAnchorElement>('.resource-action[target="_blank"]')?.href).toBe(
       'https://signed.example.test/resources/8?ttl=300',
     );
@@ -141,6 +147,59 @@ describe('GS07Page', () => {
       'Không tìm thấy tài liệu',
     );
     http.expectNone('/api/v1/resources/0');
+  });
+
+  it('computes returnPath for lessonId, courseId precedence, and default /courses fallback', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/resources/7?lessonId=55', GS07Page);
+    http.expectOne('/api/v1/resources/7').flush(successEnvelope(resource(7, 'Tệp bài học', 'PUBLIC')));
+    harness.fixture.detectChanges();
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.resource-crumbs a:nth-of-type(2)')?.getAttribute('href')).toBe(
+      '/student/lessons/55/resources',
+    );
+
+    await harness.navigateByUrl('/resources/8', GS07Page);
+    http.expectOne('/api/v1/resources/8').flush(successEnvelope(resource(8, 'Tệp chung', 'PUBLIC')));
+    harness.fixture.detectChanges();
+    expect(root.querySelector('.resource-crumbs a:nth-of-type(2)')?.getAttribute('href')).toBe(
+      '/courses',
+    );
+  });
+
+  it('fails closed on unsafe URLs, rejects mismatched IDs/envelopes, and blocks overflow IDs', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/resources/9223372036854775808', GS07Page);
+    http.expectNone('/api/v1/resources/9223372036854775808');
+    expect((harness.routeNativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
+      'Không tìm thấy tài liệu',
+    );
+
+    await harness.navigateByUrl('/resources/7', GS07Page);
+    expect((harness.routeNativeElement as HTMLElement).querySelector('[role="status"]')?.textContent).toContain(
+      'Đang tải tài liệu',
+    );
+    http
+      .expectOne('/api/v1/resources/7')
+      .flush(
+        successEnvelope({
+          ...resource(7, 'Tệp URL không an toàn', 'PUBLIC'),
+          url: 'javascript:alert(1)',
+        }),
+      );
+    harness.fixture.detectChanges();
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('.resource-action[target="_blank"]')).toBeNull();
+    expect(root.querySelector('.resource-card__unavailable')?.textContent).toContain(
+      'Đường dẫn tài liệu hiện chưa sẵn sàng.',
+    );
+
+    await harness.navigateByUrl('/resources/9', GS07Page);
+    http.expectOne('/api/v1/resources/9').flush(successEnvelope(resource(10, 'Sai ID', 'PUBLIC')));
+    harness.fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+      'Không thể xác nhận dữ liệu tài liệu từ máy chủ.',
+    );
   });
 });
 

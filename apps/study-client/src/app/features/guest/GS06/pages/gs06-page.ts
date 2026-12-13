@@ -70,7 +70,7 @@ export class GS06Page implements OnChanges, OnDestroy {
 }
 
 function toSafeId(value: unknown): string | null {
-  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+  if (typeof value !== 'string' || !/^\d+$/.test(value) || value.length > 19) return null;
   try {
     const parsed = BigInt(value);
     return parsed > 0n && parsed <= 9_223_372_036_854_775_807n ? value : null;
