@@ -31,6 +31,7 @@ export class GS05Page {
   private readonly pageRequests = new Subject<ReviewsRequest>();
   private activeCourseId = '';
   private lastRequestedPage = 1;
+  private lastKnownTotalPages = 0;
 
   readonly state = signal<GS05ReviewsState>({ status: 'idle' });
 
@@ -38,6 +39,7 @@ export class GS05Page {
   set courseId(value: string) {
     if (!value || value === this.activeCourseId) return;
     this.activeCourseId = value;
+    this.lastKnownTotalPages = 0;
     this.requestPage(1);
   }
 
@@ -57,18 +59,22 @@ export class GS05Page {
   }
 
   selectPage(page: number): void {
+    if (!Number.isInteger(page) || page < 1) return;
     const state = this.state();
-    if (
-      state.status !== 'ready' ||
-      !Number.isInteger(page) ||
-      page < 1 ||
-      page > state.totalPages ||
-      page === state.page
-    ) {
+    if (state.status === 'ready') {
+      if (page > state.totalPages || page === state.page) return;
+      this.requestPage(page);
       return;
     }
 
-    this.requestPage(page);
+    if (
+      state.status === 'loading' &&
+      this.lastKnownTotalPages > 0 &&
+      page <= this.lastKnownTotalPages &&
+      page !== this.lastRequestedPage
+    ) {
+      this.requestPage(page);
+    }
   }
 
   retryPage(): void {
@@ -110,6 +116,8 @@ export class GS05Page {
       Math.max(result.pagination.total - (requestedPage - 1) * 20, 0),
     );
     const snapshotMismatch = result.items.length !== expectedItems;
+
+    this.lastKnownTotalPages = result.pagination.total_pages;
 
     return {
       status: 'ready',

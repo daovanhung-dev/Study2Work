@@ -177,6 +177,7 @@ p {
   min-height: 300px;
   justify-items: center;
   align-content: center;
+  gap: 12px;
   padding: 26px;
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -188,7 +189,7 @@ p {
   display: grid;
   width: 60px;
   height: 60px;
-  margin-bottom: 16px;
+  margin-bottom: 4px;
   place-items: center;
   border-radius: 15px;
   color: var(--ocean-primary);
@@ -206,12 +207,25 @@ p {
   font-size: 23px;
 }
 .state-panel p {
-  margin: 9px 0 20px;
+  margin: 0 0 8px;
   color: var(--text-muted);
 }
 .primary-button {
   border: 1px solid var(--ocean-primary);
   font: inherit;
+  cursor: pointer;
+}
+.state-panel .primary-button,
+.state-panel .back-link {
+  align-self: center;
+}
+.state-panel .back-link {
+  border: 1px solid var(--border);
+  color: var(--ocean-primary);
+  background: var(--ocean-soft);
+}
+.state-panel .back-link:hover {
+  background: color-mix(in srgb, var(--ocean-primary) 16%, var(--surface));
 }
 .primary-button:focus-visible {
   outline: 3px solid var(--ocean-primary);

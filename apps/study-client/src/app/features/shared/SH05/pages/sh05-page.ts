@@ -2,12 +2,13 @@ import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { safeAuthorizationReturnTo } from '../../../../core/auth/authorization-error';
+import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
 import { SH05ErrorContextService } from '../data-access/sh05-error-context.service';
 import type { SH05ErrorState } from '../models/sh05-error-state';
 import { SH05TraceCard } from '../ui/sh05-trace-card';
 
 @Component({
-  imports: [RouterLink, SH05TraceCard],
+  imports: [PublicSiteLayout, RouterLink, SH05TraceCard],
   selector: 'study-sh05-page',
   styleUrl: './sh05-page.css',
   templateUrl: './sh05-page.html',

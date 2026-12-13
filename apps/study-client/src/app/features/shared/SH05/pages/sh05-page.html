@@ -1,3 +1,4 @@
+<study-public-site-layout>
 @if (state(); as error) {
   <main class="error-page" data-screen-id="SH-05">
     <section class="error-card" aria-labelledby="sh05-title">
@@ -29,6 +30,8 @@
       <p class="error-card__message" role="status">
         Không có thông tin lỗi hợp lệ để hiển thị. Hãy mở lại trang bạn cần truy cập.
       </p>
+      <a class="error-card__back" [routerLink]="returnTo() ?? '/'">Quay lại trang chủ</a>
     </section>
   </main>
 }
+</study-public-site-layout>

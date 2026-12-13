@@ -182,6 +182,102 @@ describe('GS05Page', () => {
     fixture.detectChanges();
     expect(root.querySelector('.pagination')).not.toBeNull();
   });
+
+  it('cancels an in-flight page 2 request when page 1 is requested (GS05-TS-016)', () => {
+    fixture = TestBed.createComponent(GS05Page);
+    fixture.componentRef.setInput('courseId', '42');
+    fixture.detectChanges();
+
+    http
+      .expectOne('/api/v1/courses/42/reviews?page=1')
+      .flush(
+        successEnvelope(
+          reviewsPage(
+            Array.from({ length: 20 }, (_, index) => review({ id: 45 + index })),
+            1,
+            2,
+          ),
+        ),
+      );
+    fixture.detectChanges();
+
+    fixture.componentInstance.selectPage(2);
+    fixture.detectChanges();
+    const pendingPage2 = http.expectOne('/api/v1/courses/42/reviews?page=2');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[aria-busy="true"]')).not.toBeNull();
+
+    fixture.componentInstance.selectPage(1);
+    fixture.detectChanges();
+    expect(pendingPage2.cancelled).toBe(true);
+
+    http
+      .expectOne('/api/v1/courses/42/reviews?page=1')
+      .flush(
+        successEnvelope(
+          reviewsPage(
+            Array.from({ length: 20 }, (_, index) =>
+              review({ id: 45 + index, content: index === 0 ? 'Trang 1 mới nhất' : `Đánh giá ${index}` }),
+            ),
+            1,
+            2,
+          ),
+        ),
+      );
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Trang 1 mới nhất');
+  });
+
+  it('handles out-of-range pages, malformed envelopes, and omits empty role=list on 0-item mismatch', () => {
+    fixture = TestBed.createComponent(GS05Page);
+    fixture.componentRef.setInput('courseId', '42');
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/courses/42/reviews?page=1')
+      .flush(
+        successEnvelope(
+          reviewsPage(
+            Array.from({ length: 20 }, (_, index) => review({ id: 45 + index })),
+            1,
+            2,
+          ),
+        ),
+      );
+    fixture.detectChanges();
+
+    fixture.componentInstance.selectPage(2);
+    http
+      .expectOne('/api/v1/courses/42/reviews?page=2')
+      .flush(
+        successEnvelope({
+          items: [],
+          pagination: { page: 2, size: 20, total: 10, total_pages: 1 },
+        }),
+      );
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Trang 2 không còn nội dung đánh giá.');
+    root.querySelector<HTMLButtonElement>('.retry-button')?.click();
+    http
+      .expectOne('/api/v1/courses/42/reviews?page=1')
+      .flush(
+        successEnvelope({
+          items: [],
+          pagination: { page: 1, size: 20, total: 5, total_pages: 1 },
+        }),
+      );
+    fixture.detectChanges();
+
+    expect(root.textContent).toContain('Số đánh giá và danh sách trang chưa đồng nhất.');
+    expect(root.querySelector('.review-list')).toBeNull();
+
+    fixture.componentInstance.retryPage();
+    http
+      .expectOne('/api/v1/courses/42/reviews?page=1')
+      .flush({ success: true, businessCode: 'WRONG', data: {} });
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')).not.toBeNull();
+  });
 });
 
 function review(overrides: Partial<GS05ReviewResponse> = {}): GS05ReviewResponse {

@@ -4,8 +4,15 @@
     [routerLink]="['/courses', course.id]"
     [attr.aria-label]="'Xem chi tiết khóa học: ' + course.title"
   >
-    @if (course.thumbnail_url) {
-      <img class="course-cover" [src]="course.thumbnail_url" alt="" loading="lazy" />
+    @if (hasThumbnail()) {
+      <img
+        class="course-cover"
+        [src]="course.thumbnail_url"
+        alt=""
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        (error)="onThumbnailError()"
+      />
     } @else {
       <span class="course-cover course-cover--empty" aria-hidden="true">
         <study-icon name="book" />

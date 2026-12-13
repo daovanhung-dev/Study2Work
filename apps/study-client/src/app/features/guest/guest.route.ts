@@ -11,9 +11,9 @@ export const guestRoutes: Routes = [
     path: '',
     component: GuestLayout,
     children: [
-      { path: 'search', component: GS02Page },
-      { path: ':courseId', component: GS03Page },
-      { path: '', component: GS01Page },
+      { path: 'search', title: 'Tìm kiếm khóa học | Study2Work', component: GS02Page },
+      { path: ':courseId', title: 'Chi tiết khóa học | Study2Work', component: GS03Page },
+      { path: '', title: 'Danh sách khóa học | Study2Work', component: GS01Page },
     ],
   },
 ];
@@ -22,6 +22,6 @@ export const guestResourceRoutes: Routes = [
   {
     path: '',
     component: GuestLayout,
-    children: [{ path: '', component: GS07Page }],
+    children: [{ path: '', title: 'Xem tài liệu | Study2Work', component: GS07Page }],
   },
 ];
