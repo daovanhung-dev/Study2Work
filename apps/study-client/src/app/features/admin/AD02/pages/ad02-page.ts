@@ -55,7 +55,7 @@ export class AD02Page {
     (page) => {
       if (!isAdminUserPage(page, this.query().page)) {
         this.clearPageFlags();
-        return { status: 'error', message: 'API #68 trả về trang người dùng không hợp lệ.' };
+        return { status: 'error', message: 'Danh sách người dùng chưa đúng định dạng. Hãy thử tải lại.' };
       }
 
       const isOutOfRange = page.items.length === 0
@@ -135,7 +135,7 @@ export class AD02Page {
         ) {
           this.createPending.set(false);
           this.createError.set(
-            'Study Server đã phản hồi nhưng hồ sơ tài khoản không hợp lệ. Hãy tải lại danh sách trước khi gửi lại.',
+            'Thông tin tài khoản chưa hợp lệ. Hãy tải lại danh sách trước khi thử lại.',
           );
           return;
         }

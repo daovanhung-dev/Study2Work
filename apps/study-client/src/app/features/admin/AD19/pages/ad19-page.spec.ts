@@ -195,7 +195,7 @@ describe('AD19Page', () => {
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
       'Không thể tải danh sách thông báo',
     );
-    expect(root.textContent).toContain('Study Server không thể tải dữ liệu lúc này.');
+    expect(root.textContent).toContain('Không thể tải dữ liệu lúc này.');
     expect(root.textContent).not.toContain('internal database detail');
   });
 

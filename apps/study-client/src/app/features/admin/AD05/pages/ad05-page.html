@@ -11,7 +11,7 @@
     </ol>
     <a class="back-link" [routerLink]="isUserIdValid() ? ['/admin/users', userId()] : '/admin/users'">
       <study-icon name="chevron" aria-hidden="true" />
-      @if (isUserIdValid()) { Quay lại hồ sơ (AD-03) } @else { Quay lại danh sách tài khoản }
+      @if (isUserIdValid()) { Quay lại hồ sơ người dùng } @else { Quay lại danh sách tài khoản }
     </a>
   </nav>
 
@@ -21,7 +21,7 @@
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
-    <span class="locked-badge">Chờ xác nhận chính sách</span>
+    <span class="locked-badge">Thao tác chưa khả dụng</span>
   </header>
 
   @if (state.status === 'loading') {
@@ -36,9 +36,9 @@
       <strong>Không thể tải tài khoản</strong>
       <span>{{ state.message }}</span>
       @if (state.invalidRouteId) {
-        <a routerLink="/admin/users">Quay lại danh sách tài khoản (AD-02)</a>
+        <a routerLink="/admin/users">Quay lại danh sách tài khoản</a>
       } @else {
-        <a [routerLink]="['/admin/users', userId()]">Quay lại chi tiết người dùng (AD-03)</a>
+        <a [routerLink]="['/admin/users', userId()]">Quay lại chi tiết người dùng</a>
       }
     </section>
   } @else {
@@ -65,15 +65,15 @@
         </div>
         <div class="context-item">
           <dt>Quyền thao tác</dt>
-          <dd>Chưa được xác nhận</dd>
+          <dd>Chưa khả dụng</dd>
         </div>
       </dl>
 
       <aside class="impact-note" aria-labelledby="impact-heading">
         <span class="notice-icon"><study-icon name="info" aria-hidden="true" /></span>
         <div>
-          <strong id="impact-heading">Ảnh hưởng đang chờ xác nhận</strong>
-          <p>Chưa xác định tác động của các thao tác tới phiên đăng nhập hoặc dữ liệu liên quan.</p>
+          <strong id="impact-heading">Chưa thể thay đổi trạng thái</strong>
+          <p>Thao tác đang bị khóa; trạng thái và dữ liệu tài khoản sẽ được giữ nguyên.</p>
         </div>
       </aside>
 
@@ -81,7 +81,7 @@
         <div class="selector-heading">
           <p class="section-kicker">THAO TÁC TÀI KHOẢN</p>
           <h2 id="action-selector-heading">Chọn thao tác</h2>
-          <p>Các lựa chọn sẽ khả dụng sau khi quy tắc và quyền thực hiện được xác nhận.</p>
+          <p>Các thao tác quản lý tài khoản chưa được hỗ trợ.</p>
         </div>
         <div class="action-options" aria-describedby="action-policy">
           <button class="action-option" type="button" disabled aria-describedby="action-policy">
@@ -101,13 +101,13 @@
 
       <div class="policy-note" id="action-policy">
         <strong>Chưa thể thực hiện thao tác</strong>
-        <p>Quy tắc trạng thái, quyền thực hiện và ảnh hưởng tới tài khoản vẫn đang chờ xác nhận.</p>
+        <p>Hiện chưa thể khóa, mở khóa hoặc xóa tài khoản từ màn hình này.</p>
       </div>
 
       <div class="reason-field">
         <div>
           <label for="action-reason">Lý do thao tác</label>
-          <p id="reason-help">Trường này chưa khả dụng khi thao tác chưa được xác nhận.</p>
+          <p id="reason-help">Trường lý do chưa khả dụng.</p>
         </div>
         <textarea id="action-reason" rows="3" aria-describedby="reason-help" disabled placeholder="Chưa thể nhập lý do lúc này"></textarea>
       </div>
@@ -124,6 +124,6 @@
   }
 
   <footer class="actions-footer">
-    <a routerLink="/admin/users">Danh sách người dùng (AD-02)</a>
+    <a routerLink="/admin/users">Danh sách người dùng</a>
   </footer>
 </main>

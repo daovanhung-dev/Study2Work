@@ -11,9 +11,7 @@
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
-    <button class="create-button" type="button" disabled aria-label="Tạo bài kiểm tra hiện chưa khả dụng">
-      <span class="plus-mark" aria-hidden="true">+</span> Tạo bài kiểm tra
-    </button>
+    <a class="create-button" routerLink="/admin/quizzes/new"><span class="plus-mark" aria-hidden="true">+</span> Tạo bài kiểm tra</a>
   </header>
 
   <section class="filter-panel" aria-labelledby="filter-heading">
@@ -23,7 +21,7 @@
     <form class="filter-grid" aria-label="Bộ lọc bài kiểm tra" (submit)="submitFilters($event)">
       <label class="search-field" for="quiz-search">
         <span>Tìm kiếm</span>
-        <input id="quiz-search" type="search" placeholder="Tìm kiếm chưa khả dụng" disabled aria-describedby="filter-note" />
+        <input id="quiz-search" type="search" placeholder="Chưa khả dụng" disabled aria-describedby="filter-note" />
       </label>
       <label for="quiz-course">
         <span>ID khóa học</span>
@@ -39,7 +37,7 @@
         <button class="refresh-button" type="button" (click)="refreshQuizzes()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới</button>
       </div>
     </form>
-    <p class="filter-note" id="filter-note">Tìm kiếm theo từ khóa hiện chưa khả dụng. Bộ lọc trạng thái áp dụng theo đúng giá trị đã nhập.</p>
+    <p class="filter-note" id="filter-note">Tìm kiếm theo từ khóa hiện chưa khả dụng. Lọc trạng thái theo đúng giá trị đã nhập.</p>
   </section>
 
   <section class="quiz-table-panel" aria-label="Danh sách bài kiểm tra">
@@ -49,7 +47,7 @@
         <button type="button" (click)="refreshQuizzes()"><study-icon name="refresh" /> Tải lại trang này</button>
       </div>
     }
-    <div class="table-scroll" role="region" aria-label="Bảng metadata bài kiểm tra" tabindex="0">
+    <div class="table-scroll" role="region" aria-label="Bảng bài kiểm tra" tabindex="0">
       <table>
         <caption class="visually-hidden">Danh sách bài kiểm tra</caption>
         <thead><tr><th scope="col">Mã bài thi</th><th scope="col">Tên bài kiểm tra</th><th scope="col">ID khóa học</th><th scope="col">Thời lượng (phút)</th><th scope="col">Điểm đạt</th><th scope="col">Thao tác</th></tr></thead>

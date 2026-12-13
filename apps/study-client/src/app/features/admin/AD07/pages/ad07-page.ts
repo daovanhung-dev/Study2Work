@@ -24,9 +24,9 @@ export class AD07Page {
     (courseId) => this.api.getCourse(courseId),
     (page) => isAdminCourseDetailPage(page)
       ? loadedFields(renderCourseFields(page.items[0]))
-      : { status: 'error', message: 'API #74 không trả khóa học cho mã đã yêu cầu.' },
+      : { status: 'error', message: 'Không tìm thấy khóa học theo mã đã chọn.' },
     isSignedInt64RouteId,
-    'Mã khóa học phải là số nguyên signed 64-bit.',
+    'Mã khóa học không hợp lệ.',
     'DESIGN_RESOURCE_RETRIEVED',
   );
 

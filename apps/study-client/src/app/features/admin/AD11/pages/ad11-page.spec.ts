@@ -34,7 +34,7 @@ describe('AD11Page', () => {
     await signIn();
     const fixture = TestBed.createComponent(AD11Page);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Đang tải nội dung từ Study Server');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Đang tải nội dung…');
     await fixture.whenStable();
 
     const request = http.expectOne('/api/v1/admin/content/77');

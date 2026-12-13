@@ -43,10 +43,10 @@ describe('AD17Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
-    expect(text).toContain('Quiz #44');
+    expect(text).toContain('Bài kiểm tra 44');
     expect(text).toContain('82.7500');
     expect(text).toContain('75.000');
-    expect(text).toContain('API #91');
+    expect(text).toContain('Tổng hợp từ lượt làm bài');
     expect(root.querySelectorAll('.metric-card')).toHaveLength(6);
     expect(root.querySelector('.contract-note')).toBeNull();
     expect(text).not.toContain('Phổ điểm');

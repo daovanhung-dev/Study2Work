@@ -46,7 +46,7 @@ export class AD06Page {
     (page) => {
       if (!isAdminCoursePage(page, this.query().page)) {
         this.snapshotMismatch.set(false);
-        return { status: 'error', message: 'API #73 trả về trang khóa học không hợp lệ.' };
+        return { status: 'error', message: 'Danh sách khóa học chưa đúng định dạng. Hãy thử tải lại.' };
       }
 
       this.snapshotMismatch.set(hasAdminPageCountMismatch(page));
@@ -234,7 +234,7 @@ export class AD06Page {
           || !isAdminCourse(course) || course.status !== 'DRAFT'
           || course.title !== request.title || course.mentor.id !== request.mentor_id) {
           this.createPending.set(false);
-          this.createError.set('Study Server đã phản hồi nhưng dữ liệu khóa học không hợp lệ. Hãy tải lại danh sách trước khi gửi lại.');
+          this.createError.set('Dữ liệu khóa học chưa hợp lệ. Hãy tải lại danh sách trước khi thử lại.');
           return;
         }
         this.createPending.set(false);
@@ -262,7 +262,7 @@ export class AD06Page {
         this.mentorsLoading.set(false);
         if (envelope.success !== true || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED'
           || !isAdminUserPage(envelope.data, page)) {
-          this.mentorsError.set('Study Server trả về danh sách Mentor không hợp lệ.');
+          this.mentorsError.set('Danh sách giảng viên chưa đúng định dạng.');
           return;
         }
         const activeMentors = envelope.data.items.filter((user) =>
@@ -290,8 +290,8 @@ export class AD06Page {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 401) return 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.';
       if (error.status === 403) return 'Tài khoản không được phép thực hiện thao tác này.';
-      if (error.status === 422 && isCreate) return 'Study Server từ chối một hoặc nhiều thông tin. Hãy kiểm tra tên, học phí và giảng viên.';
-      if (error.status === 0) return 'Không thể kết nối tới Study Server.';
+      if (error.status === 422 && isCreate) return 'Một hoặc nhiều thông tin chưa hợp lệ. Hãy kiểm tra tên, học phí và giảng viên.';
+      if (error.status === 0) return 'Không thể kết nối. Hãy thử lại.';
     }
     return isCreate
       ? 'Không thể tạo khóa học lúc này. Thông tin bạn đã nhập vẫn được giữ lại.'

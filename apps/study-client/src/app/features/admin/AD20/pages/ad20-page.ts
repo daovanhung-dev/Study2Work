@@ -269,7 +269,7 @@ function presentRecipientsError(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 401) return 'Phiên đăng nhập không còn hợp lệ. Hãy đăng nhập lại.';
     if (error.status === 403) return 'Tài khoản hiện tại không có quyền xem danh sách người nhận.';
-    if (error.status === 0) return 'Không thể kết nối tới Study Server. Hãy thử tải danh sách lại.';
+    if (error.status === 0) return 'Không thể kết nối. Hãy thử tải lại danh sách.';
   }
   return 'Không thể tải danh sách người nhận. Hãy thử lại sau.';
 }
@@ -280,7 +280,7 @@ function presentCreateError(error: unknown): string {
     if (error.status === 403) return 'Tài khoản hiện tại không có quyền tạo thông báo.';
     if (error.status === 422) return 'Kiểm tra lại người nhận, tiêu đề, nội dung và kênh gửi.';
     if (error.status === 503) return 'Dịch vụ đang tạm thời không khả dụng. Yêu cầu chưa được xác nhận.';
-    if (error.status === 0) return 'Không thể kết nối tới Study Server. Yêu cầu chưa được xác nhận.';
+    if (error.status === 0) return 'Không thể kết nối. Yêu cầu chưa được xác nhận.';
   }
   return 'Không thể xác nhận yêu cầu gửi thông báo. Hãy thử lại sau.';
 }

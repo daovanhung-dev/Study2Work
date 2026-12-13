@@ -22,7 +22,7 @@ export class AD21Page {
     (notificationId) => this.api.getStatus(notificationId),
     (notification) => loadedFields(renderNotificationStatusFields(notification)),
     isPositiveSignedInt64NotificationId,
-    'Mã thông báo trên đường dẫn phải là số nguyên dương trong giới hạn signed 64-bit.',
+    'Mã thông báo không hợp lệ.',
   );
 
   valueFor(label: string): string {

@@ -10,7 +10,7 @@
       <li aria-current="page">Chỉnh sửa hồ sơ</li>
     </ol>
     <a class="back-link" [routerLink]="isUserIdValid() ? ['/admin/users', userId()] : ['/admin/users']">
-      <study-icon name="chevron" /> {{ isUserIdValid() ? 'Quay lại hồ sơ (AD-03)' : 'Danh sách tài khoản (AD-02)' }}
+      <study-icon name="chevron" /> {{ isUserIdValid() ? 'Quay lại hồ sơ người dùng' : 'Danh sách tài khoản' }}
     </a>
   </nav>
 
@@ -35,7 +35,7 @@
     <section class="user-state" role="status" aria-live="polite">
       <span class="state-icon"><study-icon name="refresh" /></span>
       <strong>Đang tải hồ sơ</strong>
-      <span>Đang chờ phản hồi từ Study Server API #69.</span>
+      <span>Đang tải dữ liệu tài khoản.</span>
     </section>
   } @else if (state.status === 'error') {
     <section class="user-state user-state--error" role="alert">
@@ -43,9 +43,9 @@
       <strong>{{ state.invalidRouteId ? 'Mã người dùng trên đường dẫn không hợp lệ' : 'Không thể tải hồ sơ người dùng' }}</strong>
       <span>{{ state.message }}</span>
       @if (state.invalidRouteId) {
-        <a routerLink="/admin/users">Quay lại danh sách tài khoản (AD-02)</a>
+        <a routerLink="/admin/users">Quay lại danh sách tài khoản</a>
       } @else {
-        <a [routerLink]="['/admin/users', userId()]">Quay lại chi tiết người dùng (AD-03)</a>
+        <a [routerLink]="['/admin/users', userId()]">Quay lại chi tiết người dùng</a>
       }
     </section>
   } @else {
@@ -103,7 +103,7 @@
         </div>
 
         <footer class="form-actions">
-          <a class="button button--quiet" [routerLink]="['/admin/users', userId()]">Hủy và quay lại AD-03</a>
+          <a class="button button--quiet" [routerLink]="['/admin/users', userId()]">Hủy và quay lại hồ sơ</a>
           <button class="button button--primary" type="button" disabled>Lưu thay đổi</button>
         </footer>
       </section>
@@ -124,7 +124,7 @@
 
         <section class="contract-card" aria-labelledby="contract-heading">
           <header class="side-heading"><div><span class="contract-icon"><study-icon name="info" /></span><h2 id="contract-heading">Trạng thái chỉnh sửa</h2></div></header>
-          <div class="contract-row"><span class="api-label api-label--blocked">Tạm khóa</span><div><strong>Chưa thể lưu thay đổi</strong><p>Phạm vi trường và quyền chỉnh sửa đang được hoàn thiện.</p></div></div>
+          <div class="contract-row"><span class="api-label api-label--blocked">Tạm khóa</span><div><strong>Chưa thể lưu thay đổi</strong><p>Chỉnh sửa tài khoản hiện chưa khả dụng.</p></div></div>
           <p class="source-status">Các thông tin trong trang chỉ ở chế độ xem.</p>
         </section>
       </aside>
@@ -132,7 +132,7 @@
   }
 
   <footer class="editor-footer">
-    <a routerLink="/admin/users">Danh sách người dùng (AD-02)</a>
+    <a routerLink="/admin/users">Danh sách người dùng</a>
     <span><study-icon name="database" /> Thông tin hồ sơ ở chế độ chỉ đọc</span>
   </footer>
 </main>

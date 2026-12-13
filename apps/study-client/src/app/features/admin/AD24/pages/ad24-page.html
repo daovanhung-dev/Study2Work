@@ -14,11 +14,10 @@
 
   <header class="report-heading">
     <div>
-      <p class="report-eyebrow">BÁO CÁO · API #102</p>
+      <p class="report-eyebrow">Báo cáo cộng đồng</p>
       <h1>Báo cáo tác động cộng đồng</h1>
       <p>Theo dõi lượt ghi danh, hoàn thành khóa học và hoạt động thảo luận theo khoảng ngày.</p>
     </div>
-    <span class="source-badge">Dữ liệu từ Study Server</span>
   </header>
 
   <form class="filter-panel" (ngSubmit)="applyFilters()" aria-label="Bộ lọc báo cáo">
@@ -99,7 +98,7 @@
       <span class="boundary-icon"><study-icon name="info" /></span>
       <div>
         <strong>Số liệu tổng hợp theo khoảng ngày</strong>
-        <p>API #102 hiện trả về lượt ghi danh, hoàn thành khóa học, chủ đề và phản hồi thảo luận. Báo cáo theo chuỗi thời gian chưa được API hỗ trợ.</p>
+        <p>Báo cáo gồm lượt ghi danh, hoàn thành khóa học, chủ đề và phản hồi thảo luận. Biểu đồ theo thời gian chưa khả dụng.</p>
       </div>
       <span class="generated-at">Cập nhật {{ report.generatedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
     </section>
@@ -107,6 +106,5 @@
 
   <div class="report-footer">
     <a class="return-link" routerLink="/admin"><study-icon name="chevron" /> Quay về quản trị</a>
-    <span class="source-note"><study-icon name="database" /> Nguồn dữ liệu: API #102</span>
   </div>
 </main>

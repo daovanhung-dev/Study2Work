@@ -43,7 +43,7 @@ export class AD14Page {
         if (!isSignedInt64RouteId(lessonId)) {
           return of<AD14PageState>({
             status: 'error',
-            message: 'Mã bài học phải là số nguyên signed 64-bit.',
+            message: 'Mã bài học không hợp lệ.',
           });
         }
 
@@ -54,7 +54,7 @@ export class AD14Page {
               || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED'
               || !isAdminLesson(envelope.data)
             ) {
-              return { status: 'error', message: 'Study Server trả về dữ liệu bài học không hợp lệ.' };
+              return { status: 'error', message: 'Dữ liệu bài học chưa đúng định dạng.' };
             }
             return { status: 'loaded', lesson: envelope.data };
           }),
@@ -91,7 +91,7 @@ function toPageError(error: unknown): AD14PageState {
     if (error.status === 401) return { status: 'error', message: 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.' };
     if (error.status === 403) return { status: 'error', message: 'Tài khoản không được phép xem dữ liệu này.' };
     if (error.status === 404) return { status: 'error', message: 'Không tìm thấy dữ liệu được yêu cầu.' };
-    if (error.status === 0) return { status: 'error', message: 'Không thể kết nối tới Study Server.' };
+    if (error.status === 0) return { status: 'error', message: 'Không thể kết nối. Hãy thử lại.' };
   }
-  return { status: 'error', message: 'Study Server không thể tải dữ liệu lúc này.' };
+  return { status: 'error', message: 'Không thể tải dữ liệu lúc này.' };
 }

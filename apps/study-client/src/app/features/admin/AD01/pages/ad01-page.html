@@ -1,32 +1,36 @@
 <main class="page-width main-content" [attr.data-screen-id]="screenModel.id">
-    <div class="screen-context">
-      <nav aria-label="Đường dẫn bảng điều khiển">
-        <ol class="breadcrumbs">
-          <li>Bảng điều khiển quản trị</li>
-          <li aria-hidden="true">›</li>
-          <li aria-current="page">Tổng quan hệ thống</li>
-        </ol>
-      </nav>
-      <span class="context-status" aria-live="polite">
-        @if (status === 'loading') { Đang tải số liệu }
-        @else if (status === 'ready') { Số liệu đã cập nhật }
-        @else { Số liệu chưa khả dụng }
-      </span>
+  <div class="screen-context">
+    <nav aria-label="Đường dẫn quản trị">
+      <ol class="breadcrumbs">
+        <li>Quản trị</li>
+        <li aria-hidden="true">›</li>
+        <li aria-current="page">Tổng quan</li>
+      </ol>
+    </nav>
+    <span class="context-status" aria-live="polite">
+      @if (status === 'loading') { Đang tải báo cáo kỳ }
+      @else if (status === 'ready') { Báo cáo kỳ đã cập nhật }
+      @else { Báo cáo kỳ chưa khả dụng }
+    </span>
+  </div>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Tổng quan vận hành</p>
+      <h1 id="page-title">Tổng quan quản trị</h1>
+      <p class="hero-description">Theo dõi quy mô học viên, khóa học và lượt hoàn thành trong kỳ.</p>
     </div>
+  </section>
 
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Hệ thống quản trị tổng thể</p>
-        <h1 id="page-title">Bảng điều khiển quản trị hệ thống</h1>
-        <p class="hero-description">Số lượng bản ghi được tạo trong kỳ báo cáo đã chọn.</p>
-        @if (report) {
-          <p class="report-period" aria-live="polite">
-            Kỳ báo cáo: {{ report.period.from }} – {{ report.period.to }}
-          </p>
-        }
+  <study-ad01-shortcuts />
+
+  <section class="insights-section" aria-labelledby="insights-title">
+    <div class="section-heading">
+      <div>
+        <p class="section-eyebrow">Các chỉ số chính</p>
+        <h2 id="insights-title">Người học và khóa học</h2>
       </div>
-
-      <div class="hero-controls">
+      <div class="insights-controls">
         <div class="period-control" role="group" aria-label="Khoảng thời gian báo cáo">
           @for (period of periods; track period.key) {
             <button
@@ -40,31 +44,104 @@
             </button>
           }
         </div>
-        <button
-          class="refresh-button"
-          type="button"
-          [disabled]="status === 'loading'"
-          (click)="refresh()"
-        >
+        <button class="refresh-button" type="button" [disabled]="status === 'loading'" (click)="refresh()">
           <study-ad01-icon name="refresh" />
-          <span>Làm mới số liệu</span>
+          <span>Làm mới</span>
         </button>
       </div>
-    </section>
+    </div>
 
-    @if (status === 'error') {
-      <div class="report-error" role="alert">
-        <span>{{ errorMessage }}</span>
-        <button type="button" (click)="refresh()">Thử lại</button>
-      </div>
-    }
+    <div class="insights-grid">
+      <article class="insight-card" [attr.aria-busy]="learnerState === 'loading' ? 'true' : null">
+        <div class="insight-card-heading">
+          <span class="insight-icon"><study-ad01-icon name="users" /></span>
+          <span class="insight-state" [class.insight-state--error]="learnerState === 'error'">
+            @if (learnerState === 'loading') { Đang tải }
+            @else if (learnerState === 'ready') { Đã cập nhật }
+            @else if (learnerState === 'unsupported') { Chưa hỗ trợ }
+            @else { Chưa tải được }
+          </span>
+        </div>
+        <p class="insight-label">Tài khoản học viên</p>
+        <p class="insight-value">{{ learnerCount }}</p>
+        <p class="insight-description">{{ learnerNote }}</p>
+      </article>
 
-    <study-ad01-metrics [metrics]="metrics" [state]="status" />
-    <study-ad01-overview
-      [activities]="activities"
-      [activityStatus]="activityStatus"
-      [errorMessage]="activityError"
-      (refreshRequested)="refreshActivity()"
-    />
-    <study-ad01-shortcuts />
+      <article class="insight-card" [attr.aria-busy]="courseState === 'loading' ? 'true' : null">
+        <div class="insight-card-heading">
+          <span class="insight-icon"><study-ad01-icon name="book" /></span>
+          <span class="insight-state" [class.insight-state--error]="courseState === 'error'">
+            @if (courseState === 'loading') { Đang tải }
+            @else if (courseState === 'ready') { Đã cập nhật }
+            @else if (courseState === 'unsupported') { Chưa hỗ trợ }
+            @else { Chưa tải được }
+          </span>
+        </div>
+        <p class="insight-label">Khóa học</p>
+        <p class="insight-value">{{ courseCount }}</p>
+        <p class="insight-description">{{ courseNote }}</p>
+      </article>
+
+      <article class="insight-card" [attr.aria-busy]="completionState === 'loading' ? 'true' : null">
+        <div class="insight-card-heading">
+          <span class="insight-icon"><study-ad01-icon name="checklist" /></span>
+          <span class="insight-state" [class.insight-state--error]="completionState === 'error'">
+            @if (completionState === 'loading') { Đang tải }
+            @else if (completionState === 'ready') { Đã cập nhật }
+            @else if (completionState === 'unsupported') { Chưa hỗ trợ }
+            @else { Chưa tải được }
+          </span>
+        </div>
+        <p class="insight-label">Lượt hoàn thành khóa học</p>
+        <p class="insight-value">{{ completionCount }}</p>
+        <p class="insight-description">{{ completionNote }}</p>
+      </article>
+
+      <article class="insight-card insight-card--unavailable">
+        <div class="insight-card-heading">
+          <span class="insight-icon"><study-ad01-icon name="info" /></span>
+          <span class="insight-state">Chưa có dữ liệu</span>
+        </div>
+        <p class="insight-label">Khóa học được quan tâm</p>
+        <p class="insight-value">Chưa khả dụng</p>
+        <p class="insight-description">API hiện chưa cung cấp xếp hạng mức độ quan tâm theo khóa học.</p>
+      </article>
+    </div>
+
+    <p class="report-scope-note">
+      Lượt hoàn thành theo kỳ là số lượt ghi nhận; tỷ lệ tiến độ theo từng học viên chưa khả dụng.
+    </p>
+  </section>
+
+  <details class="report-details" [open]="status === 'error'">
+    <summary class="report-details-summary">
+      <span>
+        <span class="report-details-eyebrow">Báo cáo theo kỳ</span>
+        <strong>Số bản ghi được tạo</strong>
+        <span class="report-details-copy">Chỉ số hoạt động của toàn hệ thống</span>
+      </span>
+      <span class="report-details-meta">
+        <span>{{ selectedRange.from }} – {{ selectedRange.to }}</span>
+        <span class="details-chevron" aria-hidden="true"></span>
+      </span>
+    </summary>
+
+    <div class="report-details-content">
+      @if (status === 'error') {
+        <div class="report-error" role="alert">
+          <span>{{ errorMessage }}</span>
+          <button type="button" (click)="refresh()">Thử lại</button>
+        </div>
+      }
+
+      <study-ad01-metrics [metrics]="metrics" [state]="status" />
+    </div>
+  </details>
+
+  <study-ad01-overview
+    [activities]="activities"
+    [activityStatus]="activityStatus"
+    [errorMessage]="activityError"
+    (refreshRequested)="refreshActivity()"
+  />
 </main>

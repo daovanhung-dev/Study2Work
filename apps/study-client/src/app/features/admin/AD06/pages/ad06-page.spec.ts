@@ -122,7 +122,7 @@ describe('AD06Page', () => {
     expect(root.querySelector<HTMLButtonElement>('.catalog-actions button:first-child')?.disabled).toBe(true);
     expect(root.querySelector<HTMLButtonElement>('.catalog-actions .catalog-action--primary')?.disabled).toBe(false);
     expect(Array.from(root.querySelectorAll<HTMLButtonElement>('.filter-actions button')).every((button) => button.disabled)).toBe(true);
-    expect(root.querySelector('.filter-summary')?.textContent).toContain('Không có bộ lọc nào được gửi cùng yêu cầu API #73.');
+    expect(root.querySelector('.filter-summary')?.textContent).toContain('Chưa có bộ lọc nào được áp dụng.');
     expect(root.textContent).not.toContain('Tất cả danh mục gốc');
     expect(root.textContent).toContain('Không tìm thấy khóa học');
     expect(root.textContent).not.toContain('đang được đồng bộ');
@@ -245,7 +245,7 @@ describe('AD06Page', () => {
     fixture.detectChanges();
 
     expect(root.querySelector('dialog')?.open).toBe(true);
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Study Server từ chối');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Không thể tạo khóa học lúc này.');
     expect(page.createForm.title).toBe('Khóa học chưa tạo');
     expect(page.createPending()).toBe(false);
   });

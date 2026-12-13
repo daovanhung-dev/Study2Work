@@ -43,7 +43,7 @@ export class AD09Page {
 
         if (!isSignedInt64RouteId(courseId)) {
           this.isCourseIdValid.set(false);
-          return of<AD09PageState>({ status: 'error', message: 'Mã khóa học phải là số nguyên signed 64-bit.' });
+          return of<AD09PageState>({ status: 'error', message: 'Mã khóa học không hợp lệ.' });
         }
 
         this.isCourseIdValid.set(true);
@@ -53,12 +53,12 @@ export class AD09Page {
               envelope.success !== true
               || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED'
             ) {
-              return { status: 'error', message: 'Study Server trả về dữ liệu khóa học không hợp lệ.' };
+              return { status: 'error', message: 'Dữ liệu khóa học chưa đúng định dạng.' };
             }
             const page = envelope.data;
             return isAdminCourseDetailPage(page)
               ? { status: 'loaded', course: page.items[0] }
-              : { status: 'error', message: 'API #74 không trả khóa học cho mã đã yêu cầu.' };
+              : { status: 'error', message: 'Không tìm thấy khóa học theo mã đã chọn.' };
           }),
           startWith(LOADING_STATE),
           catchError((error: unknown) => of(toPageError(error))),
@@ -75,6 +75,6 @@ function toPageError(error: unknown): AD09PageState {
     status: 'error',
     message: state.status === 'error' && state.message
       ? state.message
-      : 'Study Server không thể tải dữ liệu lúc này.',
+      : 'Không thể tải dữ liệu lúc này.',
   };
 }

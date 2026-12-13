@@ -15,12 +15,12 @@
       <h1>{{ isEditMode ? 'Chỉnh sửa bài kiểm tra' : definition.title }}</h1>
       <p>{{ definition.description }}</p>
       @if (isEditMode) {
-        <p class="route-id">Quiz ID từ đường dẫn: <code>{{ quizId() }}</code></p>
+        <p class="route-id">Mã bài kiểm tra: <code>{{ quizId() }}</code></p>
       }
     </div>
     <a class="back-link" routerLink="/admin/quizzes">
       <study-icon name="chevron" />
-      Danh sách bài kiểm tra (AD-15)
+      Danh sách bài kiểm tra
     </a>
   </header>
 

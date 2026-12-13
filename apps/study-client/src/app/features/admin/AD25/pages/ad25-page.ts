@@ -175,7 +175,7 @@ export class AD25Page {
   statusDescription(): string {
     if (this.activity() === 'submitting') return 'Đang gửi cấu hình đã chọn tới hàng đợi xuất báo cáo.';
     if (this.activity() === 'request-error') return 'Kiểm tra thông báo lỗi bên dưới rồi thử lại.';
-    if (this.activity() === 'polling') return 'Đang kiểm tra tiến trình qua API #18.';
+    if (this.activity() === 'polling') return 'Đang kiểm tra tiến trình.';
     if (this.activity() === 'poll-error') return 'Yêu cầu vẫn được giữ lại. Hãy kiểm tra lại trạng thái hoặc liên kết.';
 
     const operation = this.operation();

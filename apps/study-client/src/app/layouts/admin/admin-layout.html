@@ -8,11 +8,11 @@
           <span class="brand-name">Study2Work</span>
           <span class="brand-lms">LMS</span>
         </span>
-        <span class="brand-product">ADMIN PORTAL</span>
+        <span class="brand-product">TRUNG TÂM QUẢN TRỊ</span>
       </span>
     </a>
 
-    <p class="sidebar-section-label">Không gian làm việc</p>
+    <p class="sidebar-section-label">Khu vực quản trị</p>
     <nav class="primary-nav" aria-label="Điều hướng quản trị">
         <ul>
           <li>
@@ -100,15 +100,15 @@
         >
           <study-icon name="bell" />
         </a>
-        <span class="profile-placeholder" aria-label="Phiên Admin đang hoạt động">
+        <div class="profile-identity" aria-label="Phiên Admin đang hoạt động">
           <span class="profile-avatar"><study-icon name="person" /></span>
           <span class="profile-copy">
             <span>{{ session.profile()?.full_name }}</span>
             <span>{{ session.profile()?.role }} · QUẢN TRỊ VIÊN</span>
           </span>
-        </span>
-        <button class="session-exit" type="button" (click)="signOut()" aria-label="Thoát phiên Admin trên thiết bị này">
-          Thoát
+        </div>
+        <button class="session-exit" type="button" (click)="signOut()" aria-label="Đăng xuất khỏi phiên quản trị trên thiết bị này">
+          Đăng xuất
         </button>
       </div>
       </div>
@@ -133,9 +133,9 @@
       <div class="admin-access-brand">
         <img src="/brand/study2work-mark.png" alt="Study2Work" />
       </div>
-      <p class="admin-access-eyebrow">Study2Work · Admin portal</p>
+      <p class="admin-access-eyebrow">Không gian quản trị</p>
       <h1 id="admin-access-title">Đăng nhập quản trị</h1>
-      <p class="admin-access-description">Dùng tài khoản Admin để mở khu vực quản trị.</p>
+      <p class="admin-access-description">Đăng nhập bằng tài khoản quản trị được cấp.</p>
 
       @if (session.restoreError()) {
         <div class="admin-restore-error" role="alert">
@@ -177,7 +177,6 @@
           {{ isSigningIn() ? 'Đang xác thực…' : 'Đăng nhập' }}
         </button>
       </form>
-      <p class="admin-access-note">Refresh token được lưu trên thiết bị để khôi phục phiên; access token chỉ giữ trong bộ nhớ.</p>
     </section>
   </main>
 }

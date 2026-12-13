@@ -93,7 +93,7 @@ export class AD24Page implements OnInit, OnDestroy {
       next: (envelope) => {
         const report = parseAD24Report(envelope, filters);
         if (!report) {
-          this.showError('Phản hồi báo cáo không đúng định dạng API #102.');
+          this.showError('Dữ liệu báo cáo chưa đúng định dạng.');
           return;
         }
         this.report = report;
@@ -116,9 +116,9 @@ export class AD24Page implements OnInit, OnDestroy {
       if (error.status === 403) return 'Phiên Admin không có quyền xem báo cáo này.';
       if (error.status === 422) return 'Khoảng ngày hoặc phân khúc chưa hợp lệ.';
       if (error.status === 404 || error.status === 501) {
-        return 'API #102 chưa được hỗ trợ trên Study Server hiện tại.';
+        return 'Báo cáo này hiện chưa được hỗ trợ.';
       }
-      if (error.status === 0) return 'Không thể kết nối tới Study Server. Hãy thử lại.';
+      if (error.status === 0) return 'Không thể kết nối. Hãy thử lại.';
     }
     return 'Không thể tải báo cáo lúc này. Hãy thử lại.';
   }

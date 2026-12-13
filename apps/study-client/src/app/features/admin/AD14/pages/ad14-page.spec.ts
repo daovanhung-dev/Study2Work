@@ -50,7 +50,7 @@ describe('AD14Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Mã bài học phải là số nguyên signed 64-bit.');
+    expect(root.textContent).toContain('Mã bài học không hợp lệ.');
     http.expectNone('/api/v1/admin/lessons/not-a-number');
   });
 
@@ -73,15 +73,14 @@ describe('AD14Page', () => {
     expect(root.querySelector<HTMLInputElement>('input[name="order"]')?.value).toBe('3');
     expect(root.querySelector<HTMLInputElement>('#lesson-course')?.value).toBe('77');
     expect(root.textContent).toContain('PUBLISHED');
-    expect(root.querySelectorAll<HTMLInputElement>('input, textarea')).toHaveLength(5);
+    expect(root.querySelectorAll<HTMLInputElement>('input, textarea')).toHaveLength(4);
     expect([...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')]
-      .every((control) => control.disabled)).toBe(true);
-    expect(root.querySelector<HTMLInputElement>('#lesson-content-type')?.value).toBe('Chưa được cung cấp');
+      .every((control) => control.readOnly)).toBe(true);
     expect(root.textContent).not.toContain('https://media.example.test/lesson.mp4');
     expect(root.querySelector('video, iframe')).toBeNull();
   });
 
-  it('keeps all unsupported mutation controls disabled and sends no writes', async () => {
+  it('keeps lesson values read-only and sends no writes', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD14Page);
     fixture.detectChanges();
@@ -91,13 +90,13 @@ describe('AD14Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect([...root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')]
-      .every((control) => control.disabled)).toBe(true);
+      .every((control) => control.readOnly)).toBe(true);
     expect([...root.querySelectorAll<HTMLButtonElement>('button')].every((button) => button.disabled)).toBe(true);
     expect(root.textContent).toContain('chế độ chỉ đọc');
     http.expectNone((request) => request.method !== 'GET');
   });
 
-  it('keeps status and delete actions disabled with the exact source gaps visible', async () => {
+  it('keeps status, update and delete limits clear and sends no writes', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD14Page);
     fixture.detectChanges();
@@ -106,11 +105,11 @@ describe('AD14Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('API hiện tại chưa hỗ trợ cập nhật trạng thái phát hành');
-    expect(root.textContent).toContain('API #83 không trả dependency');
+    expect(root.querySelector('.source-policy-note')?.textContent).toContain('API chưa hỗ trợ cập nhật hoặc đổi trạng thái.');
+    expect(root.querySelector('.source-policy-note')?.textContent).toContain('Thao tác xóa đang khóa vì chưa có bản xem trước dữ liệu liên quan.');
     expect(root.textContent).not.toContain('Mockup có ARCHIVED');
     expect(root.textContent).not.toContain('source local dùng SUSPENDED');
-    expect(root.querySelectorAll<HTMLButtonElement>('button:disabled')).toHaveLength(4);
+    expect(root.querySelectorAll<HTMLButtonElement>('button:disabled')).toHaveLength(0);
     http.expectNone((request) => request.method === 'PATCH' || request.method === 'PUT' || request.method === 'DELETE');
   });
 

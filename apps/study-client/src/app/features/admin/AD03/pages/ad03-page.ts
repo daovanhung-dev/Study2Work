@@ -25,7 +25,7 @@ export class AD03Page {
     (userId) => this.api.getUser(userId),
     (user) => loadedFields(renderUserFields(user)),
     isSignedInt64RouteId,
-    'Mã người dùng phải là số nguyên signed 64-bit.',
+    'Mã người dùng không hợp lệ.',
     'DESIGN_RESOURCE_RETRIEVED',
   );
 

@@ -48,7 +48,7 @@ export class AD05Page {
           this.isUserIdValid.set(false);
           return of<AD05PageState>({
             status: 'error',
-            message: 'Mã người dùng phải là số nguyên signed 64-bit.',
+            message: 'Mã người dùng không hợp lệ.',
             invalidRouteId: true,
           });
         }
@@ -61,7 +61,7 @@ export class AD05Page {
               || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED'
               || !isAdminUserProfile(envelope.data)
             ) {
-              return { status: 'error', message: 'Study Server trả về tài khoản không hợp lệ.' };
+              return { status: 'error', message: 'Thông tin tài khoản chưa đúng định dạng.' };
             }
             return { status: 'loaded', user: envelope.data };
           }),
@@ -106,6 +106,6 @@ function toPageError(error: unknown): AD05PageState {
     status: 'error',
     message: state.status === 'error' && state.message
       ? state.message
-      : 'Study Server không thể tải hồ sơ lúc này.',
+      : 'Không thể tải hồ sơ lúc này.',
   };
 }

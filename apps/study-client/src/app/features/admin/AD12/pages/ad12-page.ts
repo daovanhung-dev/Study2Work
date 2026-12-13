@@ -27,7 +27,7 @@ export class AD12Page {
     (query) => this.api.getLessons(query),
     (lessons) => isAdminLessonList(lessons)
       ? loadedRows(lessons.map(renderLessonRow))
-      : { status: 'error', message: 'API #82 trả về danh sách bài học không hợp lệ.' },
+      : { status: 'error', message: 'Danh sách bài học chưa đúng định dạng.' },
     'DESIGN_RESOURCE_RETRIEVED',
   );
 

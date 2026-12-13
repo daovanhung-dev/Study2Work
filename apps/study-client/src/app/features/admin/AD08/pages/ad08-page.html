@@ -9,15 +9,15 @@
       <li aria-hidden="true">›</li>
       <li aria-current="page">Chỉnh sửa khóa học</li>
     </ol>
-    <a class="back-link" [routerLink]="isCourseIdValid() ? ['/admin/courses', courseId()] : '/admin/courses'"><study-icon name="chevron" /> {{ isCourseIdValid() ? 'Quay lại chi tiết khóa học (AD-07)' : 'Danh sách khóa học' }}</a>
+    <a class="back-link" [routerLink]="isCourseIdValid() ? ['/admin/courses', courseId()] : '/admin/courses'"><study-icon name="chevron" /> {{ isCourseIdValid() ? 'Quay lại chi tiết khóa học' : 'Danh sách khóa học' }}</a>
   </nav>
 
   <header class="course-hero">
     <div>
-      <span class="gate-badge"><study-icon name="info" /> BẢN NHÁP · CHƯA LƯU</span>
+      <span class="gate-badge"><study-icon name="info" /> Bản chỉnh sửa chưa lưu</span>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
-      <p class="route-id">Course ID từ đường dẫn: <code>{{ courseId() || '—' }}</code></p>
+      <p class="route-id">Mã khóa học: <code>{{ courseId() || '—' }}</code></p>
     </div>
   </header>
 
@@ -48,7 +48,7 @@
       <section class="course-card course-form" aria-labelledby="course-fields-heading">
         <header class="section-heading">
           <div><span class="section-icon" aria-hidden="true">▤</span><div><h2 id="course-fields-heading">Thuộc tính khóa học</h2><p>Thông tin hiện tại của khóa học</p></div></div>
-          <span class="read-only-badge">BẢN NHÁP TRÊN TRANG</span>
+          <span class="read-only-badge">Chưa lưu</span>
         </header>
 
         <div class="form-grid">
@@ -59,7 +59,7 @@
           </label>
 
           <label class="field-group" for="course-id">
-            <span>ID khóa học · chỉ đọc</span>
+            <span>Mã khóa học · chỉ đọc</span>
             <input id="course-id" type="text" aria-describedby="course-id-help" [value]="courseId()" readonly />
             <small id="course-id-help">ID được lấy từ đường dẫn hiện tại.</small>
           </label>

@@ -42,8 +42,8 @@ describe('AD03Page', () => {
 
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('loaded');
-    expect(root.querySelector('h1')?.textContent).toContain('Hồ sơ chi tiết tài khoản');
-    expect(root.querySelector('.api-state')?.textContent).toContain('API #69 · Đã tải');
+    expect(root.querySelector('h1')?.textContent).toContain('Chi tiết người dùng');
+    expect(root.querySelector('.api-state')?.textContent).toContain('Đã tải');
     expect(root.querySelector('.identity-list')?.textContent).toContain('Nguyen Thi Mai');
     expect(root.querySelector('.identity-list')?.textContent).toContain('mai@example.test');
     expect(root.querySelector('.identity-list')?.textContent).toContain('+84 900 000 017');
@@ -114,7 +114,7 @@ describe('AD03Page', () => {
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('error');
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'Study Server không thể tải dữ liệu lúc này.',
+      'Không thể tải dữ liệu lúc này.',
     );
     expect(root.querySelector('.api-state')?.textContent).toContain('Lỗi tải');
     expect(root.querySelector('.identity-list')?.textContent).toContain('—');

@@ -8,7 +8,6 @@
           <li aria-current="page">Xuất dữ liệu báo cáo</li>
         </ol>
       </nav>
-      <p class="screen-label">MÃ MÀN HÌNH: AD-25 · EXPORT TASK MANAGER</p>
     </div>
     <a class="export-back" routerLink="/admin/reports/community-impact">
       <study-icon name="chevron" /> Quay lại báo cáo tác động
@@ -20,7 +19,6 @@
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
-    <span class="api-chip"><study-icon name="server" /> Báo cáo tác động cộng đồng</span>
   </header>
 
   <div class="export-grid">
@@ -46,29 +44,26 @@
             </label>
             <label class="format-option" [class.format-option--selected]="selectedFormat() === 'PDF'">
               <input type="radio" name="export-format" value="PDF" [checked]="selectedFormat() === 'PDF'" (change)="setFormat('PDF')" />
-              <span><study-icon name="file" /><strong>PDF</strong><small>Bản trình bày (.pdf)</small></span>
+              <span><study-icon name="file" /><strong>PDF</strong><small>Tài liệu PDF</small></span>
               @if (selectedFormat() === 'PDF') { <span class="selection-mark" aria-hidden="true">✓</span> }
             </label>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>2. Phân khúc báo cáo <span>Đồng bộ bộ lọc API #102</span></legend>
+          <legend>2. Phân khúc báo cáo <span>Chọn phạm vi số liệu</span></legend>
           <div class="scope-options">
             <label class="scope-option" [class.scope-option--selected]="selectedSegment() === 'all'">
               <input type="radio" name="report-segment" value="all" [checked]="selectedSegment() === 'all'" (change)="setSegment('all')" />
               <span><strong>Tất cả dữ liệu</strong><small>Chỉ số học tập và cộng đồng</small></span>
-              <code>ALL</code>
             </label>
             <label class="scope-option" [class.scope-option--selected]="selectedSegment() === 'learning'">
               <input type="radio" name="report-segment" value="learning" [checked]="selectedSegment() === 'learning'" (change)="setSegment('learning')" />
               <span><strong>Học tập</strong><small>Ghi danh và hoàn thành khóa học</small></span>
-              <code>learning</code>
             </label>
             <label class="scope-option" [class.scope-option--selected]="selectedSegment() === 'community'">
               <input type="radio" name="report-segment" value="community" [checked]="selectedSegment() === 'community'" (change)="setSegment('community')" />
               <span><strong>Cộng đồng</strong><small>Chủ đề thảo luận và lượt phản hồi</small></span>
-              <code>community</code>
             </label>
           </div>
         </fieldset>
@@ -118,7 +113,6 @@
     <section class="export-panel monitor-panel" aria-labelledby="monitor-heading">
       <header class="export-panel-heading">
         <h2 id="monitor-heading"><study-icon name="activity" /> Theo dõi tiến trình</h2>
-        <span>API #18</span>
       </header>
 
       <div class="operation-cards">
@@ -185,8 +179,7 @@
 
       <div class="queue-note">
         <study-icon name="activity" />
-        <p><strong>Theo dõi tự động</strong><span>Trạng thái được cập nhật bằng API #18 và mã tác vụ đã nhận.</span></p>
-        <span class="queue-tag">COMMUNITY<br />EXPORT</span>
+        <p><strong>Theo dõi tự động</strong><span>Trạng thái sẽ cập nhật khi hệ thống xử lý.</span></p>
       </div>
     </section>
   </div>
@@ -194,11 +187,10 @@
   <section class="export-panel policy-panel" aria-labelledby="policy-heading">
     <header class="export-panel-heading">
       <h2 id="policy-heading"><study-icon name="shield" /> Thông tin xử lý tệp</h2>
-      <span>#103 · #18</span>
     </header>
     <div class="policy-grid">
       <article><strong>1. Bộ lọc dữ liệu</strong><p>Tất cả gồm chỉ số học tập và cộng đồng. Bộ lọc học tập/cộng đồng dùng đúng segment của báo cáo.</p></article>
-      <article><strong>2. Tác vụ nền</strong><p>Máy chủ xác nhận yêu cầu trước; worker tạo CSV, XLSX hoặc PDF rồi cập nhật trạng thái tác vụ.</p></article>
+      <article><strong>2. Tác vụ nền</strong><p>Yêu cầu được xác nhận trước; hệ thống tạo CSV, XLSX hoặc PDF rồi cập nhật trạng thái.</p></article>
       <article><strong>3. Liên kết tải</strong><p>Mỗi lần kiểm tra có thể cấp liên kết mới. Tệp được lưu tối đa 24 giờ; liên kết tải có hiệu lực 5 phút.</p></article>
     </div>
   </section>

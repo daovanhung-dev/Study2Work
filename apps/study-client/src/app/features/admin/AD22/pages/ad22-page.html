@@ -3,12 +3,11 @@
     <nav aria-label="Đường dẫn kiểm duyệt">
       <ol><li>Kiểm duyệt cộng đồng</li><li aria-hidden="true">›</li><li aria-current="page">Thảo luận được báo cáo</li></ol>
     </nav>
-    <span class="api-badge">API #97</span>
   </div>
 
   <header class="queue-heading">
     <div>
-      <p class="queue-eyebrow">COMMUNITY MODERATION</p>
+      <p class="queue-eyebrow">Kiểm duyệt cộng đồng</p>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
@@ -17,20 +16,19 @@
   <section class="filter-panel" aria-labelledby="filter-heading">
     <div class="filter-panel-heading">
       <h2 id="filter-heading"><study-icon name="filter" /> Lọc báo cáo</h2>
-      <span class="source-badge">API #97</span>
     </div>
     <form class="filter-grid" aria-label="Bộ lọc báo cáo thảo luận" (submit)="submitFilters($event)">
       <label for="discussion-reason">
-        <span>Lý do báo cáo · giá trị chính xác</span>
+        <span>Lý do báo cáo</span>
         <input id="discussion-reason" type="text" placeholder="Nhập mã lý do chính xác" [value]="filterReason()" (input)="setFilterReason($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
       </label>
       <label for="discussion-severity">
-        <span>Mức độ · giá trị chính xác</span>
+        <span>Mức độ nghiêm trọng</span>
         <input id="discussion-severity" type="text" placeholder="Nhập giá trị mức độ chính xác" [value]="filterSeverity()" (input)="setFilterSeverity($any($event.target).value)" [disabled]="viewState().status === 'loading'" />
       </label>
       <label for="discussion-search">
         <span>Tìm thảo luận</span>
-        <input id="discussion-search" type="search" placeholder="API #97 không nhận từ khóa" disabled aria-describedby="search-note" />
+        <input id="discussion-search" type="search" placeholder="Chưa khả dụng" disabled aria-describedby="search-note" />
       </label>
       <div class="filter-actions">
         <button class="apply-button" type="submit" [disabled]="viewState().status === 'loading'"><study-icon name="search" /> Áp dụng</button>
@@ -38,21 +36,21 @@
         <button class="refresh-button" type="button" (click)="refreshReportedDiscussions()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới</button>
       </div>
     </form>
-    <p class="filter-note" id="search-note"><study-icon name="info" /> Lý do và mức độ được gửi nguyên văn để đối chiếu chính xác. API #97 không nhận từ khóa và không trả metadata của từng report.</p>
+    <p class="filter-note" id="search-note"><study-icon name="info" /> Lý do và mức độ lọc theo giá trị chính xác. Tìm kiếm và chi tiết từng báo cáo chưa khả dụng.</p>
   </section>
 
   <section class="queue-table-panel" aria-label="Danh sách thảo luận được báo cáo">
     <div class="table-scroll" role="region" aria-label="Bảng thảo luận được báo cáo" tabindex="0">
       <table>
-        <caption class="visually-hidden">Discussion summary từ API #97; mỗi discussion xuất hiện một lần.</caption>
+        <caption class="visually-hidden">Danh sách thảo luận trong kết quả báo cáo. Mỗi thảo luận xuất hiện một lần.</caption>
         <thead><tr><th scope="col">Mã thảo luận</th><th scope="col">Tiêu đề từ nội dung</th><th scope="col">Nội dung</th><th scope="col">Tác giả</th><th scope="col">Mã khóa học</th><th scope="col">Trạng thái thảo luận</th><th scope="col">Chi tiết</th></tr></thead>
         <tbody>
           @if (viewState().status === 'loading') {
-            <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải hàng đợi báo cáo…</strong><span>Đang chờ phản hồi từ Study Server.</span></td></tr>
+            <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải hàng đợi báo cáo…</strong><span>Vui lòng chờ trong giây lát.</span></td></tr>
           } @else if (viewState().status === 'error') {
             <tr><td class="table-state table-state--error" colspan="7" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải hàng đợi báo cáo</strong><span>{{ viewState().message }}</span></td></tr>
           } @else if ((viewState().rows?.length ?? 0) === 0) {
-            <tr><td class="table-state" colspan="7"><span class="state-mark"><study-icon name="users" /></span><strong>Không có thảo luận phù hợp</strong><span>API #97 trả về trang rỗng cho bộ lọc hiện tại.</span><button class="empty-refresh-button" type="button" (click)="refreshReportedDiscussions()"><study-icon name="refresh" /> Làm mới hàng đợi báo cáo</button></td></tr>
+            <tr><td class="table-state" colspan="7"><span class="state-mark"><study-icon name="users" /></span><strong>Không có thảo luận phù hợp</strong><span>Thử thay đổi bộ lọc để xem kết quả khác.</span><button class="empty-refresh-button" type="button" (click)="refreshReportedDiscussions()"><study-icon name="refresh" /> Làm mới danh sách</button></td></tr>
           } @else {
             @for (row of viewState().rows ?? []; track row.values[0]) {
               <tr>
@@ -80,9 +78,9 @@
       <div class="pagination-bar">
         <p>
           @if (viewState().pagination; as pagination) {
-            <strong>{{ pagination.total }}</strong> thảo luận trong kết quả API #97
+            <strong>{{ pagination.total }}</strong> thảo luận trong kết quả
             @if (pagination.totalPages > 0) { · Trang <strong>{{ pagination.page }} / {{ pagination.totalPages }}</strong> }
-          } @else { Response không có metadata phân trang. }
+          } @else { Phân trang chưa khả dụng. }
         </p>
         @if (viewState().pagination; as pagination) {
           @if (pagination.totalPages > 0) {
@@ -95,12 +93,10 @@
         }
       </div>
     }
-    <div class="source-note"><study-icon name="database" /><span>API #97 trả về Discussion summary; metadata của từng report không có trong response.</span></div>
   </section>
 
   <aside class="data-boundary">
     <span class="boundary-icon"><study-icon name="shield" /></span>
-    <div><strong>Dữ liệu hiện có</strong><p>API #97 trả về Discussion summary và tác giả. Mỗi thảo luận xuất hiện một lần. Response không có số lượng, lý do, mức độ, người gửi hay thời điểm của từng report. Tiêu đề được lấy từ nội dung; danh sách này không nạp comments.</p></div>
-    <span class="source-badge">Page&lt;Discussion&gt;</span>
+    <div><strong>Thông tin hiện có</strong><p>Mỗi thảo luận xuất hiện một lần cùng nội dung và tác giả. Số lượng, lý do, mức độ, người gửi và thời điểm của từng báo cáo chưa khả dụng.</p></div>
   </aside>
 </main>

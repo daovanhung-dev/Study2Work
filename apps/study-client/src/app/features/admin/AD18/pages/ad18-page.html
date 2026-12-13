@@ -9,14 +9,14 @@
         <li aria-current="page">Xóa bài kiểm tra</li>
       </ol>
     </nav>
-    <a class="back-link" routerLink="/admin/quizzes"><study-icon name="chevron" /> Quay lại danh sách bài kiểm tra (AD-15)</a>
+    <a class="back-link" routerLink="/admin/quizzes"><study-icon name="chevron" /> Quay lại danh sách bài kiểm tra</a>
   </div>
 
   <article class="delete-panel" aria-labelledby="delete-heading">
     <header class="warning-heading">
       <span class="warning-icon"><study-icon name="info" /></span>
       <div>
-        <p class="warning-eyebrow">THAO TÁC CÓ THỂ TÁC ĐỘNG DỮ LIỆU HỌC TẬP</p>
+        <p class="warning-eyebrow">BẢO VỆ KẾT QUẢ HỌC TẬP</p>
         <h1 id="delete-heading">Xác nhận xóa bài kiểm tra</h1>
         <p>{{ definition.description }}</p>
       </div>
@@ -26,18 +26,18 @@
       <section class="target-card" aria-labelledby="target-heading">
         <div class="section-heading">
           <div>
-            <p class="delete-eyebrow">THÔNG TIN BẢN GHI MỤC TIÊU</p>
+            <p class="delete-eyebrow">BÀI KIỂM TRA ĐƯỢC CHỌN</p>
             <h2 id="target-heading">Mã bài kiểm tra <span>{{ quizId() }}</span></h2>
           </div>
-          <span class="status-badge">{{ isQuizIdValid() ? 'Chưa tải dữ liệu Quiz' : 'Mã Quiz không hợp lệ' }}</span>
+          <span class="status-badge">{{ isQuizIdValid() ? 'Chưa có thông tin xem trước' : 'Mã không hợp lệ' }}</span>
         </div>
         <dl class="target-grid">
-          <div><dt>Tên bài thi</dt><dd>Chưa có dữ liệu xem trước.</dd></div>
-          <div><dt>Mã định danh khảo thí</dt><dd>{{ quizId() }}</dd></div>
-          <div><dt>Khóa học liên kết</dt><dd>Chưa có dữ liệu xem trước.</dd></div>
+          <div><dt>Tên bài kiểm tra</dt><dd>Chưa có thông tin xem trước.</dd></div>
+          <div><dt>Mã bài kiểm tra</dt><dd>{{ quizId() }}</dd></div>
+          <div><dt>Khóa học</dt><dd>Chưa có thông tin xem trước.</dd></div>
         </dl>
         @if (!isQuizIdValid()) {
-          <p class="route-validation" role="alert">Mã Quiz phải là số nguyên dương trong giới hạn signed 64-bit. Không có yêu cầu xóa nào được gửi.</p>
+          <p class="route-validation" role="alert">Mã bài kiểm tra không hợp lệ. Không có thao tác nào được thực hiện.</p>
         }
       </section>
 
@@ -45,17 +45,17 @@
         <span class="policy-icon"><study-icon name="shield" /></span>
         <div>
           <h2 id="policy-heading">Chính sách bảo toàn kết quả</h2>
-          <p>Chưa có nguồn dữ liệu để xác định lượt làm bài và câu trả lời liên quan đến Quiz này. Quy tắc xử lý lịch sử và quyền quản lý quiz cần được xác nhận trước khi bật thao tác xóa.</p>
+          <p>Chưa thể xác định lượt làm và câu trả lời liên quan. Thao tác xóa vẫn đang khóa để bảo vệ kết quả học tập.</p>
         </div>
       </aside>
 
       <div class="reason-field">
         <label for="audit-reason">
-          <span>Lý do kiểm toán</span>
-          <span>Chưa có contract lưu lý do</span>
+          <span>Lý do thao tác</span>
+          <span>Chưa khả dụng</span>
         </label>
         <textarea id="audit-reason" disabled aria-describedby="audit-reason-help" placeholder="Chưa thể nhập hoặc gửi lý do từ màn hình này."></textarea>
-        <p id="audit-reason-help">Yêu cầu xóa hiện chỉ nhận ID Quiz, chưa có trường để gửi lý do.</p>
+        <p id="audit-reason-help">Ghi lý do thao tác hiện chưa khả dụng.</p>
       </div>
 
       <div class="delete-actions">

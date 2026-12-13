@@ -8,12 +8,14 @@ SCOPE: STUDY_WEB_ONLY
 
 ## Scope and authority
 
-- Apply this guide to the Study Web front end only. It is the canonical visual
-  target for Study Web UI, UX, graphic design, layout, styling and frontend
-  implementation tasks.
-- Read this page before planning or changing any Study Web visual or frontend
-  work. Follow its tokens and interaction rules unless the user approves a
-  specific exception.
+- Apply this guide to Study Web Guest, Student, Mentor and shared-role journeys.
+  It remains their canonical visual target for UI, UX, graphic design, layout,
+  styling and frontend implementation.
+- This guide does not govern `/admin` sign-in, the Admin shell or AD-01–AD-25.
+  Read the repository-root `DESIGN.md` for Admin visual decisions.
+- Read this page before planning or changing a non-Admin Study Web visual or
+  frontend feature. Follow its tokens and interaction rules unless the user
+  approves a specific exception.
 - This page defines intended design, not current runtime behavior. The current
   checkout has an Angular SPA with SH-01 at `/` using #05/#06, SH-02
   presentation at `/login`, SH-03 at `/register` using #01, and SH-04 at
@@ -31,8 +33,9 @@ SCOPE: STUDY_WEB_ONLY
   establish behavior for another screen. Recheck current source and the
   relevant contract for each feature.
 - `.agents/project/design.md` remains the design source for Work Web and Work
-  Mobile. This Study Web guide defines a separate ocean-blue visual identity
-  and must not be applied to those apps by default.
+  Mobile. This guide defines the existing Study Web ocean-blue visual identity
+  for Guest, Student, Mentor and shared-role flows; it must not be applied to
+  Admin or Work apps by default.
 - Design decisions do not authorize new routes, features, API fields, data
   flows, persistence or backend behavior.
 

@@ -55,13 +55,13 @@ export class AD23Page {
     (page) => {
       const discussion = page.items[0];
       if (!discussion) {
-        return { status: 'error', message: 'API #98 không trả thảo luận cho mã đã yêu cầu.' };
+        return { status: 'error', message: 'Không tìm thấy thảo luận theo mã đã chọn.' };
       }
       this.currentDiscussion.set(discussion);
       return loadedFields(renderDiscussionFields(discussion), renderDiscussionComments(discussion));
     },
     isPositiveSignedInt64DiscussionId,
-    'Mã thảo luận trên đường dẫn phải là số nguyên dương trong giới hạn signed 64-bit.',
+    'Mã thảo luận không hợp lệ.',
   );
 
   valueFor(label: string): string {

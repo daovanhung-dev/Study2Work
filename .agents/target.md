@@ -229,12 +229,39 @@
 | 261 | Khôi phục phiên Mentor sau tải lại trang | 85% |
 | 262 | Đồng bộ xoay vòng refresh token giữa các tab | 80% |
 | 263 | Chuẩn hóa khung chiều rộng Admin | 100% |
-| 264 | Dùng mẫu tiêu đề và vùng thao tác Admin thống nhất | 75% |
-| 265 | Chuẩn hóa nhóm màn người dùng và khóa học | 50% |
-| 266 | Chuẩn hóa nhóm kiểm duyệt, bài học và bài kiểm tra | 50% |
-| 267 | Chuẩn hóa nhóm thông báo và thảo luận | 50% |
-| 268 | Chuẩn hóa nhóm báo cáo Admin | 90% |
-| 269 | Dọn placeholder do UI tạo trong Admin | 90% |
-| 270 | Kiểm tra accessibility và responsive Admin | 40% |
 | 271 | Kiểm tra phiên xác thực ba vai trò | 95% |
 | 272 | Xác minh Study Web sau thay đổi | 100% |
+| 274 | Chốt hướng thiết kế Admin qua Impeccable concept-seed | 100% |
+| 275 | Ghi hệ thống hình ảnh Admin đã chọn vào DESIGN.md | 85% |
+| 276 | Giới hạn hướng dẫn Study Web cũ cho Student, Mentor và Guest | 100% |
+| 277 | Thiết kế lại shell Admin dùng chung | 75% |
+| 278 | Thiết kế lại đăng nhập Admin | 75% |
+| 279 | Thiết kế lại AD-01 tổng quan | 80% |
+| 280 | Thiết kế lại AD-02 danh sách người dùng | 65% |
+| 281 | Thiết kế lại AD-03 chi tiết người dùng | 65% |
+| 282 | Thiết kế lại AD-04 chỉnh sửa người dùng | 65% |
+| 283 | Thiết kế lại AD-05 trạng thái người dùng | 65% |
+| 284 | Thiết kế lại AD-06 danh sách khóa học | 65% |
+| 285 | Thiết kế lại AD-07 chi tiết khóa học | 80% |
+| 286 | Thiết kế lại AD-08 chỉnh sửa khóa học | 65% |
+| 287 | Thiết kế lại AD-09 trạng thái khóa học | 65% |
+| 288 | Thiết kế lại AD-10 hàng đợi kiểm duyệt | 65% |
+| 289 | Thiết kế lại AD-11 chi tiết kiểm duyệt | 65% |
+| 290 | Thiết kế lại AD-12 danh sách bài học | 65% |
+| 291 | Thiết kế lại AD-13 chi tiết bài học | 65% |
+| 292 | Thiết kế lại AD-14 cập nhật bài học | 85% |
+| 293 | Thiết kế lại AD-15 danh sách bài kiểm tra | 65% |
+| 294 | Thiết kế lại AD-16 trình tạo bài kiểm tra | 65% |
+| 295 | Thiết kế lại AD-17 thống kê bài kiểm tra | 65% |
+| 296 | Thiết kế lại AD-18 xóa bài kiểm tra | 65% |
+| 297 | Thiết kế lại AD-19 danh sách thông báo | 65% |
+| 298 | Thiết kế lại AD-20 soạn thông báo | 65% |
+| 299 | Thiết kế lại AD-21 chi tiết thông báo | 65% |
+| 300 | Thiết kế lại AD-22 hàng đợi thảo luận cần xử lý | 65% |
+| 301 | Thiết kế lại AD-23 chi tiết thảo luận | 65% |
+| 302 | Thiết kế lại AD-24 báo cáo tác động cộng đồng | 65% |
+| 303 | Thiết kế lại AD-25 xuất báo cáo | 65% |
+| 304 | Kiểm tra responsive Admin ở 320px, tablet và desktop | 40% |
+| 305 | Kiểm tra keyboard, focus và tương phản trong UI Admin | 55% |
+| 306 | Build Study Web sau thiết kế lại Admin | 0% |
+| 307 | Xác minh context registry sau thay đổi tài liệu thiết kế | 0% |

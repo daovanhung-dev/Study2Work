@@ -58,7 +58,7 @@ describe('AD13Page', () => {
     expect(root.querySelector('a[href="/admin/lessons"]')).not.toBeNull();
     const action = root.querySelector<HTMLButtonElement>('button.locked-action');
     expect(action?.disabled).toBe(true);
-    expect(action?.textContent).toContain('AD-14');
+    expect(action?.textContent).toContain('Chỉnh sửa hoặc quản lý bài học');
     expect(root.querySelector('a[href="/admin/lessons/27/edit"]')).toBeNull();
   });
 
@@ -90,7 +90,7 @@ describe('AD13Page', () => {
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('error');
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'API #83 trả Lesson không hợp lệ.',
+      'Dữ liệu bài học chưa đúng định dạng.',
     );
     expect(root.querySelector('.field-grid')).toBeNull();
     expect(root.querySelector('pre')).toBeNull();
@@ -118,7 +118,7 @@ describe('AD13Page', () => {
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('error');
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'Study Server không thể tải dữ liệu lúc này.',
+      'Không thể tải dữ liệu lúc này.',
     );
     expect(root.querySelector('.field-grid')).toBeNull();
     expect(root.querySelector('.sync-status')?.textContent).toContain('Chưa tải được dữ liệu');

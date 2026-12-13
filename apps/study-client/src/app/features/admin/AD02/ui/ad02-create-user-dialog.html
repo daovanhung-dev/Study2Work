@@ -10,7 +10,6 @@
   <form #formElement class="create-user-form" (submit)="submitForm($event)">
     <header class="create-user-dialog__header">
       <div>
-        <span class="create-user-dialog__badge">API #105</span>
         <h2 id="create-user-title">Thêm người dùng</h2>
         <p id="create-user-description">Nhập thông tin tài khoản và mật khẩu khởi tạo.</p>
       </div>
@@ -91,7 +90,7 @@
         >
           <option value="" disabled>Chọn vai trò</option>
           @for (role of roles; track role.value) {
-            <option [value]="role.value">{{ role.label }} ({{ role.value }})</option>
+            <option [value]="role.value">{{ role.label }}</option>
           }
         </select>
       </label>

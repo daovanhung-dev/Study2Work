@@ -11,14 +11,14 @@
     </ol>
     <a class="back-link" routerLink="/admin/lessons">
       <study-icon name="chevron" aria-hidden="true" />
-      Quay lại danh sách bài học (AD-12)
+      Quay lại danh sách bài học
     </a>
   </nav>
 
   <header class="editor-heading">
     <div class="heading-tags">
-      <span>HỒ SƠ BIÊN TẬP</span>
-      <span>API #83 · Lesson ID: <code>{{ lessonId() || '—' }}</code></span>
+      <span>THÔNG TIN BÀI HỌC</span>
+      <span>Mã bài học: <code>{{ lessonId() || '—' }}</code></span>
     </div>
     <h1>{{ definition.title }}</h1>
     <p>{{ definition.description }}</p>
@@ -27,8 +27,8 @@
   <aside class="source-policy-note" aria-labelledby="source-policy-heading">
     <span class="note-icon" aria-hidden="true"><study-icon name="info" /></span>
     <div>
-      <strong id="source-policy-heading">Biểu mẫu đang ở chế độ chỉ đọc</strong>
-      <p>Dữ liệu được nạp từ API #83. Các thao tác cập nhật, đổi trạng thái và xóa đang khóa cho tới khi contract và policy tương ứng được xác nhận.</p>
+      <strong id="source-policy-heading">Thông tin đang ở chế độ chỉ đọc</strong>
+      <p>API chưa hỗ trợ cập nhật hoặc đổi trạng thái. Thao tác xóa đang khóa vì chưa có bản xem trước dữ liệu liên quan.</p>
     </div>
   </aside>
 
@@ -36,7 +36,7 @@
     <section class="editor-state" role="status" aria-live="polite">
       <span class="state-icon" aria-hidden="true"><study-icon name="refresh" /></span>
       <strong>Đang tải bài học</strong>
-      <span>Đang chờ phản hồi từ Study Server.</span>
+      <span>Vui lòng chờ trong giây lát.</span>
     </section>
   } @else if (state.status === 'error') {
     <section class="editor-state editor-state--error" role="alert">
@@ -47,7 +47,7 @@
     </section>
   } @else {
     @let lesson = state.lesson;
-    <div class="editor-grid">
+    <div class="editor-grid editor-grid--single">
       <div class="editor-main-column">
         <section class="editor-card lesson-fields" aria-labelledby="lesson-fields-heading">
           <header class="section-heading">
@@ -55,7 +55,7 @@
               <span class="section-icon" aria-hidden="true">≡</span>
               <div>
                 <h2 id="lesson-fields-heading">Thuộc tính bài giảng</h2>
-                <p>Các giá trị được đọc từ API #83</p>
+                <p>Thông tin hiện tại của bài học</p>
               </div>
             </div>
             <span class="load-badge"><span aria-hidden="true">●</span> Đã tải dữ liệu bài học</span>
@@ -63,98 +63,42 @@
 
           <label class="field-group" for="lesson-title">
             <span>Tiêu đề bài học</span>
-            <input id="lesson-title" name="title" type="text" autocomplete="off" [value]="lesson.title" disabled />
-            <small>Chỉnh sửa đang khóa trong khi body của API #84 chưa được chốt.</small>
+            <input id="lesson-title" name="title" type="text" autocomplete="off" [value]="lesson.title" readonly aria-readonly="true" />
           </label>
 
           <div class="field-grid">
             <label class="field-group" for="lesson-course">
               <span>Khóa học trực thuộc</span>
-              <input id="lesson-course" type="text" [value]="displayCourseId(lesson.course_id)" disabled />
-              <small>API #83 chỉ trả Course ID, không trả tên khóa học.</small>
-            </label>
-            <label class="field-group" for="lesson-content-type">
-              <span>Loại nội dung</span>
-              <input id="lesson-content-type" type="text" value="Chưa được cung cấp" disabled />
-              <small>Loại nội dung không có trong projection của API #83.</small>
+              <input id="lesson-course" type="text" [value]="displayCourseId(lesson.course_id)" readonly aria-readonly="true" />
+              <small>Tên khóa học chưa được cung cấp.</small>
             </label>
           </div>
 
           <div class="field-grid">
             <label class="field-group" for="lesson-order">
               <span>Thứ tự hiển thị trong chương</span>
-              <input id="lesson-order" name="order" type="number" step="1" inputmode="numeric" [value]="lesson.order" disabled />
-              <small>Chỉnh sửa đang khóa cho tới khi contract cập nhật được xác nhận.</small>
+              <input id="lesson-order" name="order" type="number" step="1" inputmode="numeric" [value]="lesson.order" readonly aria-readonly="true" />
             </label>
             <div class="field-group">
               <span>Trạng thái hiện tại</span>
-              <output class="status-value">{{ lesson.status }}</output>
-              <small>Hiển thị nguyên giá trị API; mapping trạng thái chưa được duyệt.</small>
+              <output class="status-value" tabindex="0">{{ lesson.status }}</output>
             </div>
           </div>
 
-          <label class="field-group field-group--content" for="lesson-content">
-            <span>Mô tả bài học &amp; yêu cầu chuẩn bị</span>
-            <textarea id="lesson-content" name="content" rows="6" [value]="lesson.content ?? ''" disabled></textarea>
-            <small>API #83 trả nội dung dạng văn bản. Chỉnh sửa đang khóa vì body API #84 còn chưa được xác nhận.</small>
-          </label>
-
-          <footer class="form-actions">
-            <a class="button button--quiet" routerLink="/admin/lessons">Hủy và quay lại</a>
-            <button class="button button--primary" type="button" disabled>
-              <span aria-hidden="true">▣</span> Lưu thay đổi thông tin
-            </button>
-          </footer>
-        </section>
-
-        <section class="standards-note" aria-labelledby="standards-heading">
-          <span class="standards-icon" aria-hidden="true"><study-icon name="shield" /></span>
-          <div>
-            <h2 id="standards-heading">Quyền thao tác</h2>
-            <p>Source hiện xác thực role ADMIN. Quyền quản lý Lesson chi tiết theo AC-34 và schema triển khai chưa được xác minh.</p>
+          <div class="field-group field-group--content">
+            <span>Nội dung bài học</span>
+            @if (lesson.content?.trim()) {
+              <textarea id="lesson-content" name="content" rows="6" [value]="lesson.content" aria-label="Nội dung bài học" readonly aria-readonly="true"></textarea>
+            } @else {
+              <p class="field-value-empty" role="status">Chưa có nội dung bài học.</p>
+            }
           </div>
         </section>
       </div>
-
-      <aside class="actions-column" aria-labelledby="actions-heading">
-        <section class="editor-card action-panel">
-          <header class="section-heading section-heading--actions">
-            <div class="section-title-group">
-              <span class="danger-icon" aria-hidden="true"><study-icon name="info" /></span>
-              <div>
-                <h2 id="actions-heading">Điều phối hành động</h2>
-                <p>Thao tác ghi đang bị khóa</p>
-              </div>
-            </div>
-          </header>
-          <p class="action-intro">API #84–#86 có source cục bộ; mapping, trạng thái và policy của màn hình chưa được chốt.</p>
-
-          <article class="action-card">
-            <div class="action-card-heading"><h3>Cập nhật thông tin</h3><span>Đang khóa</span></div>
-            <p>Body #84 chưa có trong catalog. Source local yêu cầu video URL, nhưng form không có trường này.</p>
-            <button class="button button--action" type="button" disabled><span aria-hidden="true">▣</span> Lưu thay đổi thông tin</button>
-          </article>
-
-          <article class="action-card">
-            <div class="action-card-heading"><h3>Trạng thái phát hành</h3><span>Đang khóa</span></div>
-            <p>API hiện tại chưa hỗ trợ cập nhật trạng thái phát hành từ màn hình này.</p>
-            <button class="button button--action" type="button" disabled>Thay đổi trạng thái</button>
-          </article>
-
-          <article class="action-card action-card--danger">
-            <div class="action-card-heading"><h3>Xóa bài học</h3><span>Đang khóa</span></div>
-            <p>API #83 không trả dependency. Source local #86 kiểm tra quan hệ ở thời điểm xóa.</p>
-            <button class="button button--action" type="button" disabled><study-icon name="info" aria-hidden="true" /> Xóa bài học khỏi hệ thống</button>
-          </article>
-
-          <p class="dependency-note">Không có preview hoặc số lượng dependency trước khi xóa. Nút xóa sẽ tiếp tục khóa cho tới khi policy được duyệt.</p>
-        </section>
-      </aside>
     </div>
   }
 
   <footer class="editor-footer">
-    <a routerLink="/admin/lessons">Quay lại danh sách bài học (AD-12)</a>
-    <span><study-icon name="database" aria-hidden="true" /> Nguồn đọc: GET /api/v1/admin/lessons/&#123;lesson_id&#125; · API #83</span>
+    <a routerLink="/admin/lessons">Quay lại danh sách bài học</a>
   </footer>
 </main>

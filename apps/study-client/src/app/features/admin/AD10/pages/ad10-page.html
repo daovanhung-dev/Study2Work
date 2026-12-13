@@ -50,7 +50,7 @@
         </thead>
         <tbody>
           @if (viewState().status === 'loading') {
-            <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải hàng đợi kiểm duyệt…</strong><span>Đang chờ phản hồi từ Study Server.</span></td></tr>
+            <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải hàng đợi kiểm duyệt…</strong><span>Vui lòng chờ trong giây lát.</span></td></tr>
           } @else if (viewState().status === 'error') {
             <tr><td class="table-state table-state--error" colspan="7" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải hàng đợi</strong><span>{{ viewState().message }}</span></td></tr>
           } @else if (pageOutOfRange()) {

@@ -3,7 +3,6 @@
     <nav aria-label="Đường dẫn thông báo">
       <ol><li>Quản trị trung tâm</li><li aria-hidden="true">›</li><li><a routerLink="/admin/notifications">Thông báo hệ thống</a></li><li aria-hidden="true">›</li><li aria-current="page">Chi tiết</li></ol>
     </nav>
-    <span class="api-badge">API #96</span>
   </div>
 
   <header class="detail-heading">
@@ -19,7 +18,7 @@
     <section class="detail-state" role="status" aria-live="polite">
       <span class="state-icon"><study-icon name="refresh" /></span>
       <strong>Đang tải trạng thái thông báo…</strong>
-      <span>Đang chờ phản hồi từ Study Server.</span>
+      <span>Vui lòng chờ trong giây lát.</span>
     </section>
   } @else if (viewState().status === 'error') {
     <section class="detail-state detail-state--error" role="alert">
@@ -34,9 +33,8 @@
         <span class="panel-icon"><study-icon name="shield" /></span>
         <div>
           <h2 id="notification-identity-heading">Thông tin nhận diện</h2>
-          <p>Mã thông báo và trạng thái tổng hợp hiện có</p>
+          <p>Thông tin và trạng thái hiện tại</p>
         </div>
-        <span class="data-source-badge">API #96</span>
       </div>
 
       <dl class="identity-grid">
@@ -57,12 +55,12 @@
               <span class="status-dot" aria-hidden="true"></span>{{ valueFor('Trạng thái tổng hợp') }}
             </span>
           </dd>
-          <small>Giữ nguyên giá trị từ API</small>
+          <small>Trạng thái hiện tại</small>
         </div>
       </dl>
     </section>
 
-    <aside class="data-boundary" aria-label="Giới hạn dữ liệu API #96">
+    <aside class="data-boundary" aria-label="Thông tin trạng thái thông báo">
       <span class="boundary-icon"><study-icon name="info" /></span>
       <div>
         <strong>Thông tin trạng thái hiện có</strong>
@@ -117,9 +115,9 @@
             aria-describedby="notification-update-note"
             disabled
           >
-            Cập nhật bản nháp
+            Chỉnh sửa thông báo
           </button>
-          <p id="notification-update-note">Chức năng cập nhật đang chờ xác nhận chính sách.</p>
+          <p id="notification-update-note">Chỉnh sửa thông báo hiện chưa khả dụng.</p>
         </div>
       </article>
 
@@ -155,7 +153,7 @@
           <div class="panel-heading">
             <span class="panel-icon"><study-icon name="lock" /></span>
             <div>
-              <h2 id="operation-heading">Cổng theo dõi tác vụ bất đồng bộ</h2>
+              <h2 id="operation-heading">Theo dõi gửi thông báo</h2>
               <p>Cần có mã tác vụ hợp lệ để mở trang theo dõi</p>
             </div>
           </div>

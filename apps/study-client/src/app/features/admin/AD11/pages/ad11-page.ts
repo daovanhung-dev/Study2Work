@@ -22,7 +22,7 @@ export class AD11Page {
     (contentId) => this.api.getContent(contentId),
     (content) => loadedFields(renderContentFields(content)),
     isSignedInt64RouteId,
-    'Mã nội dung phải là số nguyên signed 64-bit.',
+    'Mã nội dung không hợp lệ.',
     'DESIGN_RESOURCE_RETRIEVED',
   );
 

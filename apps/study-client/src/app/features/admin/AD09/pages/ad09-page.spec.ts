@@ -91,7 +91,7 @@ describe('AD09Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('API #74 không trả khóa học cho mã đã yêu cầu.');
+    expect(root.textContent).toContain('Không tìm thấy khóa học theo mã đã chọn.');
     expect(root.querySelector('a[href="/admin/courses"]')).not.toBeNull();
     expect(root.querySelector('button')).toBeNull();
   });

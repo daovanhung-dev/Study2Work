@@ -62,7 +62,7 @@ export class AD04Page {
               || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED'
               || !isAdminUserProfile(envelope.data)
             ) {
-              return { status: 'error', message: 'Study Server trả về hồ sơ không hợp lệ.' };
+              return { status: 'error', message: 'Thông tin hồ sơ chưa đúng định dạng.' };
             }
             return { status: 'loaded', user: envelope.data };
           }),
@@ -94,6 +94,6 @@ function toPageError(error: unknown): AD04PageState {
     status: 'error',
     message: state.status === 'error' && state.message
       ? state.message
-      : 'Study Server không thể tải hồ sơ lúc này.',
+      : 'Không thể tải hồ sơ lúc này.',
   };
 }

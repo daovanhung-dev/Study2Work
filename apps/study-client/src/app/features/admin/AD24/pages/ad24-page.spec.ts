@@ -87,7 +87,7 @@ describe('AD24Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain('API #102 chưa được hỗ trợ');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Báo cáo này hiện chưa được hỗ trợ.');
     expect(root.querySelectorAll('.metric-card')).toHaveLength(0);
     root.querySelector<HTMLButtonElement>('.report-state button')?.click();
     fixture.detectChanges();

@@ -305,7 +305,7 @@ export class AD16Page {
         if (envelope.success === true && envelope.businessCode === 'DESIGN_RESOURCE_CREATED'
           && isCreatedQuiz(envelope.data)) {
           this.saveStatus.set('success');
-          this.saveMessage.set('Bài kiểm tra đã được tạo. Mở danh sách AD-15 để xem dữ liệu đã lưu.');
+          this.saveMessage.set('Bài kiểm tra đã được tạo. Mở danh sách bài kiểm tra để xem dữ liệu đã lưu.');
           return;
         }
         if (envelope.success === true) {
@@ -313,12 +313,12 @@ export class AD16Page {
           this.saveMessage.set('Máy chủ đã nhận yêu cầu nhưng phản hồi chưa đầy đủ. Hãy kiểm tra danh sách trước khi gửi lại để tránh tạo trùng.');
           return;
         }
-        this.showSaveError('Study Server không xác nhận việc tạo bài kiểm tra.');
+        this.showSaveError('Chưa thể xác nhận việc tạo bài kiểm tra.');
       },
       error: (error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 0) {
           this.saveStatus.set('unconfirmed');
-          this.saveMessage.set('Không xác định được máy chủ đã nhận yêu cầu hay chưa. Hãy kiểm tra AD-15 trước khi gửi lại.');
+          this.saveMessage.set('Chưa xác định được yêu cầu đã được tiếp nhận hay chưa. Hãy kiểm tra danh sách bài kiểm tra trước khi gửi lại.');
           return;
         }
         this.showSaveError(createErrorMessage(error));
@@ -355,7 +355,7 @@ function coursePageState(
   requestedPage: number,
 ): CoursePageState {
   if (envelope.success !== true || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED') {
-    return { status: 'error', message: 'Study Server không thể tải danh sách khóa học.' };
+    return { status: 'error', message: 'Không thể tải danh sách khóa học.' };
   }
 
   const page = envelope.data;

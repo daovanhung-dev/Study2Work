@@ -23,7 +23,7 @@ export class AD17Page {
     (quizId) => this.api.getStatistics(quizId),
     (statistics) => loadedMetrics(renderQuizStatistics(statistics)),
     isPositiveSignedInt64QuizId,
-    'Mã Quiz trên đường dẫn phải là số nguyên dương trong giới hạn signed 64-bit.',
+    'Mã bài kiểm tra không hợp lệ.',
   );
 
   get quizId(): string {
