@@ -91,7 +91,7 @@ def test_current_user_returns_safe_profile_and_preserves_trace_id(
     assert payload["meta"] == {}
     assert payload["traceId"] == "00000000-0000-0000-0000-000000000001"
     assert "password_hash" not in payload["data"]
-    assert "bio" not in payload["data"]
+    assert payload["data"]["bio"] is None
     assert response.headers["X-Trace-Id"] == "00000000-0000-0000-0000-000000000001"
 
 

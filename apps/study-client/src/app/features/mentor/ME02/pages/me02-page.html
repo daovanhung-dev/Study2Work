@@ -5,10 +5,76 @@
     apiLabel="#46 · GET"
   />
 
+  <div class="mentor-actions">
+    <button class="mentor-button" type="button" (click)="showCreate.set(true)">Tạo khóa học</button>
+  </div>
+  @if (createdCourse(); as created) {
+    <p class="mentor-card" role="status">
+      Đã tạo bản nháp: <strong>{{ created.title }}</strong>
+    </p>
+  }
+  @if (showCreate()) {
+    <section class="mentor-card me02-create" aria-labelledby="me02-create-title">
+      <h2 id="me02-create-title">Tạo khóa học mới</h2>
+      <p>Khóa học được lưu dưới dạng bản nháp và thuộc tài khoản giảng viên đang đăng nhập.</p>
+      <form (ngSubmit)="createCourse()">
+        <label for="me02-title">Tên khóa học</label>
+        <input
+          id="me02-title"
+          name="title"
+          maxlength="200"
+          required
+          [ngModel]="newTitle()"
+          (ngModelChange)="newTitle.set($event)"
+          [disabled]="creating()"
+        />
+        <label for="me02-description">Mô tả</label>
+        <textarea
+          id="me02-description"
+          name="description"
+          rows="4"
+          [ngModel]="newDescription()"
+          (ngModelChange)="newDescription.set($event)"
+          [disabled]="creating()"
+        ></textarea>
+        <label for="me02-price">Học phí (VND)</label>
+        <input
+          id="me02-price"
+          name="price"
+          inputmode="decimal"
+          [ngModel]="newPrice()"
+          (ngModelChange)="newPrice.set($event)"
+          [disabled]="creating()"
+        />
+        @if (createError()) {
+          <p role="alert">{{ createError() }}</p>
+        }
+        <div class="mentor-actions">
+          <button class="mentor-button" type="submit" [disabled]="creating()">
+            {{ creating() ? 'Đang tạo…' : 'Lưu bản nháp' }}
+          </button>
+          <button
+            class="mentor-button mentor-button--light"
+            type="button"
+            [disabled]="creating()"
+            (click)="showCreate.set(false)"
+          >
+            Hủy
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
   <section class="mentor-card me02-filter" aria-label="Lọc khóa học">
     <div class="me02-filter-control">
       <label for="me02-status">Trạng thái khóa học</label>
-      <select #statusSelect id="me02-status" [value]="status()" (change)="filter(statusSelect.value)">
+      <select
+        #statusSelect
+        id="me02-status"
+        [value]="status()"
+        (change)="filter(statusSelect.value)"
+      >
         <option value="">Tất cả trạng thái</option>
         <option value="DRAFT">Bản nháp</option>
         <option value="PUBLISHED">Đã xuất bản</option>
@@ -17,7 +83,9 @@
     @if (loading()) {
       <span class="mentor-meta" aria-live="polite">Đang tải khóa học…</span>
     } @else if (!error()) {
-      <span class="mentor-meta" aria-live="polite">{{ total() }} khóa học theo bộ lọc hiện tại</span>
+      <span class="mentor-meta" aria-live="polite"
+        >{{ total() }} khóa học theo bộ lọc hiện tại</span
+      >
     }
   </section>
 
@@ -27,7 +95,9 @@
     } @else if (error()) {
       <div class="mentor-card mentor-state mentor-state--error" role="alert">
         {{ error() }}
-        <button class="mentor-button mentor-button--light" type="button" (click)="load()">Thử lại</button>
+        <button class="mentor-button mentor-button--light" type="button" (click)="load()">
+          Thử lại
+        </button>
       </div>
     } @else if (!courses().length) {
       <div class="mentor-card mentor-state me02-empty">
@@ -42,7 +112,13 @@
             <div class="me02-course-media">
               @if (thumbnailUrl(course); as thumbnail) {
                 @if (thumbnailFailed(thumbnail)) {
-                  <div class="me02-thumbnail-fallback" role="img" aria-label="Ảnh khóa học không khả dụng">Ảnh khóa học không khả dụng</div>
+                  <div
+                    class="me02-thumbnail-fallback"
+                    role="img"
+                    aria-label="Ảnh khóa học không khả dụng"
+                  >
+                    Ảnh khóa học không khả dụng
+                  </div>
                 } @else {
                   <img
                     [src]="thumbnail"
@@ -53,12 +129,19 @@
                   />
                 }
               } @else {
-                <div class="me02-thumbnail-fallback" role="img" aria-label="Khóa học chưa có ảnh xem trước">Chưa có ảnh xem trước</div>
+                <div
+                  class="me02-thumbnail-fallback"
+                  role="img"
+                  aria-label="Khóa học chưa có ảnh xem trước"
+                >
+                  Chưa có ảnh xem trước
+                </div>
               }
               <span
                 class="me02-course-status"
                 [class.me02-course-status--published]="course.status === 'PUBLISHED'"
-              >{{ statusLabel(course.status) }}</span>
+                >{{ statusLabel(course.status) }}</span
+              >
               <span class="me02-course-id">ID #{{ course.id }}</span>
             </div>
 
@@ -71,11 +154,15 @@
               @if (course.description) {
                 <p class="me02-course-description">{{ course.description }}</p>
               } @else {
-                <p class="me02-course-description me02-course-description--empty">Khóa học chưa có mô tả.</p>
+                <p class="me02-course-description me02-course-description--empty">
+                  Khóa học chưa có mô tả.
+                </p>
               }
               <div class="me02-course-actions">
                 @if (safeId(course.id); as id) {
-                  <a class="mentor-button" [routerLink]="['/mentor/courses', id]">Mở workspace <span aria-hidden="true">→</span></a>
+                  <a class="mentor-button" [routerLink]="['/mentor/courses', id]"
+                    >Mở workspace <span aria-hidden="true">→</span></a
+                  >
                 }
               </div>
             </div>
@@ -84,11 +171,41 @@
       </div>
 
       <nav class="mentor-pagination me02-pagination" aria-label="Phân trang khóa học">
-        <button class="mentor-button mentor-button--light" type="button" aria-label="Trang đầu" [disabled]="loading() || page() <= 1" (click)="load(1)">«</button>
-        <button class="mentor-button mentor-button--light" type="button" [disabled]="loading() || page() <= 1" (click)="load(page() - 1)">Trang trước</button>
+        <button
+          class="mentor-button mentor-button--light"
+          type="button"
+          aria-label="Trang đầu"
+          [disabled]="loading() || page() <= 1"
+          (click)="load(1)"
+        >
+          «
+        </button>
+        <button
+          class="mentor-button mentor-button--light"
+          type="button"
+          [disabled]="loading() || page() <= 1"
+          (click)="load(page() - 1)"
+        >
+          Trang trước
+        </button>
         <span aria-live="polite">Trang {{ page() }} / {{ totalPages() || 1 }}</span>
-        <button class="mentor-button mentor-button--light" type="button" [disabled]="loading() || page() >= totalPages()" (click)="load(page() + 1)">Trang sau</button>
-        <button class="mentor-button mentor-button--light" type="button" aria-label="Trang cuối" [disabled]="loading() || page() >= totalPages()" (click)="load(totalPages())">»</button>
+        <button
+          class="mentor-button mentor-button--light"
+          type="button"
+          [disabled]="loading() || page() >= totalPages()"
+          (click)="load(page() + 1)"
+        >
+          Trang sau
+        </button>
+        <button
+          class="mentor-button mentor-button--light"
+          type="button"
+          aria-label="Trang cuối"
+          [disabled]="loading() || page() >= totalPages()"
+          (click)="load(totalPages())"
+        >
+          »
+        </button>
       </nav>
     }
   </section>

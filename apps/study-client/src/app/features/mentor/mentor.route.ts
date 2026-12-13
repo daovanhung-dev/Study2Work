@@ -26,7 +26,7 @@ export const mentorRoutes: Routes = [
     component: MentorLayout,
     children: [
       { path: '', pathMatch: 'full', component: ME01Page, data: { screenId: 'ME-01', apiIds: [46, 54, 58] } },
-      { path: 'courses', component: ME02Page, data: { screenId: 'ME-02', apiIds: [46] } },
+      { path: 'courses', component: ME02Page, data: { screenId: 'ME-02', apiIds: [46, 107] } },
       { path: 'courses/:courseId/lectures/new', component: ME04Page, canDeactivate: [blockME04DepartureDuringWrite], data: { screenId: 'ME-04', apiIds: [34, 46, 47] } },
       { path: 'lectures/:lectureId', component: ME05Page, data: { screenId: 'ME-05', apiIds: [48] } },
       { path: 'courses/:courseId/content', component: ME06Page, data: { screenId: 'ME-06', apiIds: [49] } },

@@ -11,6 +11,7 @@ from app.modules.student.api_24_lessons_detail.models import LessonResponse
 from app.modules.student.api_24_lessons_detail.query import (
     FIND_ACTIVE_ENROLLMENT,
     FIND_LESSON_AND_COURSE_STATUS,
+    FIND_PERSONAL_PROGRESS,
 )
 from app.modules.student.api_24_lessons_detail.validate import (
     validate_lesson_detail_request,
@@ -122,7 +123,13 @@ def get_lesson_detail(
 
     # Ánh xạ thông tin bài học sang model phản hồi chuẩn.
     try:
-        data = LessonResponse.model_validate(lesson)
+        # Chỉ đọc checkpoint của chính Student sau khi xác nhận quyền học.
+        progress = query_one(
+            db,
+            FIND_PERSONAL_PROGRESS,
+            {"user_id": user_id, "lesson_id": validated_lesson_id},
+        )
+        data = LessonResponse.model_validate({**lesson, **(progress or {})})
     except Exception:
         logger.exception("Lesson response mapping failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)

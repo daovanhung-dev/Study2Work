@@ -378,3 +378,17 @@
     transition: none;
   }
 }
+
+:host button.payment-return-button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+:host button.payment-return-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+:host .payment-brand__text small {
+  color: #0b5f8a;
+}

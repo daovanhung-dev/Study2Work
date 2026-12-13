@@ -24,29 +24,46 @@ describe('ST04Page', () => {
   beforeEach(async () => {
     courseDetail = { getCourse: vi.fn(() => of(courseEnvelope('0.00'))) };
     enrollment = {
-      enrollmentStatus: vi.fn(() => of(envelope({
-        id: 3,
-        course_id: 42,
-        user_id: 5,
-        status: 'ACTIVE',
-        enrolled_at: '2026-11-20T09:00:00Z',
-      }))),
-      enroll: vi.fn(() => of(envelope({
-        id: 3,
-        course_id: 42,
-        user_id: 5,
-        status: 'ACTIVE',
-        enrolled_at: '2026-11-20T09:00:00Z',
-      }, 'DESIGN_RESOURCE_CREATED'))),
-      courses: vi.fn(() => of(envelope({
-        items: [{
-          course_id: 42,
-          name: 'Khóa học miễn phí',
-          enrollment_status: 'ACTIVE',
-          enrolled_at: '2026-11-20T09:00:00Z',
-        }],
-        pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
-      }))),
+      enrollmentStatus: vi.fn(() =>
+        of(
+          envelope({
+            id: 3,
+            course_id: 42,
+            user_id: 5,
+            status: 'ACTIVE',
+            enrolled_at: '2026-11-20T09:00:00Z',
+          }),
+        ),
+      ),
+      enroll: vi.fn(() =>
+        of(
+          envelope(
+            {
+              id: 3,
+              course_id: 42,
+              user_id: 5,
+              status: 'ACTIVE',
+              enrolled_at: '2026-11-20T09:00:00Z',
+            },
+            'DESIGN_RESOURCE_CREATED',
+          ),
+        ),
+      ),
+      courses: vi.fn(() =>
+        of(
+          envelope({
+            items: [
+              {
+                course_id: 42,
+                name: 'Khóa học miễn phí',
+                enrollment_status: 'ACTIVE',
+                enrolled_at: '2026-11-20T09:00:00Z',
+              },
+            ],
+            pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
+          }),
+        ),
+      ),
     };
 
     await TestBed.configureTestingModule({
@@ -113,6 +130,49 @@ describe('ST04Page', () => {
     expect(enrollment.enroll).not.toHaveBeenCalled();
   });
 
+  it('finds the new enrollment beyond page one without submitting enrollment again', async () => {
+    enrollment.enrollmentStatus.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 404 })),
+    );
+    enrollment.courses
+      .mockReturnValueOnce(
+        of(
+          envelope({
+            items: Array.from({ length: 20 }, (_, index) => ({
+              course_id: index + 100,
+              name: `Khóa học ${index}`,
+              enrollment_status: 'ACTIVE',
+              enrolled_at: '2026-11-20T09:00:00Z',
+            })),
+            pagination: { page: 1, size: 20, total: 21, total_pages: 2 },
+          }),
+        ),
+      )
+      .mockReturnValueOnce(
+        of(
+          envelope({
+            items: [
+              {
+                course_id: 42,
+                name: 'Khóa học miễn phí',
+                enrollment_status: 'ACTIVE',
+                enrolled_at: '2026-11-20T09:00:00Z',
+              },
+            ],
+            pagination: { page: 2, size: 20, total: 21, total_pages: 2 },
+          }),
+        ),
+      );
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/student/enroll/42', ST04Page);
+    page.enrollForFree();
+    await harness.fixture.whenStable();
+    expect(enrollment.courses).toHaveBeenNthCalledWith(1, 1);
+    expect(enrollment.courses).toHaveBeenNthCalledWith(2, 2);
+    expect(enrollment.enroll).toHaveBeenCalledTimes(1);
+    expect(TestBed.inject(Router).url).toBe('/student/courses');
+  });
+
   it.each([401, 403] as const)(
     'requires Student authentication for API #15 HTTP %s without showing enrollment CTAs',
     async (status) => {
@@ -142,15 +202,17 @@ describe('ST04Page', () => {
 
 function courseEnvelope(price: string) {
   return envelope({
-    items: [{
-      id: 42,
-      title: 'Khóa học miễn phí',
-      description: null,
-      thumbnail_url: null,
-      price,
-      status: 'PUBLISHED',
-      mentor: { id: 2, full_name: 'Mentor', avatar_url: null },
-    }],
+    items: [
+      {
+        id: 42,
+        title: 'Khóa học miễn phí',
+        description: null,
+        thumbnail_url: null,
+        price,
+        status: 'PUBLISHED',
+        mentor: { id: 2, full_name: 'Mentor', avatar_url: null },
+      },
+    ],
     pagination: { page: 1, size: 1, total: 1, total_pages: 1 },
   });
 }

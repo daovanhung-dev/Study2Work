@@ -37,7 +37,7 @@
           <div>
             <p class="api-eyebrow">{{ item.title }}</p>
             <h1>Câu hỏi {{ currentQuestion() + 1 }} / {{ item.questions.length }}</h1>
-            <p>Chọn đáp án để lưu câu trả lời. Câu trả lời chưa thể khôi phục nếu bạn tải lại trang.</p>
+            <p>Chọn đáp án để lưu câu trả lời. Câu trả lời đã lưu sẽ được khôi phục khi bạn quay lại.</p>
           </div>
           @if (item.duration_minutes !== null && item.duration_minutes !== undefined) {
             <span class="api-pill">Thời lượng dự kiến: {{ item.duration_minutes }} phút</span>

@@ -13,14 +13,26 @@ describe('ST11LessonService', () => {
     request = vi.fn().mockReturnValue(of({ success: true, data: {} }));
 
     await TestBed.configureTestingModule({
-      providers: [
-        ST11LessonService,
-        { provide: StudentApiService, useValue: { request } },
-      ],
+      providers: [ST11LessonService, { provide: StudentApiService, useValue: { request } }],
     }).compileComponents();
   });
 
   afterEach(() => TestBed.resetTestingModule());
+
+  it('saves only the supported percent and completed fields with API #25', () => {
+    TestBed.inject(ST11LessonService).complete('42').subscribe();
+    expect(request).toHaveBeenCalledExactlyOnceWith(STUDY_SERVER_APIS.API_025, {
+      pathParams: { lesson_id: '42' },
+      body: { percent: 100, completed: true },
+    });
+  });
+
+  it('reads the next lesson with API #27', () => {
+    TestBed.inject(ST11LessonService).next('42').subscribe();
+    expect(request).toHaveBeenCalledExactlyOnceWith(STUDY_SERVER_APIS.API_027, {
+      pathParams: { lesson_id: '42' },
+    });
+  });
 
   it('maps the route lesson ID to API #24 without extra request fields', () => {
     TestBed.inject(ST11LessonService).lesson('42').subscribe();

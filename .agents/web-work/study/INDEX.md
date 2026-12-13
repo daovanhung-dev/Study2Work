@@ -319,17 +319,14 @@ is notification-operation lookup and #19 requires a Paid Order for paid courses.
 GS-03, ST-04 and ST-05 use the shared `CourseDetailService` for API #08; each
 screen keeps its own response projection and state mapping.
 
+ST-07 verifies the route courseId with Student-authenticated #15 and reports success only for matching ACTIVE enrollment. It performs no enrollment/payment mutation on entry and supports read-only retry. ST-04 verifies #19 outcomes across all #20 ACTIVE pages, including enrollments beyond page one.
+
 ST-08 calls paged #20, handles out-of-range pages and COUNT/LIST mismatch, and
-hides unknown status codes. ST-09 checks ACTIVE enrollment through #20 before
-#37 and does not use public #09 as a private learning tree. ST-10 calls #22 on
+hides unknown status codes. ST-09 checks ACTIVE enrollment through #20 before independent #37 progress and public #09 curriculum reads. It validates course-scoped unique lesson IDs and exposes titles with links through ST-10 access/start; public curriculum media is never played. ST-10 calls #22 on
 entry and allows #23 only after explicit Start, exact success/lesson identity,
 and `PUBLISHED`; stale reads are cancelled before ST-11 handoff. The #22 source
 does not filter lesson status and #23 does not independently check publication.
-ST-11 calls #24 after handoff and provides validated loading/error/retry states;
-the player and #25/#27 remain gated. Five routed page tests cover the #24
-response guards, gated player/progress UI and retry; one service test verifies
-the exact `lesson_id` request mapping. #24 checks published lesson/course and
-ACTIVE/COMPLETED enrollment. ST-12 validates #26's `resources[]` and passes
+ST-11 calls #24 after handoff, renders validated HTTP(S) video with native controls, and saves explicit completion with #25 {percent:100,completed:true}. Only confirmed DESIGN_RESOURCE_UPDATED enables #27 lookup; next links go through ST-10 and a 404 is not a course-completion claim. Late save/next responses cannot update a different lesson. Position persistence and course aggregate refresh remain unsupported; #24 checks published lesson/course and ACTIVE/COMPLETED enrollment. ST-12 validates #26's `resources[]` and passes
 selected resource context to GS-07/#12. #26 checks ACTIVE enrollment and
 published lesson/course, but the checked-in `resources` table has no confirmed
 writer (#47 writes `lesson_uploads`). Five routed ST-12 page tests cover list,
@@ -551,3 +548,21 @@ Confirmed #60 feedback remains visible when the following #59 read fails, and
 attachment URLs are not opened while download policy is unresolved. Attachment
 upload, loaded design and live runtime remain open; the screen now scores 100%
 under the static DD-safe rubric.
+
+### ST01–ST13 functional continuation — 2026-12-12
+
+ST01 now reads #37 for up to three displayed ACTIVE courses; progress loading/error/retry is independent per course. It does not use the profile-shaped #21 as aggregate progress. ST08 reads #37 for each ACTIVE course on its current page, keeps course cards available on progress failure, cancels stale reads on list/filter changes, and supports the source-backed COMPLETED status filter. Completed enrollment is never inferred to mean 100 percent progress. ST05 validates route/course identity and the #08 page projection, shows course/mentor/VND price, routes free courses back to ST04, and keeps paid order/payment creation unavailable. ST13 accepts source-supported SINGLE_CHOICE, MULTIPLE_CHOICE and TRUE_FALSE; it still protects against stale attempt-create callbacks.
+
+Current focused verification: 21 spec files / 101 tests passed; production build passed with bundle/CSS budget warnings. A separate local BIGINT QA schema supported 16 real headless API/DB checks (registration/login/free enrollment/progress/profile/resources/video/quiz attempt plus Mentor course read). The existing local study/study_dev0 schema is UUID-based and incompatible with the current BIGINT server; no migration or existing-data modification was performed. The owned QA schema was dropped and original counts (users7/courses5/lessons12) were preserved. Payment provider, Bio, video-position persistence and complete attempt-history/recovery contracts remain unavailable. Screenshots using fixtures and real DB evidence are recorded separately in the task workspace package.
+
+## Verified local learning extensions — 2026-12-12
+
+User-authorized extension on tvduc-fix-st01-st13-dd: #107 POST /mentor/courses creates an owned DRAFT; #108 GET /payments/providers advertises LOCAL_TEST only with LOCAL_TEST_PAYMENTS_ENABLED=true and APP_ENV local/test; #109 GET /orders/{order_id} reads owned orders; #110 GET /quizzes/{quiz_id}/attempts lists own history (20/page); #111 GET /attempts/{attempt_id} restores own saved choices without correctness fields. #16 creates/reuses pending orders; #17 synchronously commits local-test payment/enrollment (HTTP 200), with replay and concurrent duplicate protection. No real-money gateway is implemented.
+
+#04/#14 persist Bio through CurrentUserProfile while retaining the original shared UserProfile projection for Admin. #24/#25 read/write video position_seconds and preserve completion during autosave. Additive BIGINT-only schema migration is infra/postgres/study-server/migrations/20261212_learning_extensions.sql.
+
+Verified: 126 focused frontend tests, 120 backend tests including shared Admin profile regression, mypy 575 files, production build with size warnings; six real API and five headless UI workflow groups on isolated local PostgreSQL QA schema. Existing UUID study/study_dev0 was preserved (7 users/5 courses/12 lessons). Full-suite Admin/Guest test failures remain outside scope; do not infer full-suite or deployment success. See .agents/worklog/2026-12-12/study-expanded-functions.md for evidence and limits.
+
+## Scoped DD closeout — 2026-12-12
+ST01/ST08 now call API21 aggregate progress (default returns courses; aggregate=false is explicit legacy mode). API37 adds owned published lesson checkpoints/resume; ST09 shows per-lesson progress/continue, ST11 curriculum, API23 records last access without resetting completion/position. ST02 self-profile permissions/current DB role-status check and per-identity in-flight GET coalescing; Admin UserProfile remains unchanged. ST05/06/10 return links preserve courseId; ST13 has course review CTA. Explicit local/test avatar filesystem provider uses immutable UUID keys; production S3 remains selected outside local flags.
+Verified134 focused frontend tests,164 backend incl Admin profile regression, mypy576 files, build with size warnings. Actual HTTP/DB/headless checks include avatar partial failure, lost enrollment/start/payment response after real commit, aggregate/resume, graded quiz result reload, expired JWT and current role/status. Final13 main-screen axe automated audits zero violations and responsive390/768/1440, keyboard/navigation smoke passed. External S3/private-media expiry, real-money gateways, human WCAG/captions and unsupported prototype/proctor/certificate claims remain outside selected criterion; do not infer full literal-DD certification. See .agents/worklog/2026-12-12/st-dd-closeout.md.

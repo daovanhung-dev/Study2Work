@@ -28,17 +28,19 @@ UPSERT_LESSON_PROGRESS = """
 INSERT INTO lesson_progress (
     user_id,
     lesson_id,
-    status
+    status,
+    last_accessed_at
 )
 VALUES (
     :user_id,
     :lesson_id,
-    'IN_PROGRESS'
+    'IN_PROGRESS',
+    CURRENT_TIMESTAMP
 )
 ON CONFLICT (user_id, lesson_id) DO UPDATE
 SET status = CASE
     WHEN lesson_progress.status = 'COMPLETED' THEN lesson_progress.status
     ELSE 'IN_PROGRESS'
-END
+END, last_accessed_at = CURRENT_TIMESTAMP
 RETURNING id
 """

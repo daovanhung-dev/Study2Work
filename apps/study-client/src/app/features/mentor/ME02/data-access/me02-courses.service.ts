@@ -8,6 +8,9 @@ import type { MentorCourse, MentorPage } from '../../shared/models/mentor-api.mo
 @Injectable({ providedIn: 'root' })
 export class ME02CoursesService {
   private readonly api = inject(MentorApiService);
+  create(body: { title: string; description: string | null; price: string }) {
+    return this.api.request<MentorCourse>(STUDY_SERVER_APIS.API_107, { body });
+  }
   list(page: number, status: string) {
     let params = new HttpParams().set('page', page).set('size', 20);
     if (status) params = params.set('status', status);

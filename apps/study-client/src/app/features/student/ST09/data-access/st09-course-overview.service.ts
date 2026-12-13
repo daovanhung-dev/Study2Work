@@ -3,15 +3,24 @@ import { Injectable, inject } from '@angular/core';
 
 import { STUDY_SERVER_APIS } from '../../../../core/constant/api.constants';
 import { StudentApiService } from '../../../../core/http/student-api.service';
+import { StudyApiService } from '../../../../core/http/study-api.service';
 import type {
   StudentCourseProgress,
   StudentCourseSummary,
   StudentPage,
+  StudentLesson,
 } from '../../shared/models/student-api.models';
 
 @Injectable({ providedIn: 'root' })
 export class ST09CourseOverviewService {
   private readonly api = inject(StudentApiService);
+  private readonly publicApi = inject(StudyApiService);
+
+  curriculum(courseId: string) {
+    return this.publicApi.request<StudentPage<StudentLesson>>(STUDY_SERVER_APIS.API_009, {
+      pathParams: { course_id: courseId },
+    });
+  }
 
   activeCourses(page: number) {
     const params = new HttpParams().set('status', 'ACTIVE').set('page', page);

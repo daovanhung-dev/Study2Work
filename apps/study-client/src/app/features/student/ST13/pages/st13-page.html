@@ -38,8 +38,72 @@
     </section>
   }
   @if (!loading() && !error() && quiz(); as item) {
+    <section class="api-card" aria-labelledby="quiz-history-title">
+      <h2 id="quiz-history-title">Lịch sử lượt làm</h2>
+      @if (historyLoading()) {
+        <p role="status">Đang tải lịch sử…</p>
+      } @else if (historyError()) {
+        <p role="alert">{{ historyError() }}</p>
+        <button class="api-button secondary" type="button" (click)="loadHistory()">
+          Tải lại lịch sử
+        </button>
+      } @else if (!history().length) {
+        <p>Bạn chưa có lượt làm nào.</p>
+      }
+      @for (attempt of history(); track attempt.id) {
+        <div class="api-actions">
+          <p>
+            Lượt #{{ attempt.id }} ·
+            {{
+              attempt.status === 'IN_PROGRESS'
+                ? 'Đang làm'
+                : attempt.status === 'GRADED'
+                  ? 'Đã chấm'
+                  : 'Đã nộp'
+            }}
+          </p>
+          @if (attempt.status === 'IN_PROGRESS') {
+            <a
+              class="api-button"
+              [routerLink]="['/student/quizzes', quizId(), 'attempts', attempt.id]"
+              >Tiếp tục lượt #{{ attempt.id }}</a
+            >
+          } @else if (attempt.status === 'GRADED') {
+            <a
+              class="api-button secondary"
+              [routerLink]="['/student/attempts', attempt.id, 'result']"
+              >Xem kết quả lượt #{{ attempt.id }}</a
+            >
+          }
+        </div>
+      }
+      @if (historyPages() > 1) {
+        <div class="api-actions">
+          <button
+            class="api-button secondary"
+            type="button"
+            [disabled]="historyLoading() || historyPage() <= 1"
+            (click)="loadHistory(historyPage() - 1)"
+          >
+            Trang trước
+          </button>
+          <span>{{ historyPage() }} / {{ historyPages() }}</span>
+          <button
+            class="api-button secondary"
+            type="button"
+            [disabled]="historyLoading() || historyPage() >= historyPages()"
+            (click)="loadHistory(historyPage() + 1)"
+          >
+            Trang sau
+          </button>
+        </div>
+      }
+    </section>
     <section class="api-grid">
       <article class="api-card">
+        <a class="api-button secondary" [routerLink]="['/student/courses', item.course_id]"
+          >Ôn lại bài giảng</a
+        >
         <p class="api-eyebrow">Thông tin bài kiểm tra</p>
         <dl class="quiz-meta">
           <div>
@@ -53,11 +117,21 @@
             <dd>{{ item.passing_score }}</dd>
           </div>
         </dl>
-        <p class="api-muted">Thời hạn và số lượt làm hiện chưa được cung cấp.</p>
+        <p class="api-muted">
+          Lượt đang làm được khôi phục từ các câu trả lời đã lưu. Hãy tiếp tục lượt đó trước khi tạo
+          lượt mới.
+        </p>
         <button
           class="api-button"
           type="button"
-          [disabled]="starting() || createdAttemptQuizId() === quizId() || startBlockedQuizId() === quizId()"
+          [disabled]="
+            starting() ||
+            historyLoading() ||
+            !!historyError() ||
+            !!activeAttempt() ||
+            createdAttemptQuizId() === quizId() ||
+            startBlockedQuizId() === quizId()
+          "
           (click)="start()"
         >
           {{ starting() ? 'Đang tạo lượt làm…' : 'Bắt đầu làm bài' }}

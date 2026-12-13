@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { StudentProfile } from '../../shared/models/student-api.models';
@@ -17,7 +17,9 @@ describe('ST03Page', () => {
   beforeEach(async () => {
     data = {
       profile: vi.fn(() => of(envelope(profile))),
-      uploadAvatar: vi.fn(() => of(envelope({ avatar_url: profile.avatar_url }, 'DESIGN_RESOURCE_CREATED'))),
+      uploadAvatar: vi.fn(() =>
+        of(envelope({ avatar_url: profile.avatar_url }, 'DESIGN_RESOURCE_CREATED')),
+      ),
       updateProfile: vi.fn((update: Partial<StudentProfile>) =>
         of(envelope({ ...profile, ...update }, 'DESIGN_RESOURCE_UPDATED')),
       ),
@@ -28,7 +30,7 @@ describe('ST03Page', () => {
     }).compileComponents();
   });
 
-  it('loads editable name and phone while keeping email read-only and bio disabled', () => {
+  it('loads editable name and phone while keeping email read-only and editable bio', () => {
     const fixture = TestBed.createComponent(ST03Page);
     fixture.detectChanges();
 
@@ -37,9 +39,10 @@ describe('ST03Page', () => {
     expect(root.querySelector<HTMLInputElement>('#st03-full-name')?.value).toBe(profile.full_name);
     expect(root.querySelector<HTMLInputElement>('#st03-phone')?.value).toBe(profile.phone);
     expect(root.querySelector<HTMLInputElement>('#st03-email')?.readOnly).toBe(true);
-    expect(root.querySelector<HTMLTextAreaElement>('#st03-bio')?.disabled).toBe(true);
-    expect(root.querySelector<HTMLAnchorElement>('a[href="/student/courses"]')?.textContent)
-      .toContain('Khóa học của tôi');
+    expect(root.querySelector<HTMLTextAreaElement>('#st03-bio')?.disabled).toBe(false);
+    expect(
+      root.querySelector<HTMLAnchorElement>('a[href="/student/courses"]')?.textContent,
+    ).toContain('Khóa học của tôi');
     expect(root.textContent).not.toContain('API #13');
     expect(root.textContent).not.toContain('API #14');
     expect(data.profile).toHaveBeenCalledOnce();
@@ -59,13 +62,16 @@ describe('ST03Page', () => {
     fixture.detectChanges();
 
     expect(root.querySelector<HTMLButtonElement>('.profile-edit-save')?.disabled).toBe(false);
-    root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    root
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
 
     expect(data.updateProfile).toHaveBeenCalledWith({
       full_name: 'Nguyễn An mới',
       phone: '0912345678',
       avatar_url: profile.avatar_url,
+      bio: null,
     });
     expect(data.profile).toHaveBeenCalledTimes(2);
   });
@@ -77,11 +83,59 @@ describe('ST03Page', () => {
     const fullName = root.querySelector<HTMLInputElement>('#st03-full-name')!;
     fullName.value = '   ';
     fullName.dispatchEvent(new Event('input'));
-    root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    root
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
 
     expect(data.updateProfile).not.toHaveBeenCalled();
     expect(root.textContent).toContain('Họ và tên phải có từ 1 đến 150 ký tự.');
+  });
+  it.each([
+    ['image/gif', 100],
+    ['image/png', 0],
+    ['image/png', 5 * 1024 * 1024 + 1],
+  ])('rejects avatar MIME/size %s/%s before upload', (type, size) => {
+    const fixture = TestBed.createComponent(ST03Page);
+    fixture.detectChanges();
+    const file = new File([new Uint8Array(Number(size))], 'avatar.bin', { type: String(type) });
+    fixture.componentInstance.selectAvatar({
+      currentTarget: { files: [file] },
+    } as unknown as Event);
+    expect(fixture.componentInstance.avatarUploadState()).toBe('error');
+    expect(data.uploadAvatar).not.toHaveBeenCalled();
+    expect(data.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('keeps the saved profile avatar when upload fails', () => {
+    data.uploadAvatar.mockReturnValueOnce(throwError(() => new Error('storage offline')));
+    const fixture = TestBed.createComponent(ST03Page);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.selectedAvatarDataUrl.set('data:image/png;base64,dGVzdA==');
+    page.avatarUploadState.set('ready');
+    page.uploadAvatar();
+    expect(page.avatarUploadState()).toBe('error');
+    expect(page.profile()?.avatar_url).toBe(profile.avatar_url);
+    expect(data.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('retries only profile refresh after a successful save and failed GET', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    data.profile
+      .mockReturnValueOnce(of(envelope(profile)))
+      .mockReturnValueOnce(throwError(() => new Error('read offline')))
+      .mockReturnValueOnce(of(envelope({ ...profile, full_name: 'Saved name' })));
+    const fixture = TestBed.createComponent(ST03Page);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.fullName.set('Saved name');
+    page.saveProfile(new Event('submit', { cancelable: true }) as SubmitEvent);
+    expect(page.savedAwaitingRefresh()).toBe(true);
+    page.retryProfile();
+    expect(data.updateProfile).toHaveBeenCalledTimes(1);
+    expect(data.profile).toHaveBeenCalledTimes(3);
+    expect(page.savedAwaitingRefresh()).toBe(false);
   });
 });
 

@@ -28,6 +28,7 @@ export class ST03Page implements OnInit {
   readonly profile = signal<StudentProfile | null>(null);
   readonly fullName = signal('');
   readonly phone = signal('');
+  readonly bio = signal('');
   readonly selectedAvatarDataUrl = signal<string | null>(null);
   readonly avatarPreviewUrl = signal<string | null>(null);
   readonly pendingAvatarUrl = signal<string | null>(null);
@@ -47,12 +48,14 @@ export class ST03Page implements OnInit {
       this.saving() ||
       this.refreshingAfterSave() ||
       this.savedAwaitingRefresh()
-    ) return false;
+    )
+      return false;
     if (['reading', 'ready', 'uploading'].includes(this.avatarUploadState())) return false;
     const nextAvatarUrl = this.pendingAvatarUrl() ?? profile.avatar_url;
     return (
       this.fullName().trim() !== profile.full_name ||
       normalizePhone(this.phone()) !== profile.phone ||
+      (this.bio().trim() || null) !== (profile.bio ?? null) ||
       nextAvatarUrl !== profile.avatar_url ||
       this.avatarUploadState() === 'uploaded'
     );
@@ -112,6 +115,11 @@ export class ST03Page implements OnInit {
     this.saveError.set(null);
   }
 
+  setBio(event: Event): void {
+    this.bio.set((event.currentTarget as HTMLTextAreaElement).value);
+    this.saveError.set(null);
+  }
+
   selectAvatar(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -134,7 +142,10 @@ export class ST03Page implements OnInit {
     this.avatarUploadState.set('reading');
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result !== 'string' || !reader.result.startsWith(`data:${file.type};base64,`)) {
+      if (
+        typeof reader.result !== 'string' ||
+        !reader.result.startsWith(`data:${file.type};base64,`)
+      ) {
         this.avatarUploadState.set('error');
         this.avatarError.set('Không thể đọc ảnh đã chọn. Vui lòng chọn lại tệp.');
         return;
@@ -186,10 +197,22 @@ export class ST03Page implements OnInit {
   saveProfile(event: SubmitEvent): void {
     event.preventDefault();
     const profile = this.profile();
-    if (!profile || this.profileLoading() || this.saving() || this.refreshingAfterSave() || this.savedAwaitingRefresh()) return;
+    if (
+      !profile ||
+      this.profileLoading() ||
+      this.saving() ||
+      this.refreshingAfterSave() ||
+      this.savedAwaitingRefresh()
+    )
+      return;
 
     const fullName = this.fullName().trim();
     const nextPhone = normalizePhone(this.phone());
+    const nextBio = this.bio().trim() || null;
+    if (nextBio && nextBio.length > 2000) {
+      this.saveError.set('Tiểu sử không được vượt quá 2000 ký tự.');
+      return;
+    }
     if (!fullName || fullName.length > 150) {
       this.saveError.set('Họ và tên phải có từ 1 đến 150 ký tự.');
       return;
@@ -210,6 +233,7 @@ export class ST03Page implements OnInit {
         full_name: fullName,
         phone: nextPhone,
         avatar_url: this.pendingAvatarUrl() ?? profile.avatar_url,
+        bio: nextBio,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -239,6 +263,7 @@ export class ST03Page implements OnInit {
     this.profile.set(profile);
     this.fullName.set(profile.full_name);
     this.phone.set(profile.phone ?? '');
+    this.bio.set(profile.bio ?? '');
     this.pendingAvatarUrl.set(null);
     this.selectedAvatarDataUrl.set(null);
     this.avatarPreviewUrl.set(

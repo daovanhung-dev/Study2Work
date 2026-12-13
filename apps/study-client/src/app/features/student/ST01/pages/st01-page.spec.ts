@@ -1,18 +1,69 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { StudentPage } from '../../shared/models/student-api.models';
-import type { StudentCourseSummary, StudentAchievement, StudentNotification } from '../../shared/models/student-api.models';
+import type {
+  StudentCourseSummary,
+  StudentAchievement,
+  StudentNotification,
+} from '../../shared/models/student-api.models';
 import { ST01OverviewService } from '../data-access/st01-overview.service';
 import { ST01Page } from './st01-page';
 
 describe('ST01Page', () => {
   afterEach(() => TestBed.resetTestingModule());
 
+  it('keeps other widgets available when progress fails and retries only that course', async () => {
+    const data = {
+      activeCourses: vi.fn(() => of(envelope(page([course], 20, 1)))),
+      achievements: vi.fn(() => of(envelope(page([achievement], 1, 1)))),
+      unreadNotifications: vi.fn(() => of(envelope(page([notification], 20, 1)))),
+      courseProgress: vi
+        .fn()
+        .mockReturnValueOnce(throwError(() => new Error('offline')))
+        .mockReturnValueOnce(of(envelope(progress('42')))),
+    };
+    await TestBed.configureTestingModule({
+      imports: [ST01Page],
+      providers: [provideRouter([]), { provide: ST01OverviewService, useValue: data }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ST01Page);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Lập trình Web');
+    expect(root.textContent).toContain('Học tập đều đặn');
+    expect(
+      findWidget(root, 'overview-progress-title').querySelector('[role="alert"]'),
+    ).not.toBeNull();
+    fixture.componentInstance.retryProgress(42);
+    fixture.detectChanges();
+    expect(data.activeCourses).toHaveBeenCalledTimes(1);
+    expect(data.courseProgress).toHaveBeenCalledTimes(2);
+    expect(root.querySelector('progress')?.value).toBe(25);
+  });
+
+  it('does not display progress returned for a different course', async () => {
+    const data = {
+      activeCourses: vi.fn(() => of(envelope(page([course], 20, 1)))),
+      achievements: vi.fn(() => of(envelope(page([], 1, 0)))),
+      unreadNotifications: vi.fn(() => of(envelope(page([], 20, 0)))),
+      courseProgress: vi.fn(() => of(envelope(progress('99')))),
+    };
+    await TestBed.configureTestingModule({
+      imports: [ST01Page],
+      providers: [provideRouter([]), { provide: ST01OverviewService, useValue: data }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ST01Page);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('progress')).toBeNull();
+    expect(fixture.componentInstance.progressErrors()['42']).toBeTruthy();
+  });
+
   it('renders only validated active-course, achievement and unread-notification data', async () => {
     const data = {
+      courseProgress: vi.fn((courseId: string) => of(envelope(progress(courseId)))),
       activeCourses: vi.fn(() => of(envelope(page([course], 20, 1)))),
       achievements: vi.fn(() => of(envelope(page([achievement], 1, 1)))),
       unreadNotifications: vi.fn(() => of(envelope(page([notification], 20, 1)))),
@@ -35,6 +86,8 @@ describe('ST01Page', () => {
     expect(data.activeCourses).toHaveBeenCalledOnce();
     expect(data.achievements).toHaveBeenCalledOnce();
     expect(data.unreadNotifications).toHaveBeenCalledOnce();
+    expect(data.courseProgress).toHaveBeenCalledExactlyOnceWith('42');
+    expect(root.querySelector('progress')?.value).toBe(25);
   });
 
   it('announces independent API errors and retries only the selected widget', async () => {
@@ -42,6 +95,7 @@ describe('ST01Page', () => {
     const achievementFailure = new Subject<unknown>();
     const notificationFailure = new Subject<unknown>();
     const data = {
+      courseProgress: vi.fn((courseId: string) => of(envelope(progress(courseId)))),
       activeCourses: vi
         .fn()
         .mockReturnValueOnce(courseFailure)
@@ -114,6 +168,20 @@ function findWidget(root: HTMLElement, headingId: string): HTMLElement {
   const widget = root.querySelector(`[aria-labelledby="${headingId}"]`);
   if (!(widget instanceof HTMLElement)) throw new Error(`ST-01 widget ${headingId} is missing.`);
   return widget;
+}
+
+function progress(courseId: string) {
+  return {
+    course_id: courseId,
+    completed_lessons: 1,
+    total_lessons: 4,
+    completed_quizzes: 0,
+    total_quizzes: 0,
+    completed_assignments: 0,
+    total_assignments: 0,
+    progress_percent: 25,
+    has_content: true,
+  };
 }
 
 function expectAlertAndRetry(widget: HTMLElement, retryLabel: string): void {

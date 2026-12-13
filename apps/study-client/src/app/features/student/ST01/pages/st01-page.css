@@ -219,3 +219,32 @@
     flex-direction: column;
   }
 }
+
+.overview-course-progress {
+  padding-block: 14px;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.overview-course-progress p {
+  margin-block: 8px;
+}
+.overview-course-progress progress {
+  display: block;
+  width: 100%;
+  height: 14px;
+  accent-color: var(--ocean-primary);
+}
+
+:host {
+  --text-muted: #425b6c;
+}
+:host [aria-current='page'],
+:host .api-muted,
+:host .api-heading p,
+:host .quiz-meta dt {
+  color: #425b6c;
+}
+:host .api-eyebrow,
+:host .my-courses__eyebrow {
+  color: #0b5f8a;
+}

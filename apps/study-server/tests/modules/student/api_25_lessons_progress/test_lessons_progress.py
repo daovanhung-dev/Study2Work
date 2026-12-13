@@ -8,7 +8,9 @@ import app.modules.student.api_25_lessons_progress.view as view_module
 import app.utils.auth as auth_utils
 import pytest
 from app.core.database import get_db
-from app.modules.student.api_25_lessons_progress.query import UPDATE_LESSON_PROGRESS_STATE
+from app.modules.student.api_25_lessons_progress.query import (
+    UPDATE_LESSON_PROGRESS_STATE,
+)
 from fastapi.testclient import TestClient
 
 
@@ -82,7 +84,7 @@ def test_lesson_progress_new_progress_success(
 
     inserted_data = {}
 
-    def fake_insert(db, *, user_id, lesson_id, status, progress_percent, completed):
+    def fake_insert(db, *, user_id, lesson_id, status, progress_percent, completed, position=None):
         nonlocal inserted_data
         inserted_data = {
             "user_id": user_id,
@@ -138,7 +140,7 @@ def test_lesson_progress_existing_completed_success(
 
     updated_data = {}
 
-    def fake_update(db, *, progress_id, status, progress_percent, completed):
+    def fake_update(db, *, progress_id, status, progress_percent, completed, position=None):
         nonlocal updated_data
         updated_data = {
             "progress_id": progress_id,
@@ -165,11 +167,11 @@ def test_lesson_progress_existing_completed_success(
     assert session.commit_count == 1
 
 
-def test_lesson_progress_completed_can_return_to_in_progress(
+def test_lesson_progress_autosave_preserves_completion(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Kiểm tra request mới có completed=false reset trạng thái bài."""
+    """Kiểm tra autosave completed=false giữ trạng thái bài đã hoàn thành."""
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: valid_claims())
@@ -191,7 +193,7 @@ def test_lesson_progress_completed_can_return_to_in_progress(
     )
     updated_data = {}
 
-    def fake_update(db, *, progress_id, status, progress_percent, completed):
+    def fake_update(db, *, progress_id, status, progress_percent, completed, position=None):
         updated_data.update(
             progress_id=progress_id,
             status=status,
@@ -209,9 +211,9 @@ def test_lesson_progress_completed_can_return_to_in_progress(
     )
 
     assert response.status_code == 200
-    assert updated_data["status"] == "IN_PROGRESS"
-    assert updated_data["progress_percent"] == 25
-    assert updated_data["completed"] is False
+    assert updated_data["status"] == "COMPLETED"
+    assert updated_data["progress_percent"] == 100
+    assert updated_data["completed"] is True
     assert "ELSE NULL" in " ".join(UPDATE_LESSON_PROGRESS_STATE.split())
 
 

@@ -7,6 +7,8 @@ export interface StudentProfile {
   role: string;
   avatar_url: string | null;
   phone: string | null;
+  bio?: string | null;
+  permissions?: string[];
   status: string;
   created_at: string;
   updated_at: string;
@@ -26,6 +28,9 @@ export interface StudentLesson {
   video_url?: string | null;
   order: number;
   status: string;
+  position?: number;
+  progress_percent?: number;
+  completed?: boolean;
 }
 
 export interface StudentResource {
@@ -91,6 +96,15 @@ export interface StudentQuizAttempt {
   answers: StudentQuizAnswer[];
 }
 
+export interface StudentAttemptHistoryItem {
+  id: number;
+  quiz_id: number;
+  status: string;
+  started_at: string;
+  submitted_at?: string | null;
+  score?: string | null;
+}
+
 export interface StudentQuizAnswer {
   question_id: number;
   choice_ids?: number[] | null;
@@ -129,6 +143,15 @@ export interface StudentSubmission {
   feedback?: string | null;
 }
 
+export interface StudentLessonCheckpoint {
+  id: number;
+  title: string;
+  order: number;
+  status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+  progress_percent: number;
+  position: number;
+}
+
 export interface StudentCourseProgress {
   course_id: StudyId;
   completed_lessons: number;
@@ -139,6 +162,8 @@ export interface StudentCourseProgress {
   total_assignments: number;
   progress_percent: number;
   has_content: boolean;
+  lessons?: StudentLessonCheckpoint[];
+  resume_lesson_id?: number | null;
 }
 
 export interface StudentAchievement {

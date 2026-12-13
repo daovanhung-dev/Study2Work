@@ -3,10 +3,16 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.core.database import query_one
+from app.core.database import query_many, query_one
 from app.core.responses import error_response, success_response
-from app.modules.student.api_37_users_me_progress_course.models import CourseProgress
-from app.modules.student.api_37_users_me_progress_course.query import COURSE_PROGRESS
+from app.modules.student.api_37_users_me_progress_course.models import (
+    CourseProgress,
+    LessonCheckpoint,
+)
+from app.modules.student.api_37_users_me_progress_course.query import (
+    COURSE_PROGRESS,
+    LESSON_CHECKPOINTS,
+)
 from app.modules.student.api_37_users_me_progress_course.validate import (
     validate_course_progress_request,
 )
@@ -43,6 +49,18 @@ def get_course_progress(
         completed = completed_lessons + completed_quizzes + completed_assignments
         total = total_lessons + total_quizzes + total_assignments
         progress = (completed * 100 // total) if total else 0
+        # Chỉ đọc checkpoint riêng sau khi truy vấn aggregate đã xác minh ghi danh.
+        lesson_rows = query_many(
+            db, LESSON_CHECKPOINTS, {"course_id": course_id, "user_id": user_id}
+        )
+        lessons = [LessonCheckpoint.model_validate(item) for item in lesson_rows]
+        active = [item for item in lesson_rows if item["status"] == "IN_PROGRESS"]
+        pending = [item for item in lesson_rows if item["status"] != "COMPLETED"]
+        resume = (
+            max(active, key=lambda item: str(item.get("last_accessed_at") or ""))
+            if active
+            else (pending[0] if pending else None)
+        )
         data = CourseProgress(
             course_id=str(course_id),
             completed_lessons=completed_lessons,
@@ -53,6 +71,8 @@ def get_course_progress(
             total_assignments=total_assignments,
             progress_percent=progress,
             has_content=total > 0,
+            lessons=lessons,
+            resume_lesson_id=resume["id"] if resume else None,
         )
     except (SQLAlchemyError, ValidationError, KeyError, TypeError):
         db.rollback()

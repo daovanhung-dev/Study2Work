@@ -243,3 +243,21 @@
     padding-inline: 10px;
   }
 }
+
+.me02-create form {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+}
+.me02-create input,
+.me02-create textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+.me02-create label {
+  font-weight: 650;
+}

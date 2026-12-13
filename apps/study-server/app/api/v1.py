@@ -300,6 +300,8 @@ from app.modules.mentor.api_67_mentor_student_progress.models import (
 from app.modules.mentor.api_67_mentor_student_progress.view import (
     get_mentor_student_progress,
 )
+from app.modules.mentor.api_107_mentor_courses_create.models import CreateMentorCourseRequest
+from app.modules.mentor.api_107_mentor_courses_create.view import create_mentor_course
 from app.modules.shared.api_18_operations.view import get_operation
 from app.modules.shared.api_34_uploads.models import UploadPurpose
 from app.modules.shared.api_34_uploads.view import create_upload
@@ -310,7 +312,11 @@ from app.modules.student.api_13_users_me_avatar.view import upload_avatar
 from app.modules.student.api_14_users_me_profile.models import ProfileUpdateRequest
 from app.modules.student.api_14_users_me_profile.view import update_profile
 from app.modules.student.api_16_orders.models import CreateOrderRequest
-from app.modules.student.api_16_orders.view import create_order
+from app.modules.student.api_16_orders.view import (
+    create_order,
+    get_order_detail,
+    get_payment_providers,
+)
 from app.modules.student.api_17_payments.models import CreatePaymentRequest
 from app.modules.student.api_17_payments.view import create_payment
 from app.modules.student.api_19_courses_enrollments.models import CreateEnrollmentRequest
@@ -357,6 +363,7 @@ from app.modules.student.api_42_discussions_detail.view import get_discussion_de
 from app.modules.student.api_43_users_me_notifications.view import get_notifications
 from app.modules.student.api_44_notifications_mark_read.view import mark_notification_read
 from app.modules.student.api_45_notifications_read_all.view import mark_all_notifications_read
+from app.modules.student.learning_extensions.view import get_attempt_detail, get_attempt_history
 from app.service.email.provider import (
     VerificationEmailProvider,
     get_verification_email_provider,
@@ -3913,7 +3920,7 @@ def create_order_endpoint(
 
 
 # API #17 payments — 202 when accepted; currently fail-closed with 503 before persistence.
-@router.post("/payments", status_code=status.HTTP_202_ACCEPTED, response_model=dict[str, Any])
+@router.post("/payments", status_code=status.HTTP_200_OK, response_model=dict[str, Any])
 def create_payment_endpoint(
     payload: CreatePaymentRequest,
     request: Request,
@@ -4456,6 +4463,78 @@ async def admin_community_impact_export_endpoint(
         authorization=request.headers.get("Authorization"),
         filters_value=request.query_params.get("filters"),
         format_value=request.query_params.get("format"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# Các API bổ sung được người dùng cho phép trong phạm vi hoàn thiện Study.
+
+
+@router.post(
+    "/mentor/courses",
+    status_code=status.HTTP_201_CREATED,
+    response_model=dict[str, Any],
+)
+def create_mentor_course_endpoint(
+    payload: CreateMentorCourseRequest, request: Request, db: Session = db_dependency
+) -> dict[str, Any] | JSONResponse:
+    """Tạo DRAFT với owner lấy từ Mentor JWT, không nhận mentor_id trong body."""
+    return create_mentor_course(
+        authorization=request.headers.get("Authorization"),
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+@router.get("/payments/providers", response_model=dict[str, Any])
+def payment_providers_endpoint(request: Request) -> dict[str, Any] | JSONResponse:
+    """Trả provider local/test chỉ khi được cấu hình tường minh."""
+    return get_payment_providers(
+        authorization=request.headers.get("Authorization"),
+        trace_id=get_trace_id(request),
+    )
+
+
+@router.get("/orders/{order_id}", response_model=dict[str, Any])
+def order_detail_endpoint(
+    order_id: str, request: Request, db: Session = db_dependency
+) -> dict[str, Any] | JSONResponse:
+    """Đọc đơn của chính Student đã xác thực."""
+    return get_order_detail(
+        authorization=request.headers.get("Authorization"),
+        order_id_raw=order_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+@router.get("/quizzes/{quiz_id}/attempts", response_model=dict[str, Any])
+def quiz_history_endpoint(
+    quiz_id: str,
+    request: Request,
+    page: int = Query(default=1, ge=1, le=2147483647),
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Đọc lịch sử lượt làm theo quiz và owner."""
+    return get_attempt_history(
+        authorization=request.headers.get("Authorization"),
+        quiz_id_raw=quiz_id,
+        page=page,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+@router.get("/attempts/{attempt_id}", response_model=dict[str, Any])
+def attempt_detail_endpoint(
+    attempt_id: str, request: Request, db: Session = db_dependency
+) -> dict[str, Any] | JSONResponse:
+    """Khôi phục lựa chọn đã lưu của chính Student, không trả đáp án đúng."""
+    return get_attempt_detail(
+        authorization=request.headers.get("Authorization"),
+        attempt_id_raw=attempt_id,
         db=db,
         trace_id=get_trace_id(request),
     )

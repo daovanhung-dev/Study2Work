@@ -15,6 +15,7 @@ export class ST03ProfileDetailsForm {
   @Input() profileError: string | null = null;
   @Input() fullName = '';
   @Input() phone = '';
+  @Input() bio = '';
   @Input() saving = false;
   @Input() refreshingAfterSave = false;
   @Input() savedAwaitingRefresh = false;
@@ -23,6 +24,7 @@ export class ST03ProfileDetailsForm {
 
   @Output() fullNameChanged = new EventEmitter<Event>();
   @Output() phoneChanged = new EventEmitter<Event>();
+  @Output() bioChanged = new EventEmitter<Event>();
   @Output() retryRequested = new EventEmitter<void>();
   @Output() saveSubmitted = new EventEmitter<SubmitEvent>();
 }

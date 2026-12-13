@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class UserProfile(BaseModel):
@@ -22,3 +22,11 @@ class UserProfile(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
+
+
+class CurrentUserProfile(UserProfile):
+    """Hồ sơ cá nhân mở rộng Bio; giữ nguyên projection Admin dùng chung."""
+
+    bio: str | None = None
+
+    permissions: list[str] = Field(default_factory=list)
