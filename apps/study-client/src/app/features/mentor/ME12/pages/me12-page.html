@@ -1,7 +1,7 @@
 <main class="mentor-page me12-page">
   <study-mentor-page-header
     title="Trao đổi và xử lý yêu cầu"
-    description="Thread, file metadata và trạng thái được đọc từ API #59; reply/resolve đi qua #60/#61."
+    description="Thread, file metadata và trạng thái được đọc từ hệ thống; reply/resolve đi qua hệ thống hỗ trợ."
     apiLabel="#59 · #60 · #61"
   />
   <a class="me12-back" routerLink="/mentor/support">← Quay lại hộp thư</a>
@@ -82,7 +82,7 @@
         <form class="mentor-card me12-reply" (submit)="reply($event, message.value)">
           <label for="me12-message">Câu trả lời</label>
           <textarea #message id="me12-message" rows="5" [value]="replyDraft()" (input)="replyDraft.set(message.value)" [disabled]="sending() || replyUncertain() || loading()" placeholder="Nhập phản hồi cho thread"></textarea>
-          <p class="mentor-meta">API #60 nhận nội dung và `attachment_refs`; yêu cầu không có tệp gửi mảng rỗng `[]` theo validator backend hiện tại.</p>
+          <p class="mentor-meta">Hệ thống nhận nội dung và `attachment_refs`; yêu cầu không có tệp gửi mảng rỗng `[]` theo validator backend hiện tại.</p>
           @if (replyUncertain()) {
             <button class="mentor-button mentor-button--light" type="button" (click)="load()">Tải lại thread</button>
           }

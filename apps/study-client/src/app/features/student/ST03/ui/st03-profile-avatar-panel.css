@@ -213,7 +213,7 @@
 }
 
 .profile-edit-button:not(:disabled) {
-  color: #0b5f8a;
+  color: var(--ocean-primary);
   cursor: pointer;
   opacity: 1;
 }

@@ -10,6 +10,7 @@ import type { MentorSupportRequest } from '../../shared/models/mentor-api.models
 import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { mentorApiErrorMessage } from '../../shared/models/mentor-api-errors';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
+import { StudyIcon } from '../../../../shared/ui/study-icon';
 
 type ME11Query = { courseId: string; status: string };
 type ME11Result =
@@ -17,7 +18,7 @@ type ME11Result =
   | { query: ME11Query; error: unknown };
 
 @Component({
-  imports: [DatePipe, RouterLink, MentorPageHeader],
+  imports: [DatePipe, RouterLink, MentorPageHeader, StudyIcon],
   selector: 'study-me11-page',
   styleUrls: ['./me11-page.css', '../../shared/ui/mentor-pages.css'],
   templateUrl: './me11-page.html',

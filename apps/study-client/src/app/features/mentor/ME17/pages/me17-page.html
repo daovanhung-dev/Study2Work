@@ -1,7 +1,7 @@
 <main class="mentor-page me17-page">
   <study-mentor-page-header
     title="Snapshot tiến độ học viên"
-    description="API #67 trả trạng thái hiện tại của lesson đã xuất bản, không phải lịch sử sự kiện."
+    description="Hệ thống trả trạng thái hiện tại của lesson đã xuất bản, không phải lịch sử sự kiện."
     apiLabel="#67 · GET"
   />
 
@@ -35,12 +35,12 @@
           <div><h2 id="me17-student-heading">{{ item.student.full_name }}</h2><span class="mentor-meta">Student #{{ item.student.id }} · Course #{{ item.course_id }}</span></div>
         </div>
         <div class="me17-metrics">
-          <div><strong>{{ item.summary.progress_percent }}%</strong><span>Tiến độ theo API #67</span></div>
+          <div><strong>{{ item.summary.progress_percent }}%</strong><span>Tiến độ hiện tại</span></div>
           <div><strong>{{ item.summary.completed_lessons }} / {{ item.summary.total_lessons }}</strong><span>Lesson hoàn thành</span></div>
         </div>
         <h3>Trạng thái lesson đã xuất bản</h3>
         @if (!item.lessons.length) {
-          <p class="mentor-state">API #67 không trả lesson đã xuất bản trong snapshot này.</p>
+          <p class="mentor-state">Hệ thống không trả lesson đã xuất bản trong snapshot này.</p>
         } @else {
           <ol class="me17-lessons">
             @for (lesson of item.lessons; track safeLessonId(lesson.lesson_id)) {

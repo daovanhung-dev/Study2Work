@@ -6,17 +6,17 @@
   margin: 14px 0;
 }
 .api-screen .progress-number strong {
-  color: #145a86;
+  color: var(--ocean-primary);
   font-size: clamp(34px, 7vw, 58px);
   letter-spacing: -0.05em;
 }
 .api-screen .progress-number span {
-  color: #61778d;
+  color: var(--text-muted);
   font-size: 13px;
 }
 .api-screen .progress-api-gate {
   margin-bottom: 18px;
-  background: #f7fbfd;
+  background: var(--page-background);
 }
 .api-screen .achievements-summary .api-heading {
   margin: 0 0 15px;
@@ -40,7 +40,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px;
-  border: 1px solid #e6edf3;
+  border: 1px solid var(--ocean-soft);
   border-radius: 10px;
 }
 .api-screen .achievement-list h2 {
@@ -59,7 +59,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 17px 0;
-  border-bottom: 1px solid #e8eef4;
+  border-bottom: 1px solid var(--ocean-soft);
 }
 .api-screen .discussion-copy {
   min-width: 0;
@@ -73,7 +73,7 @@
   max-width: 78ch;
   margin: 0 0 8px;
   overflow: hidden;
-  color: #50687f;
+  color: var(--ocean-primary);
   font-size: 12px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -84,7 +84,7 @@
   justify-content: center;
   gap: 16px;
   margin-top: 18px;
-  color: #60758a;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .api-screen .api-pagination .api-button {
@@ -98,17 +98,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #476078;
+  color: var(--ocean-primary);
   font-size: 12px;
 }
 .api-screen .thread-byline time,
 .api-screen .thread-byline span {
-  color: #718399;
+  color: var(--text-muted);
   font-size: 10px;
 }
 .api-screen .thread-content {
   margin: 18px 0 0;
-  color: #425d74;
+  color: var(--ocean-primary);
   white-space: pre-wrap;
 }
 .api-screen .notification-gate {
@@ -127,7 +127,7 @@
 .api-screen .notification-gate p:not(.api-eyebrow) {
   max-width: 72ch;
   margin: 10px auto;
-  color: #5b7085;
+  color: var(--text-muted);
   font-size: 13px;
 }
 .api-screen .disabled-link {

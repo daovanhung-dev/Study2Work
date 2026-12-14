@@ -8,13 +8,12 @@ import {
   type ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
 import { StudyBrandLogo } from '../../../../shared/ui/study-brand-logo';
 import { SH03RegistrationService } from '../data-access/sh03-registration.service';
-import { SH04RegistrationHandoffService } from '../../SH04/data-access/sh04-registration-handoff.service';
 import type {
   SH03RegistrationField,
   SH03RegistrationFieldErrors,
@@ -32,8 +31,6 @@ export class SH03Page {
   private readonly destroyRef = inject(DestroyRef);
   private readonly registrationService = inject(SH03RegistrationService);
   private readonly element = inject(ElementRef<HTMLElement>);
-  private readonly router = inject(Router);
-  private readonly verificationHandoff = inject(SH04RegistrationHandoffService);
 
   readonly registrationForm = new FormGroup({
     fullName: new FormControl('', {
@@ -53,8 +50,6 @@ export class SH03Page {
   readonly isSubmitting = signal(false);
   readonly registrationCreated = signal(false);
   readonly registrationResult = signal<SH03RegistrationResult | null>(null);
-  readonly verificationHandoffError = signal(false);
-  readonly isOpeningVerification = signal(false);
   readonly attemptedSubmit = signal(false);
   readonly generalError = signal<string | null>(null);
   readonly fieldErrors = signal<SH03RegistrationFieldErrors>({});
@@ -137,33 +132,6 @@ export class SH03Page {
       return next;
     });
     this.generalError.set(null);
-  }
-
-  continueToVerification(): void {
-    const result = this.registrationResult();
-    if (!result || this.verificationHandoffError() || this.isOpeningVerification()) return;
-
-    const stored = this.verificationHandoff.set({ userId: result.id, email: result.email });
-    if (!stored) {
-      this.verificationHandoffError.set(true);
-      return;
-    }
-
-    this.isOpeningVerification.set(true);
-    void this.router
-      .navigateByUrl('/register/verification')
-      .then((navigated) => {
-        this.isOpeningVerification.set(false);
-        if (!navigated) {
-          this.verificationHandoff.clear();
-          this.verificationHandoffError.set(true);
-        }
-      })
-      .catch(() => {
-        this.isOpeningVerification.set(false);
-        this.verificationHandoff.clear();
-        this.verificationHandoffError.set(true);
-      });
   }
 
   private handleRequestError(error: unknown): void {

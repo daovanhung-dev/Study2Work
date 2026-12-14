@@ -58,6 +58,7 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   signOut(): void {
     this.session.endLocalSession();
+    void this.router.navigateByUrl('/');
   }
 
   retryRestore(): void {

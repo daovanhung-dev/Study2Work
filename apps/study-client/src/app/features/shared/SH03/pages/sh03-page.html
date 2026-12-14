@@ -11,28 +11,11 @@
 
     @if (registrationCreated()) {
       <section class="register-card registration-result" aria-labelledby="register-result-title">
-        <h2 id="register-result-title">Đã tạo tài khoản</h2>
+        <h2 id="register-result-title">Tạo tài khoản thành công</h2>
         <p role="status" aria-live="polite">
-          Tài khoản đã được tạo. Giao diện chưa xác nhận email đã được gửi.
+          Tài khoản đã được tạo với email <strong>{{ registrationResult()?.email }}</strong> và sẵn sàng để đăng nhập.
         </p>
-        <p class="verification-note">
-          API xác minh chỉ xác nhận bộ thử nghiệm đã tiếp nhận yêu cầu; API này chưa gửi email thật.
-        </p>
-        @if (verificationHandoffError()) {
-          <p class="form-error" role="alert">
-            Không thể chuyển thông tin đăng ký an toàn. Không gửi lại biểu mẫu để tránh tạo tài khoản trùng.
-          </p>
-        } @else {
-          <button
-            class="verification-continue"
-            type="button"
-            [disabled]="isOpeningVerification()"
-            (click)="continueToVerification()"
-          >
-            {{ isOpeningVerification() ? 'Đang mở bước xác minh…' : 'Tiếp tục yêu cầu xác minh email' }}
-          </button>
-        }
-        <a routerLink="/login">Đăng nhập</a>
+        <a class="submit-button" routerLink="/login">Đăng nhập ngay</a>
       </section>
     } @else {
       <section class="register-card" aria-labelledby="register-title">

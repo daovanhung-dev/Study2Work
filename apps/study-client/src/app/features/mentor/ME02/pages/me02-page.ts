@@ -10,6 +10,7 @@ import type { MentorCourse, MentorPage } from '../../shared/models/mentor-api.mo
 import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { mentorApiErrorMessage, mentorEnvelopeError } from '../../shared/models/mentor-api-errors';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
+import { StudyIcon } from '../../../../shared/ui/study-icon';
 
 const ME02_PAGE_SIZE = 20;
 const COURSE_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
@@ -20,7 +21,7 @@ type ME02LoadResult =
   | { page: number; status: string; error: unknown };
 
 @Component({
-  imports: [RouterLink, MentorPageHeader, FormsModule],
+  imports: [RouterLink, MentorPageHeader, FormsModule, StudyIcon],
   selector: 'study-me02-page',
   styleUrls: ['./me02-page.css', '../../shared/ui/mentor-pages.css'],
   templateUrl: './me02-page.html',

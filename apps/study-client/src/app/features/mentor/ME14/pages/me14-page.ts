@@ -7,6 +7,7 @@ import { finalize } from 'rxjs';
 import { isOperationUuid } from '../../../shared/SH07/models/sh07-operation.models';
 import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
+import { StudyIcon } from '../../../../shared/ui/study-icon';
 import { ME14NotificationCreateService } from '../data-access/me14-notification-create.service';
 
 type NotificationChannel = 'PUSH' | 'EMAIL';
@@ -17,7 +18,7 @@ interface RecipientHandoff {
 }
 
 @Component({
-  imports: [RouterLink, MentorPageHeader],
+  imports: [RouterLink, MentorPageHeader, StudyIcon],
   selector: 'study-me14-page',
   styleUrls: ['./me14-page.css', '../../shared/ui/mentor-pages.css'],
   templateUrl: './me14-page.html',

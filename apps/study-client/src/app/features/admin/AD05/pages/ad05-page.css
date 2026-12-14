@@ -593,7 +593,7 @@ study-ad05-page .actions-footer {
   }
 }
 
-@media (forced-colors: active) {
+@media (forced-colors:active) {
   study-ad05-page .action-panel,
   study-ad05-page .context-item,
   study-ad05-page .action-option,

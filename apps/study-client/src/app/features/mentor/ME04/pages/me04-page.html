@@ -31,7 +31,7 @@
       <section class="mentor-card me04-form-card">
         <div class="me04-section-heading">
           <div>
-            <p class="mentor-api-label">Course #{{ courseId() }} · API #46</p>
+            <p class="mentor-api-label">Course #{{ courseId() }}</p>
             <h2>Thông tin bài giảng</h2>
           </div>
           <a class="mentor-button mentor-button--light" [routerLink]="['/mentor/courses', courseId()]">
@@ -56,7 +56,7 @@
         </select>
         @if (!courseListed()) {
           <p class="mentor-meta">
-            Danh sách #46 hiện chỉ tải trang đầu. API #34/#47 sẽ tự xác thực quyền sở hữu trước khi ghi.
+            Danh sách khóa học hiện chỉ tải trang đầu. Hệ thống sẽ tự xác thực quyền sở hữu trước khi ghi.
           </p>
         }
 
@@ -161,7 +161,7 @@
           aria-describedby="me04-content-note me04-markdown-note"
         ></textarea>
         <p id="me04-content-note" class="mentor-meta">
-          Nội dung được gửi nguyên văn trong trường <code>content</code> của API #47.
+          Nội dung được gửi nguyên văn trong trường <code>content</code> của bài giảng.
         </p>
         <p id="me04-markdown-note" class="mentor-meta">
           Các nút chèn cú pháp Markdown vào dòng hoặc vùng chọn. Nội dung chưa có chế độ xem trước hay lưu tự động.
@@ -183,12 +183,12 @@
       <section class="mentor-card me04-form-card me04-upload-card">
         <div class="me04-section-heading">
           <div>
-            <p class="mentor-api-label">API #34 · purpose=LECTURE</p>
+            <p class="mentor-api-label">Tệp đính kèm bài giảng</p>
             <h2>Tệp đính kèm</h2>
           </div>
         </div>
         <p class="mentor-meta">
-          Mỗi tệp được tải riêng. API #34 trả ID; API #47 liên kết các ID theo thứ tự bên dưới.
+          Mỗi tệp được tải riêng. Hệ thống trả ID; Hệ thống liên kết các ID theo thứ tự bên dưới.
         </p>
         <label class="me04-file-picker" for="me04-files">
           <span class="me04-upload-icon" aria-hidden="true">↑</span>
@@ -259,7 +259,7 @@
 
       <aside class="mentor-card me04-submit-card" aria-label="Gửi bài giảng">
         <div class="mentor-notice" role="note">
-          <strong>API #47 xuất bản lecture ngay khi tạo.</strong>
+          <strong>Hệ thống xuất bản lecture ngay khi tạo.</strong>
           <span>Không có lựa chọn lưu nháp hoặc guest preview trong body hiện tại; các chức năng đó chưa được bật.</span>
         </div>
         @if (formError()) {

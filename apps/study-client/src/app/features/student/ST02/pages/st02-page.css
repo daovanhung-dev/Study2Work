@@ -67,8 +67,7 @@
   font-size: 14px;
   font-weight: 550;
   text-decoration: none;
-  transition:
-    color 140ms ease,
+  transition: color 140ms ease,
     background-color 140ms ease;
 }
 
@@ -104,8 +103,7 @@
   color: var(--surface);
   background: var(--ocean-primary);
   box-shadow: 0 2px 5px rgb(23 50 77 / 10%);
-  transition:
-    background-color 140ms ease,
+  transition: background-color 140ms ease,
     transform 140ms ease;
 }
 

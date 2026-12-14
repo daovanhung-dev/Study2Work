@@ -4,7 +4,7 @@
 }
 
 .profile-edit-main {
-  width: min(100%, 1440px);
+  width: min(100%, var(--container-workspace));
   flex: 1 0 auto;
   margin-inline: auto;
   padding: 22px clamp(16px, 2.5vw, 36px) 56px;

@@ -14,7 +14,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 18px;
-  color: #68778a;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .api-screen .crumbs a {
@@ -26,14 +26,14 @@
 }
 .api-screen h1 {
   margin: 0 0 8px;
-  color: #102a43;
+  color: var(--ocean-deep);
   font-size: clamp(25px, 3vw, 36px);
   letter-spacing: -0.04em;
   line-height: 1.15;
 }
 .api-screen h2 {
   margin: 0 0 10px;
-  color: #183b5b;
+  color: var(--text-primary);
   font-size: 18px;
   letter-spacing: -0.02em;
 }
@@ -50,7 +50,7 @@
 .api-screen .api-heading p {
   max-width: 70ch;
   margin: 0;
-  color: #64788d;
+  color: var(--text-muted);
   font-size: 13px;
 }
 .api-screen .api-eyebrow {
@@ -64,9 +64,9 @@
 .api-screen .api-card {
   min-width: 0;
   padding: clamp(17px, 2.3vw, 24px);
-  border: 1px solid #e0e7f1;
+  border: 1px solid var(--ocean-soft);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 5px 18px rgb(26 55 91 / 4%);
 }
 .api-screen .api-stack {
@@ -110,9 +110,9 @@
   filter: brightness(0.94);
 }
 .api-screen .api-button.secondary {
-  border-color: #d4dfeb;
-  background: #fff;
-  color: #24445f;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
 }
 .api-screen .api-button:disabled {
   opacity: 0.55;
@@ -124,17 +124,17 @@
   align-items: center;
   padding: 4px 9px;
   border-radius: 999px;
-  background: #e8f3fb;
-  color: #155b83;
+  background: var(--page-background);
+  color: var(--ocean-primary);
   font-size: 10px;
   font-weight: 750;
 }
 .api-screen .api-muted {
-  color: #667b90;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .api-screen .api-meta {
-  color: #718399;
+  color: var(--text-muted);
   font-size: 11px;
 }
 .api-screen .resource-icon,
@@ -146,7 +146,7 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 12px;
-  background: #e9f3fb;
+  background: var(--page-background);
   color: var(--ocean-primary);
   font-size: 19px;
 }
@@ -155,10 +155,10 @@
   min-height: 150px;
   place-items: center;
   padding: 24px;
-  border: 1px dashed #c9d5e2;
+  border: 1px dashed var(--border);
   border-radius: 12px;
-  background: #f8fbfd;
-  color: #526a81;
+  background: var(--page-background);
+  color: var(--ocean-primary);
   text-align: center;
 }
 .api-screen .api-message p {
@@ -168,19 +168,19 @@
 }
 .api-screen .api-error {
   padding: 12px 14px;
-  border: 1px solid #edc8cd;
+  border: 1px solid var(--danger-soft);
   border-radius: 8px;
-  background: #fff5f6;
-  color: #9e2634;
+  background: var(--danger-soft);
+  color: var(--danger);
   font-size: 12px;
   line-height: 1.5;
 }
 .api-screen .api-success {
   padding: 12px 14px;
-  border: 1px solid #c8e6d1;
+  border: 1px solid var(--success-border);
   border-radius: 8px;
-  background: #f1fbf4;
-  color: #286442;
+  background: var(--success-soft);
+  color: var(--success);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -194,13 +194,13 @@
 .api-screen .api-list > li {
   min-width: 0;
   padding: 14px;
-  border: 1px solid #e4ebf1;
+  border: 1px solid var(--ocean-soft);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
 }
 .api-screen .api-list > li p {
   margin: 6px 0 0;
-  color: #5c7186;
+  color: var(--text-muted);
   font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -209,7 +209,7 @@
   display: grid;
   gap: 7px;
   margin: 12px 0;
-  color: #28445e;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -219,10 +219,10 @@
   width: 100%;
   min-height: 42px;
   padding: 10px 12px;
-  border: 1px solid #ced9e5;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
-  color: #18344f;
+  background: var(--surface);
+  color: var(--text-primary);
   font: inherit;
   font-size: 13px;
 }
@@ -231,7 +231,7 @@
   resize: vertical;
   line-height: 1.6;
 }
-.api-screen .api-field :focus-visible,
+.api-screen .api-field:focus-visible,
 .api-screen .api-button:focus-visible,
 .api-screen a:focus-visible {
   outline: 3px solid var(--ocean-primary);

@@ -15,6 +15,7 @@ import {
 } from 'rxjs';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 
+import { StudyIcon } from '../../../../shared/ui/study-icon';
 import { ST11LessonService } from '../data-access/st11-lesson.service';
 import { studentApiErrorMessage } from '../../shared/models/student-api-errors';
 import type { StudentLesson, StudentCourseProgress } from '../../shared/models/student-api.models';
@@ -22,7 +23,7 @@ import { isStudentCourseProgress } from '../../shared/models/student-course-prog
 import { toSafeStudyId } from '../../shared/models/student-api.models';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, StudyIcon],
   selector: 'study-st11-page',
   styleUrls: [
     './st11-page.css',

@@ -46,7 +46,7 @@ describe('SH04Page', () => {
     expect(sendRequest).toHaveBeenCalledTimes(1);
     expect(sendRequest).toHaveBeenCalledWith(73, 'student@example.test');
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('đã được API #02 chấp nhận');
+    expect(root.textContent).toContain('đã được hệ thống tiếp nhận');
     expect(root.textContent).toContain('Email chưa được gửi thật');
     expect(root.textContent).toContain('địa chỉ chưa được xác minh');
   });

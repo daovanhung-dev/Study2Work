@@ -91,6 +91,7 @@ export class PublicSiteLayout {
     } else {
       this.adminSession?.endLocalSession();
     }
+    void this.router.navigateByUrl('/');
   }
 }
 

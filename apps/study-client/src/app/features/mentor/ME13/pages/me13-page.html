@@ -33,7 +33,7 @@
     @if (coursesLoading()) {
       <p class="mentor-state" role="status" aria-live="polite">Đang tải khóa học…</p>
     } @else if (!error() && !courses().length) {
-      <p class="mentor-state">API #46 chưa trả khóa học nào do bạn sở hữu.</p>
+      <p class="mentor-state">Hệ thống chưa trả khóa học nào do bạn sở hữu.</p>
       <button type="button" class="mentor-button mentor-button--light" (click)="loadCourses()">Tải lại</button>
     } @else if (courses().length) {
       <nav class="mentor-pagination" aria-label="Phân trang khóa học">
@@ -58,7 +58,7 @@
     <div class="me13-roster-head">
       <div>
         <h2 id="me13-roster-heading">Danh sách học viên</h2>
-        <p class="mentor-meta">API #62 chỉ trả học viên có enrollment ACTIVE trong khóa đã chọn.</p>
+        <p class="mentor-meta">Hệ thống chỉ trả học viên có enrollment ACTIVE trong khóa đã chọn.</p>
       </div>
       @if (students().length) {
         <label class="me13-select-all">
@@ -84,7 +84,7 @@
         <button type="button" class="mentor-button mentor-button--light" (click)="loadStudents()">Tải lại danh sách</button>
       </div>
     } @else if (!students().length) {
-      <p class="mentor-state">API #62 chưa trả học viên có ghi danh ACTIVE cho khóa học này.</p>
+      <p class="mentor-state">Hệ thống chưa trả học viên có ghi danh ACTIVE cho khóa học này.</p>
     } @else {
       <ul class="me13-students">
         @for (student of students(); track safeId(student.id)) {

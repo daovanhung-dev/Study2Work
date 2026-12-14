@@ -50,7 +50,7 @@
           <section class="me10-files" aria-label="Tệp đính kèm">
             <h3>Tệp đính kèm ({{ item.files.length }})</h3>
             @if (!item.files.length) {
-              <p class="mentor-meta">API #55 không trả metadata tệp đính kèm.</p>
+              <p class="mentor-meta">Hệ thống không trả metadata tệp đính kèm.</p>
             } @else {
               @for (file of item.files; track file.id) {
                 <div class="me10-file">
@@ -68,7 +68,7 @@
         <aside class="me10-forms" aria-label="Trạng thái chấm điểm và phản hồi">
           <section class="mentor-card me10-form">
             <h2>Điểm số</h2>
-            <label for="me10-score">Điểm hiện tại từ API #55</label>
+            <label for="me10-score">Điểm hiện tại từ hệ thống</label>
             <input id="me10-score" type="text" readonly [value]="item.score ?? 'Chưa có điểm'" />
             <p class="mentor-meta">#56 yêu cầu điểm nguyên nhưng #55 không trả `max_score`; rubric cũng chưa có persistence. Chưa gửi request chấm điểm.</p>
             <button class="mentor-button" type="button" disabled aria-disabled="true">Lưu điểm (đang khóa)</button>
@@ -76,7 +76,7 @@
 
           <section class="mentor-card me10-form">
             <h2>Nhận xét</h2>
-            <label for="me10-feedback">Phản hồi hiện tại từ API #55</label>
+            <label for="me10-feedback">Phản hồi hiện tại từ hệ thống</label>
             <textarea id="me10-feedback" rows="6" readonly [value]="item.feedback ?? ''"></textarea>
             <p class="mentor-meta">#57 yêu cầu chuỗi `attachments`; định dạng và persistence chưa được duyệt. Chưa gửi request feedback.</p>
             <button class="mentor-button" type="button" disabled aria-disabled="true">Lưu nhận xét (đang khóa)</button>
