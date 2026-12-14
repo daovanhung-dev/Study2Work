@@ -4,16 +4,17 @@
 
 ## Current Angular source tests
 
-- `ad21-page.spec.ts` covers the #96 status projection, safe handling of large route IDs, source 404 rendering, disabled actions and the missing client handoff/poller for #18.
+- `ad21-page.spec.ts` covers #96 projection/status/error states, safe IDs, #94 title/content update and response mapping, 422 refresh locking, #95 explicit acknowledgment/delete result, uncertain-write reconciliation and the missing client handoff/poller for #18.
 - `admin.routes.spec.ts` covers the registered `notifications/:notificationId` route.
 - These source tests do not prove a live backend, database schema or deployed browser runtime. Results for the current task are recorded after the focused test run below.
 
 ### Current task verification
 
-- Frontend: `npm test -- --include='src/app/features/admin/AD21/pages/ad21-page.spec.ts' --include='src/app/features/admin/admin.routes.spec.ts'` — 2 files, 4 tests passed.
-- Backend: `uv run pytest -q tests/modules/shared/api_18_operations/test_operations.py tests/modules/admin/api_94_admin_notifications_update/test_admin_notifications_update.py tests/modules/admin/api_95_admin_notifications_delete/test_admin_notifications_delete.py tests/modules/admin/api_96_admin_notifications_status/test_admin_notification_status.py` — 65 passed, one upstream Starlette/httpx deprecation warning; fake DB only.
-- Build: `npm run build` passed. Three existing Student CSS budget warnings were reported; no AD-21 budget warning.
-- Browser: Firefox headless opened `/admin/notifications/901` and showed the Admin sign-in screen. No credentials were entered and GET #96 was not exercised; loaded-state browser runtime remains unverified.
+- Date: 2026-12-14.
+- Frontend: `npm test -- --include src/app/features/admin/AD21/pages/ad21-page.spec.ts` — 1 file, 13/13 tests passed.
+- Backend: `./.venv/bin/pytest -q tests/modules/admin/api_94_admin_notifications_update/test_admin_notifications_update.py tests/modules/admin/api_95_admin_notifications_delete/test_admin_notifications_delete.py tests/modules/admin/api_96_admin_notifications_status/test_admin_notification_status.py` — 57 passed, one upstream Starlette/httpx deprecation warning; fake DB only.
+- Build: `npm run build -- --configuration production` passes. No AD-21 CSS budget warning; existing 4 kB warnings remain on other Admin, Student and Shared styles. This is not live deployment evidence.
+- Browser/PostgreSQL: authenticated Chrome and PostgreSQL verification remain pending. No live API, worker/provider, migration or production behavior is claimed.
 
 ## 1. Coverage matrix
 | Test ID | Type | Event | Rule/API | Priority |
@@ -48,8 +49,8 @@
 - [ ] Product/API owners approve notification model/grain, notification-management permission, lifecycle/status mapping, #94 body/edit gate, #95 cancel/delete/retention and dispatch coordination.
 - [ ] API #18 ID/owner/status/producer mapping and Study runtime route/store are implemented or explicitly scoped.
 - [x] Study Web route/page and read-only #96 caller exist in source; current focused verification is recorded below.
-- [ ] #94/#95 mutations, #18 client handoff/poller, and all navigation/error handling are implemented and verified.
-- **Disposition:** `DD BLOCKED` · `IMPLEMENTATION BLOCKED` · `RUNTIME NOT VERIFIED`.
+- [ ] Owner approval for the #94 body/edit policy and #95 delete-vs-cancel/retention policy; PostgreSQL/browser/deployment verification; #18 client handoff/poller.
+- **Disposition:** `DD BLOCKED` · #94/#95/#96 are locally source-wired with DERIVED choices · `RUNTIME NOT VERIFIED`.
 
 #### Kế hoạch kiểm chứng từ source PLAN
 

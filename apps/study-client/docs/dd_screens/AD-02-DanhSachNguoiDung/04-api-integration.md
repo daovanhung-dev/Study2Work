@@ -68,3 +68,12 @@ AD02Page requires the exact #68 success code, validates the local UserProfile Pa
 `POST /api/v1/admin/users` is a user-approved extension outside AC_UNICA. Request fields: `full_name` (required, trimmed, 1–150 characters), `email` (required, trimmed/validated by the shared email helper, max 255), `password` (required; empty/all-whitespace rejected, otherwise passed unchanged to Argon2id), and `role` (`STUDENT|MENTOR|ADMIN`). The shared ADMIN guard runs before parsing the request body or querying data. A duplicate email returns HTTP 409 `DESIGN_STATE_CONFLICT`; malformed input returns 422 `DESIGN_VALIDATION_ERROR`; shared authentication returns 401/403; database/projection failures return safe HTTP 500. Success is HTTP 201 `DESIGN_RESOURCE_CREATED` with the existing safe `UserProfile`, including status `ACTIVE` and excluding password/hash.
 
 The local server route and module plus the AD-02 caller are source-wired. API #105 focused fake-session tests pass 15/15 and AD-02 focused Angular tests pass 11/11. These results do not establish live database schema, authenticated browser behavior, or deployment.
+
+### Current source extension — user CSV export (2026-12-14)
+
+| API | Current call and projection | Safety/status |
+|---|---|---|
+| #114 | `POST /api/v1/admin/reports/directory/export?resource=users&filters=<JSON>`; filters contain only the applied `q`, `role` and `status`; API responds 202 `DESIGN_OPERATION_ACCEPTED` with an `ADMIN_DIRECTORY_EXPORT` Operation. | Bearer ADMIN; no page/limit is sent; server validates allowed fields/values and caps export size in the worker. |
+| #18 | `GET /api/v1/operations/{operation_id}` for the accepted UUID. | Existing operation handler verifies the authenticated owner and issues a short-lived signed download URL only for retained artifacts. Client checks ID, kind, status, CSV format, expiry and secure URL protocol before exposing the link. |
+
+The export contains `full_name`, `email`, `phone`, `role`, `status` and `created_at`. API #114/#18 fake-session and frontend results do not verify the live schema, object-storage configuration or authenticated browser flow.

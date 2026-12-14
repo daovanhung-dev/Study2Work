@@ -69,3 +69,14 @@ Không có request sequence hiện hành. Candidate sequence từ thiết kế c
 
 ## 4. References
 [Events](02-events.md) · [Data flow](03-data-flow.md) · [Tests](07-test-cases.md) · [Source DD](../../screen_stitch/05_admin/AD-25_xuat-bao-cao-va-theo-doi-tien-trinh/AD-25.md)
+
+### Current Study source extension — 2026-12-14
+
+| Step | Current local contract | Evidence boundary |
+|---|---|---|
+| #103 request | `GET /api/v1/admin/reports/community-impact/export?filters=<URL-encoded JSON>&format=<CSV\|XLSX\|PDF>`; omitted format defaults to CSV; filters accept `from`, `to` and optional `segment`. | API source validates ADMIN before parsing and commits the durable queued Operation before HTTP 202. Executable source resolves the catalog `Report` versus `Operation` conflict as `DERIVED`. |
+| #18 poll | `GET /api/v1/operations/{UUID}`; owner match is required for export Operations. | Source returns the per-kind export Operation and a fresh signed `ExportAsset` while stored bytes remain. Expired bytes have no URL; signing failure returns 503. |
+| Worker/storage | Worker builds bounded CSV/XLSX/PDF, records private asset metadata/checksum, retries failures and deletes artifacts after 24 hours. | Source and fake-storage tests only; no configured object store, worker process, live DB or cleanup schedule has been exercised here. |
+| Client result | AD-25 checks the response envelope, UUID, kind, terminal state, result format, expiry and URL protocol before enabling the download. | Angular test doubles only; no authenticated Chrome session or real signed URL has been observed. |
+
+**DISCREPANCY:** The API #103 endpoint row says `ApiEnvelope<Report>` while the Operation tracking prose and executable source use `ApiEnvelope<Operation>`. Current client/server source follows Operation. T041's one-hour link target also differs from the source's 300-second signed URL.

@@ -4,7 +4,7 @@ export const AD11_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD11",
   "title": "Thẩm định và phê duyệt nội dung bài giảng",
   "eyebrow": "Kiểm duyệt nội dung",
-  "description": "Xem trước nội dung, đối chiếu thông tin và mở quyết định khi policy kiểm duyệt được xác nhận.",
+  "description": "Xem trước Content hiện tại, kiểm tra trạng thái và ghi quyết định kiểm duyệt có xác nhận.",
   "mode": "review",
   "links": [
     {

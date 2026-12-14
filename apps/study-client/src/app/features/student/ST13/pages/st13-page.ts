@@ -12,6 +12,7 @@ import {
   startWith,
   switchMap,
   tap,
+  Subscription,
 } from 'rxjs';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 
@@ -21,6 +22,7 @@ import type {
   StudentQuiz,
   StudentQuizAttempt,
   StudentQuizQuestion,
+  StudentAttemptHistoryItem,
 } from '../../shared/models/student-api.models';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
 
@@ -51,6 +53,12 @@ export class ST13Page implements OnInit {
   readonly createdAttemptQuizId = signal<string | null>(null);
   readonly createdAttemptId = signal<string | null>(null);
   readonly startBlockedQuizId = signal<string | null>(null);
+  private historySubscription?: Subscription;
+  readonly history = signal<StudentAttemptHistoryItem[]>([]);
+  readonly historyLoading = signal(false);
+  readonly historyError = signal<string | null>(null);
+  readonly historyPage = signal(1);
+  readonly historyPages = signal(0);
 
   ngOnInit(): void {
     const quizId$ = this.route.paramMap.pipe(
@@ -68,6 +76,12 @@ export class ST13Page implements OnInit {
           this.loading.set(true);
           this.error.set(null);
           this.quiz.set(null);
+          this.historySubscription?.unsubscribe();
+          this.history.set([]);
+          this.historyError.set(null);
+          this.historyLoading.set(false);
+          this.historyPage.set(1);
+          this.historyPages.set(0);
         }),
         switchMap(([quizId]) => this.loadQuiz(quizId)),
         takeUntilDestroyed(this.destroyRef),
@@ -83,6 +97,9 @@ export class ST13Page implements OnInit {
     const quizId = this.quizId();
     if (
       !quizId ||
+      this.historyLoading() ||
+      !!this.historyError() ||
+      !!this.activeAttempt() ||
       this.starting() ||
       !this.quiz() ||
       this.createdAttemptQuizId() === quizId ||
@@ -120,6 +137,10 @@ export class ST13Page implements OnInit {
 
         this.createdAttemptQuizId.set(quizId);
         this.createdAttemptId.set(attemptId);
+        if (this.destroyRef.destroyed || this.quizId() !== quizId) {
+          this.starting.set(false);
+          return;
+        }
         void this.router
           .navigate(['/student/quizzes', quizId, 'attempts', attemptId])
           .then((navigated) => {
@@ -138,6 +159,10 @@ export class ST13Page implements OnInit {
           });
       },
       error: (error: unknown) => {
+        if (this.destroyRef.destroyed || this.quizId() !== quizId) {
+          this.starting.set(false);
+          return;
+        }
         if (
           error instanceof HttpErrorResponse &&
           (error.status === 0 || error.status === 409 || error.status >= 500)
@@ -145,9 +170,7 @@ export class ST13Page implements OnInit {
           this.blockStart(quizId);
           return;
         }
-        this.startError.set(
-          studentApiErrorMessage(error),
-        );
+        this.startError.set(studentApiErrorMessage(error));
         this.starting.set(false);
       },
     });
@@ -163,10 +186,55 @@ export class ST13Page implements OnInit {
 
   private blockStart(quizId: string): void {
     this.startBlockedQuizId.set(quizId);
+    if (this.destroyRef.destroyed || this.quizId() !== quizId) {
+      this.starting.set(false);
+      return;
+    }
     this.startError.set(
       'Không xác định được lượt làm nào để tiếp tục. Nút bắt đầu đã khóa để tránh tạo lượt trùng.',
     );
     this.starting.set(false);
+    this.loadHistory();
+  }
+
+  activeAttempt(): StudentAttemptHistoryItem | undefined {
+    return this.history().find((item) => item.status === 'IN_PROGRESS');
+  }
+
+  loadHistory(page = this.historyPage()): void {
+    const quiz = this.quiz();
+    const quizId = this.quizId();
+    if (!quiz || !quizId || page < 1) return;
+    this.historySubscription?.unsubscribe();
+    this.historyLoading.set(true);
+    this.historyError.set(null);
+    this.historySubscription = this.data
+      .history(quizId, page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          if (this.quiz() !== quiz) return;
+          this.historyLoading.set(false);
+          if (
+            !response?.success ||
+            response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
+            !isHistoryPage(response.data, quizId, page)
+          ) {
+            this.historyError.set(
+              'Chưa thể xác nhận lịch sử lượt làm. Hãy tải lại trước khi bắt đầu.',
+            );
+            return;
+          }
+          this.history.set(response.data.items);
+          this.historyPage.set(page);
+          this.historyPages.set(response.data.pagination.total_pages);
+        },
+        error: (error) => {
+          if (this.quiz() !== quiz) return;
+          this.historyLoading.set(false);
+          this.historyError.set(studentApiErrorMessage(error));
+        },
+      });
   }
 
   private applyQuizResult(result: QuizResult): void {
@@ -194,7 +262,53 @@ export class ST13Page implements OnInit {
       return;
     }
     this.quiz.set(response.data);
+    this.loadHistory(1);
   }
+}
+
+function isHistoryPage(
+  value: unknown,
+  quizId: string,
+  page: number,
+): value is {
+  items: StudentAttemptHistoryItem[];
+  pagination: { page: number; size: number; total: number; total_pages: number };
+} {
+  if (!value || typeof value !== 'object') return false;
+  const data = value as {
+    items: StudentAttemptHistoryItem[];
+    pagination: { page: number; size: number; total: number; total_pages: number };
+  };
+  if (
+    !Array.isArray(data.items) ||
+    !data.pagination ||
+    data.pagination.page !== page ||
+    data.pagination.size !== 20 ||
+    !Number.isSafeInteger(data.pagination.total) ||
+    data.pagination.total < 0 ||
+    data.pagination.total_pages !== Math.ceil(data.pagination.total / 20) ||
+    data.items.length > 20
+  )
+    return false;
+  const ids = new Set<string>();
+  return data.items.every((item) => {
+    if (!item || typeof item !== 'object') return false;
+    const id = toSafeStudyId(item.id);
+    if (
+      !id ||
+      ids.has(id) ||
+      toSafeStudyId(item.quiz_id) !== quizId ||
+      !['IN_PROGRESS', 'SUBMITTED', 'GRADED'].includes(item.status) ||
+      typeof item.started_at !== 'string' ||
+      !Number.isFinite(Date.parse(item.started_at)) ||
+      (item.score !== undefined &&
+        item.score !== null &&
+        (item.status !== 'GRADED' || typeof item.score !== 'string'))
+    )
+      return false;
+    ids.add(id);
+    return true;
+  });
 }
 
 interface QuizResult {
@@ -226,7 +340,9 @@ function isStudentQuizQuestion(value: unknown): value is StudentQuizQuestion {
   return (
     toSafeStudyId(question['id']) !== null &&
     typeof question['text'] === 'string' &&
-    question['type'] === 'MULTIPLE_CHOICE' &&
+    (question['type'] === 'SINGLE_CHOICE' ||
+      question['type'] === 'MULTIPLE_CHOICE' ||
+      question['type'] === 'TRUE_FALSE') &&
     Array.isArray(question['choices']) &&
     question['choices'].every((choice: unknown) => {
       if (typeof choice !== 'object' || choice === null) return false;

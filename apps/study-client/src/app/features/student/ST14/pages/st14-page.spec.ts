@@ -30,7 +30,7 @@ describe('ST14Page', () => {
         ]),
         {
           provide: ST14AttemptService,
-          useValue: { quiz: loadQuiz, save: saveAnswer, recordSaveOutcome: vi.fn() },
+          useValue: { quiz: loadQuiz, attempt: vi.fn(() => of(apiEnvelope(attempt(), 'DESIGN_RESOURCE_RETRIEVED'))), save: saveAnswer, recordSaveOutcome: vi.fn() },
         },
       ],
     }).compileComponents();
@@ -49,7 +49,7 @@ describe('ST14Page', () => {
     expect(saveAnswer).not.toHaveBeenCalled();
     expect(root.textContent).toContain('Bài kiểm tra an toàn');
     expect(root.textContent).toContain('Quy tắc bảo mật');
-    expect(root.textContent).toContain('Câu trả lời chưa thể khôi phục nếu bạn tải lại trang.');
+    expect(root.textContent).toContain('Câu trả lời đã lưu sẽ được khôi phục khi bạn quay lại.');
     expect(root.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
     expect(root.querySelectorAll('.question-index-grid [aria-current="step"]')).toHaveLength(1);
     expect(root.querySelector('.question-index-grid [aria-current="step"]')?.textContent?.trim())

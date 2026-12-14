@@ -370,8 +370,7 @@ def test_admin_lessons_openapi_keeps_catalog_queries_and_documents_derived_422(
     path = "/api/v1/admin/lessons"
     operation = schema["paths"][path]["get"]
     parameters = {
-        (parameter["name"], parameter["in"]): parameter
-        for parameter in operation["parameters"]
+        (parameter["name"], parameter["in"]): parameter for parameter in operation["parameters"]
     }
 
     assert set(parameters) == {
@@ -388,4 +387,3 @@ def test_admin_lessons_openapi_keeps_catalog_queries_and_documents_derived_422(
     assert "/api/v1/admin/content/pending" in schema["paths"]
     assert "/api/v1/admin/lessons/{lesson_id}" in schema["paths"]
     assert "get" in schema["paths"]["/api/v1/admin/lessons/{lesson_id}"]
-

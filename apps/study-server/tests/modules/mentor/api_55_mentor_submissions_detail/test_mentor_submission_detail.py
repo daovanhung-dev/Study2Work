@@ -404,21 +404,15 @@ def test_mentor_submission_detail_openapi_declares_int64_path_and_submission_sha
     schema = client.app.openapi()
     operation = schema["paths"]["/api/v1/mentor/submissions/{submission_id}"]["get"]
     path_parameter = next(
-        parameter
-        for parameter in operation["parameters"]
-        if parameter["name"] == "submission_id"
+        parameter for parameter in operation["parameters"] if parameter["name"] == "submission_id"
     )
     assert path_parameter["required"] is True
     assert path_parameter["schema"]["type"] == "integer"
     assert path_parameter["schema"]["format"] == "int64"
 
-    envelope_ref = operation["responses"]["200"]["content"]["application/json"][
-        "schema"
-    ]["$ref"]
+    envelope_ref = operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
     envelope_name = envelope_ref.rsplit("/", 1)[-1]
-    data_ref = schema["components"]["schemas"][envelope_name]["properties"]["data"][
-        "$ref"
-    ]
+    data_ref = schema["components"]["schemas"][envelope_name]["properties"]["data"]["$ref"]
     submission_name = data_ref.rsplit("/", 1)[-1]
     submission_schema = schema["components"]["schemas"][submission_name]
     assert set(submission_schema["properties"]) == {

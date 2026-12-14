@@ -1,5 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
@@ -10,6 +12,7 @@ import {
 } from '../../shared/models/student-course-page.guard';
 import { isStudentAchievementPage } from '../../shared/models/student-achievement-page.guard';
 import { isStudentNotificationPage } from '../../shared/models/student-notification-page.guard';
+import { isStudentCourseProgress } from '../../shared/models/student-course-progress.guard';
 import {
   studentApiErrorMessage,
   studentEnvelopeError,
@@ -18,6 +21,7 @@ import type {
   StudentAchievement,
   StudentCourseSummary,
   StudentNotification,
+  StudentCourseProgress,
 } from '../../shared/models/student-api.models';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
 import { StudentPublicFrame } from '../../../../shared/ui/student-public-frame';
@@ -30,6 +34,12 @@ import { StudentPublicFrame } from '../../../../shared/ui/student-public-frame';
 })
 export class ST01Page implements OnInit {
   private readonly data = inject(ST01OverviewService);
+  private readonly destroyRef = inject(DestroyRef);
+  private courseSubscription?: Subscription;
+  private progressSubscriptions = new Subscription();
+  readonly courseProgress = signal<Record<string, StudentCourseProgress>>({});
+  readonly progressLoading = signal<Record<string, boolean>>({});
+  readonly progressErrors = signal<Record<string, string>>({});
   readonly coursesLoading = signal(true);
   readonly coursesError = signal<string | null>(null);
   readonly coursesSnapshotMismatch = signal(false);
@@ -43,6 +53,10 @@ export class ST01Page implements OnInit {
   readonly notificationsSnapshotMismatch = signal(false);
   readonly notifications = signal<StudentNotification[]>([]);
   readonly unreadCount = signal<number | null>(null);
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.progressSubscriptions.unsubscribe());
+  }
 
   ngOnInit(): void {
     this.loadCourses();
@@ -66,30 +80,88 @@ export class ST01Page implements OnInit {
     return toSafeStudyId(courseId);
   }
 
+  retryProgress(courseId: number): void {
+    const id = toSafeStudyId(courseId);
+    if (
+      !id ||
+      this.progressLoading()[id] ||
+      !this.courses()
+        .slice(0, 3)
+        .some((course) => course.course_id === courseId)
+    )
+      return;
+    this.loadCourseProgress(id);
+  }
+
+  private loadCourseProgress(courseId: string): void {
+    this.progressLoading.update((values) => ({ ...values, [courseId]: true }));
+    this.progressErrors.update((values) => ({ ...values, [courseId]: '' }));
+    this.progressSubscriptions.add(
+      this.data
+        .courseProgress(courseId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (response) => {
+            this.progressLoading.update((values) => ({ ...values, [courseId]: false }));
+            if (
+              envelopeIssue(response) ||
+              response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
+              !isStudentCourseProgress(response.data, courseId)
+            ) {
+              this.progressErrors.update((values) => ({
+                ...values,
+                [courseId]: 'Chưa thể xác nhận tiến độ khóa học.',
+              }));
+              return;
+            }
+            this.courseProgress.update((values) => ({ ...values, [courseId]: response.data }));
+          },
+          error: (error) => {
+            this.progressLoading.update((values) => ({ ...values, [courseId]: false }));
+            this.progressErrors.update((values) => ({
+              ...values,
+              [courseId]: studentApiErrorMessage(error),
+            }));
+          },
+        }),
+    );
+  }
+
   private loadCourses(): void {
+    this.courseSubscription?.unsubscribe();
+    this.progressSubscriptions.unsubscribe();
+    this.progressSubscriptions = new Subscription();
+    this.courseProgress.set({});
+    this.progressLoading.set({});
+    this.progressErrors.set({});
     this.coursesLoading.set(true);
     this.coursesError.set(null);
     this.coursesSnapshotMismatch.set(false);
     this.courses.set([]);
-    this.data.activeCourses().subscribe({
-      next: (response) => {
-        const issue = envelopeIssue(response);
-        if (issue) this.coursesError.set(issue);
-        else if (response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED') {
-          this.coursesError.set('Chưa thể tải khóa học đang học. Vui lòng thử lại.');
-        } else if (!isStudentCoursePage(response.data, 1, 'ACTIVE')) {
-          this.coursesError.set('Danh sách khóa học chưa đúng định dạng. Hãy tải lại trang.');
-        } else {
-          this.coursesSnapshotMismatch.set(hasStudentCoursePageCountMismatch(response.data));
-          this.courses.set(response.data.items);
-        }
-        this.coursesLoading.set(false);
-      },
-      error: (error: unknown) => {
-        this.coursesError.set(studentApiErrorMessage(error));
-        this.coursesLoading.set(false);
-      },
-    });
+    this.courseSubscription = this.data
+      .activeCourses()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          const issue = envelopeIssue(response);
+          if (issue) this.coursesError.set(issue);
+          else if (response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED') {
+            this.coursesError.set('Chưa thể tải khóa học đang học. Vui lòng thử lại.');
+          } else if (!isStudentCoursePage(response.data, 1, 'ACTIVE')) {
+            this.coursesError.set('Danh sách khóa học chưa đúng định dạng. Hãy tải lại trang.');
+          } else {
+            this.coursesSnapshotMismatch.set(hasStudentCoursePageCountMismatch(response.data));
+            this.courses.set(response.data.items);
+            for (const course of response.data.items.slice(0, 3))
+              this.loadCourseProgress(String(course.course_id));
+          }
+          this.coursesLoading.set(false);
+        },
+        error: (error: unknown) => {
+          this.coursesError.set(studentApiErrorMessage(error));
+          this.coursesLoading.set(false);
+        },
+      });
   }
 
   private loadAchievements(): void {
@@ -104,7 +176,9 @@ export class ST01Page implements OnInit {
         else if (response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED') {
           this.achievementsError.set('Chưa thể tải thành tích. Vui lòng thử lại.');
         } else if (!isStudentAchievementPage(response.data)) {
-          this.achievementsError.set('Danh sách thành tích chưa đúng định dạng. Hãy tải lại trang.');
+          this.achievementsError.set(
+            'Danh sách thành tích chưa đúng định dạng. Hãy tải lại trang.',
+          );
         } else {
           this.achievementsSnapshotMismatch.set(
             response.data.pagination.total !== response.data.items.length,
@@ -139,9 +213,7 @@ export class ST01Page implements OnInit {
             response.data.pagination.total,
             response.data.pagination.size,
           );
-          this.notificationsSnapshotMismatch.set(
-            response.data.items.length !== expectedItems,
-          );
+          this.notificationsSnapshotMismatch.set(response.data.items.length !== expectedItems);
           this.notifications.set(response.data.items);
           this.unreadCount.set(response.data.pagination.total);
         }

@@ -20,8 +20,8 @@ uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 3003
 
 ## Tạo tài khoản Admin
 
-Script bootstrap yêu cầu cấu hình đích tường minh; Study Server hiện không tự
-đọc `.env` hoặc biến môi trường trong `get_settings()`.
+Script bootstrap yêu cầu cấu hình đích riêng qua các biến `STUDY_ADMIN_*`; nó
+không dùng cấu hình database runtime trong `.env`.
 
 ```powershell
 $env:STUDY_ADMIN_DATABASE_URL = "<PostgreSQL URL>"
@@ -36,6 +36,56 @@ mật khẩu được nhập ẩn hai lần. Email đã có tài khoản sẽ b�
 nâng quyền hoặc đặt lại mật khẩu. Với `STUDY_ADMIN_APP_ENV=production`, cần thêm
 `--allow-production` và xác nhận bằng cụm từ production riêng. Không lưu các
 biến cấu hình chứa bí mật vào source control.
+
+## PostgreSQL local
+
+For a separate containerized Study API and PostgreSQL 17 package, see
+[`infra/docker/study-server/README.md`](../../infra/docker/study-server/README.md).
+The package initializes only a new named volume; it does not snapshot or
+modify the PostgreSQL database described below.
+
+Study API đọc các biến `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`,
+`DB_SCHEMA`, `DATABASE_POOL_SIZE` và `DATABASE_MAX_OVERFLOW` từ
+`apps/study-server/.env`. Biến cùng tên trong process environment được ưu tiên.
+Các thiết lập còn lại của ứng dụng tiếp tục lấy default từ `app/core/constants.py`.
+
+Mặc định local là `127.0.0.1:5432`, database `study2work_study`, role
+`study2work` và schema `public`. Tạo database và role trước bằng quyền quản trị
+PostgreSQL; `infra/postgres/study-server/study.sql` chỉ tạo bảng và chỉ mục
+trong database hiện có, không tạo role/database và không xóa dữ liệu. Chạy file
+này trên database Study rỗng riêng:
+
+```bash
+set -a
+. apps/study-server/.env
+set +a
+PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" \
+  -d "$DB_NAME" -v ON_ERROR_STOP=1 \
+  -f infra/postgres/study-server/study.sql
+```
+
+Đặt mật khẩu role local vào file `.env` đã bị Git ignore trước khi chạy lệnh.
+Bootstrap hiện tạo trong `public`; giữ `DB_SCHEMA=public` để app nhìn thấy các
+bảng được tạo. File SQL là bootstrap cho database rỗng, không phải migration
+nâng cấp schema có dữ liệu.
+
+### Schema upgrades
+
+After bootstrapping a new local database, or when deploying an existing Study
+schema, run the versioned upgrade from this directory with the same runtime
+`DB_*` configuration as the API:
+
+```bash
+uv run alembic -c alembic.ini upgrade head
+```
+
+The runner validates that `DB_SCHEMA` already exists and has compatible
+`users`, `courses`, and `categories` BIGINT identity columns. It stores
+`alembic_version` inside that schema. The current upgrade adds nullable
+`courses.category_id`, its foreign key, and index; existing courses remain
+unassigned. It is forward-only to preserve assignments. Review and apply this
+command as a separate deployment step before releasing code that filters or
+edits categories. No production schema is migrated by the application startup.
 
 ## Core conventions
 
@@ -55,13 +105,29 @@ biến cấu hình chứa bí mật vào source control.
 
 ## Configuration
 
-Runtime defaults được khai báo trực tiếp trong
-`app/core/constants.py`; ứng dụng không tự đọc `.env` hoặc biến môi trường.
-Database runtime dùng `URL_DATABASE` của Neon; các field DB local cũ chỉ còn
-để tương thích khi truyền `Settings(...)`. Test/runtime vẫn có thể truyền
-override tường minh qua `Settings(...)`.
+Database runtime ghép DSN từ các biến DB local và dùng driver
+`postgresql+psycopg`; không còn Neon URL mặc định. `get_settings()` đọc cấu hình
+database từ `.env` theo đường dẫn cố định của Study Server và ưu tiên process
+environment. `Settings(...)` vẫn nhận cấu hình database tường minh cho test và
+app factory. Không đưa mật khẩu local vào source hoặc `.env.example`.
 ES256 là cấu hình mặc định; HS256 chỉ dùng cho compatibility ở môi trường
 chuyển tiếp.
 Ollama cũng lấy URL, model và timeout từ `app/core/constants.py`; chỉ
-override trực tiếp qua `OllamaService(...)` được hỗ trợ. File `.env.example`
-chỉ là tài liệu tham khảo và không được runtime đọc.
+override trực tiếp qua `OllamaService(...)` được hỗ trợ. Các giá trị JWT,
+Ollama và object storage trong `.env.example` chưa được nạp vào `Settings` từ
+file `.env`; API #13 vẫn đọc cấu hình object storage từ process environment.
+
+## Community impact export worker
+
+API #103 accepts an export Operation; run the worker separately from the API
+server after configuring Study DB and object storage:
+
+```bash
+uv run python -m app.service.report_export.worker
+```
+
+For one export/cleanup cycle use `uv run python -m app.service.report_export.worker --once`.
+Export artifacts are retained for 24 hours; API #18 signs owner-bound download
+URLs for 300 seconds. The local bootstrap defines supporting tables but must
+be applied to an explicitly selected local database before these routes can
+run against PostgreSQL.

@@ -9,8 +9,9 @@ from pydantic import BaseModel, ConfigDict
 
 
 class AdminQuizzesQuery(BaseModel):
-    """Filter course/status và page đã chuẩn hóa cho danh sách Quiz Admin."""
+    """Filter tên quiz, course/status và page đã chuẩn hóa cho danh sách Admin."""
 
+    q: str | None = None
     course_id: int | None = None
     status: str | None = None
     page: int = 1

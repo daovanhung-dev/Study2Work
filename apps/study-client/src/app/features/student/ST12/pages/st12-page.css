@@ -28,3 +28,26 @@
     justify-self: stretch;
   }
 }
+
+:host {
+  --text-muted: #425b6c;
+}
+:host [aria-current='page'],
+:host .api-muted,
+:host .api-heading p,
+:host .quiz-meta dt {
+  color: #425b6c;
+}
+:host .api-eyebrow,
+:host .my-courses__eyebrow {
+  color: #0b5f8a;
+}
+
+:host .api-screen .api-heading p,
+:host .api-screen .api-muted {
+  color: #425b6c;
+}
+:host .api-screen .api-heading .api-eyebrow,
+:host .api-screen .api-heading .my-courses__eyebrow {
+  color: #0b5f8a;
+}

@@ -13,7 +13,7 @@
   </div>
 
   <header class="compose-heading">
-    <p class="compose-eyebrow">AD-20 · NOTIFICATION COMPOSER</p>
+    <p class="compose-eyebrow">Soạn thông báo</p>
     <h1>{{ definition.title }}</h1>
     <p>{{ definition.description }}</p>
   </header>
@@ -21,8 +21,8 @@
   <aside class="accepted-note" aria-labelledby="accepted-note-heading">
     <span class="note-icon"><study-icon name="info" /></span>
     <div>
-      <strong id="accepted-note-heading">Tiếp nhận yêu cầu không đồng nghĩa đã giao thông báo</strong>
-      <p>API #93 ghi notification và delivery row ở trạng thái QUEUED rồi trả 202. Provider hoặc worker gửi thông báo không nằm trong xử lý hiện tại.</p>
+      <strong id="accepted-note-heading">Yêu cầu được tiếp nhận chưa có nghĩa là thông báo đã gửi</strong>
+      <p>Thông báo được xếp hàng xử lý. Trạng thái gửi sẽ cập nhật sau.</p>
     </div>
   </aside>
 
@@ -104,7 +104,7 @@
 
       <fieldset class="channel-field" [disabled]="isFormLocked()">
         <legend>Kênh gửi <span aria-hidden="true">*</span></legend>
-        <p class="field-intro">Chọn ít nhất một kênh có trong API #93.</p>
+        <p class="field-intro">Chọn ít nhất một kênh gửi.</p>
         <div class="channel-options">
           <label><input type="checkbox" value="PUSH" (change)="toggleChannel('PUSH', $any($event.target).checked)" /><span><strong>PUSH</strong><small>Thông báo đẩy</small></span></label>
           <label><input type="checkbox" value="EMAIL" (change)="toggleChannel('EMAIL', $any($event.target).checked)" /><span><strong>EMAIL</strong><small>Email</small></span></label>
@@ -146,7 +146,7 @@
       <section class="preview-panel" aria-labelledby="preview-heading">
         <div class="side-heading">
           <h2 id="preview-heading"><study-icon name="info" /> Xem trước</h2>
-          <span class="local-badge">Bản nháp</span>
+          <span class="local-badge">Chưa gửi</span>
         </div>
         <article class="notification-preview">
           <p class="preview-source">● STUDY2WORK · THÔNG BÁO</p>
@@ -160,12 +160,11 @@
       <section class="workflow-panel" aria-labelledby="workflow-heading">
         <div class="side-heading">
           <h2 id="workflow-heading">Trạng thái xử lý</h2>
-          <span class="source-badge">API #93</span>
         </div>
         <ol class="workflow-list">
-          <li><span class="step-index">1</span><div><strong>Chọn người nhận</strong><p>API #68 cung cấp danh sách phân trang; mỗi người nhận được chọn tường minh.</p></div></li>
-          <li><span class="step-index">2</span><div><strong>Đã xếp hàng</strong><p>HTTP 202 chỉ xác nhận dữ liệu QUEUED đã được ghi.</p></div></li>
-          <li><span class="step-index">3</span><div><strong>Theo dõi</strong><p>API #18 trả trạng thái notification của chủ tài khoản; trang tải khi mở và khi bấm làm mới.</p></div></li>
+          <li><span class="step-index">1</span><div><strong>Chọn người nhận</strong><p>Chọn trực tiếp từng tài khoản trong danh sách.</p></div></li>
+          <li><span class="step-index">2</span><div><strong>Tiếp nhận yêu cầu</strong><p>Yêu cầu được xếp hàng; thông báo chưa được xác nhận đã gửi.</p></div></li>
+          <li><span class="step-index">3</span><div><strong>Theo dõi trạng thái</strong><p>Mở trang trạng thái để kiểm tra tiến trình cập nhật.</p></div></li>
         </ol>
       </section>
     </aside>
@@ -173,6 +172,5 @@
 
   <div class="compose-footer">
     <a class="return-link" routerLink="/admin/notifications"><study-icon name="chevron" /> Quay lại danh sách thông báo</a>
-    <span class="source-note"><study-icon name="database" /> #68 chọn người nhận · #93 tạo yêu cầu · #18 theo dõi</span>
   </div>
 </main>

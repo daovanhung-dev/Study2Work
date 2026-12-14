@@ -37,4 +37,3 @@ FROM resources AS r
 WHERE r.lesson_id = :lesson_id
 ORDER BY r.id ASC
 """
-

@@ -42,6 +42,7 @@ def make_lesson() -> dict[str, Any]:
 
 def override_db(session: FakeSession):
     """Dependency override cho database session."""
+
     def dependency():
         yield session
 
@@ -204,4 +205,3 @@ def test_lesson_start_db_failure(
     assert payload["success"] is False
     assert payload["businessCode"] == "DESIGN_INTERNAL_ERROR"
     assert session.rollback_count == 1
-

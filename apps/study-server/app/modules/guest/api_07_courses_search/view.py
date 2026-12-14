@@ -5,6 +5,12 @@ from typing import Any
 
 from app.core.database import query_many, query_one
 from app.core.responses import ErrorDetail, success_response
+from app.modules.guest.api_07_courses_search.models import CourseSearchQuery
+from app.modules.guest.api_07_courses_search.query import (
+    COUNT_SEARCHED_COURSES,
+    LIST_SEARCHED_COURSES,
+)
+from app.modules.guest.api_07_courses_search.validate import validate_course_search_query
 from app.modules.shared.course_catalog.constants import DEFAULT_SIZE
 from app.modules.shared.course_catalog.helpers import (
     build_order_by,
@@ -13,12 +19,6 @@ from app.modules.shared.course_catalog.helpers import (
     normalize_course_count,
 )
 from app.modules.shared.course_catalog.models import CoursePage, Pagination
-from app.modules.guest.api_07_courses_search.models import CourseSearchQuery
-from app.modules.guest.api_07_courses_search.query import (
-    COUNT_SEARCHED_COURSES,
-    LIST_SEARCHED_COURSES,
-)
-from app.modules.guest.api_07_courses_search.validate import validate_course_search_query
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session

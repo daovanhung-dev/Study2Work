@@ -3,9 +3,12 @@
 ## Database — `app/core/database.py`
 
 ### `build_database_url(config)`
-Parses `Settings.database_url` from `constants.URL_DATABASE`, converts the
-driver to `postgresql+psycopg`, and preserves Neon query options such as SSL
-and channel binding. The URL stays a `SecretStr` until URL construction.
+Parses `Settings.database_url`, converts the driver to `postgresql+psycopg`, and
+keeps the URL as a `SecretStr` until engine construction. Runtime DSNs are
+assembled from the local `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and
+`DB_PASSWORD` values; explicit `database_url` injection remains available to
+tests and app factories. There is no Neon URL default or cloud-specific query
+option.
 
 ### `build_engine(config)`
 - `pool_pre_ping=True`.
@@ -13,7 +16,7 @@ and channel binding. The URL stays a `SecretStr` until URL construction.
 - PostgreSQL engines register a SQLAlchemy `begin` listener that applies only
   `Settings.db_schema` with `SELECT set_config('search_path', quote_ident(:schema), true)`.
 - The setting is transaction-local and is applied at every transaction begin,
-  which supports Neon transaction pooling. Schema setup errors propagate and
+  for pooled PostgreSQL connections. Schema setup errors propagate and
   prevent the transaction from continuing to business queries.
 - Schema is not sent through connection startup options. No `public` fallback
   is appended and the listener does not create or verify the schema.
@@ -38,18 +41,20 @@ Return mapping rows as plain dict(s). Transaction ownership remains with caller.
 
 ## Config — `app/core/config.py`
 
-`Settings` lấy default từ `app/core/constants.py`, dùng `URL_DATABASE` làm DB
-connection chính và validates app env, docs, CORS, schema/pool, optional Redis,
-JWT keys/algorithm/expiry/issuer/audience and refresh pepper. Các field DB rời
-được giữ optional để tương thích constructor cũ nhưng không được engine dùng.
-Model không tự đọc `.env` hoặc process environment; caller vẫn có thể truyền
-override tường minh khi khởi tạo `Settings(...)`.
+`Settings` lấy default database local từ `app/core/constants.py` và validates
+app env, docs, CORS, schema/pool, optional Redis, JWT keys/algorithm/expiry/
+issuer/audience and refresh pepper. DB fields are used to assemble the URL.
+`get_settings()` reads only `DB_*` and database pool fields from the Study
+Server `.env` path; same-named process environment values override file values.
+Direct `Settings()` construction remains isolated from process environment, and
+tests/app factories can still inject `database_url` explicitly.
 
 Important validators:
 - CORS accepts list or comma-separated string.
 - DB schema only alphanumeric/underscore.
 - HS256 requires secret; ES256 requires private and public key at settings validation time.
-- `get_settings()` is cached/lazy; `_LazySettings` preserves legacy uppercase-style access.
+- `get_settings()` is cached and loads only database settings from `.env`;
+  `_LazySettings` preserves legacy uppercase-style access.
 - Settings field validators use Pydantic's custom validation errors;
   construction sanitizes Pydantic validation failures as a generic
   `RuntimeError`. Configuration is checked outside an HTTP request and does
@@ -334,3 +339,17 @@ fallback. The count/list queries are read-only and do not commit; SQL or
 projection failures rollback to safe 500, while invalid page returns local
 DERIVED 422. Fake-session tests do not verify live schema, grants, migration or
 deployment.
+
+
+## API #99/#100/#102/#103 transaction and access boundaries (2026-12-09)
+
+All four routes use the shared `ADMIN` guard before custom path/query/body
+validation. #99 and #100 lock a non-deleted Discussion and commit their state or
+tombstone together with its audit event; failures roll back. #102 is read-only.
+#103 commits one owner-bound durable Operation before HTTP 202. Its worker uses
+`FOR UPDATE SKIP LOCKED`, separate DB transactions around storage work, and
+bounded retries. API #18 validates the caller and UUID, then filters export
+Operations by both owner ID and kind; Admin has no ownership bypass. Signed URLs
+are generated at poll time and are not persisted. Tests use fake sessions and
+providers. The user-owned `study.sql` is untracked and unapplied, so live
+constraints, locking, storage authorization and deployment are not verified.

@@ -22,6 +22,7 @@ WHERE e.user_id = :user_id
   AND e.course_id = :course_id
   AND e.status IN ('ACTIVE', 'COMPLETED')
 LIMIT 1
+FOR UPDATE
 """
 
 FIND_LESSON_PROGRESS = """
@@ -29,7 +30,8 @@ SELECT
     lp.id,
     lp.status,
     lp.progress_percent,
-    lp.completed_at
+    lp.completed_at,
+    lp.position_seconds
 FROM lesson_progress AS lp
 WHERE lp.user_id = :user_id
   AND lp.lesson_id = :lesson_id
@@ -44,7 +46,8 @@ INSERT INTO lesson_progress (
     status,
     progress_percent,
     last_accessed_at,
-    completed_at
+    completed_at,
+    position_seconds
 )
 VALUES (
     :user_id,
@@ -52,7 +55,8 @@ VALUES (
     :status,
     :progress_percent,
     CURRENT_TIMESTAMP,
-    CASE WHEN :completed THEN CURRENT_TIMESTAMP ELSE NULL END
+    CASE WHEN :completed THEN CURRENT_TIMESTAMP ELSE NULL END,
+    COALESCE(:position, 0)
 )
 RETURNING id
 """
@@ -61,6 +65,7 @@ UPDATE_LESSON_PROGRESS_STATE = """
 UPDATE lesson_progress
 SET
     status = :status,
+    position_seconds = COALESCE(:position, position_seconds),
     progress_percent = :progress_percent,
     last_accessed_at = CURRENT_TIMESTAMP,
     completed_at = CASE
@@ -70,4 +75,3 @@ SET
 WHERE id = :progress_id
 RETURNING id
 """
-

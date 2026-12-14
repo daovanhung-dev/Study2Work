@@ -105,8 +105,7 @@ def _map_contents(
     if len(by_id) != len(contents):
         return None
     has_missing_parent = any(
-        content.parent_id is not None and content.parent_id not in by_id
-        for content in contents
+        content.parent_id is not None and content.parent_id not in by_id for content in contents
     )
     if has_missing_parent:
         return None

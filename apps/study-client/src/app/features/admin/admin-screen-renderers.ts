@@ -5,7 +5,7 @@ import type {
   AdminLesson,
   AdminNotification,
   AdminQuiz,
-  AdminQuizStatistics,
+  QuizStatistics,
   AdminUserProfile,
 } from './admin-api.models';
 import { displayValue, formatDate } from './admin-screen-state';
@@ -183,7 +183,7 @@ export function renderQuizRow(quiz: AdminQuiz): AdminScreenRow {
   };
 }
 
-export function renderQuizStatistics(stats: AdminQuizStatistics): readonly AdminScreenMetric[] {
+export function renderQuizStatistics(stats: QuizStatistics): readonly AdminScreenMetric[] {
   return [
     { label: 'Mã Quiz', value: displayInt64(stats.quiz_id) },
     { label: 'Lượt làm bài', value: displayInt64(stats.attempt_count) },

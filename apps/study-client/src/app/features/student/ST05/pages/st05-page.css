@@ -403,3 +403,10 @@
     transition: none;
   }
 }
+
+:host .checkout-summary { width: 100%; margin: 18px 0 24px; text-align: left; }
+:host .checkout-summary div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-block: 12px; border-bottom: 1px solid var(--border); }
+:host .checkout-summary dt { color: var(--text-muted); }
+:host .checkout-summary dd { flex: 1 1 220px; margin: 0; text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+:host button.checkout-return-button { border: 0; font: inherit; }
+:host button.checkout-return-button:disabled { opacity: .6; cursor: not-allowed; }

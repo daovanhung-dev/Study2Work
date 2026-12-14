@@ -83,22 +83,30 @@ def request_body(
 ) -> dict[str, str]:
     """Tạo outer body gồm config/questions JSON string theo proposal tái sử dụng #88."""
 
-    selected_config = config if config is not None else {
-        "course_id": 9001,
-        "title": "Quiz đã cập nhật",
-        "duration_minutes": 45,
-        "passing_score": "75.00",
-    }
-    selected_questions = questions if questions is not None else [
-        {
-            "text": "Câu hỏi mới?",
-            "type": "SINGLE_CHOICE",
-            "choices": [
-                {"text": "Phương án A", "is_correct": True},
-                {"text": "Phương án B", "is_correct": False},
-            ],
+    selected_config = (
+        config
+        if config is not None
+        else {
+            "course_id": 9001,
+            "title": "Quiz đã cập nhật",
+            "duration_minutes": 45,
+            "passing_score": "75.00",
         }
-    ]
+    )
+    selected_questions = (
+        questions
+        if questions is not None
+        else [
+            {
+                "text": "Câu hỏi mới?",
+                "type": "SINGLE_CHOICE",
+                "choices": [
+                    {"text": "Phương án A", "is_correct": True},
+                    {"text": "Phương án B", "is_correct": False},
+                ],
+            }
+        ]
+    )
     return {
         "config": json.dumps(selected_config, ensure_ascii=False),
         "questions": json.dumps(selected_questions, ensure_ascii=False),
@@ -269,9 +277,7 @@ def test_update_admin_quiz_replaces_parent_and_children_in_order(
         "duration_minutes": 45,
     }
     choice_orders = [
-        params["sort_order"]
-        for query, params in captured
-        if query == INSERT_ADMIN_QUIZ_CHOICE
+        params["sort_order"] for query, params in captured if query == INSERT_ADMIN_QUIZ_CHOICE
     ]
     assert choice_orders == [0, 1]
     assert "SET status =" not in captured[5][0]

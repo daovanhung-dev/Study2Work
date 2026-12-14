@@ -61,4 +61,3 @@ SELECT id
 FROM quiz_choices
 WHERE question_id = :question_id AND id = ANY(:choice_ids)
 """
-

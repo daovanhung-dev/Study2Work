@@ -211,3 +211,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.profile-edit-button:not(:disabled) {
+  color: #0b5f8a;
+  cursor: pointer;
+  opacity: 1;
+}

@@ -13,9 +13,7 @@ from app.modules.student.api_33_assignments_detail.validate import (
     assignment_not_found,
     validate_assignment_id,
 )
-
 from app.utils.auth import validate_current_user_request
-from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.responses import JSONResponse
@@ -99,7 +97,7 @@ def get_assignment_detail(
             if response_row.get(id_field) is not None:
                 response_row[id_field] = str(response_row[id_field])
         assignment = AssignmentDetail.model_validate(response_row)
-    except:
+    except (TypeError, ValueError):
         logger.exception(
             "Assignment detail mapping failed; trace_id=%s",
             trace_id,

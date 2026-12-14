@@ -2,17 +2,15 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import MetaData, Table, inspect, select
-from sqlalchemy.exc import SQLAlchemyError
-
 from app.core.database import get_engine
 from app.core.security import hash_password, verify_password
-
+from sqlalchemy import MetaData, Table, inspect, select
+from sqlalchemy.exc import SQLAlchemyError
 
 STUDENT_EMAIL = "api33.student@example.com"
 STUDENT_PASSWORD = "Study2Work-Test-2026!"
@@ -30,7 +28,7 @@ class SeedError(Exception):
 
 def utc_now_naive() -> datetime:
     """Sinh UTC timestamp không timezone cho cột TIMESTAMP trong ERD hiện tại."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def get_table(connection: Any, table_name: str) -> Table:
@@ -90,9 +88,7 @@ def prepare_values(table: Table, supplied: dict[str, Any]) -> dict[str, Any]:
 def insert_row(connection: Any, table: Table, supplied: dict[str, Any]) -> dict[str, Any]:
     """Insert row và lấy lại các giá trị do database tạo."""
     values = prepare_values(table, supplied)
-    result = connection.execute(
-        table.insert().values(**values).returning(*table.columns)
-    )
+    result = connection.execute(table.insert().values(**values).returning(*table.columns))
     row = result.fetchone()
     if row is None:
         raise SeedError(f"Database không trả về row vừa insert vào {table.name}.")
@@ -102,9 +98,7 @@ def insert_row(connection: Any, table: Table, supplied: dict[str, Any]) -> dict[
 def find_by_email(connection: Any, users: Table, email: str) -> dict[str, Any] | None:
     if "email" not in users.c:
         raise SeedError("Bảng users không có cột email.")
-    row = connection.execute(
-        select(users).where(users.c.email == email).limit(1)
-    ).first()
+    row = connection.execute(select(users).where(users.c.email == email).limit(1)).first()
     return dict(row._mapping) if row is not None else None
 
 
@@ -129,8 +123,7 @@ def ensure_user(
             )
         if str(existing.get("status", "")).upper() != "ACTIVE":
             raise SeedError(
-                f"Tài khoản {email} đã tồn tại nhưng không ACTIVE; "
-                "script không tự bật tài khoản."
+                f"Tài khoản {email} đã tồn tại nhưng không ACTIVE; script không tự bật tài khoản."
             )
         if verify_existing_password and not verify_password(
             password,
@@ -167,9 +160,7 @@ def ensure_course(connection: Any, mentor: dict[str, Any]) -> dict[str, Any]:
     required = {"id", "mentor_id", "name"}
     missing = required - column_names(courses)
     if missing:
-        raise SeedError(
-            "Bảng courses thiếu cột cần dùng: " + ", ".join(sorted(missing))
-        )
+        raise SeedError("Bảng courses thiếu cột cần dùng: " + ", ".join(sorted(missing)))
 
     mentor_id = mentor.get("id")
     if mentor_id is None:
@@ -216,10 +207,7 @@ def ensure_assignment(connection: Any, course: dict[str, Any]) -> dict[str, Any]
     }
     missing = required - column_names(assignments)
     if missing:
-        raise SeedError(
-            "Bảng assignments thiếu cột API #33 cần đọc: "
-            + ", ".join(sorted(missing))
-        )
+        raise SeedError("Bảng assignments thiếu cột API #33 cần đọc: " + ", ".join(sorted(missing)))
 
     course_id = course.get("id")
     if course_id is None:
@@ -257,9 +245,7 @@ def ensure_assignment(connection: Any, course: dict[str, Any]) -> dict[str, Any]
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Tạo dữ liệu test cô lập cho API #33."
-    )
+    parser = argparse.ArgumentParser(description="Tạo dữ liệu test cô lập cho API #33.")
     parser.add_argument(
         "--apply",
         action="store_true",
@@ -273,9 +259,7 @@ def main() -> int:
     print(f"Database đích: host={host}; database={database}")
 
     if args.apply:
-        confirmation = input(
-            f"Gõ COMMIT để ghi dữ liệu vào {database} trên {host}: "
-        ).strip()
+        confirmation = input(f"Gõ COMMIT để ghi dữ liệu vào {database} trên {host}: ").strip()
         if confirmation != "COMMIT":
             print("Đã hủy, không ghi dữ liệu.")
             engine.dispose()
@@ -338,4 +322,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

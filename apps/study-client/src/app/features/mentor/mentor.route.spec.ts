@@ -11,7 +11,7 @@ describe('Mentor routes', () => {
   it('registers all 18 Mentor screens with their server API IDs', () => {
     expect(screens.size).toBe(18);
     expect(screens.get('ME-01')).toEqual([46, 54, 58]);
-    expect(screens.get('ME-02')).toEqual([46]);
+    expect(screens.get('ME-02')).toEqual([46, 107]);
     expect(screens.get('ME-03')).toEqual([46, 49, 65]);
     expect(screens.get('ME-04')).toEqual([34, 46, 47]);
     expect(screens.get('ME-05')).toEqual([48]);

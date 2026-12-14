@@ -144,8 +144,9 @@ def test_get_admin_quizzes_returns_default_page_and_is_read_only(
             "questions": [],
         }
     ]
-    assert captured[0][1] == {"course_id": None, "status": None}
+    assert captured[0][1] == {"q_pattern": None, "course_id": None, "status": None}
     assert captured[1][1] == {
+        "q_pattern": None,
         "course_id": None,
         "status": None,
         "limit": 20,
@@ -155,10 +156,13 @@ def test_get_admin_quizzes_returns_default_page_and_is_read_only(
     assert "q.status IS DISTINCT FROM 'DELETED'" in captured[1][0]
     assert "CAST(:course_id AS BIGINT) IS NULL" in captured[0][0]
     assert "CAST(:status AS VARCHAR) IS NULL" in captured[0][0]
+    assert "q.name ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'" in captured[0][0]
+    assert "q.name ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'" in captured[1][0]
     assert "ORDER BY q.id ASC" in captured[1][0]
     assert "quiz_questions" not in captured[1][0]
     assert captured[0][0].count(":course_id") == captured[1][0].count(":course_id")
     assert captured[0][0].count(":status") == captured[1][0].count(":status")
+    assert captured[0][0].count(":q_pattern") == captured[1][0].count(":q_pattern")
     assert response.headers["X-Trace-Id"] == payload["traceId"]
     assert session.commit_count == 0
     assert session.rollback_count == 0
@@ -177,7 +181,7 @@ def test_get_admin_quizzes_applies_exact_filters_and_page_offset(
 
     response = get_quizzes_response(
         client,
-        params={"course": "9001", "status": "DRAFT", "page": "2"},
+        params={"q": " bio%_! ", "course": "9001", "status": "DRAFT", "page": "2"},
     )
 
     assert response.status_code == 200
@@ -187,8 +191,13 @@ def test_get_admin_quizzes_applies_exact_filters_and_page_offset(
         "total": 30,
         "total_pages": 2,
     }
-    assert captured[0][1] == {"course_id": 9001, "status": "DRAFT"}
+    assert captured[0][1] == {
+        "q_pattern": "%bio!%!_!!%",
+        "course_id": 9001,
+        "status": "DRAFT",
+    }
     assert captured[1][1] == {
+        "q_pattern": "%bio!%!_!!%",
         "course_id": 9001,
         "status": "DRAFT",
         "limit": 20,
@@ -204,9 +213,36 @@ def test_get_admin_quizzes_applies_exact_filters_and_page_offset(
     )
     assert "q.course_id = CAST(:course_id AS BIGINT)" in captured[1][0]
     assert "q.status = CAST(:status AS VARCHAR)" in captured[1][0]
+    assert "q.name ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'" in captured[1][0]
     assert captured[0][0].count(":course_id") == captured[1][0].count(":course_id")
     assert captured[0][0].count(":status") == captured[1][0].count(":status")
+    assert captured[0][0].count(":q_pattern") == captured[1][0].count(":q_pattern")
     assert session.commit_count == 0
+
+
+def test_get_admin_quizzes_trims_search_and_omits_blank_search(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Normalize surrounding whitespace and treat an all-space search as no filter."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_query_rows(monkeypatch, rows=[], total=0)
+
+    response = get_quizzes_response(client, params={"q": "  biology "})
+
+    assert response.status_code == 200
+    assert captured[0][1]["q_pattern"] == "%biology%"
+    assert captured[1][1]["q_pattern"] == "%biology%"
+    assert response.json()["data"]["items"] == []
+
+    captured.clear()
+    response = get_quizzes_response(client, params={"q": "   "})
+    assert response.status_code == 200
+    assert captured[0][1]["q_pattern"] is None
+    assert captured[1][1]["q_pattern"] is None
 
 
 def test_get_admin_quizzes_preserves_status_text_exactly(
@@ -226,6 +262,38 @@ def test_get_admin_quizzes_preserves_status_text_exactly(
     assert captured[0][1]["status"] == " draft "
     assert captured[1][1]["status"] == " draft "
     assert response.json()["data"]["items"] == []
+
+
+def test_get_admin_quizzes_rejects_overlong_search_before_database(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Bound search input length and report a field-specific validation result."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+
+    def fail_query(*_args, **_kwargs):
+        """Ensure invalid search never reaches the database."""
+
+        raise AssertionError("database must not be queried")
+
+    monkeypatch.setattr(quizzes_view, "query_one", fail_query)
+    monkeypatch.setattr(quizzes_view, "query_many", fail_query)
+
+    response = get_quizzes_response(client, params={"q": "x" * 121})
+
+    assert response.status_code == 422
+    payload = response.json()
+    assert payload["businessCode"] == "DESIGN_VALIDATION_ERROR"
+    assert payload["meta"]["fieldErrors"][0] == {
+        "field": "q",
+        "code": "STRING_TOO_LONG",
+        "message": "String should have at most 120 characters",
+    }
+    assert session.rollback_count == 0
+    assert session.commit_count == 0
 
 
 def test_get_admin_quizzes_never_returns_deleted_rows_even_for_explicit_filter(
@@ -308,7 +376,7 @@ def test_get_admin_quizzes_checks_auth_before_query_validation_or_database(
     missing_token_response = get_quizzes_response(
         client,
         authorization=None,
-        params={"course": "invalid"},
+        params={"q": "x" * 121, "course": "invalid"},
     )
     assert missing_token_response.status_code == 401
     assert missing_token_response.json()["businessCode"] == "DESIGN_AUTHENTICATION_REQUIRED"
@@ -317,7 +385,7 @@ def test_get_admin_quizzes_checks_auth_before_query_validation_or_database(
     allow_admin_token(monkeypatch, roles=["STUDENT"])
     wrong_role_response = get_quizzes_response(
         client,
-        params={"course": "invalid"},
+        params={"q": "x" * 121, "course": "invalid"},
     )
     assert wrong_role_response.status_code == 403
     assert wrong_role_response.json()["businessCode"] == "DESIGN_ACCESS_DENIED"
@@ -477,11 +545,14 @@ def test_get_admin_quizzes_openapi_declares_page_filters_and_error_contract(
     parameters = {(item["name"], item["in"]): item for item in operation["parameters"]}
 
     assert set(parameters) == {
+        ("q", "query"),
         ("course", "query"),
         ("status", "query"),
         ("page", "query"),
         ("Authorization", "header"),
     }
+    assert parameters[("q", "query")]["schema"] == {"type": "string"}
+    assert "tên bài kiểm tra" in parameters[("q", "query")]["description"]
     assert parameters[("course", "query")]["schema"] == {
         "type": "integer",
         "format": "int64",
@@ -507,9 +578,7 @@ def test_get_admin_quizzes_openapi_declares_page_filters_and_error_contract(
     item_schema = page["properties"]["items"]["items"]
     item_name = item_schema["$ref"].rsplit("/", 1)[-1]
     quiz = openapi["components"]["schemas"][item_name]
-    assert {"id", "course_id", "title", "passing_score", "questions"} <= set(
-        quiz["properties"]
-    )
+    assert {"id", "course_id", "title", "passing_score", "questions"} <= set(quiz["properties"])
 
 
 def test_get_admin_quizzes_matches_static_design_error_path(

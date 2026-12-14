@@ -1,4 +1,15 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
+class LessonCheckpoint(BaseModel):
+    """Tiến độ từng bài đã xuất bản của chính Student."""
+
+    id: int
+    title: str
+    order: int
+    status: str
+    progress_percent: int
+    position: int
 
 
 class CourseProgress(BaseModel):
@@ -11,3 +22,6 @@ class CourseProgress(BaseModel):
     total_assignments: int
     progress_percent: int
     has_content: bool
+
+    lessons: list[LessonCheckpoint] = Field(default_factory=list)
+    resume_lesson_id: int | None = None

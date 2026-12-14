@@ -77,17 +77,22 @@ describe('AdminSessionService and AdminApiService', () => {
     const login = firstValueFrom(session.login('admin@example.test', 'password'));
     http.expectOne('/api/v1/auth/login').flush(successEnvelope(adminPayload({ expires_in: 1 })));
     await login;
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1001);
 
     const token = firstValueFrom(session.getAdminAccessToken());
-    const refresh = http.expectOne('/api/v1/auth/refresh');
-    expect(refresh.request.method).toBe('POST');
-    expect(refresh.request.body).toEqual({ refresh_token: 'refresh-token-1' });
-    refresh.flush(successEnvelope(adminPayload({
-      access_token: 'access-token-2',
-      refresh_token: 'refresh-token-2',
-      expires_in: 60,
-    })));
+    await vi.waitFor(() => {
+      const requests = http.match('/api/v1/auth/refresh');
+      expect(requests).toHaveLength(1);
+      const refresh = requests[0];
+      if (!refresh) return;
+      expect(refresh.request.method).toBe('POST');
+      expect(refresh.request.body).toEqual({ refresh_token: 'refresh-token-1' });
+      refresh.flush(successEnvelope(adminPayload({
+        access_token: 'access-token-2',
+        refresh_token: 'refresh-token-2',
+        expires_in: 60,
+      })));
+    });
 
     await expect(token).resolves.toBe('access-token-2');
     expect(session.isAuthenticated()).toBe(true);
@@ -133,6 +138,42 @@ describe('AdminSessionService and AdminApiService', () => {
       status: 202,
       body: { data: { id: 1 } },
     });
+  });
+
+  it('sends authenticated moderation PATCH requests with the supplied reason', async () => {
+    await signIn(session, http);
+    const body = { action: 'HIDE', reason: 'Repeated harassment' };
+    const response = firstValueFrom(adminApi.patch(STUDY_SERVER_APIS.API_099, {
+      pathParams: { discussion_id: '701' },
+      body,
+    }));
+
+    const request = http.expectOne('/api/v1/admin/discussions/701/moderate');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual(body);
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
+    request.flush(successEnvelope({ id: 701 }));
+    await expect(response).resolves.toMatchObject({ data: { id: 701 } });
+  });
+
+  it('sends authenticated bodyless Admin DELETE requests', async () => {
+    await signIn(session, http);
+    const response = firstValueFrom(adminApi.delete(STUDY_SERVER_APIS.API_100, {
+      pathParams: { discussion_id: '701' },
+    }));
+
+    const request = http.expectOne('/api/v1/admin/discussions/701');
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.body).toBeNull();
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
+    request.flush(successEnvelope({ id: 701, status: 'deleted' }));
+    await expect(response).resolves.toMatchObject({ data: { status: 'deleted' } });
+  });
+
+  it('rejects PATCH and DELETE requests when the descriptor method does not match', () => {
+    expect(() => adminApi.patch(STUDY_SERVER_APIS.API_098)).toThrow(/WIRED PATCH/);
+    expect(() => adminApi.delete(STUDY_SERVER_APIS.API_098)).toThrow(/WIRED DELETE/);
+    http.expectNone((request) => request.url.startsWith('/api/v1'));
   });
 
   it('does not issue unauthenticated reads and clears the local session on a protected 401', async () => {

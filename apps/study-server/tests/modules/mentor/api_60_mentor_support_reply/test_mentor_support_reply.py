@@ -271,9 +271,10 @@ def test_reply_resolves_and_links_ordered_assets(
     )
 
     assert response.status_code == 200
-    assert [
-        asset["id"] for asset in response.json()["data"]["messages"][0]["attachments"]
-    ] == ["41002", "41001"]
+    assert [asset["id"] for asset in response.json()["data"]["messages"][0]["attachments"]] == [
+        "41002",
+        "41001",
+    ]
     assert session.commit_count == 1
     assert session.rollback_count == 0
 
@@ -477,20 +478,22 @@ def test_reply_rolls_back_when_thread_projection_does_not_include_inserted_messa
     monkeypatch.setattr(
         reply_view,
         "query_one",
-        lambda _db, query, _params: request_row()
-        if query == LOCK_MENTOR_SUPPORT_REQUEST_FOR_REPLY
-        else {
-            "id": 90002,
-            "request_id": 59001,
-            "author_id": 1001,
-            "content": "Mình đã gửi hướng dẫn.",
-            "created_at": created_at,
-        },
+        lambda _db, query, _params: (
+            request_row()
+            if query == LOCK_MENTOR_SUPPORT_REQUEST_FOR_REPLY
+            else {
+                "id": 90002,
+                "request_id": 59001,
+                "author_id": 1001,
+                "content": "Mình đã gửi hướng dẫn.",
+                "created_at": created_at,
+            }
+        ),
     )
     monkeypatch.setattr(
         reply_view,
         "query_many",
-        lambda *_args: [message_row(message_id=90003)] ,
+        lambda *_args: [message_row(message_id=90003)],
     )
 
     response = post_reply(client)
@@ -538,22 +541,26 @@ def test_reply_rolls_back_when_commit_fails_and_keeps_error_safe(
     monkeypatch.setattr(
         reply_view,
         "query_one",
-        lambda _db, query, _params: request_row()
-        if query == LOCK_MENTOR_SUPPORT_REQUEST_FOR_REPLY
-        else {
-            "id": 90002,
-            "request_id": 59001,
-            "author_id": 1001,
-            "content": "Mình đã gửi hướng dẫn.",
-            "created_at": created_at,
-        },
+        lambda _db, query, _params: (
+            request_row()
+            if query == LOCK_MENTOR_SUPPORT_REQUEST_FOR_REPLY
+            else {
+                "id": 90002,
+                "request_id": 59001,
+                "author_id": 1001,
+                "content": "Mình đã gửi hướng dẫn.",
+                "created_at": created_at,
+            }
+        ),
     )
     monkeypatch.setattr(
         reply_view,
         "query_many",
-        lambda _db, query, _params: [message_row(message_created_at=created_at)]
-        if query == LIST_MENTOR_SUPPORT_REQUEST_MESSAGES
-        else pytest.fail("unexpected query for empty attachments"),
+        lambda _db, query, _params: (
+            [message_row(message_created_at=created_at)]
+            if query == LIST_MENTOR_SUPPORT_REQUEST_MESSAGES
+            else pytest.fail("unexpected query for empty attachments")
+        ),
     )
 
     response = post_reply(client)

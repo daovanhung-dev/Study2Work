@@ -6,8 +6,11 @@ api_name: "Lấy dữ liệu tác động cộng đồng"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "4.Error"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
+
+> Implementation status: this sheet preserves its original workbook-derived design evidence. For current accepted behavior and local source status, follow [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md); those decisions supersede conflicting pre-implementation text below.
+
 
 # Error
 

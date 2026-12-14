@@ -6,10 +6,12 @@ api_name: "Lấy đầy đủ thread + report detail"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "3. Data mapping"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "SOURCE_BACKED_LOCAL_SCHEMA_UNAPPLIED"
 ---
 
 # Data Mapping
+
+> Current source update — 2026-12-09: #98 maps `moderation_status` to `Discussion.status` and does not exclude a soft-deleted target, preserving Admin detail/replies. The route derives title from content and does not read report rows; report fields remain absent.
 
 ## Flow xử lý data
 
@@ -33,8 +35,8 @@ Admin Bearer principal -> authorize Admin -> parse discussion_id:int64 -> Q1 log
 ## 0. Check quyền
 
 - Xác thực Bearer JWT trước khi đọc discussion/comments/reports.
-- Yêu cầu Admin role theo catalog. Current `validate_current_user_request` chỉ authorize Student; không tái sử dụng cho #98.
-- Admin claim shape, principal mapping, scope/tenant rule và guard chưa có source trong Study; giữ `SOURCE_REQUIRED`.
+- Yêu cầu Admin role theo catalog. Current source reuses `validate_current_user_request(..., role="ADMIN")` before path parsing/DB access.
+- Fine-grained AC-37 permission, deployed Admin claims and tenant policy remain unverified.
 - Không lookup discussion/report trước authorization thành công.
 - Trả đúng 401/403 catalog codes; concealment/ordering giữa authorization và 404 cần policy xác nhận.
 
@@ -69,7 +71,7 @@ AC-37 diagram node n5 nói đọc `discussion/comments/reports`. Q1 đọc logic
 | `discussions.user_id` | Author join | Nullable in DDL, author required |
 | `discussions.parent_id` | Root/reply relationship | Nullable self-FK; row interpretation unresolved |
 | `discussions.content` | `Discussion.content` | TEXT NOT NULL candidate |
-| `discussions.status` | `Discussion.status` | `VARCHAR(20)` default ACTIVE; enum and Admin visibility unresolved |
+| `discussions.status` | `Discussion.status` | `VARCHAR(20)` default ACTIVE; enum and current `moderation_status` is returned; HIDDEN/LOCKED remain visible to Admin |
 | `created_at`, `updated_at` | Candidate context/ordering | Timestamp without timezone in legacy DDL |
 | `title` | `Discussion.title` | Missing; do not derive from content |
 
@@ -106,7 +108,7 @@ API #98 is read-only. It does not dismiss/resolve a report, update Discussion st
 - Candidate one-item Page is explicitly `DERIVED`.
 - `Discussion.title` has no source; never alias `content` to `title`.
 - `course_id` and `author` are required by schema but legacy FKs are nullable.
-- Admin detail must not filter out hidden/locked state solely because Student #42 proposes `ACTIVE` visibility.
+- Admin detail maps `moderation_status` and does not filter by moderation state or `deleted_at`; Student #42 visibility rules are not inherited.
 - Nested comments are direct children only in the proposal; root/reply and recursive thread behavior remain open.
 
 ## Request Usage Matrix

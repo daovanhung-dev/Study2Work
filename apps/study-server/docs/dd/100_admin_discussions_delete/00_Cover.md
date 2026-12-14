@@ -6,7 +6,7 @@ api_name: "Xóa discussion theo policy"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Cover"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
 
 # Study2Work — API Detail Design
@@ -25,8 +25,12 @@ status: "Draft — Needs Confirmation"
 | Direct response | `ApiEnvelope<DeleteResult>` |
 | Success | HTTP 200 `DESIGN_RESOURCE_DELETED` |
 | Errors | 5 mã catalogued; xem [06_Error.md](./06_Error.md) |
-| DD status | `Draft — Needs Confirmation` |
-| Runtime status | `UNWIRED / NOT_FOUND` trong Study source hiện tại |
+| DD status | Implemented locally; bootstrap schema unapplied |
+| Runtime status | Route/module and focused fake-source tests present; live DB/deployment unverified |
+
+## Implementation resolution — 2026-12-09
+
+The current Study route soft-deletes by setting `deleted_at` and atomically recording a `DELETE` audit event. It retains replies, reports and history; #97 excludes deleted rows and #98 keeps Admin detail access. The response is `DeleteResult`; repeated deletion returns 404. See [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md). Local bootstrap schema is unapplied; runtime DB/deployment is unverified.
 
 ## Mục đích
 

@@ -7,12 +7,13 @@ import re
 from app.core.responses import ErrorDetail, error_response
 from app.modules.mentor.api_63_mentor_notifications_create.models import (
     NormalizedNotificationRequest,
+    NotificationChannel,
 )
 from starlette.responses import JSONResponse
 
 INT64_MAX = 2**63 - 1
 _POSITIVE_INTEGER_PATTERN = re.compile(r"[0-9]+\Z")
-_ALLOWED_CHANNELS = {"PUSH", "EMAIL"}
+_ALLOWED_CHANNELS: set[NotificationChannel] = {"PUSH", "EMAIL"}
 
 
 def _validation_error(
@@ -43,11 +44,7 @@ def _parse_recipients(value: str) -> list[int] | None:
     seen_ids: set[int] = set()
     for raw_id in value.split(","):
         token = raw_id.strip()
-        if (
-            not token
-            or len(token) > 19
-            or _POSITIVE_INTEGER_PATTERN.fullmatch(token) is None
-        ):
+        if not token or len(token) > 19 or _POSITIVE_INTEGER_PATTERN.fullmatch(token) is None:
             return None
         recipient_id = int(token)
         if recipient_id < 1 or recipient_id > INT64_MAX:
@@ -59,21 +56,22 @@ def _parse_recipients(value: str) -> list[int] | None:
     return recipient_ids or None
 
 
-def _parse_channels(value: str) -> list[str] | None:
+def _parse_channels(value: str) -> list[NotificationChannel] | None:
     """Parse CSV `PUSH`/`EMAIL` tokens và loại duplicate theo vị trí đầu."""
 
     if not value.strip():
         return None
 
-    channels: list[str] = []
-    seen_channels: set[str] = set()
+    channels: list[NotificationChannel] = []
+    seen_channels: set[NotificationChannel] = set()
     for raw_channel in value.split(","):
         channel = raw_channel.strip()
         if not channel or channel not in _ALLOWED_CHANNELS:
             return None
-        if channel not in seen_channels:
-            channels.append(channel)
-            seen_channels.add(channel)
+        typed_channel: NotificationChannel = channel
+        if typed_channel not in seen_channels:
+            channels.append(typed_channel)
+            seen_channels.add(typed_channel)
 
     return channels or None
 

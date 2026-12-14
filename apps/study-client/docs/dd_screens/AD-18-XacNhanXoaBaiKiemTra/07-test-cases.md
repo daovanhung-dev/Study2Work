@@ -1,5 +1,7 @@
 # AD-18 — Test Cases
 
+> **Current source verification (2026-12-14):** Focused Angular AD-18 suite passes 7/7. It covers no-session lockout, malformed/unsafe route IDs, #112 preview, explicit confirmation, bodyless #90 deletion, success presentation, and unknown-write reconciliation through a fresh #112 read. Fake HTTP does not verify PostgreSQL, deployment, or Chrome behavior.
+
 > Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite, không được chạy và không chứng minh implementation/runtime.
 
 > Current source added local positive signed-int64 route validation on 2026-11-20. The existing AD-18 spec does not cover this branch; no test/build/lint/browser was run in this continuation.

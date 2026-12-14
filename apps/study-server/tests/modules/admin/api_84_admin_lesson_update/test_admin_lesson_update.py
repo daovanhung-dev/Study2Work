@@ -389,9 +389,7 @@ def test_put_admin_lesson_openapi_declares_full_replacement_body(client: TestCli
     """OpenAPI exposes the selected DERIVED body and direct Lesson response."""
 
     openapi = client.app.openapi()
-    operation = openapi["paths"][
-        "/api/v1/admin/lessons/{lesson_id}"
-    ]["put"]
+    operation = openapi["paths"]["/api/v1/admin/lessons/{lesson_id}"]["put"]
 
     assert "requestBody" in operation
     request_schema = operation["requestBody"]["content"]["application/json"]["schema"]

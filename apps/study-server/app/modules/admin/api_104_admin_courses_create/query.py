@@ -9,6 +9,14 @@ WHERE id = :mentor_id
 FOR SHARE
 """
 
+SELECT_ACTIVE_ADMIN_COURSE_CATEGORY = """
+SELECT id
+FROM categories
+WHERE id = :category_id
+  AND status = 'ACTIVE'
+FOR SHARE
+"""
+
 INSERT_ADMIN_COURSE = """
 INSERT INTO courses (
     mentor_id,
@@ -16,6 +24,7 @@ INSERT INTO courses (
     description,
     thumbnail_url,
     price,
+    category_id,
     status,
     created_at,
     updated_at
@@ -26,6 +35,7 @@ VALUES (
     :description,
     :thumbnail_url,
     :price,
+    :category_id,
     'DRAFT',
     CURRENT_TIMESTAMP,
     CURRENT_TIMESTAMP
@@ -41,6 +51,7 @@ SELECT
     c.thumbnail_url,
     c.price,
     c.status,
+    c.category_id,
     m.id AS mentor_id,
     m.full_name AS mentor_full_name,
     m.avatar_url AS mentor_avatar_url

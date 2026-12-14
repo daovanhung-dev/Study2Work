@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.modules.shared.course_catalog.models import Pagination
 from app.modules.mentor.api_49_mentor_content_list.models import ContentResponse
+from app.modules.shared.course_catalog.models import Pagination
 from pydantic import BaseModel, ConfigDict
 
 

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AD10ApiService } from '../data-access/ad10-api.service';
@@ -25,6 +25,7 @@ export class AD10Page {
   readonly filterType = signal('');
   readonly filterCourse = signal('');
   readonly query = signal<AD10Query>({ page: 1 });
+  readonly hasAppliedFilters = computed(() => Boolean(this.query().type || this.query().course));
   readonly snapshotMismatch = signal(false);
   readonly pageOutOfRange = signal(false);
   readonly viewState = adminQueryState(
@@ -33,7 +34,7 @@ export class AD10Page {
     (page) => {
       if (!isAdminContentPage(page, this.query().page)) {
         this.clearPageFlags();
-        return { status: 'error', message: 'API #78 trả về trang nội dung không hợp lệ.' };
+        return { status: 'error', message: 'Dữ liệu hàng đợi không hợp lệ. Vui lòng tải lại.' };
       }
 
       const isOutOfRange = page.items.length === 0

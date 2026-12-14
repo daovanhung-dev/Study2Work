@@ -2,9 +2,9 @@ import type { AdminScreenDefinition } from '../../../../shared/ui/admin-screen.m
 
 export const AD10_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | 'description' | 'mode' | 'columns' | 'filters'> = {
   "id": "AD10",
-  "title": "Nội dung chờ kiểm duyệt",
+  "title": "Hàng đợi kiểm duyệt nội dung",
   "eyebrow": "Kiểm duyệt nội dung",
-  "description": "Danh sách Content đang chờ kiểm duyệt, với bộ lọc type và mã khóa học theo API #78.",
+  "description": "Theo dõi nội dung đang chờ duyệt và mở từng mục để kiểm tra.",
   "mode": "list",
   "columns": [
     "Mã nội dung",
@@ -15,7 +15,7 @@ export const AD10_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
     "Trạng thái"
   ],
   "filters": [
-    { "key": "type", "label": "Loại nội dung", "type": "text", "placeholder": "Giá trị type chính xác" },
-    { "key": "course", "label": "Mã khóa học", "type": "text", "placeholder": "ID khóa học (int64)" }
+    { "key": "type", "label": "Loại nội dung", "type": "text", "placeholder": "Ví dụ: VIDEO" },
+    { "key": "course", "label": "Mã khóa học", "type": "text", "placeholder": "Nhập mã khóa học" }
   ]
 };

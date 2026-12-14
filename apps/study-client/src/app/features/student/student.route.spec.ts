@@ -64,22 +64,22 @@ describe('studentRoutes', () => {
     expect(enrollmentRoute?.data).toEqual({ apiIds: [8, 15, 19, 20], shell: 'custom' });
   });
 
-  it('maps ST-05 to course and order APIs while keeping order creation gated', () => {
+  it('maps ST-05 to course, local provider and order APIs', () => {
     const layoutRoute = studentRoutes.find((route) => route.component === StudentLayout);
     const checkoutRoute = layoutRoute?.children?.find(
       (route) => route.path === 'checkout/:courseId',
     );
 
     expect(checkoutRoute?.component).toBe(ST05Page);
-    expect(checkoutRoute?.data).toEqual({ apiIds: [8, 16], shell: 'custom' });
+    expect(checkoutRoute?.data).toEqual({ apiIds: [8, 16, 108], shell: 'custom' });
   });
 
-  it('maps ST-06 to payment and operation APIs while keeping payment initiation gated', () => {
+  it('maps ST-06 to owned order and synchronous local payment APIs', () => {
     const layoutRoute = studentRoutes.find((route) => route.component === StudentLayout);
     const paymentRoute = layoutRoute?.children?.find((route) => route.path === 'pay/:orderId');
 
     expect(paymentRoute?.component).toBe(ST06Page);
-    expect(paymentRoute?.data).toEqual({ apiIds: [17, 18], shell: 'custom' });
+    expect(paymentRoute?.data).toEqual({ apiIds: [17, 109], shell: 'custom' });
   });
 
   it('maps the Student enrollment result to its assigned APIs without claiming enrollment', () => {
@@ -89,7 +89,7 @@ describe('studentRoutes', () => {
     );
 
     expect(resultRoute?.component).toBe(ST07Page);
-    expect(resultRoute?.data).toEqual({ apiIds: [18, 19, 20], shell: 'custom' });
+    expect(resultRoute?.data).toEqual({ apiIds: [15], shell: 'custom' });
   });
 
   it('maps ST-08 and ST-09 to course and progress APIs without private API calls', () => {
@@ -121,20 +121,30 @@ describe('studentRoutes', () => {
       { path: 'profile', page: ST02Page, apiIds: [4], shell: 'custom' },
       { path: 'profile/edit', page: ST03Page, apiIds: [4, 13, 14], shell: 'custom' },
       { path: 'enroll/:courseId', page: ST04Page, apiIds: [8, 15, 19, 20], shell: 'custom' },
-      { path: 'checkout/:courseId', page: ST05Page, apiIds: [8, 16], shell: 'custom' },
-      { path: 'pay/:orderId', page: ST06Page, apiIds: [17, 18], shell: 'custom' },
-      { path: 'enroll/result/:courseId', page: ST07Page, apiIds: [18, 19, 20], shell: 'custom' },
+      { path: 'checkout/:courseId', page: ST05Page, apiIds: [8, 16, 108], shell: 'custom' },
+      { path: 'pay/:orderId', page: ST06Page, apiIds: [17, 109], shell: 'custom' },
+      { path: 'enroll/result/:courseId', page: ST07Page, apiIds: [15], shell: 'custom' },
       { path: 'courses', page: ST08Page, apiIds: [20, 21], shell: 'custom' },
       { path: 'courses/:courseId', page: ST09Page, apiIds: [9, 20, 37], shell: 'portal' },
       { path: 'lessons/:lessonId/start', page: ST10Page, apiIds: [22, 23, 24], shell: 'custom' },
-      { path: 'lessons/:lessonId', page: ST11Page, apiIds: [24, 25, 26, 27], shell: 'legacy' },
+      { path: 'lessons/:lessonId', page: ST11Page, apiIds: [24, 25, 26, 27, 37], shell: 'legacy' },
       { path: 'lessons/:lessonId/resources', page: ST12Page, apiIds: [12, 26], shell: 'portal' },
-      { path: 'quizzes/:quizId', page: ST13Page, apiIds: [28, 29], shell: 'portal' },
-      { path: 'quizzes/:quizId/attempts/:attemptId', page: ST14Page, apiIds: [28, 29, 30], shell: 'exam' },
+      { path: 'quizzes/:quizId', page: ST13Page, apiIds: [28, 29, 110], shell: 'portal' },
+      {
+        path: 'quizzes/:quizId/attempts/:attemptId',
+        page: ST14Page,
+        apiIds: [28, 30, 111],
+        shell: 'exam',
+      },
       { path: 'attempts/:attemptId/submit', page: ST15Page, apiIds: [30, 31], shell: 'exam' },
       { path: 'attempts/:attemptId/result', page: ST16Page, apiIds: [32], shell: 'portal' },
       { path: 'assignments/:assignmentId', page: ST17Page, apiIds: [33], shell: 'portal' },
-      { path: 'assignments/:assignmentId/submit', page: ST18Page, apiIds: [33, 34, 35], shell: 'portal' },
+      {
+        path: 'assignments/:assignmentId/submit',
+        page: ST18Page,
+        apiIds: [33, 34, 35],
+        shell: 'portal',
+      },
       { path: 'submissions/:submissionId', page: ST19Page, apiIds: [36], shell: 'portal' },
       { path: 'progress', page: ST20Page, apiIds: [21, 38], shell: 'portal' },
       { path: 'progress/:courseId', page: ST21Page, apiIds: [37], shell: 'blank' },

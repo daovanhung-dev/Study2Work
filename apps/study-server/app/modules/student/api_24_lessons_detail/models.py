@@ -17,4 +17,6 @@ class LessonResponse(BaseModel):
     video_url: str | None = None
     order: int
     status: str
-
+    position: int = 0
+    progress_percent: int = 0
+    completed: bool = False

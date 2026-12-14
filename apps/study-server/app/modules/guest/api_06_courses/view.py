@@ -5,6 +5,12 @@ from typing import Any
 
 from app.core.database import query_many, query_one
 from app.core.responses import ErrorDetail, success_response
+from app.modules.guest.api_06_courses.models import CourseQuery
+from app.modules.guest.api_06_courses.query import (
+    COUNT_PUBLISHED_COURSES,
+    LIST_PUBLISHED_COURSES,
+)
+from app.modules.guest.api_06_courses.validate import validate_course_query
 from app.modules.shared.course_catalog.helpers import (
     build_order_by,
     course_internal_error,
@@ -12,12 +18,6 @@ from app.modules.shared.course_catalog.helpers import (
     normalize_course_count,
 )
 from app.modules.shared.course_catalog.models import CoursePage, Pagination
-from app.modules.guest.api_06_courses.models import CourseQuery
-from app.modules.guest.api_06_courses.query import (
-    COUNT_PUBLISHED_COURSES,
-    LIST_PUBLISHED_COURSES,
-)
-from app.modules.guest.api_06_courses.validate import validate_course_query
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session

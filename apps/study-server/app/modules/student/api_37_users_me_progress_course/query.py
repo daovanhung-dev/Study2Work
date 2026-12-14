@@ -55,3 +55,19 @@ WHERE c.id = :course_id
   )
 LIMIT 1
 """
+
+
+LESSON_CHECKPOINTS = """
+SELECT l.id,l.name AS title,l.sort_order AS "order",
+ CASE WHEN lp.status='COMPLETED' OR lp.completed_at IS NOT NULL THEN 'COMPLETED'
+      WHEN lp.status='IN_PROGRESS' THEN 'IN_PROGRESS' ELSE 'NOT_STARTED' END AS status,
+ CASE WHEN lp.status='COMPLETED' OR lp.completed_at IS NOT NULL THEN 100
+      ELSE COALESCE(lp.progress_percent,0) END AS progress_percent,
+ COALESCE(lp.position_seconds,0) AS position,lp.last_accessed_at
+FROM lessons l JOIN courses c ON c.id=l.course_id
+LEFT JOIN lesson_progress lp ON lp.lesson_id=l.id AND lp.user_id=:user_id
+WHERE l.course_id=:course_id AND l.status='PUBLISHED' AND c.status='PUBLISHED'
+AND EXISTS(SELECT 1 FROM enrollments e WHERE e.course_id=l.course_id
+ AND e.user_id=:user_id AND e.status IN ('ACTIVE','COMPLETED'))
+ORDER BY l.sort_order,l.id
+"""

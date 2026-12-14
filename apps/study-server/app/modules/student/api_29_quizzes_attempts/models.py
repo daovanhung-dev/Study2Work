@@ -19,4 +19,3 @@ class QuizAttemptDetail(BaseModel):
     submitted_at: str | None = None
     score: str | None = None
     answers: list[Any] = []
-

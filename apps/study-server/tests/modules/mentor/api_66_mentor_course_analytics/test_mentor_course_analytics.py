@@ -133,11 +133,16 @@ def test_get_mentor_course_analytics_returns_zero_for_empty_activity(
     """Trả count zero và timestamp null khi course chưa có dấu truy cập."""
 
     allow_mentor_token(monkeypatch)
-    rows = iter([course_row(), analytics_row(
-        tracked_lesson_accesses=0,
-        students_with_activity=0,
-        last_activity_at=None,
-    )])
+    rows = iter(
+        [
+            course_row(),
+            analytics_row(
+                tracked_lesson_accesses=0,
+                students_with_activity=0,
+                last_activity_at=None,
+            ),
+        ]
+    )
     monkeypatch.setattr(analytics_view, "query_one", lambda *_args, **_kwargs: next(rows))
 
     response = get_analytics_response(client)

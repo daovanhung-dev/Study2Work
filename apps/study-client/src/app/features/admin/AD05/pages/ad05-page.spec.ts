@@ -30,86 +30,119 @@ describe('AD05Page', () => {
 
   afterEach(() => http.verify());
 
-  it('loads #69 with the exact route ID and shows the user-facing account status', async () => {
+  it('loads #69 with the exact route ID and renders the selected account context', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD05Page);
-    fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Đang tải tài khoản');
-    await fixture.whenStable();
-
-    const request = http.expectOne('/api/v1/admin/users/9007199254740993');
-    expect(request.request.method).toBe('GET');
-    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
-    request.flush(successEnvelope(profile()));
-    fixture.detectChanges();
-
+    const fixture = await createLoadedPage(profile());
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('User Name');
     expect(root.textContent).toContain('user@example.test');
     expect(root.textContent).toContain('Đang hoạt động');
     expect(root.textContent).toContain('MENTOR');
-    expect(root.textContent).toContain('User ID từ đường dẫn: 9007199254740993');
-    expect(root.querySelectorAll('a[href="/admin/users/9007199254740993"]')).toHaveLength(1);
+    expect(root.textContent).toContain('9007199254740993');
+    expect(root.textContent).toContain('thu hồi refresh token');
+    expect(root.textContent).toContain('API hiện không nhận lý do thao tác');
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.action-option')];
+    expect(buttons.map((button) => button.disabled)).toEqual([false, true, false]);
     http.expectNone((candidate) => candidate.method !== 'GET');
   });
 
-  it('keeps status, delete and reason controls disabled without #71/#72 requests', async () => {
+  it('requires confirmation before suspending and displays the #71 result', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD05Page);
+    const fixture = await createLoadedPage(profile());
+    const root = fixture.nativeElement as HTMLElement;
+    [...root.querySelectorAll<HTMLButtonElement>('.action-option')].find((button) => button.textContent?.includes('Khóa tài khoản'))!.click();
     fixture.detectChanges();
-    await fixture.whenStable();
-    http.expectOne('/api/v1/admin/users/9007199254740993').flush(successEnvelope(profile()));
+    expect(root.textContent).toContain('Xác nhận khóa tài khoản');
+    http.expectNone((request) => request.method === 'PATCH');
+
+    root.querySelector<HTMLButtonElement>('.confirm-button')!.click();
+    const request = http.expectOne({ url: '/api/v1/admin/users/9007199254740993/status', method: 'PATCH' });
+    expect(request.request.body).toEqual({ status: 'SUSPENDED' });
+    request.flush(updatedEnvelope(profile({ status: 'SUSPENDED' })));
     fixture.detectChanges();
 
-    const root = fixture.nativeElement as HTMLElement;
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
-    expect(buttons.map((button) => button.textContent?.trim())).toEqual([
-      'Khóa tài khoản',
-      'Mở khóa tài khoản',
-      'Đánh dấu xóa',
-    ]);
-    expect(buttons.every((button) => button.disabled)).toBe(true);
-    expect(root.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(true);
-    expect(root.textContent).toContain('Thao tác đang tạm dừng');
-    expect(root.textContent).toContain('Ảnh hưởng tới phiên đăng nhập đang chờ xác nhận');
-    expect(root.textContent).toContain('Ảnh hưởng tới dữ liệu đang chờ xác nhận');
-    expect(root.textContent).not.toMatch(/candidate body|bodyless DELETE|local SQL|retention|API #|GET \/api/i);
-    http.expectNone((candidate) => candidate.method === 'PATCH');
-    http.expectNone((candidate) => candidate.method === 'DELETE');
+    expect(fixture.componentInstance.currentUser()?.status).toBe('SUSPENDED');
+    expect(root.textContent).toContain('Đã tạm khóa tài khoản và thu hồi refresh token còn hiệu lực.');
+    expect([...root.querySelectorAll<HTMLButtonElement>('.action-option')].map((button) => button.disabled)).toEqual([true, false, false]);
   });
 
-  it('shows a safe not-found state and preserves the AD-03 user ID link', async () => {
+  it('soft-deletes only after explicit confirmation through #72', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD05Page);
+    const fixture = await createLoadedPage(profile());
+    const root = fixture.nativeElement as HTMLElement;
+    [...root.querySelectorAll<HTMLButtonElement>('.action-option')].find((button) => button.textContent?.includes('Đánh dấu xóa'))!.click();
     fixture.detectChanges();
-    await fixture.whenStable();
-    http.expectOne('/api/v1/admin/users/9007199254740993').flush({
-      success: false,
-      businessCode: 'DESIGN_RESOURCE_NOT_FOUND',
-      message: 'User not found.',
-      data: null,
+    expect(root.textContent).toContain('Xác nhận đánh dấu xóa');
+    http.expectNone((request) => request.method === 'DELETE');
+
+    root.querySelector<HTMLButtonElement>('.confirm-button')!.click();
+    http.expectOne({ url: '/api/v1/admin/users/9007199254740993', method: 'DELETE' }).flush({
+      success: true,
+      businessCode: 'DESIGN_RESOURCE_DELETED',
+      message: 'User deleted.',
+      data: { id: 77, status: 'deleted', deleted_at: '2026-12-14T00:00:00Z' },
       meta: {},
-      traceId: 'test-trace',
-    }, { status: 404, statusText: 'Not Found' });
+      traceId: 'test-delete',
+    });
     fixture.detectChanges();
 
-    const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Không thể tải tài khoản');
-    expect(root.querySelector('a[href="/admin/users/9007199254740993"]')).not.toBeNull();
-    expect(root.querySelector('button')).toBeNull();
+    expect(fixture.componentInstance.currentUser()?.status).toBe('DELETED');
+    expect(root.textContent).toContain('Đã đánh dấu xóa tài khoản. Dữ liệu liên quan được giữ lại.');
+    expect([...root.querySelectorAll<HTMLButtonElement>('.action-option:not(.action-option--retry)')].every((button) => button.disabled)).toBe(true);
   });
 
-  it('does not request a profile when the route has no user ID', async () => {
-    routeParams.next(convertToParamMap({}));
+  it('prevents duplicate mutations until a failed write is reconciled', async () => {
+    await signIn();
+    const fixture = await createLoadedPage(profile());
+    const root = fixture.nativeElement as HTMLElement;
+    [...root.querySelectorAll<HTMLButtonElement>('.action-option')].find((button) => button.textContent?.includes('Khóa tài khoản'))!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.confirm-button')!.click();
+    http.expectOne({ url: '/api/v1/admin/users/9007199254740993/status', method: 'PATCH' }).flush(null, {
+      status: 500,
+      statusText: 'Internal Server Error',
+    });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.uncertainMutation()).toBe(true);
+    expect([...root.querySelectorAll<HTMLButtonElement>('.action-option:not(.action-option--retry)')].every((button) => button.disabled)).toBe(true);
+
+    [...root.querySelectorAll<HTMLButtonElement>('button')].find((button) => button.textContent?.includes('Tải lại dữ liệu để đối soát'))!.click();
+    http.expectOne({ url: '/api/v1/admin/users/9007199254740993', method: 'GET' }).flush(successEnvelope(profile({ status: 'SUSPENDED' })));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.uncertainMutation()).toBe(false);
+    expect(fixture.componentInstance.currentUser()?.status).toBe('SUSPENDED');
+  });
+
+  it('shows a safe not-found state and preserves the detail route', async () => {
+    await signIn();
     const fixture = TestBed.createComponent(AD05Page);
     fixture.detectChanges();
     await fixture.whenStable();
-
+    http.expectOne('/api/v1/admin/users/9007199254740993').flush({}, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Thiếu mã người dùng trên đường dẫn.');
-    http.expectNone('/api/v1/admin/users/9007199254740993');
-    http.expectNone((candidate) => candidate.url === '/api/v1/admin/users');
+    expect(root.textContent).toContain('Không thể tải hồ sơ người dùng');
+    expect(root.querySelector('a[href="/admin/users/9007199254740993"]')).not.toBeNull();
+    expect(root.querySelector('.action-option')).toBeNull();
   });
+
+  it('does not call #69 for an invalid route ID', async () => {
+    routeParams.next(convertToParamMap({ userId: '9223372036854775808' }));
+    const fixture = TestBed.createComponent(AD05Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Mã người dùng không hợp lệ.');
+    http.expectNone((request) => request.url.startsWith('/api/v1/admin/users/'));
+  });
+
+  async function createLoadedPage(user: AdminUserProfile) {
+    const fixture = TestBed.createComponent(AD05Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/users/9007199254740993').flush(successEnvelope(user));
+    fixture.detectChanges();
+    return fixture;
+  }
 
   async function signIn(): Promise<void> {
     const login = firstValueFrom(
@@ -145,9 +178,17 @@ function profile(overrides: Partial<AdminUserProfile> = {}): AdminUserProfile {
 }
 
 function successEnvelope<T>(data: T): ApiEnvelope<T> {
+  return envelope(data, 'DESIGN_RESOURCE_RETRIEVED');
+}
+
+function updatedEnvelope<T>(data: T): ApiEnvelope<T> {
+  return envelope(data, 'DESIGN_RESOURCE_UPDATED');
+}
+
+function envelope<T>(data: T, businessCode: string): ApiEnvelope<T> {
   return {
     success: true,
-    businessCode: 'DESIGN_RESOURCE_RETRIEVED',
+    businessCode,
     message: 'ok',
     data,
     meta: {},

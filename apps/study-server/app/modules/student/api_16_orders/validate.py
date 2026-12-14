@@ -18,8 +18,18 @@ def validate_order_request(
     if isinstance(auth, JSONResponse):
         return auth
     if type(payload.course_id) is not int or not 1 <= payload.course_id <= MAX_INT64:
-        return error_response(status_code=422, business_code="DESIGN_VALIDATION_ERROR", message="Invalid course_id.", trace_id=trace_id)
+        return error_response(
+            status_code=422,
+            business_code="DESIGN_VALIDATION_ERROR",
+            message="Invalid course_id.",
+            trace_id=trace_id,
+        )
     provider = payload.payment_provider.strip()
     if not provider:
-        return error_response(status_code=422, business_code="DESIGN_VALIDATION_ERROR", message="Invalid payment_provider.", trace_id=trace_id)
+        return error_response(
+            status_code=422,
+            business_code="DESIGN_VALIDATION_ERROR",
+            message="Invalid payment_provider.",
+            trace_id=trace_id,
+        )
     return auth[0], payload.model_copy(update={"payment_provider": provider})

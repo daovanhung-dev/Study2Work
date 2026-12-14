@@ -1,22 +1,12 @@
-study-ad09-page {
-  display: block;
-}
-
-study-admin-layout study-ad09-page main.course-actions {
+study-ad09-page main.course-actions {
   display: grid;
-  width: min(calc(100% - 64px), 1120px);
-  gap: 24px;
+  width: min(calc(100% - 32px), 1120px);
   margin-inline: auto;
   padding-block: 24px 40px;
   color: var(--text-primary);
 }
 
-study-ad09-page .actions-toolbar,
-study-ad09-page .actions-toolbar ol,
-study-ad09-page .actions-toolbar li,
-study-ad09-page .back-link,
-study-ad09-page .actions-footer,
-study-ad09-page .actions-footer span {
+study-ad09-page .actions-toolbar, study-ad09-page .actions-toolbar ol, study-ad09-page .actions-toolbar li, study-ad09-page .back-link, study-ad09-page .actions-footer, study-ad09-page .actions-footer span {
   display: flex;
   align-items: center;
 }
@@ -36,18 +26,14 @@ study-ad09-page .actions-toolbar ol {
   list-style: none;
 }
 
-study-ad09-page .actions-toolbar a,
-study-ad09-page .footer-link,
-study-ad09-page .course-state a {
+study-ad09-page .actions-toolbar a, study-ad09-page .footer-link, study-ad09-page .course-state a {
   color: var(--ocean-primary);
   font-weight: 650;
   text-decoration: none;
   text-underline-offset: 3px;
 }
 
-study-ad09-page .actions-toolbar a:hover,
-study-ad09-page .footer-link:hover,
-study-ad09-page .course-state a:hover {
+study-ad09-page .actions-toolbar a:hover, study-ad09-page .footer-link:hover, study-ad09-page .course-state a:hover {
   color: var(--ocean-hover);
   text-decoration: underline;
 }
@@ -79,23 +65,21 @@ study-ad09-page .back-link study-icon {
   transform: rotate(180deg);
 }
 
-study-ad09-page a:focus-visible,
-study-ad09-page button:focus-visible,
-study-ad09-page textarea:focus-visible {
+study-ad09-page a:focus-visible, study-ad09-page button:focus-visible, study-ad09-page textarea:focus-visible, study-ad09-page select:focus-visible {
   outline: 3px solid var(--ocean-primary);
   outline-offset: 3px;
 }
 
-study-ad09-page .actions-hero,
-study-ad09-page .source-notice,
-study-ad09-page .course-state,
-study-ad09-page .course-summary,
-study-ad09-page .action-card,
-study-ad09-page .reason-card {
+study-ad09-page .actions-hero, study-ad09-page .source-notice, study-ad09-page .course-state, study-ad09-page .course-summary, study-ad09-page .action-card, study-ad09-page .reason-card {
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
+}
+
+study-ad09-page .actions-hero, study-ad09-page .source-notice, study-ad09-page .course-state, study-ad09-page .course-summary, study-ad09-page .action-grid, study-ad09-page .reason-card, study-ad09-page .actions-footer {
+  width: min(100%, 866px);
+  margin-inline: auto;
 }
 
 study-ad09-page .actions-hero {
@@ -106,8 +90,7 @@ study-ad09-page .actions-hero {
   padding: clamp(22px, 3vw, 32px);
 }
 
-study-ad09-page .eyebrow,
-study-ad09-page .blocked-badge {
+study-ad09-page .eyebrow, study-ad09-page .blocked-badge {
   display: inline-flex;
   min-height: 32px;
   align-items: center;
@@ -167,10 +150,7 @@ study-ad09-page .source-notice {
   background: var(--ocean-soft);
 }
 
-study-ad09-page .notice-icon,
-study-ad09-page .state-icon,
-study-ad09-page .summary-icon,
-study-ad09-page .card-icon {
+study-ad09-page .notice-icon, study-ad09-page .state-icon, study-ad09-page .summary-icon, study-ad09-page .card-icon {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
@@ -246,16 +226,12 @@ study-ad09-page .course-state a {
   margin-top: 4px;
 }
 
-study-ad09-page .course-summary,
-study-ad09-page .action-card,
-study-ad09-page .reason-card {
+study-ad09-page .course-summary, study-ad09-page .action-card, study-ad09-page .reason-card {
   padding: clamp(20px, 2.4vw, 28px);
   box-shadow: 0 1px 3px rgb(23 50 77 / 5%);
 }
 
-study-ad09-page .summary-heading,
-study-ad09-page .summary-heading > div,
-study-ad09-page .card-heading {
+study-ad09-page .summary-heading, study-ad09-page .summary-heading > div, study-ad09-page .card-heading {
   display: flex;
   align-items: center;
 }
@@ -265,8 +241,7 @@ study-ad09-page .summary-heading {
   gap: 16px;
 }
 
-study-ad09-page .summary-heading > div,
-study-ad09-page .card-heading {
+study-ad09-page .summary-heading > div, study-ad09-page .card-heading {
   min-width: 0;
   gap: 12px;
 }
@@ -288,9 +263,7 @@ study-ad09-page .section-kicker {
   letter-spacing: 0.04em;
 }
 
-study-ad09-page .summary-heading h2,
-study-ad09-page .card-heading h2,
-study-ad09-page .reason-card h2 {
+study-ad09-page .summary-heading h2, study-ad09-page .card-heading h2, study-ad09-page .reason-card h2 {
   margin: 0;
   color: var(--text-primary);
   font-size: clamp(19px, 2vw, 22px);
@@ -347,23 +320,16 @@ study-ad09-page .summary-meta strong {
   overflow-wrap: anywhere;
 }
 
-study-ad09-page .summary-note {
-  margin: 14px 0 0;
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
 study-ad09-page .action-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  gap: 20px;
+  gap: 14px;
 }
 
 study-ad09-page .action-card {
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto auto auto auto;
   align-content: start;
   gap: 18px;
 }
@@ -447,7 +413,7 @@ study-ad09-page .action-button:disabled {
 
 study-ad09-page .reason-card {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 24px;
 }
@@ -503,23 +469,8 @@ study-ad09-page .footer-link {
   align-items: center;
 }
 
-@media (max-width: 900px) {
-  study-admin-layout study-ad09-page main.course-actions {
-    width: min(calc(100% - 48px), 880px);
-  }
-
-  study-ad09-page .action-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  study-ad09-page .reason-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 767px) {
-  study-admin-layout study-ad09-page main.course-actions {
-    width: calc(100% - 32px);
+  study-ad09-page main.course-actions {
     gap: 16px;
     padding-block: 16px 28px;
   }
@@ -536,9 +487,7 @@ study-ad09-page .footer-link {
     padding: 20px;
   }
 
-  study-ad09-page .course-summary,
-  study-ad09-page .action-card,
-  study-ad09-page .reason-card {
+  study-ad09-page .course-summary, study-ad09-page .action-card, study-ad09-page .reason-card {
     padding: 18px;
   }
 

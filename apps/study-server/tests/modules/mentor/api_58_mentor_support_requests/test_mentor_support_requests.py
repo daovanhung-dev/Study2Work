@@ -228,6 +228,7 @@ def test_get_mentor_support_requests_rejects_missing_or_malformed_bearer(
     authorization: str | None,
 ) -> None:
     """Kiểm tra token thiếu hoặc sai bị từ chối trước khi truy vấn DB."""
+
     def fail_if_queried(*_args, **_kwargs):
         """Báo lỗi nếu luồng auth thất bại vẫn truy cập DB."""
         pytest.fail("database was queried before Mentor authentication")

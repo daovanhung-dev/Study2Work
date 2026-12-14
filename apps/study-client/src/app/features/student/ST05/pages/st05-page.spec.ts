@@ -5,6 +5,8 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { of } from 'rxjs';
+import { StudentSessionService } from '../../../../core/auth/student-session.service';
 import { ST05Page } from './st05-page';
 
 describe('ST05Page', () => {
@@ -16,6 +18,7 @@ describe('ST05Page', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: StudentSessionService, useValue: { getStudentAccessToken: () => of('student-test-token') } },
         provideRouter([{ path: 'student/checkout/:courseId', component: ST05Page }]),
       ],
     }).compileComponents();
@@ -51,13 +54,17 @@ describe('ST05Page', () => {
       },
       traceId: 'test-trace-id',
     });
+    http.expectOne('/api/v1/payments/providers').flush({ success: true, businessCode: 'DESIGN_RESOURCE_RETRIEVED', data: { providers: [] } });
     harness.fixture.detectChanges();
 
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.querySelector('[data-screen-id="ST-05"]')).not.toBeNull();
     expect(root.textContent).toContain('Quy trình thanh toán chưa thể bắt đầu.');
     expect(root.textContent).toContain('Vui lòng kiểm tra lại điều kiện ghi danh.');
-    expect(root.textContent).not.toContain('125000.00');
+    expect(root.textContent).toContain('Khóa học công khai');
+    expect(root.textContent).toContain('125.000');
+    expect(root.textContent).toContain('Mentor');
+    expect(root.querySelector<HTMLButtonElement>('button')?.disabled).toBe(true);
     http.expectNone('/api/v1/orders');
     expect(TestBed.inject(Router).url).toBe('/student/checkout/42');
   });
@@ -77,6 +84,25 @@ describe('ST05Page', () => {
     expect((harness.routeNativeElement as HTMLElement).textContent).toContain(
       'Không tìm thấy khóa học',
     );
+    http.expectNone('/api/v1/orders');
+  });
+
+  it('shows an invalid route state without calling the course API', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/checkout/invalid', ST05Page);
+    expect(harness.routeNativeElement?.textContent).toContain('Không tìm thấy khóa học');
+    http.expectNone(() => true);
+  });
+
+  it('handles a malformed successful course response without showing a payable order', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/checkout/42', ST05Page);
+    http
+      .expectOne('/api/v1/courses/42')
+      .flush({ success: true, businessCode: 'DESIGN_RESOURCE_RETRIEVED', data: null });
+    harness.fixture.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Chưa thể tải thông tin khóa học');
+    expect(harness.routeNativeElement?.querySelector('.checkout-summary')).toBeNull();
     http.expectNone('/api/v1/orders');
   });
 });

@@ -23,9 +23,9 @@ export class AD13Page {
     (lessonId) => this.api.getLesson(lessonId),
     (lesson) => isAdminLesson(lesson)
       ? loadedFields(renderLessonFields(lesson))
-      : { status: 'error', message: 'API #83 trả Lesson không hợp lệ.' },
+      : { status: 'error', message: 'Thông tin bài học chưa đúng định dạng.' },
     isSignedInt64RouteId,
-    'Mã bài học phải là số nguyên signed 64-bit.',
+    'Mã bài học không hợp lệ.',
     'DESIGN_RESOURCE_RETRIEVED',
   );
 
@@ -37,7 +37,7 @@ export class AD13Page {
       { label: 'ID khóa học', value: values.get('ID khóa học') ?? '—' },
       { label: 'Thứ tự trong chương', value: values.get('Thứ tự hiển thị') ?? '—' },
       { label: 'Trạng thái phát hành', value: values.get('Trạng thái') ?? '—' },
-      { label: 'URL video (metadata)', value: values.get('URL video') ?? '—' },
+      { label: 'Đường dẫn video', value: values.get('URL video') ?? '—' },
     ];
   }
 

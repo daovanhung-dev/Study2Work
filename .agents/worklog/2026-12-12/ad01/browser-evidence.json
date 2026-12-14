@@ -1,0 +1,88 @@
+{
+  "viewport": {
+    "width": 1600,
+    "height": 1100,
+    "scrollWidth": 1585,
+    "scrollHeight": 1638
+  },
+  "buttons": [
+    {
+      "text": "Thoát",
+      "disabled": false,
+      "pressed": null,
+      "label": "Thoát phiên Admin trên thiết bị này"
+    },
+    {
+      "text": "Hôm nay",
+      "disabled": false,
+      "pressed": "false",
+      "label": null
+    },
+    {
+      "text": "7 ngày qua",
+      "disabled": false,
+      "pressed": "false",
+      "label": null
+    },
+    {
+      "text": "30 ngày qua",
+      "disabled": false,
+      "pressed": "true",
+      "label": null
+    },
+    {
+      "text": "Làm mới số liệu",
+      "disabled": false,
+      "pressed": null,
+      "label": null
+    },
+    {
+      "text": "Xem nhật ký kiểm toán",
+      "disabled": true,
+      "pressed": null,
+      "label": null
+    }
+  ],
+  "links": [
+    {
+      "text": "Quản lý người dùng\nHồ sơ và trạng thái người dùng",
+      "href": "/admin/users"
+    },
+    {
+      "text": "Quản lý khóa học\nChương trình và nội dung học",
+      "href": "/admin/courses"
+    },
+    {
+      "text": "Hàng đợi kiểm duyệt\nBài nộp và học liệu cần xem xét",
+      "href": "/admin/content/pending"
+    }
+  ],
+  "tokens": {
+    "brand": "rgb(11, 95, 138)",
+    "lms": "rgb(232, 244, 250)"
+  },
+  "bodyText": "Bảng điều khiển quản trị\n›\nTổng quan hệ thống\nSố liệu đã cập nhật\n\nHỆ THỐNG QUẢN TRỊ TỔNG THỂ\n\nBảng điều khiển quản trị hệ thống\n\nSố lượng bản ghi được tạo trong kỳ báo cáo đã chọn.\n\nKỳ báo cáo: 2026-11-13 – 2026-12-12\n\nHôm nay\n7 ngày qua\n30 ngày qua\nLàm mới số liệu\nCác chỉ số tổng quan\nTài khoản được tạo\n\n3\n\nSố bản ghi trong kỳ báo cáo\n\nTrong kỳ báo cáo\nKhóa học được tạo\n\n1\n\nSố bản ghi trong kỳ báo cáo\n\nTrong kỳ báo cáo\nLượt ghi danh được tạo\n\n0\n\nSố bản ghi trong kỳ báo cáo\n\nTrong kỳ báo cáo\nBản ghi thảo luận được tạo\n\n0\n\nSố bản ghi trong kỳ báo cáo\n\nTrong kỳ báo cáo\nHoạt động hệ thống gần đây\nChưa khả dụng\nNguồn nhật ký chưa được kết nối\n\nKhông thể xác nhận hoạt động đã ghi nhận khi chưa có nguồn nhật ký được xác minh.\n\nDữ liệu hoạt động chưa có nguồn tích hợp.\nXem nhật ký kiểm toán\nNhật ký kiểm toán chưa khả dụng vì chưa có contract nguồn dữ liệu.\nThông báo vận hành máy chủ\nChưa có dữ liệu\nCơ sở dữ liệu\nChưa có nguồn trạng thái được kết nối\nChưa khả dụng\nDịch vụ xác thực\nChưa có nguồn trạng thái được kết nối\nChưa khả dụng\nHàng đợi tác vụ\nChưa có nguồn trạng thái được kết nối\nChưa khả dụng\nThông tin quyền truy cập\nPhiên Admin đã được xác thực để vào khu vực này. Quyền xem báo cáo của API #101 chưa được xác định.\nLối tắt quản lý trực tiếp\nChuyển hướng không gian quản trị\nQuản lý người dùng\nHồ sơ và trạng thái người dùng\nQuản lý khóa học\nChương trình và nội dung học\nHàng đợi kiểm duyệt\nBài nộp và học liệu cần xem xét",
+  "network": [
+    {
+      "kind": "request",
+      "method": "POST",
+      "url": "http://127.0.0.1:4200/api/v1/auth/login"
+    },
+    {
+      "kind": "response",
+      "url": "http://127.0.0.1:4200/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "kind": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:4200/api/v1/admin/reports/summary?from=2026-11-13&to=2026-12-12"
+    },
+    {
+      "kind": "response",
+      "url": "http://127.0.0.1:4200/api/v1/admin/reports/summary?from=2026-11-13&to=2026-12-12",
+      "status": 200
+    }
+  ],
+  "consoleErrors": []
+}

@@ -6,7 +6,7 @@
 }
 
 .sh07-page {
-  min-height: 100vh;
+  flex: 1 0 auto;
 }
 
 .sh07-header {

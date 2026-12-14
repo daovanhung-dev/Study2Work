@@ -4,24 +4,24 @@ export const AD24_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD24",
   "title": "Báo cáo tác động cộng đồng",
   "eyebrow": "Báo cáo",
-  "description": "Bộ lọc và vùng báo cáo đang chờ API #101/#102 cùng công thức, phạm vi ngày và phân khúc được xác nhận.",
+  "description": "Theo dõi lượt ghi danh, hoàn thành khóa học và hoạt động thảo luận theo khoảng ngày.",
   "mode": "report",
   "actions": [
     {
       "label": "Áp dụng bộ lọc",
-      "reason": "API #101/#102 chưa có route hoặc contract thực thi."
+      "reason": ""
     },
     {
       "label": "Đặt lại",
-      "reason": "Chưa có ngày mặc định hoặc bộ giá trị phân khúc được xác nhận."
+      "reason": ""
     },
     {
       "label": "Làm mới truy vấn",
-      "reason": "Không có endpoint báo cáo để gọi."
+      "reason": ""
     },
     {
       "label": "Xuất báo cáo (AD-25)",
-      "reason": "Handoff filter và contract #103/#18 chưa được thống nhất."
+      "reason": ""
     }
   ]
 };

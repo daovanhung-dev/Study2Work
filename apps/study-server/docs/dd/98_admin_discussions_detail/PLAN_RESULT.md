@@ -1,26 +1,12 @@
-# PLAN_RESULT — Study API #98
+# PLAN_RESULT — Study API #98 (updated 2026-12-09)
 
-## Kết quả
+## Current source status
 
-- Tạo DD tiếng Việt cho `GET /api/v1/admin/discussions/{discussion_id}`.
-- Giữ nguyên Bearer JWT/Admin, path `discussion_id:int64!`, `ApiEnvelope<Page<Discussion>>`, HTTP 200 và đúng errors 401/403/404/500.
-- Đọc AC-37 flow từ #97 queue đến #98 detail, rồi decision sang #99/#100.
-- Đề xuất one-item Page và direct child comments theo #42, gắn `DERIVED`; không áp dụng Student enrollment/ACTIVE filter cho Admin.
-- Ghi rõ report relation/response fields và Discussion.title chưa có source; không tạo report table/query/field.
-- Tạo 8 template-backed sheets + 3 reports; DD vẫn `Draft — Needs Confirmation`.
+- `GET /api/v1/admin/discussions/{discussion_id}` uses the shared ADMIN guard and returns the thread in the catalog `Page<Discussion>` envelope.
+- `Discussion.status` maps from `discussions.moderation_status`. The detail query does not filter `deleted_at`, so Admin can read soft-deleted history and retained replies; #97 excludes those tombstones.
+- Current source derives the title from content and does not read or return report records. These are source projections, not proof of the complete AC-37 report-detail contract.
+- Focused #98/#99/#100 tests use fake sessions; see the 2026-12-09 coding worklog for the exact linked run. Live schema, report ingestion and deployment remain unverified.
 
-## Plan result
+## Remaining contract gaps
 
-| Hạng mục | Kết quả |
-|---|---|
-| Request/response/error | Direct catalog contract retained |
-| Thread/Page behavior | One-item Page/root/direct-child proposal is `DERIVED` and pending confirmation |
-| Report detail | AC-37 logical read recorded; physical relation and response projection `SOURCE_REQUIRED` |
-| DB mapping | Legacy discussion/users columns listed only as candidates; no guessed SQL |
-| Mutation | N/A — read-only |
-| AC-37 macro-review | Completed after #100; report/thread/projection gaps remain open |
-| Output | Markdown only; 11 expected files |
-
-## Chưa quyết định
-
-See [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md): report schema/response, thread target grain, title, pagination, comments visibility, Admin guard and parse/error integration.
+Report relation/details, title source, root/reply target grain, nullable FK integrity and fine-grained Admin permission remain open in `OPEN_QUESTIONS.md`. No report fields or physical schema beyond the user-owned local bootstrap are inferred here.

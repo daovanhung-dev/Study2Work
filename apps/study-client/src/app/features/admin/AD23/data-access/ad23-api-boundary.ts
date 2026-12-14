@@ -7,5 +7,5 @@ export const AD23_API_BOUNDARY: AdminScreenApiBoundary = {
     "#100"
   ],
   "sourceState": "data-backed",
-  "sourceNote": "#98 trả Page<Discussion> cùng comment con trực tiếp. #99/#100 chưa có route/module; không có report relation hoặc action contract."
+  "sourceNote": "#98 trả Discussion và bình luận trực tiếp; #99 hỗ trợ HIDE/LOCK/WARN có lý do; #100 xóa mềm. #97/#98 không trả ngữ cảnh report."
 };

@@ -13,7 +13,7 @@
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: List theo course/status; Create/Update → AD-16, Statistics → AD-17, Delete → AD-18 theo AC-35.
-- In-scope: Current Angular page calls GET #87 with `course`, `status`, and `page`; it renders only the local Page projection fields and exposes the safe-ID statistics handoff. Catalog `ApiEnvelope<Quiz>` still differs from local `ApiEnvelope<Page<Quiz>>`; code/course title/question count/status are absent, and search is not supported.
+- In-scope: Current Angular page calls GET #87 with `q`, `course`, `status`, and `page`; it renders only the local Page projection fields and exposes the safe-ID statistics handoff. `q` is user-authorized DERIVED name-only search; the catalog `ApiEnvelope<Quiz>` still differs from local `ApiEnvelope<Page<Quiz>>`; code/course title/question count/status remain absent.
 - Out-of-scope: No API #88–#91 mutation/statistics request is issued from this list page; do not treat source/tests as live DB or browser verification.
 
 ## 2. Use cases chính
@@ -59,6 +59,11 @@
 
 - The toolbar and empty-state refresh actions now repeat GET #87 with the currently applied `course/status/page` query. Both actions are disabled while the request is loading; refresh is user-triggered and adds no polling, retry, or query parameter. The Stitch prototype's own icon animation remains static design evidence.
 - This interaction does not resolve the catalog `Quiz` vs local `Page<Quiz>` response, AC-35 permission, schema, unsupported search/status vocabulary, or browser/live-runtime gaps. `screen_complete.md` therefore remains 50% under the existing four-axis rubric.
+
+### Current-source addendum — 2026-12-14
+
+- The user authorized practical end-to-end implementation. AD-15 now enables keyword search through API #87 `q`; the client trims the applied keyword, omits blanks, and resets to page 1. The server searches the quiz name as a case-insensitive literal substring, caps the trimmed query at 120 characters, and applies it consistently to count and list.
+- Quiz code is not searchable because no code field exists in the current model/projection. Course and raw status filters remain as currently supported. The direct API DD remains Draft; dedicated AC-35 permission, response cardinality, legacy/live schema, PostgreSQL integration and authenticated browser behavior remain unverified.
 
 > The source excerpt below preserves the 2026-11-08 prototype/DD snapshot. Its `UNWIRED` statements describe that historical snapshot and are superseded for current source status by this addendum.
 

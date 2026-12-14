@@ -18,9 +18,7 @@ study-ad10-page .filter-panel-heading,
 study-ad10-page .filter-note,
 study-ad10-page .filter-actions,
 study-ad10-page .pagination-bar,
-study-ad10-page .pagination-controls,
-study-ad10-page .source-note,
-study-ad10-page .data-boundary {
+study-ad10-page .pagination-controls {
   display: flex;
   align-items: center;
 }
@@ -38,22 +36,6 @@ study-ad10-page .queue-breadcrumbs ol {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-study-ad10-page .api-badge,
-study-ad10-page .source-badge {
-  display: inline-flex;
-  min-height: 30px;
-  align-items: center;
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--ocean-deep);
-  background: var(--ocean-soft);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
 }
 
 study-ad10-page .queue-heading {
@@ -430,59 +412,6 @@ study-ad10-page .pagination-controls > span {
   font-weight: 650;
 }
 
-study-ad10-page .source-note {
-  justify-content: center;
-  gap: 9px;
-  padding: 14px 18px;
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-study-ad10-page .source-note study-icon {
-  color: var(--success);
-}
-
-study-ad10-page .data-boundary {
-  gap: 14px;
-  padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--ocean-soft);
-}
-
-study-ad10-page .boundary-icon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 11px;
-  color: var(--ocean-primary);
-  background: var(--surface);
-}
-
-study-ad10-page .data-boundary > div {
-  flex: 1 1 auto;
-}
-
-study-ad10-page .data-boundary strong {
-  color: var(--ocean-deep);
-  font-size: 14px;
-}
-
-study-ad10-page .data-boundary p {
-  margin: 4px 0 0;
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-study-ad10-page .data-boundary > .source-badge {
-  flex: 0 0 auto;
-  background: var(--surface);
-}
-
 study-ad10-page .table-scroll:focus-visible {
   outline-offset: -3px;
 }
@@ -566,15 +495,6 @@ study-ad10-page .visually-hidden {
     flex-direction: column;
     gap: 10px;
     padding-inline: 14px;
-  }
-
-  study-ad10-page .data-boundary {
-    align-items: flex-start;
-    padding: 14px;
-  }
-
-  study-ad10-page .data-boundary > .source-badge {
-    display: none;
   }
 
   study-ad10-page .table-state {

@@ -106,4 +106,3 @@ def access_denied(
         message=message,
         trace_id=trace_id,
     )
-

@@ -198,6 +198,12 @@ describe('GS01Page', () => {
     );
     harness.fixture.detectChanges();
 
+    expect(
+      (harness.routeNativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+        '.sort-control select',
+      )?.value,
+    ).toBe('name:asc');
+
     (harness.routeNativeElement as HTMLElement)
       .querySelector<HTMLButtonElement>('.pagination button:last-child')!
       .click();
@@ -251,6 +257,155 @@ describe('GS01Page', () => {
     const path = new URL(TestBed.inject(Location).path(), 'http://localhost');
     expect(path.pathname).toBe('/courses/search');
     expect(path.searchParams.get('q')).toBe('React');
+  });
+
+  it('retries the failed page and sort after an API #06 error on page > 1', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/courses', GS01Page);
+    http.expectOne('/api/v1/categories').flush(successEnvelope(categoryPage([])));
+    http
+      .expectOne((request) => request.url === '/api/v1/courses' && request.params.get('page') === '1')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: Array.from({ length: 20 }, (_, index) => course(100 + index, `Khóa học ${index + 1}`)),
+            pagination: pagination({ page: 1, size: 20, total: 21, total_pages: 2 }),
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    const sort = root.querySelector<HTMLSelectElement>('.sort-control select')!;
+    sort.value = 'name:asc';
+    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    http
+      .expectOne((request) => request.params.get('page') === '1' && request.params.get('sort') === 'name:asc')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: Array.from({ length: 20 }, (_, index) => course(100 + index, `Khóa học ${index + 1}`)),
+            pagination: pagination({ page: 1, size: 20, total: 21, total_pages: 2 }),
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+
+    root.querySelector<HTMLButtonElement>('.pagination button:last-child')!.click();
+    http
+      .expectOne((request) => request.params.get('page') === '2' && request.params.get('sort') === 'name:asc')
+      .flush({ message: 'server error' }, { status: 500, statusText: 'Server Error' });
+    harness.fixture.detectChanges();
+
+    expect(root.textContent).toContain('Chưa thể tải danh sách khóa học');
+    root.querySelector<HTMLButtonElement>('.state-panel--error .primary-button')!.click();
+    const retried = http.expectOne(
+      (request) =>
+        request.url === '/api/v1/courses' &&
+        request.params.get('page') === '2' &&
+        request.params.get('sort') === 'name:asc',
+    );
+    retried.flush(
+      successEnvelope(
+        coursePage({
+          items: [course(201, 'Trang 2 đã tải lại')],
+          pagination: pagination({ page: 2, size: 20, total: 21, total_pages: 2 }),
+        }),
+      ),
+    );
+    harness.fixture.detectChanges();
+    expect(root.textContent).toContain('Trang 2 đã tải lại');
+  });
+
+  it('falls back to placeholder cover when course thumbnail fails to load', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/courses', GS01Page);
+    http.expectOne('/api/v1/categories').flush(successEnvelope(categoryPage([])));
+    http
+      .expectOne((request) => request.url === '/api/v1/courses')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: [{ ...course(101, 'React cơ bản'), thumbnail_url: 'https://cdn.example.com/broken.png' }],
+            pagination: pagination({ page: 1, size: 20, total: 1, total_pages: 1 }),
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    const img = root.querySelector<HTMLImageElement>('img.course-cover');
+    expect(img).not.toBeNull();
+    img!.dispatchEvent(new Event('error'));
+    harness.fixture.detectChanges();
+
+    expect(root.querySelector('img.course-cover')).toBeNull();
+    expect(root.querySelector('.course-cover--empty')).not.toBeNull();
+  });
+
+  it('rejects non-PUBLISHED courses, handles out-of-range pages, and omits empty grid on 0-item mismatch', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/courses', GS01Page);
+    http.expectOne('/api/v1/categories').flush({ success: true, businessCode: 'WRONG', data: {} });
+    http
+      .expectOne((request) => request.url === '/api/v1/courses')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: [{ ...course(101, 'Bản nháp'), status: 'DRAFT' }],
+            pagination: pagination({ page: 1, size: 20, total: 1, total_pages: 1 }),
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+
+    expect(page.categoryState()).toEqual({ status: 'error' });
+    expect(page.catalogState()).toEqual({ status: 'error', page: 1 });
+
+    page.retryCatalog();
+    http
+      .expectOne((request) => request.url === '/api/v1/courses')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: [],
+            pagination: pagination({ page: 1, size: 20, total: 2, total_pages: 1 }),
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(page.catalogSnapshotMismatch()).toBe(true);
+    expect(root.querySelector('.course-grid')).toBeNull();
+  });
+
+  it('does not navigate on blank hero search', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/courses', GS01Page);
+    http.expectOne('/api/v1/categories').flush(successEnvelope(categoryPage([])));
+    http
+      .expectOne((request) => request.url === '/api/v1/courses')
+      .flush(
+        successEnvelope(
+          coursePage({
+            items: [],
+            pagination: pagination({ page: 1, size: 20, total: 0, total_pages: 0 }),
+          }),
+        ),
+      );
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    const input = root.querySelector<HTMLInputElement>('#gs01-course-search')!;
+    input.value = '   ';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root
+      .querySelector('form.hero-search')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Location).path()).toBe('/courses');
   });
 });
 

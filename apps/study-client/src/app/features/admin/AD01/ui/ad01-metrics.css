@@ -1,22 +1,52 @@
 .metrics-section {
   display: flex;
   flex-direction: column;
-  margin-bottom: 3px;
+  margin: 0;
 }
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 19px;
+  gap: 15px;
 }
 .metric-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
-  min-height: 238px;
+  min-height: 208px;
   flex-direction: column;
-  padding: 28px;
+  padding: 22px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 17px;
   background: var(--surface);
-  box-shadow: 0 2px 8px rgb(7 59 87 / 3%);
+  box-shadow: 0 8px 24px rgb(7 59 87 / 5%);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.metric-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--metric-accent);
+  content: '';
+}
+.metric-card:nth-child(1) {
+  --metric-accent: #0b5f8a;
+  --metric-tint: #e8f4fa;
+}
+.metric-card:nth-child(2) {
+  --metric-accent: #18794e;
+  --metric-tint: #e8f5ed;
+}
+.metric-card:nth-child(3) {
+  --metric-accent: #7152a3;
+  --metric-tint: #f0ecf8;
+}
+.metric-card:nth-child(4) {
+  --metric-accent: #87500b;
+  --metric-tint: #fff2df;
+}
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 28px rgb(7 59 87 / 9%);
 }
 .metric-card-top {
   display: flex;
@@ -33,17 +63,17 @@
 .metric-icon {
   display: grid;
   flex: 0 0 auto;
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   place-items: center;
-  border-radius: 10px;
-  color: var(--ocean-primary);
-  background: var(--ocean-soft);
+  border-radius: 13px;
+  color: var(--metric-accent);
+  background: var(--metric-tint);
 }
 .metric-value {
   margin: 22px 0 0;
-  color: var(--ocean-deep);
-  font-size: 38px;
+  color: var(--metric-accent);
+  font-size: 42px;
   font-weight: 730;
   letter-spacing: -0.05em;
   line-height: 1.1;
@@ -82,7 +112,7 @@
     gap: 10px;
   }
   .metric-card {
-    min-height: 180px;
-    padding: 20px;
+    min-height: 170px;
+    padding: 18px;
   }
 }

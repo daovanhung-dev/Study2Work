@@ -52,6 +52,7 @@ def course_rows() -> list[dict[str, Any]]:
 
 def override_db(session: FakeSession):
     """Tạo dependency thay thế DB để request dùng FakeSession, không mở kết nối thật."""
+
     def dependency():
         """Yield phiên DB giả được giữ trong closure của test."""
         yield session
@@ -392,10 +393,16 @@ def test_mentor_course_queries_bind_same_owner_and_status_predicates(
     monkeypatch.setattr(mentor_courses_view, "query_one", fake_query_one)
 
     mentor_courses_view.find_owned_courses(
-        object(), mentor_id=1001, page=3, size=10, status="DRAFT"  # type: ignore[arg-type]
+        object(),
+        mentor_id=1001,
+        page=3,
+        size=10,
+        status="DRAFT",  # type: ignore[arg-type]
     )
     mentor_courses_view.count_owned_courses(
-        object(), mentor_id=1001, status="DRAFT"  # type: ignore[arg-type]
+        object(),
+        mentor_id=1001,
+        status="DRAFT",  # type: ignore[arg-type]
     )
 
     assert len(captured) == 2
@@ -428,10 +435,16 @@ def test_mentor_course_queries_omit_status_predicate_when_status_missing(
     monkeypatch.setattr(mentor_courses_view, "query_many", fake_query_many)
     monkeypatch.setattr(mentor_courses_view, "query_one", fake_query_one)
     mentor_courses_view.find_owned_courses(
-        object(), mentor_id=1001, page=1, size=20, status=None  # type: ignore[arg-type]
+        object(),
+        mentor_id=1001,
+        page=1,
+        size=20,
+        status=None,  # type: ignore[arg-type]
     )
     mentor_courses_view.count_owned_courses(
-        object(), mentor_id=1001, status=None  # type: ignore[arg-type]
+        object(),
+        mentor_id=1001,
+        status=None,  # type: ignore[arg-type]
     )
 
     assert len(captured) == 2

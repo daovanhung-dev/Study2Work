@@ -192,9 +192,9 @@ export class ST04Page {
     return amount === 0 ? 'free' : 'paid';
   }
 
-  private refreshMyCourses(courseId: number, conflict: boolean, routeGeneration: number): void {
+  private refreshMyCourses(courseId: number, conflict: boolean, routeGeneration: number, page = 1): void {
     this.enrollmentApi
-      .courses()
+      .courses(page)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -202,18 +202,20 @@ export class ST04Page {
           if (
             !response.success ||
             response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
-            !isStudentCoursePage(response.data, 1, 'ACTIVE')
+            !isStudentCoursePage(response.data, page, 'ACTIVE')
           ) {
             this.state.set('refresh-error');
             return;
           }
           const countMismatch = hasStudentCoursePageCountMismatch(response.data);
-          if (
-            !response.data.items.some(
-              (course) => course.course_id === courseId && course.enrollment_status === 'ACTIVE',
-            ) ||
-            (countMismatch && response.data.items.length === 0)
-          ) {
+          const enrolled = response.data.items.some(
+            (course) => course.course_id === courseId && course.enrollment_status === 'ACTIVE',
+          );
+          if (!enrolled && !countMismatch && page < response.data.pagination.total_pages) {
+            this.refreshMyCourses(courseId, conflict, routeGeneration, page + 1);
+            return;
+          }
+          if (!enrolled) {
             this.state.set('refresh-error');
             return;
           }

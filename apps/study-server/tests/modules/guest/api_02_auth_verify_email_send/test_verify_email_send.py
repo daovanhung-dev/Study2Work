@@ -55,6 +55,7 @@ class FailingProvider:
 
 def override_provider(provider: object):
     """Tạo dependency thay provider email mặc định bằng provider giả trong test."""
+
     def dependency() -> object:
         """Yield FakeSession được giữ trong closure cho request kiểm thử."""
         return provider
@@ -137,6 +138,7 @@ def test_verify_email_http_does_not_require_database(
     client: TestClient,
 ) -> None:
     """Kiểm tra endpoint dispatch hoàn tất bằng provider mà không resolve dependency database."""
+
     def fail_db_dependency():
         """Phát sinh AssertionError nếu endpoint xác minh cố resolve database dependency."""
         raise AssertionError("API #2 must not resolve the database dependency")

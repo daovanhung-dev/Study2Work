@@ -49,3 +49,11 @@ Không có request sequence hiện hành. Candidate sequence từ thiết kế c
 
 ## Trace links
 - [UI Elements](01-ui-elements.md) · [API Integration](04-api-integration.md) · [Business Rules](05-business-rules.md) · [Navigation](06-navigation.md) · [Test Cases](07-test-cases.md)
+
+### Current implementation delta — 2026-12-14
+
+- EV-01 loads the route under the Admin session gate and initializes the format, segment and period controls locally.
+- EV-05 validates the inclusive date range and sends #103 with `from`, `to`, optional `segment` and the selected format. Submission is blocked while a request or operation is active.
+- The accepted UUID is polled through owner-bound #18. `QUEUED`/`RUNNING` updates automatically for up to 61 polls; the user can resume checking after the bounded window. Errors retain the operation for status recovery.
+- EV-06 appears only when #18 returns a completed, unexpired asset with a safe signed URL. The user can refresh a link; a five-minute client timer hides it after expiry and the worker retains bytes for at most 24 hours.
+- AD-24 filters are not transferred by the current back link. The screen does not use the prototype's SH-07 placeholder.

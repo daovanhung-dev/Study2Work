@@ -7,8 +7,9 @@ import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { AdminSessionError } from '../../../../core/auth/admin-session.service';
 import { StudyIcon } from '../../../../shared/ui/study-icon';
 import { AD16ApiService } from '../data-access/ad16-api.service';
+import type { CreateAdminQuizBody } from '../data-access/ad16-api.service';
 import { AD16_SCREEN } from '../models/ad16-screen.model';
-import type { AdminCourse, AdminPage } from '../../admin-api.models';
+import type { AdminCourse, AdminPage, AdminQuiz } from '../../admin-api.models';
 import { hasAdminPageCountMismatch, isAdminCoursePage } from '../../admin-api-guards';
 import { adminDataError } from '../../admin-screen-state';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
@@ -47,6 +48,7 @@ type CoursePageState =
     };
 
 type SaveStatus = 'idle' | 'saving' | 'success' | 'error' | 'unconfirmed';
+type EditLoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
 const COURSE_LOADING: CoursePageState = { status: 'loading' };
 const QUESTION_TYPES: readonly QuizQuestionType[] = [
@@ -87,6 +89,8 @@ export class AD16Page {
   readonly questions = signal<readonly QuizQuestionDraft[]>([]);
   readonly saveStatus = signal<SaveStatus>('idle');
   readonly saveMessage = signal('');
+  readonly editLoadStatus = signal<EditLoadStatus>('idle');
+  readonly editLoadMessage = signal('');
 
   titleDraft = '';
   durationDraft = '';
@@ -104,13 +108,23 @@ export class AD16Page {
     return quizId === null || isPositiveSignedInt64(quizId);
   }
 
+  get isQuizIdSafe(): boolean {
+    const quizId = this.quizId();
+    return quizId !== null && isPositiveSignedInt64(quizId)
+      && Number.isSafeInteger(Number(quizId));
+  }
+
   get isDraftLocked(): boolean {
-    return this.isEditMode || this.saveStatus() === 'saving'
+    return (this.isEditMode && this.editLoadStatus() !== 'loaded')
+      || this.saveStatus() === 'saving'
       || this.saveStatus() === 'success' || this.saveStatus() === 'unconfirmed';
   }
 
   get canSaveQuiz(): boolean {
-    return !this.isDraftLocked && this.courseState().status === 'loaded'
+    const sourceReady = this.isEditMode
+      ? this.editLoadStatus() === 'loaded'
+      : this.courseState().status === 'loaded';
+    return !this.isDraftLocked && sourceReady
       && this.selectedCourse() !== null;
   }
 
@@ -137,7 +151,7 @@ export class AD16Page {
   }
 
   updateCourse(event: Event): void {
-    if (this.isDraftLocked || !(event.target instanceof HTMLSelectElement)) return;
+    if (this.isDraftLocked || this.isEditMode || !(event.target instanceof HTMLSelectElement)) return;
     const id = event.target.value;
     const state = this.courseState();
     this.selectedCourse.set(state.status === 'loaded'
@@ -256,7 +270,7 @@ export class AD16Page {
     const course = this.selectedCourse();
     const courseId = course ? normalizeSignedInt64(course.id) : null;
     if (courseId === null) {
-      this.showSaveError('Hãy chọn khóa học có mã số biểu diễn chính xác.');
+      this.showSaveError('Hãy chọn một khóa học hợp lệ.');
       return;
     }
     if (!this.titleDraft.trim()) {
@@ -264,7 +278,7 @@ export class AD16Page {
       return;
     }
     if (this.titleLength > 200) {
-      this.showSaveError('Tên bài kiểm tra vượt quá 200 ký tự theo giới hạn của máy chủ.');
+      this.showSaveError('Tên bài kiểm tra không được vượt quá 200 ký tự.');
       return;
     }
 
@@ -272,11 +286,11 @@ export class AD16Page {
       ? null
       : normalizeSignedInt32(this.durationDraft);
     if (this.durationDraft !== '' && duration === null) {
-      this.showSaveError('Thời lượng phải là số nguyên signed 32-bit hoặc để trống.');
+      this.showSaveError('Thời lượng phải là số nguyên hợp lệ hoặc để trống.');
       return;
     }
     if (!isPassingScore(this.passingScoreDraft)) {
-      this.showSaveError('Điểm đạt phải là chuỗi số thập phân tối đa hai chữ số lẻ và biểu diễn được bằng NUMERIC(5,2).');
+      this.showSaveError('Điểm đạt phải là số thập phân với tối đa hai chữ số sau dấu phẩy.');
       return;
     }
 
@@ -290,35 +304,46 @@ export class AD16Page {
       })),
     })));
 
+    const body = { config, questions };
+    if (this.isEditMode) {
+      const quizId = this.quizId();
+      if (!quizId || !this.isQuizIdSafe) {
+        this.showSaveError('Mã bài kiểm tra không hợp lệ hoặc vượt giới hạn an toàn.');
+        return;
+      }
+      this.updateExistingQuiz(quizId, body);
+      return;
+    }
+
     this.saveStatus.set('saving');
     this.saveMessage.set('');
-    this.api.createQuiz({ config, questions }).pipe(
+    this.api.createQuiz(body).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (response) => {
         const envelope = response.body;
         if (response.status !== 201 || !envelope) {
           this.saveStatus.set('unconfirmed');
-          this.saveMessage.set('Phản hồi không xác nhận đúng HTTP 201 của API #88. Hãy kiểm tra AD-15 trước khi gửi lại để tránh tạo trùng.');
+          this.saveMessage.set('Máy chủ chưa xác nhận bài kiểm tra đã được tạo. Hãy kiểm tra danh sách trước khi gửi lại để tránh tạo trùng.');
           return;
         }
         if (envelope.success === true && envelope.businessCode === 'DESIGN_RESOURCE_CREATED'
           && isCreatedQuiz(envelope.data)) {
           this.saveStatus.set('success');
-          this.saveMessage.set('Bài kiểm tra đã được tạo. Mở danh sách AD-15 để xem dữ liệu đã lưu.');
+          this.saveMessage.set('Bài kiểm tra đã được tạo. Mở danh sách bài kiểm tra để xem dữ liệu đã lưu.');
           return;
         }
         if (envelope.success === true) {
           this.saveStatus.set('unconfirmed');
-          this.saveMessage.set('Yêu cầu đã được chấp nhận nhưng phản hồi không khớp contract #88. Hãy kiểm tra AD-15 trước khi gửi lại để tránh tạo trùng.');
+          this.saveMessage.set('Máy chủ đã nhận yêu cầu nhưng phản hồi chưa đầy đủ. Hãy kiểm tra danh sách trước khi gửi lại để tránh tạo trùng.');
           return;
         }
-        this.showSaveError('Study Server không xác nhận việc tạo bài kiểm tra.');
+        this.showSaveError('Chưa thể xác nhận việc tạo bài kiểm tra.');
       },
       error: (error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 0) {
           this.saveStatus.set('unconfirmed');
-          this.saveMessage.set('Không xác định được máy chủ đã nhận yêu cầu hay chưa. Hãy kiểm tra AD-15 trước khi gửi lại.');
+          this.saveMessage.set('Chưa xác định được yêu cầu đã được tiếp nhận hay chưa. Hãy kiểm tra danh sách bài kiểm tra trước khi gửi lại.');
           return;
         }
         this.showSaveError(createErrorMessage(error));
@@ -326,14 +351,130 @@ export class AD16Page {
     });
   }
 
+  reloadQuiz(): void {
+    if (!this.isEditMode || !this.quizId()) return;
+    this.loadQuizDetails(this.quizId()!);
+  }
+
+  reconcileQuiz(): void {
+    if (!this.isEditMode || this.saveStatus() !== 'unconfirmed' || !this.quizId()) return;
+    this.loadQuizDetails(this.quizId()!, true);
+  }
+
+  private updateExistingQuiz(quizId: string, body: CreateAdminQuizBody): void {
+    this.saveStatus.set('saving');
+    this.saveMessage.set('');
+    this.api.updateQuiz(quizId, body)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (envelope) => {
+          if (envelope.success === true && envelope.businessCode === 'DESIGN_RESOURCE_UPDATED'
+            && isEditableQuizEnvelope(envelope, quizId)) {
+            this.applyQuizToDraft(envelope.data);
+            this.saveStatus.set('success');
+            this.saveMessage.set('Đã lưu thay đổi bài kiểm tra. Mở danh sách để xem dữ liệu hiện tại.');
+            return;
+          }
+          if (envelope.success === true) {
+            this.saveStatus.set('unconfirmed');
+            this.saveMessage.set('Máy chủ nhận yêu cầu nhưng phản hồi chưa đầy đủ. Tải lại dữ liệu trước khi gửi lại.');
+            return;
+          }
+          this.showSaveError('Chưa thể xác nhận việc cập nhật bài kiểm tra.');
+        },
+        error: (error: unknown) => {
+          if (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)) {
+            this.saveStatus.set('unconfirmed');
+            this.saveMessage.set('Chưa xác định được việc cập nhật đã hoàn tất hay chưa. Tải lại dữ liệu trước khi gửi lại.');
+            return;
+          }
+          this.showSaveError(updateErrorMessage(error));
+        },
+      });
+  }
+
+  private loadQuizDetails(quizId: string, reconcile = false): void {
+    if (!isPositiveSignedInt64(quizId)) {
+      this.editLoadStatus.set('error');
+      this.editLoadMessage.set('Mã bài kiểm tra trên đường dẫn không hợp lệ.');
+      return;
+    }
+    if (!Number.isSafeInteger(Number(quizId))) {
+      this.editLoadStatus.set('error');
+      this.editLoadMessage.set('Mã bài kiểm tra vượt khả năng biểu diễn an toàn của trình duyệt.');
+      return;
+    }
+
+    this.editLoadStatus.set('loading');
+    this.editLoadMessage.set('');
+    if (!reconcile) {
+      this.saveStatus.set('idle');
+      this.saveMessage.set('');
+    }
+    this.api.getQuiz(quizId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (envelope) => {
+          if (!isEditableQuizEnvelope(envelope, quizId)) {
+            this.editLoadStatus.set('error');
+            this.editLoadMessage.set('Study Server trả về cấu hình Quiz không hợp lệ.');
+            if (reconcile) {
+              this.saveStatus.set('unconfirmed');
+              this.saveMessage.set('Không thể đối soát kết quả cập nhật. Hãy thử tải lại sau.');
+            }
+            return;
+          }
+          this.applyQuizToDraft(envelope.data);
+          this.editLoadStatus.set('loaded');
+          if (reconcile) {
+            this.saveStatus.set('error');
+            this.saveMessage.set('Đã tải lại dữ liệu hiện tại từ máy chủ. Hãy rà soát trước khi gửi thay đổi mới.');
+          }
+        },
+        error: (error: unknown) => {
+          this.editLoadStatus.set('error');
+          this.editLoadMessage.set(editLoadErrorMessage(error));
+          if (reconcile) {
+            this.saveStatus.set('unconfirmed');
+            this.saveMessage.set('Chưa xác định được trạng thái dữ liệu. Hãy thử tải lại sau.');
+          }
+        },
+      });
+  }
+
+  private applyQuizToDraft(quiz: AdminQuiz): void {
+    this.titleDraft = quiz.title;
+    this.durationDraft = quiz.duration_minutes == null ? '' : String(quiz.duration_minutes);
+    this.passingScoreDraft = quiz.passing_score;
+    this.selectedCourse.set({ id: String(quiz.course_id), title: '', status: 'UNCHANGED' });
+    this.questions.set(quiz.questions.map((question) => ({
+      id: this.nextQuestionId++,
+      text: question.text,
+      type: question.type as QuizQuestionType,
+      choices: question.choices.map((choice) => ({
+        id: this.nextChoiceId++,
+        text: choice.text,
+        isCorrect: choice.is_correct,
+      })),
+    })));
+  }
+
   constructor() {
+    if (this.isEditMode && this.quizId()) this.loadQuizDetails(this.quizId()!);
     const routeParamMap = this.route.paramMap;
     routeParamMap?.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
         const quizId = params.get('quizId');
         if (this.quizId() === quizId) return;
         this.quizId.set(quizId);
+        this.selectedCourse.set(null);
+        this.questions.set([]);
+        this.saveStatus.set('idle');
+        this.saveMessage.set('');
+        this.editLoadStatus.set('idle');
+        this.editLoadMessage.set('');
         this.courseQuery.update((query) => ({ ...query, refresh: query.refresh + 1 }));
+        if (quizId !== null) this.loadQuizDetails(quizId);
       });
   }
 
@@ -355,12 +496,12 @@ function coursePageState(
   requestedPage: number,
 ): CoursePageState {
   if (envelope.success !== true || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED') {
-    return { status: 'error', message: 'Study Server không thể tải danh sách khóa học.' };
+    return { status: 'error', message: 'Không thể tải danh sách khóa học.' };
   }
 
   const page = envelope.data;
   if (!isAdminCoursePage(page, requestedPage) || hasAdminPageCountMismatch(page)) {
-    return { status: 'error', message: 'Phản hồi danh sách khóa học không khớp contract #73.' };
+    return { status: 'error', message: 'Danh sách khóa học không khớp contract #73. Hãy thử lại.' };
   }
 
   const pagination = page.pagination;
@@ -398,10 +539,77 @@ function createErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 401) return 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.';
     if (error.status === 403) return 'Tài khoản không được phép tạo bài kiểm tra.';
-    if (error.status === 422) return 'Study Server từ chối dữ liệu. Kiểm tra khóa học, cấu hình và cấu trúc câu hỏi.';
+    if (error.status === 422) return 'Thông tin bài kiểm tra chưa hợp lệ. Hãy kiểm tra các trường và thử lại.';
     return 'Không thể tạo bài kiểm tra lúc này. Hãy thử lại sau.';
   }
   return 'Không thể tạo bài kiểm tra lúc này. Hãy thử lại sau.';
+}
+
+function editLoadErrorMessage(error: unknown): string {
+  if (error instanceof AdminSessionError && error.code === 'LOGIN_REQUIRED') {
+    return 'Phiên Admin không còn hiệu lực. Hãy đăng nhập lại.';
+  }
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 401) return 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.';
+    if (error.status === 403) return 'Tài khoản không được phép xem bài kiểm tra này.';
+    if (error.status === 404) return 'Không tìm thấy bài kiểm tra hoặc bài kiểm tra đã bị xóa.';
+  }
+  return 'Không thể tải cấu hình bài kiểm tra lúc này.';
+}
+
+function updateErrorMessage(error: unknown): string {
+  if (error instanceof AdminSessionError && error.code === 'LOGIN_REQUIRED') {
+    return 'Phiên Admin không còn hiệu lực. Hãy đăng nhập lại.';
+  }
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 401) return 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.';
+    if (error.status === 403) return 'Tài khoản không được phép cập nhật bài kiểm tra này.';
+    if (error.status === 404) return 'Bài kiểm tra không còn tồn tại. Hãy tải lại danh sách.';
+    if (error.status === 422) {
+      return 'Máy chủ từ chối cập nhật vì dữ liệu chưa hợp lệ hoặc bài kiểm tra đã có lịch sử làm bài.';
+    }
+  }
+  return 'Không thể cập nhật bài kiểm tra lúc này. Hãy tải lại dữ liệu và thử lại.';
+}
+
+function isEditableQuizEnvelope(value: unknown, quizId: string): value is ApiEnvelope<AdminQuiz> {
+  if (!isRecord(value) || value['success'] !== true
+    || value['businessCode'] !== 'DESIGN_RESOURCE_RETRIEVED'
+      && value['businessCode'] !== 'DESIGN_RESOURCE_UPDATED'
+    || !isRecord(value['meta']) || typeof value['traceId'] !== 'string'
+    || !isRecord(value['data'])) {
+    return false;
+  }
+
+  const quiz = value['data'];
+  const quizDataId = quiz['id'];
+  const courseId = quiz['course_id'];
+  const duration = quiz['duration_minutes'];
+  return typeof quizDataId === 'number'
+    && Number.isSafeInteger(quizDataId)
+    && quizDataId > 0
+    && String(quizDataId) === quizId
+    && typeof courseId === 'number'
+    && Number.isSafeInteger(courseId)
+    && courseId > 0
+    && typeof quiz['title'] === 'string'
+    && (duration === undefined || duration === null
+      || typeof duration === 'number' && Number.isSafeInteger(duration))
+    && typeof quiz['passing_score'] === 'string'
+    && Array.isArray(quiz['questions'])
+    && quiz['questions'].every((question) => isRecord(question)
+      && typeof question['id'] === 'number'
+      && Number.isInteger(question['id'])
+      && question['id'] > 0
+      && typeof question['text'] === 'string'
+      && QUESTION_TYPES.includes(question['type'] as QuizQuestionType)
+      && Array.isArray(question['choices'])
+      && question['choices'].every((choice) => isRecord(choice)
+        && typeof choice['id'] === 'number'
+        && Number.isInteger(choice['id'])
+        && choice['id'] > 0
+        && typeof choice['text'] === 'string'
+        && typeof choice['is_correct'] === 'boolean'));
 }
 
 function normalizeSignedInt64(value: string): string | null {

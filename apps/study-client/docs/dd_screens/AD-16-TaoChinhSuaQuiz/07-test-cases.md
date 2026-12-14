@@ -1,8 +1,16 @@
 # AD-16 — Test Cases
 
-## Current implementation verification — 2026-11-21
+## Current implementation verification — 2026-12-14
 
-The focused Admin suite passes 25 spec files / 99 tests. AD-16 loads exact #73 course pages, requires a title and selected safe course, posts the catalog `{config:string,questions:string}` body through #88, and shows success only for HTTP 201 with the expected envelope. Unexpected 2xx outcomes lock resend pending a list check. Edit requests remain blocked. Authenticated browser/live API/DB runtime was not verified.
+The focused AD-16 spec passes 10/10 tests. It covers #73 create options and count validation, #88 create serialization and confirmation, #112 detail loading, #89 full-replacement serialization and returned Quiz validation, history/422 feedback, uncertain update reconciliation through a fresh #112 read, and unsafe-ID request blocking. These are fixture-backed client tests; authenticated browser, PostgreSQL, live API and deployment behavior are not verified.
+
+| Current test area | Evidence | Result |
+|---|---|---|
+| Edit load | GET #112 hydrates course, quiz fields, questions and choices after response validation. | PASS — focused spec |
+| Edit save | PUT #89 carries the current DERIVED `{config:string, questions:string}` full-replacement body and validates matching Quiz response. | PASS — focused spec |
+| Rejected edit | API 422 displays the local validation/history message and does not trigger another request. | PASS — focused spec |
+| Unknown edit result | Network failure locks resubmission; fresh #112 read replaces the local draft before writes resume. | PASS — focused spec |
+| Unsafe edit ID | IDs outside exact JavaScript integer range are not requested and leave fields locked. | PASS — focused spec |
 
 > Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite, không được chạy và không chứng minh implementation/runtime.
 
@@ -38,7 +46,7 @@ The focused Admin suite passes 25 spec files / 99 tests. AD-16 loads exact #73 c
 - [ ] Có request body/validation/permission mapping được owner duyệt và API DD #88/#89 không còn open cho các quyết định AD-16 cần dùng.
 - [ ] Có Study Web route/client/auth implementation để xác minh runtime behavior.
 
-**Kết luận:** Tài liệu mô tả đầy đủ prototype và source fallback, nhưng chưa đạt `DD READY` vì edit initialization và mutation payload/UI question builder thiếu contract. Trạng thái màn hình là `DD BLOCKED`; implementation `BLOCKED`; runtime `NOT VERIFIED`.
+**Kết luận:** Local create/edit client paths are source-wired and focused tests pass. The screen DD remains `DD BLOCKED` because API #112 is not in the direct catalog, #89 has no direct request-body contract, AC-35 permission/schema questions remain open, and PostgreSQL/browser/deployment evidence is absent. Local implementation status is source-wired; runtime is `NOT VERIFIED`.
 
 ### Nguồn truy vết chính
 

@@ -9,15 +9,14 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import get_settings
 from app.core.database import get_engine
 from app.core.security import hash_password, verify_password
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 
 def ensure_student(connection, *, email: str, password: str, now: datetime) -> int:
@@ -39,13 +38,10 @@ def ensure_student(connection, *, email: str, password: str, now: datetime) -> i
     if row is not None:
         if str(row["role"]).upper() != "STUDENT":
             raise ValueError(
-                f"Email {email} đã tồn tại nhưng không có role STUDENT; "
-                "script không tự đổi role."
+                f"Email {email} đã tồn tại nhưng không có role STUDENT; script không tự đổi role."
             )
         if str(row["status"]).upper() != "ACTIVE":
-            raise ValueError(
-                f"Student {email} chưa ACTIVE; script không tự kích hoạt tài khoản."
-            )
+            raise ValueError(f"Student {email} chưa ACTIVE; script không tự kích hoạt tài khoản.")
         if not verify_password(password, str(row["password_hash"])):
             raise ValueError(
                 f"Student {email} đã tồn tại nhưng mật khẩu khác mật khẩu test. "
@@ -89,6 +85,7 @@ def ensure_student(connection, *, email: str, password: str, now: datetime) -> i
     print(f"Đã tạo Student test ACTIVE: {email}")
     return int(row["id"])
 
+
 def ensure_mentor(connection, *, email: str, password: str, now: datetime) -> int:
     """Tạo mentor test ACTIVE hoặc xác nhận tài khoản test đã có thể dùng."""
     row = (
@@ -111,8 +108,7 @@ def ensure_mentor(connection, *, email: str, password: str, now: datetime) -> in
             raise ValueError(f"Mentor {email} chưa ACTIVE.")
         if not verify_password(password, str(row["password_hash"])):
             raise ValueError(
-                f"Mentor {email} đã tồn tại với mật khẩu khác; "
-                "hãy chọn API32_MENTOR_EMAIL khác."
+                f"Mentor {email} đã tồn tại với mật khẩu khác; hãy chọn API32_MENTOR_EMAIL khác."
             )
         return int(row["id"])
 
@@ -183,9 +179,7 @@ def get_or_create_course(connection, mentor_id: int, now: datetime) -> int:
     return int(row["id"])
 
 
-def get_or_create_quiz(
-    connection, *, course_id: int, student_id: int, now: datetime
-) -> int:
+def get_or_create_quiz(connection, *, course_id: int, student_id: int, now: datetime) -> int:
     """Tạo hoặc lấy quiz riêng cho student đang được seed."""
     name = f"SEED_API32_ATTEMPTS_RESULT_{student_id}"
     row = (
@@ -226,9 +220,7 @@ def get_or_create_quiz(
     return int(row["id"])
 
 
-def get_or_create_question(
-    connection, quiz_id: int, student_id: int
-) -> tuple[int, int]:
+def get_or_create_question(connection, quiz_id: int, student_id: int) -> tuple[int, int]:
     """Tạo hoặc lấy câu hỏi và choice mẫu; trả về cả hai ID."""
     question_text = f"SEED_API32_QUESTION_{student_id}"
     row = (
@@ -291,6 +283,7 @@ def get_or_create_question(
             .one()
         )
     return question_id, int(choice["id"])
+
 
 def get_or_create_attempt(
     connection,
@@ -433,10 +426,9 @@ def get_or_create_answer(
         params,
     )
 
+
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Tạo dữ liệu test cho API #32 attempts_result."
-    )
+    parser = argparse.ArgumentParser(description="Tạo dữ liệu test cho API #32 attempts_result.")
     parser.add_argument(
         "--apply",
         action="store_true",
@@ -444,18 +436,10 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    student_email = os.getenv(
-        "API32_STUDENT_EMAIL", "api32.student@example.com"
-    ).strip()
-    student_password = os.getenv(
-        "API32_STUDENT_PASSWORD", "Study2Work-API32-Test-2026!"
-    ).strip()
-    mentor_email = os.getenv(
-        "API32_MENTOR_EMAIL", "api32.mentor@example.com"
-    ).strip()
-    mentor_password = os.getenv(
-        "API32_MENTOR_PASSWORD", "Study2Work-API32-Mentor-2026!"
-    ).strip()
+    student_email = os.getenv("API32_STUDENT_EMAIL", "api32.student@example.com").strip()
+    student_password = os.getenv("API32_STUDENT_PASSWORD", "Study2Work-API32-Test-2026!").strip()
+    mentor_email = os.getenv("API32_MENTOR_EMAIL", "api32.mentor@example.com").strip()
+    mentor_password = os.getenv("API32_MENTOR_PASSWORD", "Study2Work-API32-Mentor-2026!").strip()
     if any(not value or "<" in value or ">" in value for value in (student_email, mentor_email)):
         print("API32_STUDENT_EMAIL/API32_MENTOR_EMAIL không hợp lệ.", file=sys.stderr)
         return 2
@@ -492,7 +476,7 @@ def main() -> int:
     try:
         connection = engine.connect()
         transaction = connection.begin()
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        now = datetime.now(UTC).replace(tzinfo=None)
 
         student_id = ensure_student(
             connection,
@@ -510,9 +494,7 @@ def main() -> int:
         quiz_id = get_or_create_quiz(
             connection, course_id=course_id, student_id=student_id, now=now
         )
-        question_id, choice_id = get_or_create_question(
-            connection, quiz_id, student_id
-        )
+        question_id, choice_id = get_or_create_question(connection, quiz_id, student_id)
 
         graded_attempt_id = get_or_create_attempt(
             connection,

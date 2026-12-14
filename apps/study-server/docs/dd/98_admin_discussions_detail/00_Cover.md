@@ -6,7 +6,7 @@ api_name: "Lấy đầy đủ thread + report detail"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Cover"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "SOURCE_BACKED_LOCAL_SCHEMA_UNAPPLIED"
 ---
 
 # Study2Work — API Detail Design
@@ -24,8 +24,12 @@ status: "Draft — Needs Confirmation"
 | Direct response | `ApiEnvelope<Page<Discussion>>` |
 | Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED` |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 404 `DESIGN_RESOURCE_NOT_FOUND`; 500 `DESIGN_INTERNAL_ERROR` |
-| DD status | `Draft — Needs Confirmation` |
-| Runtime status | `UNWIRED / NOT_FOUND` trong Study source hiện tại |
+| DD status | Source-backed local implementation; report response contract remains partial |
+| Runtime status | Wired; `status` maps from moderation_status and Admin can read soft-deleted detail; DB/deployment unverified |
+
+## Implementation update — 2026-12-09
+
+The current #98 route maps `discussions.moderation_status` to `Discussion.status` and keeps Admin detail/thread access when `deleted_at` is set. It still returns no report metadata and retains the source's content-derived title projection. API #97 hides tombstones. See [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md) for current limits.
 
 ## Mục đích
 

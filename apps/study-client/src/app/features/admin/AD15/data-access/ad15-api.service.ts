@@ -9,7 +9,7 @@ import { adminQueryParams } from '../../admin-query-params';
 export class AD15ApiService {
   private readonly api = inject(AdminApiService);
 
-  getQuizzes(query: { course?: string; status?: string; page?: number } = {}) {
+  getQuizzes(query: { q?: string; course?: string; status?: string; page?: number } = {}) {
     return this.api.get<AdminPage<AdminQuiz>>(STUDY_SERVER_APIS.API_087, {
       params: adminQueryParams(query),
     });

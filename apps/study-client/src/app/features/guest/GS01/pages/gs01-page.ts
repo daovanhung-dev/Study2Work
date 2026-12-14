@@ -30,7 +30,7 @@ type CatalogState =
   | { status: 'ready'; result: GuestPublicCoursePage }
   | { status: 'empty' }
   | { status: 'out-of-range'; page: number; total: number; totalPages: number }
-  | { status: 'error' };
+  | { status: 'error'; page: number };
 
 @Component({
   imports: [GuestSiteLayout, GS01Hero, GS01CourseCard, RouterLink, StudyIcon],
@@ -75,9 +75,12 @@ export class GS01Page {
 
   retryCatalog(): void {
     const state = this.catalogState();
-    const page = state.status === 'ready' && this.catalogSnapshotMismatch()
-      ? state.result.pagination.page
-      : 1;
+    const page =
+      state.status === 'ready' && this.catalogSnapshotMismatch()
+        ? state.result.pagination.page
+        : state.status === 'error'
+          ? state.page
+          : 1;
     this.loadCourses(page, this.selectedSort());
   }
 
@@ -112,7 +115,7 @@ export class GS01Page {
         },
         error: () => {
           if (requestSequence === this.courseRequestSequence) {
-            this.catalogState.set({ status: 'error' });
+            this.catalogState.set({ status: 'error', page: 1 });
           }
         },
       });
@@ -134,7 +137,7 @@ export class GS01Page {
         },
         error: () => {
           if (requestSequence === this.courseRequestSequence) {
-            this.catalogState.set({ status: 'error' });
+            this.catalogState.set({ status: 'error', page });
           }
         },
       });
@@ -164,7 +167,7 @@ export class GS01Page {
       candidate.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
       !isGuestPublicCoursePage(candidate.data)
     ) {
-      this.catalogState.set({ status: 'error' });
+      this.catalogState.set({ status: 'error', page: requestedPage });
       return;
     }
 
@@ -174,7 +177,7 @@ export class GS01Page {
       result.pagination.size !== 20 ||
       result.items.some((course) => course.status !== 'PUBLISHED')
     ) {
-      this.catalogState.set({ status: 'error' });
+      this.catalogState.set({ status: 'error', page: requestedPage });
       return;
     }
 
@@ -197,7 +200,7 @@ export class GS01Page {
     } else if (result.pagination.total === 0) {
       this.catalogState.set({ status: 'empty' });
     } else {
-      this.catalogState.set({ status: 'error' });
+      this.catalogState.set({ status: 'error', page: requestedPage });
     }
   }
 

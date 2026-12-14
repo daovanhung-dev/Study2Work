@@ -142,9 +142,7 @@ def test_enrollment_identity_errors_are_not_mapped_to_not_found(
         return error_response(
             status_code=status_code,
             business_code=(
-                "DESIGN_ACCESS_DENIED"
-                if status_code == 403
-                else "DESIGN_AUTHENTICATION_REQUIRED"
+                "DESIGN_ACCESS_DENIED" if status_code == 403 else "DESIGN_AUTHENTICATION_REQUIRED"
             ),
             message="Access denied." if status_code == 403 else "Authentication required.",
             trace_id=trace_id,

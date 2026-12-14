@@ -50,15 +50,15 @@ describe('AD13Page', () => {
     expect(fields).toContain('ID khóa học3');
     expect(fields).toContain('Thứ tự trong chương2');
     expect(fields).toContain('Trạng thái phát hànhPUBLISHED');
-    expect(fields).toContain('URL video (metadata)https://media.example.test/lesson.mp4');
+    expect(fields).toContain('Đường dẫn videohttps://media.example.test/lesson.mp4');
     expect(root.querySelector('pre')?.textContent).toBe('<img src=x onerror="alert(1)">');
     expect(root.querySelector('pre img')).toBeNull();
-    expect(root.textContent).toContain('Không có kết quả truy vấn tài nguyên');
-    expect(root.textContent).toContain('Chưa có số liệu tổng hợp');
+    expect(root.textContent).toContain('Tài nguyên liên kết chưa khả dụng');
+    expect(root.textContent).toContain('Số liệu tiến độ chưa khả dụng');
     expect(root.querySelector('a[href="/admin/lessons"]')).not.toBeNull();
     const action = root.querySelector<HTMLButtonElement>('button.locked-action');
     expect(action?.disabled).toBe(true);
-    expect(action?.textContent).toContain('AD-14');
+    expect(action?.textContent).toContain('Chỉnh sửa hoặc quản lý bài học');
     expect(root.querySelector('a[href="/admin/lessons/27/edit"]')).toBeNull();
   });
 
@@ -70,7 +70,7 @@ describe('AD13Page', () => {
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('error');
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'Mã bài học phải là số nguyên signed 64-bit.',
+      'Mã bài học không hợp lệ.',
     );
     expect(root.querySelector('.sync-status')?.textContent).toContain('Chưa tải được dữ liệu');
     http.expectNone('/api/v1/admin/lessons/not-an-id');
@@ -90,7 +90,7 @@ describe('AD13Page', () => {
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('error');
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'API #83 trả Lesson không hợp lệ.',
+      'Thông tin bài học chưa đúng định dạng.',
     );
     expect(root.querySelector('.field-grid')).toBeNull();
     expect(root.querySelector('pre')).toBeNull();

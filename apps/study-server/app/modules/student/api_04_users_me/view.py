@@ -8,7 +8,7 @@ from typing import Any
 
 from app.core.database import query_one
 from app.core.responses import error_response, success_response
-from app.modules.student.api_04_users_me.models import UserProfile
+from app.modules.student.api_04_users_me.models import CurrentUserProfile
 from app.modules.student.api_04_users_me.query import CURRENT_USER_PROFILE
 from app.utils.auth import validate_current_user_request
 from pydantic import ValidationError
@@ -57,10 +57,31 @@ def get_current_user(
         return _authentication_error(trace_id)
 
     try:
-        profile = UserProfile.model_validate(user)
+        # Quyền mô tả API Student đang cho phép; không dùng để thay guard phía server.
+        profile = CurrentUserProfile.model_validate(
+            {
+                **user,
+                "permissions": [
+                    "profile:read:self",
+                    "profile:update:self",
+                    "courses:read:published",
+                    "enrollments:create:self",
+                    "lessons:read:enrolled",
+                    "quizzes:attempt:self",
+                ],
+            }
+        )
     except ValidationError:
         logger.exception("Current-user profile mapping failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)
+
+    if profile.role != "STUDENT" or profile.status != "ACTIVE":
+        return error_response(
+            status_code=403,
+            business_code="DESIGN_ACCESS_DENIED",
+            message="Student account is not active.",
+            trace_id=trace_id,
+        )
 
     return success_response(
         business_code="DESIGN_RESOURCE_RETRIEVED",

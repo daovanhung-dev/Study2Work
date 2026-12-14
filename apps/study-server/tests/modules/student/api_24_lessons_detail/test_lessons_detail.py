@@ -11,6 +11,12 @@ from app.core.database import get_db
 from fastapi.testclient import TestClient
 
 
+@pytest.fixture(autouse=True)
+def no_checkpoint(monkeypatch):
+    """Mặc định chưa có checkpoint; test DB riêng kiểm tra dữ liệu thật."""
+    monkeypatch.setattr(view_module, "query_one", lambda *args, **kwargs: None)
+
+
 class FakeSession:
     def __init__(self) -> None:
         """Khởi tạo session giả lập với bộ đếm rollback."""
@@ -41,6 +47,7 @@ def make_lesson(
 
 def override_db(session: FakeSession):
     """Dependency override cho database session."""
+
     def dependency():
         yield session
 
@@ -56,7 +63,7 @@ def test_lesson_detail_success(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Kiểm tra trường hợp thành công khi bài học và khóa học đều PUBLISHED và học viên đã ghi danh."""
+    """Kiểm tra bài học PUBLISHED có thể xem bởi học viên đã ghi danh."""
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
     monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: valid_claims())
@@ -269,4 +276,3 @@ def test_lesson_detail_db_failure(
     assert payload["success"] is False
     assert payload["businessCode"] == "DESIGN_INTERNAL_ERROR"
     assert session.rollback_count == 1
-

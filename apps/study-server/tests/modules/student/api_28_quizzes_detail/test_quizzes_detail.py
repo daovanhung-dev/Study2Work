@@ -381,4 +381,3 @@ def test_quiz_detail_route_via_client(
 
     finally:
         app.dependency_overrides.clear()
-

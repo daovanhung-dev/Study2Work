@@ -1,6 +1,8 @@
 # AD-21 — Events (đặc tả xử lý)
 
-> **T120 current-source update (2026-11-20):** Before AD-21 renders #96, it now validates the success code, route `notificationId`, response identity and Notification fields. Edit/delete controls and SH-07 handoff remain blocked. Completion is 62.5%; no tests/build/lint/browser checks were run for this update.
+> **Current source update (2026-12-14):** #96 status load remains read-only for aggregate data; #94 title/content editing and explicitly confirmed #95 deletion are source-wired for locally QUEUED notifications. Server eligibility remains authoritative; 422 and unknown writes require a fresh #96 read. SH-07/#18 stays disabled because its ID/owner/result mapping is unresolved.
+
+> **Historical source update (2026-11-20):** Before AD-21 rendered #96, edit/delete controls and SH-07 handoff were blocked.
 
 ## 1. Event index
 | Event ID trong package | Source Event ID / heading | Chi tiết |
@@ -28,9 +30,9 @@
 - **Điều kiện:** Angular route `/admin/notifications/:notificationId` đã đăng ký. Current page gọi #96 only when the complete raw route ID passes positive signed-int64 validation; missing/invalid IDs stop locally. Stitch prototype tĩnh vẫn không có router hoặc ID hợp lệ.
 - **Input:** API catalog path `notification_id:int64!`; Bearer JWT. Không query/body. Không dùng `operation_id` thay `notification_id`.
 - **Quy trình:** (1) nhận route param; (2) không tự cấp ID; kiểm tra theo type đã được route contract chốt; (3) kiểm tra auth/authorization ở server, giữ khác biệt AC permission với local role `ADMIN`; (4) nếu source/contract được duyệt, gọi một lần `GET /api/v1/admin/notifications/{notification_id}/status` (#96); (5) parse status/envelope; direct success 200 `DESIGN_RESOURCE_RETRIEVED`, `ApiEnvelope<Notification>`; (6) validate `data` rồi map chỉ các field có trong response; (7) hiển thị trạng thái loading/success/error theo UI contract khi được chốt; (8) không poll #18 hoặc gọi provider.
-- **Current local #96:** auth guard `ADMIN` chạy trước path parsing; positive signed int64 lookup; malformed/out-of-range ID → 404. Query đọc `notifications` cùng aggregate `notification_deliveries`; no notification/no deliveries → 404. Status precedence local: any `QUEUED` → `QUEUED`; else any `FAILED` → `FAILED`; else all `SENT` → `SENT`. Response có id/title/content/channels/status/created_at, không có recipient/count/per-channel/scheduled_at/read_at. Read-only, không commit.
+- **Current local #96:** auth guard `ADMIN` runs before path parsing; positive signed-int64 lookup; malformed/out-of-range ID → 404. Query reads `notifications` with aggregated `notification_deliveries`; no notification/no deliveries → 404. Status precedence is any `QUEUED`, else any `FAILED`, else all `SENT`. Response has id/title/content/channels/status/created_at, no recipient/count/per-channel/scheduled_at/read_at. Read-only; no commit.
 - **Errors / giới hạn:** Catalog #96 chỉ có 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`. Invalid route IDs are rejected locally before HTTP; API 422 is not added. Retry/timeout/cache chưa có contract. Do not claim `SENT=delivered`.
-- **Current Study Web source:** `AD21Page` đọc route param qua `adminRouteState`, validates the complete raw value against #96's positive signed-int64 bounds before GET, and skips HTTP for invalid IDs. Valid route text remains unchanged. It then calls `AD21ApiService.getStatus` → GET #96 and maps fields hiện có bằng `renderNotificationStatusFields`. UI có loading/loaded/error state; status giữ nguyên raw value. Missing/404/error đi qua shared Admin error mapper. #94/#95/SH-07 controls vẫn disabled; không poll #18.
+- **Current Study Web source:** `AD21Page` reads the route param through `adminRouteState`, validates positive signed-int64 before GET #96, and skips HTTP for invalid IDs. The client renders only returned aggregate fields. #94/#95 controls unlock only for a JavaScript-safe ID and aggregate `QUEUED`; the server rechecks every delivery. Per-channel progress and provider state stay unavailable.
 - **Kết quả:** Current page render các field có trong #96; recipient, delivery counts/per-channel status, schedule và Operation ID tiếp tục unavailable. Runtime/deployment chưa xác minh; target lifecycle mapping vẫn cần owner approval.
 
 ### `EV-02` — Shell navigation và breadcrumb
@@ -57,19 +59,20 @@
 ### `EV-05` — Cập nhật bản nháp (#94)
 
 - **Element / loại:** #33 button; `Click`/`Submit` trong thiết kế.
-- **Điều kiện / input hiện có:** Button disabled; #26/#30 là static `<div>` placeholder `--`, không có `input`/`textarea`; không có title/content để submit. Current flow dừng ở UI.
+- **Điều kiện / input hiện có:** Angular source enables title/content editing only after #96 loaded aggregate status `QUEUED` and a safe notification ID. The direct contract remains body-less; the local request shape is a DERIVED default.
 - **Direct API contract:** `PUT /api/v1/admin/notifications/{notification_id}`; Bearer JWT/Admin; path int64; catalog không khai báo body/query; success 200 `DESIGN_RESOURCE_UPDATED`, `ApiEnvelope<Notification>`; errors 401/403/404/422/500.
 - **Current local fallback (DERIVED):** (1) guard `ADMIN` trước validation/DB; (2) validate positive int64 cùng JSON strict `{title, content}`, title max 200 và không blank; (3) lock parent rồi delivery rows theo channel; (4) yêu cầu ≥1 delivery và tất cả `QUEUED`, nếu không trả 422 `DESIGN_VALIDATION_ERROR` / `NOTIFICATION_NOT_EDITABLE`; (5) update chỉ `notifications.title/content`; (6) validate Notification response, gồm channels/status `QUEUED`; (7) commit rồi trả 200. Errors additionally 404 missing, 500 query/projection/commit; rollback khi lỗi DB/mapping.
-- **Discrepancy:** Body, field rules và queued-only edit gate không được direct catalog/AC-36 path-only mô tả phê duyệt. Local `QUEUED` không bằng `draft` hay `scheduled`. UI hiện không có field để lấy request body.
-- **Kết quả / next:** Không enable button, gửi body hoặc cập nhật cache cho tới khi owner chốt request/status/lifecycle. Không retry mutation tự động hoặc thêm idempotency policy khi catalog chưa có.
+- **Current Study Web source:** The edit action prefills title/content from #96 and sends only `{title, content}` to #94. The client validates the returned `DESIGN_RESOURCE_UPDATED` projection and updates displayed values. A 422 preserves the draft and locks resubmission until a fresh #96 read; a network/5xx result locks all writes until reconciliation.
+- **Discrepancy:** The direct catalog is path-only. Body, field rules and queued-only edit gating remain DERIVED; local aggregate `QUEUED` is not equivalent to `draft` or `scheduled`.
 
 ### `EV-06` — Hủy bỏ phát hành / DELETE #95
 
 - **Element / loại:** #39 button; `Click`/confirmation dự kiến nhưng không có dialog trong prototype.
-- **Điều kiện / input hiện có:** Button disabled; không có ID, confirm state, handler hay API call.
+- **Điều kiện / input hiện có:** Angular exposes a separate confirmation panel with explicit acknowledgment after a safe ID and aggregate `QUEUED` response. The server remains authoritative about every delivery status.
 - **Direct API contract:** `DELETE /api/v1/admin/notifications/{notification_id}`; Bearer JWT/Admin; path int64, không body/query; success 200 `DESIGN_RESOURCE_DELETED`, `ApiEnvelope<DeleteResult>`; errors 401/403/404/422/500.
 - **Current local fallback (DERIVED):** (1) guard `ADMIN`; (2) validate positive int64; (3) lock parent trước delivery rows; (4) chỉ tiếp tục khi ≥1 delivery và mọi status là `QUEUED`, nếu không 422 `NOTIFICATION_NOT_CANCELLABLE`; (5) delete đúng parent row; candidate DDL cascade delivery rows; (6) validate `{id, status:"deleted", deleted_at}`; (7) commit và trả envelope. Missing/repeat delete → 404; DB/mapping/commit failure → safe 500 và rollback.
-- **Tác động / blocker:** AC-36 gọi nhánh DELETE/mark cancelled; local source xóa vật lý một recipient-level legacy BIGINT row, không điều phối scheduler/worker/provider và không chứng minh stop delivery. Chưa chốt delete-vs-soft-delete-vs-cancel, retention, race hoặc repeat semantics. Không gọi endpoint hiện tại từ UI.
+- **Current Study Web source:** After acknowledgment, the client sends one bodyless DELETE #95 and validates `DESIGN_RESOURCE_DELETED`. A 422 closes confirmation and requires #96 reload. Network/5xx locks further writes until #96 reconciliation; a follow-up 404 confirms the row is absent.
+- **Tác động / blocker:** AC-36 describes DELETE/mark cancelled, but local #95 physically deletes a legacy notification row and has no verified scheduler/worker/provider stop handshake. Client copy calls this “xóa”, not “hủy gửi”. Delete-vs-soft-delete/cancel, retention and race behavior remain unapproved; fake-DB tests do not prove live worker coordination.
 
 ### `EV-07` — Handoff SH-07 / API #18
 

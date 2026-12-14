@@ -80,9 +80,7 @@ def get_enrollment_status(
         return _not_found_error(trace_id)
 
     try:
-        enrollment_row = find_enrollment(
-            db, course_id=validated_course_id, user_id=user_id
-        )
+        enrollment_row = find_enrollment(db, course_id=validated_course_id, user_id=user_id)
     except SQLAlchemyError:
         db.rollback()
         logger.exception("Enrollment lookup failed; trace_id=%s", trace_id)

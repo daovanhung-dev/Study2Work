@@ -6,7 +6,7 @@ api_name: "Lấy reported discussions"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Cover"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "SOURCE_BACKED_LOCAL_SCHEMA_UNAPPLIED"
 ---
 
 # Study2Work — API Detail Design
@@ -24,8 +24,12 @@ status: "Draft — Needs Confirmation"
 | Direct response | `ApiEnvelope<Page<Discussion>>` |
 | Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED` |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 500 `DESIGN_INTERNAL_ERROR`; local 422 page validation `DERIVED` |
-| DD status | `Draft — Needs Confirmation` |
-| Runtime status | Wired locally; focused HTTP tests pass; migration/live schema and report ingestion are unverified |
+| DD status | Source-backed local implementation; report contract remains partial |
+| Runtime status | Wired locally; excludes soft-deleted rows and maps moderation_status to Discussion.status; DB/deployment unverified |
+
+## Implementation update — 2026-12-09
+
+API #97 now excludes `discussions.deleted_at IS NOT NULL` and returns `moderation_status` as `Discussion.status`. #100's approved soft-delete retains reports; #98 retains Admin detail access to deleted Discussions. The route still does not return report metadata, and report ingestion/live schema remain unverified. See [PLAN_RESULT.md](./PLAN_RESULT.md).
 
 ## Mục đích
 

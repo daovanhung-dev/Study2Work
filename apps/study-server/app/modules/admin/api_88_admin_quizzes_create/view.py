@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import Any, TypeGuard
 
 from app.core.database import query_one
 from app.core.responses import ErrorDetail, error_response, success_response
@@ -87,7 +87,7 @@ def _decimal_string(value: Any) -> str | None:
     return format(decimal_value, "f")
 
 
-def _valid_id(value: Any) -> bool:
+def _valid_id(value: Any) -> TypeGuard[int]:
     """Xác nhận ID database là số nguyên dương trong miền BIGSERIAL/int64."""
 
     return type(value) is int and 1 <= value <= MAX_INT64

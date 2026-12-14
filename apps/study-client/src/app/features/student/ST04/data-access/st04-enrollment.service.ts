@@ -23,9 +23,9 @@ export class ST04EnrollmentService {
     });
   }
 
-  courses() {
+  courses(page = 1) {
     return this.api.request<StudentPage<StudentCourseSummary>>(STUDY_SERVER_APIS.API_020, {
-      params: new HttpParams().set('status', 'ACTIVE').set('page', 1),
+      params: new HttpParams().set('status', 'ACTIVE').set('page', page),
     });
   }
 }

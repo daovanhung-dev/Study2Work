@@ -173,9 +173,10 @@ def test_get_mentor_support_request_returns_detail_thread_and_ordered_assets(
     assert payload["data"]["id"] == 59001
     assert payload["data"]["student"] == {"id": 2042, "full_name": "Nguyễn An"}
     assert [message["id"] for message in payload["data"]["messages"]] == [90001, 90002]
-    assert [
-        asset["id"] for asset in payload["data"]["messages"][0]["attachments"]
-    ] == ["34001", "34002"]
+    assert [asset["id"] for asset in payload["data"]["messages"][0]["attachments"]] == [
+        "34001",
+        "34002",
+    ]
     assert payload["data"]["messages"][1]["attachments"] == []
     assert response.headers["X-Trace-Id"] == payload["traceId"]
     assert query_calls == [
@@ -202,10 +203,18 @@ def test_get_mentor_support_request_returns_empty_messages(
     monkeypatch.setattr(
         support_view,
         "query_many",
-        lambda *_args: [message_row(message_id=None, author_id=None, author_user_id=None,
-                                    author_role=None, author_full_name=None,
-                                    author_avatar_url=None, content=None,
-                                    message_created_at=None)],
+        lambda *_args: [
+            message_row(
+                message_id=None,
+                author_id=None,
+                author_user_id=None,
+                author_role=None,
+                author_full_name=None,
+                author_avatar_url=None,
+                content=None,
+                message_created_at=None,
+            )
+        ],
     )
 
     response = get_request(client)

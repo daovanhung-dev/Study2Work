@@ -37,6 +37,7 @@ async def test_ollama_connection_failure_uses_safe_error_response(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Kiểm tra ConnectError từ upstream Ollama được chuyển thành error_response an toàn."""
+
     class FailingClient:
         async def __aenter__(self):
             """Trả client giả khi mở async context để mô phỏng request Ollama."""

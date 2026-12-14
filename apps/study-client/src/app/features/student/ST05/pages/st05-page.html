@@ -71,13 +71,67 @@
         <p>Đã xảy ra lỗi khi kiểm tra khóa học. Vui lòng quay lại danh sách khóa học.</p>
       } @else {
         <h1 id="checkout-title">Kiểm tra đơn hàng</h1>
-        <h2>Quy trình thanh toán chưa thể bắt đầu.</h2>
-        <p>
-          Hệ thống chưa thể khởi tạo thông tin đơn hàng tại thời điểm này. Vui lòng kiểm tra lại
-          điều kiện ghi danh.
-        </p>
+        @if (course(); as item) {
+          <dl class="checkout-summary">
+            <div>
+              <dt>Khóa học</dt>
+              <dd>{{ item.title }}</dd>
+            </div>
+            <div>
+              <dt>Giảng viên</dt>
+              <dd>{{ item.mentor.full_name }}</dd>
+            </div>
+            <div>
+              <dt>Học phí</dt>
+              <dd>{{ isFree() ? 'Miễn phí' : formattedPrice() }}</dd>
+            </div>
+          </dl>
+        }
+        @if (isFree()) {
+          <h2>Khóa học miễn phí không cần thanh toán.</h2>
+          <a class="checkout-return-button" [routerLink]="['/student/enroll', course()?.id]"
+            >Tiếp tục ghi danh miễn phí</a
+          >
+        } @else {
+          @if (providersLoading()) {
+            <p role="status">Đang kiểm tra phương thức thanh toán…</p>
+          } @else if (providersError()) {
+            <p role="alert">{{ providersError() }}</p>
+            <button class="checkout-return-button" type="button" (click)="loadProviders()">
+              Thử lại
+            </button>
+          } @else if (providers().length) {
+            <h2>Thanh toán thử nghiệm local</h2>
+            <p>
+              Chỉ dùng để kiểm thử. Không thu tiền thật và không yêu cầu thông tin thẻ ngân hàng.
+            </p>
+            @if (orderError()) {
+              <p role="alert">{{ orderError() }}</p>
+            }
+            <button
+              class="checkout-return-button"
+              type="button"
+              (click)="createOrder()"
+              [disabled]="creatingOrder()"
+            >
+              {{ creatingOrder() ? 'Đang tạo đơn…' : 'Tạo đơn thử nghiệm' }}
+            </button>
+          } @else {
+            <h2>Quy trình thanh toán chưa thể bắt đầu.</h2>
+            <p>
+              Hệ thống chưa thể khởi tạo thông tin đơn hàng tại thời điểm này. Vui lòng kiểm tra lại
+              điều kiện ghi danh.
+            </p>
+            <button class="checkout-return-button" type="button" disabled>
+              Thanh toán chưa khả dụng
+            </button>
+          }
+        }
       }
-      <a class="checkout-return-button" routerLink="/courses">
+      <a
+        class="checkout-return-button"
+        [routerLink]="course() ? ['/student/enroll', course()!.id] : ['/courses']"
+      >
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M19 12H5m0 0 6 6m-6-6 6-6" />
         </svg>

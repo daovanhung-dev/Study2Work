@@ -6,6 +6,6 @@ export const AD09_API_BOUNDARY: AdminScreenApiBoundary = {
     "#76",
     "#77"
   ],
-  "sourceState": "contract-blocked",
-  "sourceNote": "#74 tải projection Course hiện có. Body/enum/transition của #76 và dependency/lifecycle của #77 còn mở; local #77 là soft marker chứ không phải permanent-delete policy đã duyệt. Không suy diễn archive thành trạng thái backend hoặc cho phép xóa từ mockup."
+  "sourceState": "data-backed",
+  "sourceNote": "#74 tải projection Course. #76 nhận DRAFT/PUBLISHED/SUSPENDED và ghi trạng thái cùng actor audit trong một transaction. #77 chỉ đánh dấu DELETED sau khi kiểm tra enrollment và nội dung; blocker trả 422 và dữ liệu liên kết được giữ."
 };

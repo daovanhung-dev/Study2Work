@@ -11,7 +11,7 @@ import { isAD22ReportedDiscussionsEnvelope } from '../models/ad22-reported-discu
 export class AD22ApiService {
   private readonly api = inject(AdminApiService);
 
-  getReportedDiscussions(query: { reason?: string; severity?: string; page?: number } = {}) {
+  getReportedDiscussions(query: { reason?: string; severity?: string; q?: string; page?: number } = {}) {
     return this.api
       .get<AdminPage<AdminDiscussion>>(STUDY_SERVER_APIS.API_097, {
         params: adminQueryParams(query),

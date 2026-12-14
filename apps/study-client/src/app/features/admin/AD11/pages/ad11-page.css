@@ -41,6 +41,18 @@ study-ad11-page .review-toolbar li:last-child {
   font-weight: 650;
 }
 
+study-ad11-page .review-lock--approved {
+  border-color: color-mix(in srgb, var(--success, #16804a) 26%, var(--border));
+  color: var(--success, #16804a);
+  background: color-mix(in srgb, var(--success, #16804a) 8%, var(--surface));
+}
+
+study-ad11-page .review-lock--rejected {
+  border-color: color-mix(in srgb, var(--danger) 24%, var(--border));
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+
 study-ad11-page .back-link {
   min-height: 44px;
   flex: 0 0 auto;
@@ -355,6 +367,32 @@ study-ad11-page .decision-note {
   line-height: 1.5;
 }
 
+study-ad11-page .decision-result,
+study-ad11-page .decision-error {
+  margin: 14px 18px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--ocean-primary) 22%, var(--border));
+  border-radius: 9px;
+  color: var(--ocean-deep);
+  background: color-mix(in srgb, var(--ocean-soft) 65%, var(--surface));
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+study-ad11-page .decision-error {
+  border-color: color-mix(in srgb, var(--danger) 25%, var(--border));
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+
+study-ad11-page .reason-help {
+  margin: 6px 18px 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 study-ad11-page .decision-button {
   display: flex;
   width: calc(100% - 36px);
@@ -371,17 +409,82 @@ study-ad11-page .decision-button {
   font: inherit;
   font-size: 14px;
   font-weight: 650;
-  cursor: not-allowed;
+  cursor: pointer;
+}
+
+study-ad11-page .decision-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--ocean-primary) 19%, var(--surface));
 }
 
 study-ad11-page .decision-button:disabled {
   cursor: not-allowed;
+  opacity: 0.62;
 }
 
 study-ad11-page .decision-button--danger {
   border-color: color-mix(in srgb, var(--danger) 24%, var(--border));
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+}
+
+study-ad11-page .decision-button--danger:not(:disabled):hover {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+study-ad11-page .decision-confirmation {
+  display: grid;
+  gap: 12px;
+  margin: 14px 18px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--page-background);
+}
+
+study-ad11-page .decision-confirmation p {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+study-ad11-page .decision-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+study-ad11-page .decision-cancel,
+study-ad11-page .decision-confirm,
+study-ad11-page .decision-reload {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: var(--surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+study-ad11-page .decision-confirm {
+  border-color: var(--ocean-primary);
+  color: #fff;
+  background: var(--ocean-primary);
+}
+
+study-ad11-page .decision-confirm--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+study-ad11-page .decision-reload {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 10px 18px;
 }
 
 study-ad11-page .policy-note {

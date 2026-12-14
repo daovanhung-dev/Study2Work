@@ -4,20 +4,24 @@ export const AD23_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD23",
   "title": "Điều tra và kiểm duyệt thảo luận",
   "eyebrow": "Kiểm duyệt cộng đồng",
-  "description": "Đọc thảo luận và bình luận trực tiếp. API #98 không trả quan hệ hoặc metadata report.",
+  "description": "Xem thảo luận và bình luận trực tiếp, ghi nhận quyết định kiểm duyệt theo API hiện có.",
   "mode": "moderation",
   "actions": [
     {
       "label": "Ẩn thảo luận",
-      "reason": "Chưa có API và policy được xác nhận."
+      "reason": "Yêu cầu lý do; API #99 chuyển trạng thái sang HIDDEN."
     },
     {
-      "label": "Cảnh cáo người dùng",
-      "reason": "Chưa có API và policy được xác nhận."
+      "label": "Khóa thảo luận",
+      "reason": "Yêu cầu lý do; API #99 chuyển trạng thái sang LOCKED."
     },
     {
-      "label": "Xóa thảo luận",
-      "reason": "Chưa xác định xóa mềm/vĩnh viễn hoặc kiểm toán.",
+      "label": "Ghi nhận cảnh cáo",
+      "reason": "Yêu cầu lý do; chỉ ghi audit, không gửi thông báo."
+    },
+    {
+      "label": "Xóa khỏi hàng đợi",
+      "reason": "Xác nhận xóa mềm qua API #100; lịch sử được giữ lại.",
       "destructive": true
     }
   ],

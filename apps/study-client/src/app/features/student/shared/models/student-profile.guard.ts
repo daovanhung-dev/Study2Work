@@ -11,6 +11,12 @@ export function isStudentProfile(value: unknown): value is StudentProfile {
     typeof profile['role'] === 'string' &&
     (profile['avatar_url'] === null || typeof profile['avatar_url'] === 'string') &&
     (profile['phone'] === null || typeof profile['phone'] === 'string') &&
+    (profile['bio'] === undefined ||
+      profile['bio'] === null ||
+      typeof profile['bio'] === 'string') &&
+    (profile['permissions'] === undefined ||
+      (Array.isArray(profile['permissions']) &&
+        profile['permissions'].every((item) => typeof item === 'string'))) &&
     typeof profile['status'] === 'string' &&
     typeof profile['created_at'] === 'string' &&
     Number.isFinite(Date.parse(profile['created_at'])) &&

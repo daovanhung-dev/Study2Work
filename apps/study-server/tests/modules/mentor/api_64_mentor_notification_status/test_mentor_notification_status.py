@@ -313,9 +313,7 @@ def test_openapi_preserves_int64_path_exact_catalog_errors_and_no_body() -> None
     """Xác nhận OpenAPI khai báo raw path là int64 và không tự thêm 422/body."""
 
     schema = app.openapi()
-    operation = schema["paths"][
-        "/api/v1/mentor/notifications/{notification_id}/status"
-    ]["get"]
+    operation = schema["paths"]["/api/v1/mentor/notifications/{notification_id}/status"]["get"]
     path_parameter = next(
         parameter for parameter in operation["parameters"] if parameter["name"] == "notification_id"
     )

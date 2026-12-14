@@ -16,6 +16,7 @@ WHERE q.id = :quiz_id
         AND e.status = 'ACTIVE'
   )
 LIMIT 1
+FOR UPDATE OF q
 """
 
 FIND_ACTIVE_ATTEMPT = """
@@ -56,4 +57,3 @@ WHERE q.id = :quiz_id
   )
 RETURNING id, quiz_id, status, started_at, submitted_at, score
 """
-

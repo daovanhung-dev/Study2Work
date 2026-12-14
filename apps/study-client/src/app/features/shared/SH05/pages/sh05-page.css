@@ -5,9 +5,9 @@
 
 .error-page {
   display: grid;
-  min-height: 100vh;
+  flex: 1 0 auto;
   place-items: center;
-  padding: clamp(16px, 4vw, 40px);
+  padding: clamp(24px, 4vw, 48px);
   background: var(--page-background);
 }
 

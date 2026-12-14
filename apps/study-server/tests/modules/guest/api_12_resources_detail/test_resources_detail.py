@@ -400,5 +400,5 @@ def test_resource_detail_openapi_keeps_int64_path_contract(client: TestClient) -
             "in": "path",
             "required": True,
             "schema": {"type": "integer", "format": "int64"},
-        }
+        },
     ]

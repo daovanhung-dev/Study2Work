@@ -6,7 +6,7 @@ api_name: "Điều chỉnh trạng thái kiểm duyệt discussion"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Cover"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
 
 # Study2Work — API Detail Design
@@ -21,13 +21,17 @@ status: "Draft — Needs Confirmation"
 | Actor | Admin |
 | Authentication | Bearer JWT |
 | Path parameter | `discussion_id:int64!` |
-| Body field | `action:string!` |
+| Body field | `action:HIDE\|LOCK\|WARN!` |
 | Body field | `reason:string!` |
 | Direct response | `ApiEnvelope<Page<Discussion>>` |
 | Success | HTTP 200 `DESIGN_RESOURCE_UPDATED` |
 | Errors | 5 catalogued; see [06_Error.md](./06_Error.md) |
-| DD status | `Draft — Needs Confirmation` |
-| Runtime status | `UNWIRED / NOT_FOUND` trong Study source hiện tại |
+| DD status | Implemented locally; bootstrap schema unapplied |
+| Runtime status | Route/module and focused fake-source tests present; live DB/deployment unverified |
+
+## Implementation resolution — 2026-12-09
+
+The current Study route accepts only `HIDE|LOCK|WARN`; HIDE maps to `HIDDEN`, LOCK to `LOCKED`, and WARN is audit-only. A nonblank reason is required. State changes and audit are atomic, and the response is a one-item `Page<Discussion>` with `moderation_status` projected as `status`. Only non-deleted discussions can be moderated. See [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md). Local bootstrap schema is unapplied; runtime DB/deployment is unverified.
 
 ## Mục đích
 

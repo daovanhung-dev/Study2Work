@@ -70,6 +70,86 @@ describe('AD02Page', () => {
     expect(root.querySelector('a[href="/admin/users/17"]')).not.toBeNull();
   });
 
+  it('exports all matching users through owner-bound APIs #114 and #18 and validates the signed download link', async () => {
+    await signIn();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl(
+      '/admin/users?keyword=Mai&role=MENTOR&status=ACTIVE&page=1',
+      AD02Page,
+    );
+    await harness.fixture.whenStable();
+    http.expectOne((request) => request.url === '/api/v1/admin/users'
+      && request.params.get('keyword') === 'Mai'
+      && request.params.get('role') === 'MENTOR'
+      && request.params.get('status') === 'ACTIVE'
+      && request.params.get('page') === '1').flush(successEnvelope({
+      items: [userProfile(17, 'Mai Nguyen', 'mai@example.test', 'MENTOR')],
+      pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
+    }));
+    harness.fixture.detectChanges();
+
+    page.exportUsers();
+    const exportRequest = http.expectOne((request) => request.method === 'POST'
+      && request.url === '/api/v1/admin/reports/directory/export'
+      && request.params.get('resource') === 'users'
+      && request.params.get('filters') === '{"q":"Mai","role":"MENTOR","status":"ACTIVE"}');
+    expect(exportRequest.request.body).toBeNull();
+    expect(exportRequest.request.headers.get('Authorization')).toBe('Bearer access-token-1');
+    const operationId = '11111111-1111-4111-8111-111111111111';
+    exportRequest.flush(successEnvelope(adminOperation(operationId, 'QUEUED'), 'DESIGN_OPERATION_ACCEPTED'), {
+      status: 202,
+      statusText: 'Accepted',
+    });
+    http.expectOne(`/api/v1/operations/${operationId}`).flush(successEnvelope(
+      adminOperation(operationId, 'COMPLETED', {
+        download_url: 'https://storage.example.test/signed-users.csv',
+        format: 'CSV',
+        expires_at: new Date(Date.now() + 300_000).toISOString(),
+      }),
+      'DESIGN_OPERATION_RETRIEVED',
+    ));
+    harness.fixture.detectChanges();
+
+    const root = harness.fixture.nativeElement as HTMLElement;
+    const download = root.querySelector<HTMLAnchorElement>('.user-export-actions a');
+    expect(download?.href).toBe('https://storage.example.test/signed-users.csv');
+    expect(download?.download).toBe('danh-sach-nguoi-dung.csv');
+    expect(root.textContent).toContain('không chỉ trang hiện tại');
+    expect(root.textContent).toContain('số điện thoại');
+    harness.fixture.destroy();
+  });
+
+  it('does not expose an unsafe download URL from a completed operation', async () => {
+    await signIn();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/admin/users', AD02Page);
+    await harness.fixture.whenStable();
+    http.expectOne('/api/v1/admin/users?page=1').flush(successEnvelope(emptyUsersPage()));
+    harness.fixture.detectChanges();
+
+    page.exportUsers();
+    const exportRequest = http.expectOne((request) => request.url === '/api/v1/admin/reports/directory/export');
+    const operationId = '11111111-1111-4111-8111-111111111112';
+    exportRequest.flush(successEnvelope(adminOperation(operationId, 'QUEUED'), 'DESIGN_OPERATION_ACCEPTED'), {
+      status: 202,
+      statusText: 'Accepted',
+    });
+    http.expectOne(`/api/v1/operations/${operationId}`).flush(successEnvelope(
+      adminOperation(operationId, 'COMPLETED', {
+        download_url: 'javascript:alert(1)',
+        format: 'CSV',
+        expires_at: new Date(Date.now() + 300_000).toISOString(),
+      }),
+      'DESIGN_OPERATION_RETRIEVED',
+    ));
+    harness.fixture.detectChanges();
+
+    expect(harness.fixture.nativeElement.querySelector('.user-export-actions a')).toBeNull();
+    expect(page.exportState()).toBe('failed');
+    expect(page.exportMessage()).toContain('không an toàn');
+    harness.fixture.destroy();
+  });
+
   it('sends only source-supported filters when they are applied', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD02Page);
@@ -367,7 +447,7 @@ describe('AD02Page', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('0 / 0');
   });
 
-  it('keeps unsupported account actions disabled and avoids unsupported policy claims', () => {
+  it('keeps export disabled until the filtered account page is loaded', () => {
     const fixture = TestBed.createComponent(AD02Page);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
@@ -375,7 +455,7 @@ describe('AD02Page', () => {
 
     expect(root.querySelector<HTMLButtonElement>('.page-action--secondary')?.disabled).toBe(true);
     expect(root.querySelector<HTMLButtonElement>('.page-action--primary')?.disabled).toBe(false);
-    expect(text).toContain('Xuất danh sách hiện chưa khả dụng.');
+    expect(text).toContain('Xuất toàn bộ tài khoản khớp bộ lọc, không chỉ trang hiện tại.');
     expect(text).not.toContain('Tạo người dùng chưa khả dụng');
     expect(text).not.toMatch(/RBAC|nhật ký kiểm toán|health/i);
   });
@@ -564,6 +644,19 @@ function setControlValue(
 
 function emptyUsersPage() {
   return { items: [], pagination: { page: 1, size: 20, total: 0, total_pages: 0 } };
+}
+
+function adminOperation(id: string, status: string, result: Record<string, unknown> | null = null) {
+  return {
+    id,
+    kind: 'ADMIN_DIRECTORY_EXPORT',
+    status,
+    owner_id: 9001,
+    submitted_at: '2026-12-14T08:00:00Z',
+    updated_at: '2026-12-14T08:00:00Z',
+    completed_at: status === 'COMPLETED' ? '2026-12-14T08:01:00Z' : null,
+    result,
+  };
 }
 
 function userProfile(id: number, fullName: string, email: string, role = 'STUDENT') {

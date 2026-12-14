@@ -1,6 +1,6 @@
 # VERIFICATION_REPORT — Study API #103
 
-**Trạng thái:** Draft đã kiểm tra tĩnh; còn quyết định contract mở
+**Trạng thái:** DD pre-implementation snapshot; current source/test verification is recorded in `PLAN_RESULT.md` and the coding worklog.
 **Phạm vi:** DD Markdown, worklog, inventory và macro-review AC-38; không sửa runtime/schema/catalog/diagram/client. Không chạy application tests.
 
 ## Nguồn và fingerprint

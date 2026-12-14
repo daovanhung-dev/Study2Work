@@ -4,20 +4,20 @@ export const AD14_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD14",
   "title": "Chỉnh sửa bài học",
   "eyebrow": "Quản lý bài học",
-  "description": "Nạp Lesson từ API #83 và giữ thay đổi biên tập trong bộ nhớ trang. Cập nhật, đổi trạng thái và xóa vẫn chờ contract được xác nhận.",
+  "description": "Cập nhật metadata bài học, đổi trạng thái có ghi nhận và xóa mềm khi các quan hệ cho phép.",
   "mode": "edit",
   "fields": [
     "Tiêu đề",
     "Nội dung bài học",
     "Course ID",
-    "URL video",
+    "Loại nội dung",
     "Thứ tự hiển thị",
     "Trạng thái"
   ],
   "links": [
     {
-      "label": "Quay lại chi tiết",
-      "route": "/admin/lessons/:lessonId"
+      "label": "Quay lại danh sách bài học",
+      "route": "/admin/lessons"
     }
   ]
 };

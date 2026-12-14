@@ -353,9 +353,7 @@ def test_get_mentor_course_students_openapi_declares_int64_and_array_response(
     assert course_id_parameter["schema"]["type"] == "integer"
     assert course_id_parameter["schema"]["format"] == "int64"
     assert envelope["properties"]["data"]["type"] == "array"
-    assert envelope["properties"]["data"]["items"]["$ref"].endswith(
-        "/StudentSummaryResponse"
-    )
+    assert envelope["properties"]["data"]["items"]["$ref"].endswith("/StudentSummaryResponse")
 
 
 def test_get_mentor_course_students_propagates_trace_id(

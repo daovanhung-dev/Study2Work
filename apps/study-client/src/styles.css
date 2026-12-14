@@ -39,35 +39,6 @@ body {
   line-height: 1.6;
 }
 
-study-admin-layout main.page-width {
-  width: min(calc(100% - 80px), 1520px);
-  margin-inline: auto;
-}
-
-study-admin-layout main.page-width[data-screen-id="AD01"] {
-  width: min(calc(100% - 60px), 1540px);
-}
-
-@media (max-width: 1023px) {
-  study-admin-layout main.page-width {
-    width: min(calc(100% - 48px), 880px);
-  }
-
-  study-admin-layout main.page-width[data-screen-id="AD01"] {
-    width: min(calc(100% - 48px), 880px);
-  }
-}
-
-@media (max-width: 767px) {
-  study-admin-layout main.page-width {
-    width: calc(100% - 32px);
-  }
-
-  study-admin-layout main.page-width[data-screen-id="AD01"] {
-    width: calc(100% - 32px);
-  }
-}
-
 study-ad02-page .table-scroller {
   height: 554px;
   overflow: auto;
@@ -86,7 +57,7 @@ study-ad02-page th {
   padding: 12px 20px;
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
-  background: #edf2ff;
+  background: var(--ocean-soft);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -118,7 +89,7 @@ study-ad02-page .empty-icon {
   height: 100px;
   place-items: center;
   border-radius: 20px;
-  color: #68718a;
+  color: var(--ocean-deep);
   background: var(--ocean-soft);
 }
 
@@ -198,7 +169,7 @@ study-ad02-page .page-button {
   padding: 8px;
   border: 0;
   border-radius: 12px;
-  color: #526078;
+  color: var(--text-muted);
   background: var(--ocean-soft);
 }
 
@@ -290,6 +261,7 @@ study-admin-layout .admin-access-card {
 }
 
 study-admin-layout .admin-access-brand { display: grid; width: 48px; height: 48px; margin-bottom: 24px; place-items: center; border-radius: 14px; color: var(--ocean-primary); background: var(--ocean-soft); }
+study-admin-layout .admin-access-brand img { display: block; width: 36px; height: 36px; object-fit: contain; }
 study-admin-layout .admin-access-eyebrow { margin: 0 0 8px; color: var(--text-muted); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 study-admin-layout .admin-access-card h1 { margin: 0; color: var(--ocean-deep); font-size: clamp(26px, 5vw, 32px); letter-spacing: -.03em; }
 study-admin-layout .admin-access-description,
@@ -318,4 +290,57 @@ study-ad02-page .query-state-action:focus-visible { outline: 3px solid var(--oce
 
 @media (max-width: 520px) {
   study-admin-layout .admin-access-card { padding: 24px; }
+}
+
+.admin-restore-error,
+.student-restore-error,
+.mentor-restore-error {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid #e8c889;
+  border-radius: 9px;
+  color: #75420b;
+  background: #fff8e9;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-restore-error button,
+.student-restore-error button,
+.mentor-restore-error button {
+  min-height: 40px;
+  justify-self: start;
+  padding: 0 12px;
+  border: 1px solid #c88a24;
+  border-radius: 8px;
+  color: #75420b;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-restore-status,
+.student-restore-status,
+.mentor-restore-status {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.session-storage-warning {
+  margin: 12px 24px;
+  padding: 10px 14px;
+  border: 1px solid #e8c889;
+  border-radius: 9px;
+  color: #75420b;
+  background: #fff8e9;
+  font-size: 13px;
+}
+
+study-admin-layout .session-storage-warning {
+  width: min(calc(100% - 48px), 1440px);
+  margin-inline: auto;
 }

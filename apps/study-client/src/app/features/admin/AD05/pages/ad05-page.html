@@ -3,123 +3,140 @@
 
   <nav class="actions-toolbar" aria-label="Đường dẫn thao tác tài khoản">
     <ol>
-      <li>Quản trị người dùng</li>
+      <li><a routerLink="/admin/users">Quản trị người dùng</a></li>
       <li aria-hidden="true">›</li>
       <li><a routerLink="/admin/users">Danh sách tài khoản</a></li>
       <li aria-hidden="true">›</li>
-      <li aria-current="page">Thao tác tài khoản</li>
+      <li aria-current="page">Kiểm soát trạng thái</li>
     </ol>
     <a class="back-link" [routerLink]="isUserIdValid() ? ['/admin/users', userId()] : '/admin/users'">
-      <study-icon name="chevron" />
-      @if (isUserIdValid()) { Quay lại hồ sơ (AD-03) } @else { Quay lại danh sách tài khoản }
+      <study-icon name="chevron" aria-hidden="true" />
+      @if (isUserIdValid()) { Quay lại hồ sơ người dùng } @else { Quay lại danh sách tài khoản }
     </a>
   </nav>
 
   <header class="actions-hero">
-    <div>
-      <span class="eyebrow"><study-icon name="users" /> QUẢN TRỊ NGƯỜI DÙNG</span>
+    <div class="hero-copy">
+      <span class="eyebrow"><study-icon name="shield" aria-hidden="true" /> QUẢN TRỊ NGƯỜI DÙNG</span>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
-      <p class="route-id">User ID từ đường dẫn: <code>{{ userId() || '—' }}</code></p>
     </div>
-    <span class="locked-badge">CHƯA THỂ THỰC HIỆN</span>
+    <span class="locked-badge">{{ currentUser()?.status === 'DELETED' ? 'ĐÃ ĐÁNH DẤU XÓA' : 'CẦN XÁC NHẬN' }}</span>
   </header>
-
-  <aside class="source-notice" aria-labelledby="source-notice-title">
-    <span class="notice-icon"><study-icon name="info" /></span>
-    <div>
-      <strong>Thao tác đang tạm dừng</strong>
-      <p>Quy tắc khóa, mở khóa, xóa tài khoản và ảnh hưởng tới phiên đăng nhập hoặc dữ liệu vẫn đang chờ xác nhận.</p>
-    </div>
-  </aside>
 
   @if (state.status === 'loading') {
     <section class="user-state" role="status" aria-live="polite">
-      <span class="state-icon"><study-icon name="refresh" /></span>
+      <span class="state-icon"><study-icon name="refresh" aria-hidden="true" /></span>
       <strong>Đang tải tài khoản</strong>
       <span>Đang tải hồ sơ người dùng…</span>
     </section>
   } @else if (state.status === 'error') {
     <section class="user-state user-state--error" role="alert">
-      <span class="state-icon"><study-icon name="info" /></span>
-      <strong>Không thể tải tài khoản</strong>
+      <span class="state-icon"><study-icon name="info" aria-hidden="true" /></span>
+      <strong>{{ state.invalidRouteId ? 'Mã người dùng trên đường dẫn không hợp lệ' : 'Không thể tải hồ sơ người dùng' }}</strong>
       <span>{{ state.message }}</span>
       @if (state.invalidRouteId) {
-        <a routerLink="/admin/users">Quay lại danh sách tài khoản (AD-02)</a>
+        <a routerLink="/admin/users">Quay lại danh sách tài khoản</a>
       } @else {
-        <a [routerLink]="['/admin/users', userId()]">Quay lại chi tiết người dùng (AD-03)</a>
+        <a [routerLink]="['/admin/users', userId()]">Quay lại chi tiết người dùng</a>
       }
     </section>
   } @else {
-    @let user = state.user;
-    <section class="account-summary" aria-labelledby="account-summary-heading">
-      <div class="summary-heading">
+    @let user = currentUser() ?? state.user;
+    <section class="action-panel" aria-labelledby="selected-user-heading">
+      <header class="panel-user">
+        <span class="avatar-placeholder" aria-hidden="true">{{ user.full_name.slice(0, 1) || '?' }}</span>
+        <div class="user-identity">
+          <p class="section-kicker">TÀI KHOẢN ĐƯỢC CHỌN</p>
+          <h2 id="selected-user-heading">{{ user.full_name }}</h2>
+          <p class="email-line">{{ user.email }}</p>
+        </div>
+        <span class="role-tag">Vai trò: {{ user.role }}</span>
+      </header>
+
+      <dl class="context-grid">
+        <div class="context-item">
+          <dt>Mã tài khoản</dt>
+          <dd><code>{{ userId() }}</code></dd>
+        </div>
+        <div class="context-item">
+          <dt>Trạng thái hiện tại</dt>
+          <dd class="status-value">{{ statusLabel(user.status) }}</dd>
+        </div>
+        <div class="context-item">
+          <dt>Quyền thao tác</dt>
+          <dd>{{ canSuspend() || canActivate() || canDelete() ? 'Được phép với xác nhận' : 'Không có thao tác phù hợp' }}</dd>
+        </div>
+      </dl>
+
+      <aside class="impact-note" aria-labelledby="impact-heading">
+        <span class="notice-icon"><study-icon name="info" aria-hidden="true" /></span>
         <div>
-          <span class="avatar-placeholder" aria-hidden="true">{{ user.full_name.slice(0, 1) || '?' }}</span>
-          <div>
-            <p class="section-kicker">TÀI KHOẢN ĐƯỢC CHỌN</p>
-            <h2 id="account-summary-heading">{{ user.full_name }}</h2>
-            <p class="email-line">{{ user.email }}</p>
-          </div>
+          <strong id="impact-heading">Ảnh hưởng của thao tác</strong>
+          <p>Tạm khóa sẽ đổi trạng thái tài khoản và thu hồi refresh token còn hiệu lực. Đánh dấu xóa là xóa mềm, không xóa dữ liệu liên quan.</p>
         </div>
-        <span class="status-chip"><span aria-hidden="true">●</span> {{ statusLabel(user.status) }}</span>
-      </div>
-      <div class="summary-meta">
-        <div><span>User ID từ đường dẫn</span><strong>{{ userId() }}</strong></div>
-        <div><span>Vai trò trả về</span><strong>{{ user.role }}</strong></div>
-      </div>
-      <p class="summary-note">Trang này chỉ hiển thị thông tin hồ sơ. Quyền thực hiện thao tác và ảnh hưởng tới phiên đăng nhập chưa được xác nhận.</p>
-    </section>
+      </aside>
 
-    <div class="action-grid">
-      <section class="action-card" aria-labelledby="status-actions-heading">
-        <header class="card-heading">
-          <span class="card-icon card-icon--blue" aria-hidden="true">↻</span>
-          <div>
-            <p class="section-kicker">TRẠNG THÁI TÀI KHOẢN</p>
-            <h2 id="status-actions-heading">Khóa hoặc mở khóa</h2>
-          </div>
-        </header>
-        <p class="card-copy">Khóa và mở khóa tài khoản hiện chưa khả dụng. Quy tắc cho phép thay đổi trạng thái vẫn đang được xác nhận.</p>
-        <div class="contract-note" id="status-policy">
-          <strong>Ảnh hưởng tới phiên đăng nhập đang chờ xác nhận</strong>
-          <span>Chưa xác định thao tác sẽ ảnh hưởng thế nào tới các phiên đang hoạt động.</span>
+      @if (feedback(); as message) {
+        <p class="mutation-feedback" [class.mutation-feedback--success]="message.kind === 'success'" [class.mutation-feedback--warning]="message.kind === 'warning'" [class.mutation-feedback--error]="message.kind === 'error'" [attr.role]="message.kind === 'error' ? 'alert' : 'status'" aria-live="polite">{{ message.message }}</p>
+      }
+
+      @if (uncertainMutation()) {
+        <button class="action-option action-option--retry" type="button" [disabled]="reconciling()" (click)="reconcileUser()">{{ reconciling() ? 'Đang tải lại…' : 'Tải lại dữ liệu để đối soát' }}</button>
+      }
+
+      <section class="action-selector" aria-labelledby="action-selector-heading">
+        <div class="selector-heading">
+          <p class="section-kicker">THAO TÁC TÀI KHOẢN</p>
+          <h2 id="action-selector-heading">Chọn thao tác</h2>
+          <p>Chọn thao tác phù hợp với trạng thái hiện tại.</p>
         </div>
-        <div class="button-row">
-          <button class="action-button action-button--quiet" type="button" disabled aria-describedby="status-policy">Khóa tài khoản</button>
-          <button class="action-button action-button--primary" type="button" disabled aria-describedby="status-policy">Mở khóa tài khoản</button>
+        <div class="action-options" aria-describedby="action-policy">
+          <button class="action-option" type="button" [disabled]="!canSuspend()" (click)="requestStatusChange('SUSPENDED')">
+            <study-icon name="lock" aria-hidden="true" />
+            <span>Khóa tài khoản</span>
+          </button>
+          <button class="action-option" type="button" [disabled]="!canActivate()" (click)="requestStatusChange('ACTIVE')">
+            <study-icon name="refresh" aria-hidden="true" />
+            <span>Mở khóa tài khoản</span>
+          </button>
+          <button class="action-option action-option--danger" type="button" [disabled]="!canDelete()" (click)="requestDeleteConfirmation()">
+            <study-icon name="person" aria-hidden="true" />
+            <span>Đánh dấu xóa</span>
+          </button>
         </div>
       </section>
 
-      <section class="action-card action-card--danger" aria-labelledby="delete-action-heading">
-        <header class="card-heading">
-          <span class="card-icon card-icon--red" aria-hidden="true">⌫</span>
-          <div>
-            <p class="section-kicker">TRẠNG THÁI TÀI KHOẢN</p>
-            <h2 id="delete-action-heading">Đánh dấu xóa tài khoản</h2>
-          </div>
-        </header>
-        <p class="card-copy">Đánh dấu xóa tài khoản hiện chưa khả dụng. Ảnh hưởng đến hồ sơ và dữ liệu liên quan vẫn đang chờ xác nhận.</p>
-        <div class="contract-note contract-note--danger" id="delete-policy">
-          <strong>Ảnh hưởng tới dữ liệu đang chờ xác nhận</strong>
-          <span>Quy tắc lưu giữ dữ liệu liên quan và ghi nhận thao tác chưa được xác nhận.</span>
-        </div>
-        <button class="action-button action-button--danger" type="button" disabled aria-describedby="delete-policy">Đánh dấu xóa</button>
-      </section>
-    </div>
-
-    <section class="reason-card" aria-labelledby="reason-heading">
-      <div>
-        <p class="section-kicker">LÝ DO THAO TÁC</p>
-        <h2 id="reason-heading">Lý do thao tác</h2>
-        <p>Chưa thể ghi nhận lý do khi các thao tác chưa được xác nhận.</p>
+      <div class="policy-note" id="action-policy">
+        <strong>Thao tác được xác nhận trước khi gửi</strong>
+        <p>API hiện không nhận lý do thao tác; nội dung không được nhập hoặc lưu ngoài contract.</p>
       </div>
-      <textarea aria-label="Lý do thao tác chưa khả dụng" rows="3" disabled placeholder="Chưa thể nhập lý do lúc này"></textarea>
+
+      @if (pendingAction(); as action) {
+        <section class="action-confirmation" [class.action-confirmation--danger]="action.kind === 'delete'" role="group" aria-labelledby="action-confirm-heading">
+          @if (action.kind === 'status') {
+            <strong id="action-confirm-heading">Xác nhận {{ action.status === 'SUSPENDED' ? 'khóa' : 'mở khóa' }} tài khoản</strong>
+            <p>{{ user.full_name }} · {{ user.email }} sẽ chuyển sang trạng thái {{ action.status }}. Khi khóa, refresh token đang hoạt động sẽ bị thu hồi.</p>
+          } @else {
+            <strong id="action-confirm-heading">Xác nhận đánh dấu xóa</strong>
+            <p>{{ user.full_name }} · {{ user.email }} sẽ được đánh dấu DELETED. Dữ liệu liên quan được giữ nguyên.</p>
+          }
+          <div>
+            <button class="secondary-button" type="button" [disabled]="saving()" (click)="cancelConfirmation()">Hủy</button>
+            <button class="confirm-button" type="button" [disabled]="saving()" (click)="confirmAction()">{{ saving() ? 'Đang xử lý…' : 'Xác nhận thao tác' }}</button>
+          </div>
+        </section>
+      }
+
+      <footer class="panel-footer">
+        <a class="secondary-button" [routerLink]="isUserIdValid() ? ['/admin/users', userId()] : '/admin/users'">
+          Quay lại hồ sơ
+        </a>
+      </footer>
     </section>
   }
 
   <footer class="actions-footer">
-    <a class="footer-link" routerLink="/admin/users">Danh sách người dùng (AD-02)</a>
-    <span><study-icon name="database" /> Thông tin từ hồ sơ quản trị của tài khoản</span>
+    <a routerLink="/admin/users">Danh sách người dùng</a>
   </footer>
 </main>

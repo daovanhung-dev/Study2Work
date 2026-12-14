@@ -112,9 +112,7 @@ def install_delete_queries(
             if dependency_row is _UNSET
             else dependency_row
         ),
-        SOFT_DELETE_ADMIN_COURSE: (
-            deleted_course_row() if deleted_row is _UNSET else deleted_row
-        ),
+        SOFT_DELETE_ADMIN_COURSE: (deleted_course_row() if deleted_row is _UNSET else deleted_row),
     }
 
     def query_one(_db: Any, query: str, params: dict[str, Any]) -> Any:

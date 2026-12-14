@@ -72,3 +72,12 @@
 | API #105 Ruff | PASS | New module and focused test package pass `ruff check` and `ruff format --check`. | The shared route file contains unrelated pre-existing/import-order and line-length findings; it was not globally reformatted. |
 
 Current source status is `IMPLEMENTATION PARTIAL SOURCE`; broader AD-02 policy/DD gates and authenticated browser/live database/deployment acceptance remain open.
+
+## Current source verification — filtered CSV export (2026-12-14)
+
+| Verification | Result | Evidence | Limit |
+|---|---:|---|---|
+| AD-02 Angular page | 13/13 passed | `ad02-page.spec.ts` covers #114 filter serialization, auth header, #18 completion, download metadata and unsafe URL rejection. | Angular HTTP test doubles; no Chrome or live API proof. |
+| Study Server full suite | Pending final rerun | #114/#18 route, worker and export test source are present. | Full suite and isolated PostgreSQL migration result are reported in the task review/worklog. |
+
+The source test does not establish actual CSV contents from a production database or the deployed object-storage download headers.

@@ -1,11 +1,49 @@
 # Study tests status
 
-Current source note (2026-12-07): full Study Server suite passes after the shared UploadAsset response and Student quiz question-type changes. APIs #34/#47/#48/#54–#60 serialize `UploadAsset.id` as decimal text; API #35 returns `files[].id` as text and preserves exact upload IDs through validation/DB binding. API #28 returns stored question type, API #30 validates selection count by type, and API #31 has a seven-case regression package. API #47 `content` remains the T041-approved Markdown string and API #63 keeps strict text. The full suite uses test fakes for most database/provider paths; it does not verify live schema or deployment.
+Current full-suite verification (2026-12-14): `./.venv/bin/pytest -q` from
+`apps/study-server/` — **1,674 passed, 0 failed**, with one upstream
+Starlette/httpx TestClient deprecation warning. The suite includes the current
+Admin API/export source and Student progress query-contract regressions. Two
+stale Student progress test expectations were aligned with the current
+aggregate/profile branches. Most API database paths use fakes; see
+`database.md` for the separate disposable PostgreSQL migration check and its
+limits.
+
+Current focused note (2026-12-12): API #106 recent Admin status activity has
+7 passing route tests. Coverage includes ADMIN guard order, three audit sources,
+rolling 24-hour/top-10 SQL contract, safe response projection, empty results,
+malformed rows and safe database failure. The tests use fake sessions and do not
+prove local PostgreSQL schema or deployment.
+
+Current source note (2026-12-09): full Study Server suite passes after the shared UploadAsset response, API #28–#31 updates and Admin APIs #99–#103 implementation. APIs #34/#47/#48/#54–#60 serialize `UploadAsset.id` as decimal text; API #35 returns `files[].id` as text and preserves exact upload IDs through validation/DB binding. API #28 returns stored question type, API #30 validates selection count by type, and API #31 has a seven-case regression package. API #47 `content` remains the T041-approved Markdown string and API #63 keeps strict text. The full suite uses test fakes for most database/provider paths; it does not verify live schema or deployment.
+
+Current focused note (2026-12-11): the production default `create_app()` now
+loads cached runtime settings for CORS middleware. The regression
+`test_create_app_uses_runtime_cors_settings` passes in the focused exception
+module (5 passed); isolated and deployed HTTP preflights returned HTTP 200 with
+the configured Study Web origin. This does not verify authenticated browser
+flows or TLS.
 
 ```text
 TEST_SUITE_PRESENT: YES
-TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_07 (1593 passed, 0 failed, 1 upstream warning; fake DB/provider behavior)
+TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_14 (1674 passed, 0 failed, 1 upstream warning; most API DB/provider behavior is fake-backed)
 ```
+
+## Full quality-gate verification — 2026-12-09
+
+- `uv run ruff check .` and `uv run ruff format --check .` from `apps/study-server/` — passed across the full Study Server scope.
+- `uv run mypy app` — strict checking passed for 561 source files. Missing third-party annotations are narrowly ignored for the untyped `xlsxwriter` and `reportlab` libraries.
+- Final `uv run pytest` rerun — 1,617 passed, 0 failed, one upstream Starlette/httpx `TestClient` deprecation warning (146.34 seconds).
+- Runtime is separate from this fake-backed suite: after replacing a stale Uvicorn process, local health, `/api/v1/test/db` and `/api/v1/categories` returned HTTP 200 using the current local `study2work` / `study2work_user` settings.
+
+## Current API #97–#103 and #18 export verification — 2026-12-09
+
+- Focused suite: `uv run pytest tests/modules/admin/api_97_admin_discussions_reported tests/modules/admin/api_98_admin_discussions_detail tests/modules/admin/api_99_admin_discussions_moderate tests/modules/admin/api_100_admin_discussions_delete tests/modules/admin/api_101_admin_reports_summary tests/modules/admin/api_102_admin_reports_community_impact tests/modules/admin/api_103_admin_reports_community_impact_export tests/modules/shared/api_18_operations tests/service/report_export -q` — 64 passed, one upstream Starlette/httpx `TestClient` deprecation warning.
+- Coverage includes ADMIN guard order, moderation/audit, soft-delete and retained detail, four report metrics/date/segment behavior, export acceptance/worker/rendering/retry, API #18 owner poll/signed URL/expiry and API #97/#98 regressions.
+- Targeted Ruff check passes for the new modules/tests and changed API #101 validator. Ruff route/middleware check passes with pre-existing `E501` long lines excluded; focused format check reports 33 files already formatted.
+- The first full-suite run had 1,616 passes and one failure in the newly added expiry assertion because the test expected `Z` instead of the source's `+00:00` encoding. The assertion was corrected and the full rerun passed.
+- Full suite rerun: `uv run pytest -q` — 1,617 passed, 0 failed, one upstream Starlette/httpx `TestClient` deprecation warning (157.66 seconds).
+- Tests use fake DB sessions/providers. They do not verify local PostgreSQL authentication/schema, object-storage integration, worker deployment or production behavior. `study.sql` remains untracked and unapplied.
 
 ## Current full Study verification — 2026-12-07
 
@@ -225,9 +263,9 @@ For a fix task:
 
 ## API #87 Admin quiz list
 
-- Tests cover shared ADMIN auth before query/DB access, signed-int64 course and signed-int32 page parsing, raw exact status filtering, default/page-2 pagination, matching count/page filters, DELETED exclusion, empty pages, required Quiz metadata/decimal mapping, malformed count/rows, safe rollback/no-commit, trace/envelope and OpenAPI.
-- At the API #87 checkpoint, its focused suite had 20 passed and linked #07/#78/#82/#86/#87 regression had 93 passed; the full suite then had 1113 tests. At the API #88 checkpoint: 1134 full Study tests, Ruff passed, and OpenAPI had 51 `/api/v1` path templates / 59 operations.
-- Fake DB tests verify application mapping and error handling only; they do not verify live PostgreSQL schema/query behavior, migration state, deployment or AC-35 fine-grained quiz-management permission. Page cardinality, tombstone behavior, 422 and empty `questions` remain DERIVED; DD stays Draft.
+- Tests cover shared ADMIN auth before query/DB access, signed-int64 course and signed-int32 page parsing, trimmed/blank/escaped `q` title search, 120-character search validation, raw exact status filtering, default/page-2 pagination, matching count/page filters, DELETED exclusion, empty pages, required Quiz metadata/decimal mapping, malformed count/rows, safe rollback/no-commit, trace/envelope and OpenAPI.
+- Current focused API #87 suite: 22 passed. The earlier linked #07/#78/#82/#86/#87 regression had 93 passed; the full Study suite then had 1113 tests. At the API #88 checkpoint: 1134 full Study tests, Ruff passed, and OpenAPI had 51 `/api/v1` path templates / 59 operations.
+- Fake DB tests verify query binding, application mapping and error handling only; they do not verify live PostgreSQL matching/performance/schema behavior, migration state, deployment or AC-35 fine-grained quiz-management permission. Name-only `q`, page cardinality, tombstone behavior, 422 and empty `questions` remain DERIVED; DD stays Draft.
 
 ## API #88 Admin quiz create
 
@@ -310,3 +348,15 @@ For a fix task:
 - API #98 now has `tests/modules/admin/api_98_admin_discussions_detail/` characterization coverage. Its DD remains `UNWIRED`; source route currently derives title from discussion content and omits report data, so keep the source/DD discrepancy explicit.
 - Branch-backed HTTP details, DD status per operation, initial baseline and post-fix results: [`api-test-report-2026-11-01.md`](../../apps/study-server/docs/testing/api-test-report-2026-11-01.md).
 - The follow-up used migrations 002–014 and isolated fixtures on a temporary Neon branch, then deleted it. Email/object storage used stubs. This is not production-schema, deployment or provider-integration verification.
+
+## Verified local learning extensions — 2026-12-12
+
+User-authorized extension on tvduc-fix-st01-st13-dd: #107 POST /mentor/courses creates an owned DRAFT; #108 GET /payments/providers advertises LOCAL_TEST only with LOCAL_TEST_PAYMENTS_ENABLED=true and APP_ENV local/test; #109 GET /orders/{order_id} reads owned orders; #110 GET /quizzes/{quiz_id}/attempts lists own history (20/page); #111 GET /attempts/{attempt_id} restores own saved choices without correctness fields. #16 creates/reuses pending orders; #17 synchronously commits local-test payment/enrollment (HTTP 200), with replay and concurrent duplicate protection. No real-money gateway is implemented.
+
+#04/#14 persist Bio through CurrentUserProfile while retaining the original shared UserProfile projection for Admin. #24/#25 read/write video position_seconds and preserve completion during autosave. Additive BIGINT-only schema migration is infra/postgres/study-server/migrations/20261212_learning_extensions.sql.
+
+Verified: 126 focused frontend tests, 120 backend tests including shared Admin profile regression, mypy 575 files, production build with size warnings; six real API and five headless UI workflow groups on isolated local PostgreSQL QA schema. Existing UUID study/study_dev0 was preserved (7 users/5 courses/12 lessons). Full-suite Admin/Guest test failures remain outside scope; do not infer full-suite or deployment success. See .agents/worklog/2026-12-12/study-expanded-functions.md for evidence and limits.
+
+## Scoped DD closeout — 2026-12-12
+ST01/ST08 now call API21 aggregate progress (default returns courses; aggregate=false is explicit legacy mode). API37 adds owned published lesson checkpoints/resume; ST09 shows per-lesson progress/continue, ST11 curriculum, API23 records last access without resetting completion/position. ST02 self-profile permissions/current DB role-status check and per-identity in-flight GET coalescing; Admin UserProfile remains unchanged. ST05/06/10 return links preserve courseId; ST13 has course review CTA. Explicit local/test avatar filesystem provider uses immutable UUID keys; production S3 remains selected outside local flags.
+Verified134 focused frontend tests,164 backend incl Admin profile regression, mypy576 files, build with size warnings. Actual HTTP/DB/headless checks include avatar partial failure, lost enrollment/start/payment response after real commit, aggregate/resume, graded quiz result reload, expired JWT and current role/status. Final13 main-screen axe automated audits zero violations and responsive390/768/1440, keyboard/navigation smoke passed. External S3/private-media expiry, real-money gateways, human WCAG/captions and unsupported prototype/proctor/certificate claims remain outside selected criterion; do not infer full literal-DD certification. See .agents/worklog/2026-12-12/st-dd-closeout.md.

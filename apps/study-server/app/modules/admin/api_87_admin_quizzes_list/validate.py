@@ -38,6 +38,7 @@ def _validation_error(
     trace_id: str,
     field: str,
     message: str,
+    code: str = "INT_PARSING",
 ) -> JSONResponse:
     """Build the catalog validation envelope for an invalid query value."""
 
@@ -49,7 +50,7 @@ def _validation_error(
         errors=[
             ErrorDetail(
                 field=field,
-                code="INT_PARSING",
+                code=code,
                 message=message,
             )
         ],
@@ -59,6 +60,7 @@ def _validation_error(
 def validate_admin_quizzes_request(
     authorization: str | None,
     *,
+    q_value: str | None,
     course_value: str | None,
     status_value: str | None,
     page_value: str | None,
@@ -75,6 +77,17 @@ def validate_admin_quizzes_request(
     if isinstance(authentication, JSONResponse):
         return authentication
 
+    search_term = q_value.strip() if q_value is not None else None
+    if search_term and len(search_term) > 120:
+        return _validation_error(
+            trace_id=trace_id,
+            field="q",
+            code="STRING_TOO_LONG",
+            message="String should have at most 120 characters",
+        )
+    if search_term == "":
+        search_term = None
+
     course_id = _parse_signed_integer(course_value, minimum=INT64_MIN, maximum=INT64_MAX)
     if course_value is not None and course_id is None:
         return _validation_error(
@@ -83,10 +96,14 @@ def validate_admin_quizzes_request(
             message="Input should be a valid signed 64-bit integer",
         )
 
-    page = 1 if page_value is None else _parse_signed_integer(
-        page_value,
-        minimum=INT32_MIN,
-        maximum=INT32_MAX,
+    page = (
+        1
+        if page_value is None
+        else _parse_signed_integer(
+            page_value,
+            minimum=INT32_MIN,
+            maximum=INT32_MAX,
+        )
     )
     if page is None:
         return _validation_error(
@@ -109,4 +126,4 @@ def validate_admin_quizzes_request(
             ],
         )
 
-    return AdminQuizzesQuery(course_id=course_id, status=status_value, page=page)
+    return AdminQuizzesQuery(q=search_term, course_id=course_id, status=status_value, page=page)

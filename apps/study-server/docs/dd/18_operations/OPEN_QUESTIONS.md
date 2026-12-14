@@ -42,13 +42,18 @@ Các câu hỏi còn lại chỉ chặn việc chốt API #18 như một generic
 
 **Quyết định 2026-11-21:** `RESOLVED_FOR_SH-07` — allow Student/Mentor/Admin roles, with every caller restricted to their own Operation. Admin receives no bypass; owner ID is the authenticated subject.
 
+
+## Community impact export extension — resolved 2026-12-09
+
+API #103 adds a durable Study Operation kind, `COMMUNITY_IMPACT_EXPORT`, to the existing owner-only poll route. API #18 reads this kind after checking the notification source; queued/running jobs return without a result, completed jobs sign a retained artifact for 300 seconds, and a result after its 24-hour retention omits `download_url`. Worker exhaustion uses the shared `{reason,message}` `OperationError` shape. These decisions resolve #103's producer/result/poll connection only; other future generic operation kinds remain out of scope. The tables are present only in the user-owned local bootstrap, which has not been applied.
+
 ## Q-18-03 — Study Operation storage, enums và lifecycle
 
 **Bằng chứng**
 
 - Study reusable Operation schema khai báo id, kind, status, owner_id, submitted_at, updated_at, optional completed_at và optional result.
 - Study DB.sql, DB_UNICA_TABLES.md và DB_UNICA_ERD.drawio không định nghĩa Study Operation table.
-- Current Study source has a routed API #18 handler/query/tests, but only for notification outbox operations; no generic Study `operations` table exists.
+- Current Study source has notification and community-export branches. Export Operations use the local `study_operations`/`study_export_assets` bootstrap tables, which remain unapplied.
 - Có một bảng operations trong Work Server schema, nhưng FK tham chiếu work_users; không có contract xác nhận dùng chung với Study.
 - API #17 DD cũng ghi persistence, enum values, initial state, lifecycle và owner source là SOURCE_REQUIRED.
 
@@ -58,11 +63,11 @@ Các câu hỏi còn lại chỉ chặn việc chốt API #18 như một generic
 
 **Ảnh hưởng**
 
-- Only notification dispatch can be queried through current API #18. Query, result fields, terminal states and polling guarantees cannot be generalized to other operation kinds.
+- Notification dispatch and community export can be queried through current API #18. Other operation kinds remain unspecified; do not generalize their result fields, terminal states or polling guarantees.
 
 **Cần quyết định**
 
-- Before adding another operation kind, provide approved Study persistence/query source, enum registry, lifecycle/state machine, owner source and retention policy; confirm explicitly if a Work Server table has a cross-service relationship.
+- Before adding another operation kind beyond notification dispatch and community export, provide approved Study persistence/query source, enum registry, lifecycle/state machine, owner source and retention policy; confirm explicitly if a Work Server table has a cross-service relationship.
 
 ## Q-18-04 — Operation result theo từng loại job và producer response contract (generic scope open)
 
@@ -72,7 +77,7 @@ Các câu hỏi còn lại chỉ chặn việc chốt API #18 như một generic
 - Operation tracking section nói payments, mentor notifications, admin notifications và report export trả Operation.
 - Catalog rows cho API #93 admin notification và API #103 report export lần lượt khai báo ApiEnvelope<Notification> và ApiEnvelope<Report>; điều này không khớp với Operation tracking summary.
 - Catalog reusable schemas cũng có NotificationDelivery, Report, ExportAsset và OperationError, nhưng không chỉ rõ trường hợp nào nằm trong Operation.result.
-- For the approved notification flow, API #93 returns the accepted operation UUID in `meta.operation_id`; AD-20 routes that UUID to API #18, whose current notification projection omits a per-kind Payment result.
+- For notification flow, API #93 returns the accepted operation UUID in `meta.operation_id`; AD-20 routes that UUID to API #18. Community export returns the Operation in the producer body and uses `ExportAsset` when available or `OperationError` on exhausted worker retries.
 
 **Vấn đề**
 
@@ -84,7 +89,7 @@ Các câu hỏi còn lại chỉ chặn việc chốt API #18 như một generic
 
 **Cần quyết định**
 
-- Before adding generic operation kinds, define a result schema per kind and align each producer's success response with the tracking contract.
+- Before adding operation kinds beyond notification and community export, define a result schema per kind and align each producer response with the tracking contract.
 
 ## Q-18-05 — Semantics của 403 và 404 (resolved for SH-07)
 

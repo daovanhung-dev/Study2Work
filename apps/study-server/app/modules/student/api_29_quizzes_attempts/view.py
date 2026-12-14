@@ -30,9 +30,10 @@ logger = logging.getLogger(__name__)
 def format_iso_timestamp(ts: Any) -> str:
     """Chuyển đổi đối tượng thời gian thành chuỗi định dạng ISO 8601 chuẩn."""
     if isinstance(ts, datetime):
-        if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=UTC)
-        return ts.isoformat()
+        timestamp = ts
+        if timestamp.tzinfo is None:
+            timestamp = timestamp.replace(tzinfo=UTC)
+        return timestamp.isoformat()
     return str(ts)
 
 
@@ -128,9 +129,6 @@ def create_quiz_attempt(
             db.rollback()
             return quiz_not_found(trace_id, message="Quiz not found")
 
-        # Xác nhận transaction ghi dữ liệu
-        db.commit()
-
         # Ánh xạ dữ liệu thành model QuizAttemptDetail theo contract
         attempt_detail = QuizAttemptDetail(
             id=created_row["id"],
@@ -141,12 +139,15 @@ def create_quiz_attempt(
             score=created_row.get("score"),
             answers=[],
         )
+        # Commit sau khi response đã được xác thực để không mất attempt ID do lỗi mapping.
+        db.commit()
     except SQLAlchemyError:
         # Rollback giao dịch khi có lỗi kết nối hoặc thao tác DB
         db.rollback()
         logger.exception("Create quiz attempt failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)
-    except (ValidationError, ValueError):
+    except (ValidationError, TypeError, KeyError):
+        db.rollback()
         # Ghi log khi việc ánh xạ model gặp lỗi
         logger.exception("Quiz attempt mapping failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)

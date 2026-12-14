@@ -7,86 +7,119 @@
         <li aria-current="page">Danh sách khóa học</li>
       </ol>
     </nav>
-    <span class="api-badge">API #73</span>
   </div>
 
   <header class="catalog-heading">
     <div>
-      <div class="catalog-title-row"><h1>{{ definition.title }}</h1><span class="catalog-version">DỮ LIỆU QUẢN TRỊ</span></div>
+      <div class="catalog-title-row"><h1>{{ definition.title }}</h1></div>
       <p>{{ definition.description }}</p>
     </div>
     <div class="catalog-actions" aria-describedby="catalog-actions-note">
-      <button type="button" disabled><study-icon name="file" /> Xuất báo cáo</button>
+      <button type="button" [disabled]="exportBusy || viewState().status !== 'loaded' || snapshotMismatch()" (click)="exportCourses()">
+        <study-icon name="file" />
+        @if (exportBusy) { Đang tạo CSV… } @else { Xuất báo cáo CSV }
+      </button>
       <button #addCourseButton class="catalog-action--primary" type="button" (click)="openCreateDialog()"><study-icon name="book" /> Thêm khóa học mới</button>
     </div>
   </header>
-  <p class="control-note" id="catalog-actions-note"><study-icon name="info" /> Tạo khóa học qua API #104; xuất danh mục hiện chưa được hỗ trợ.</p>
+  <p class="control-note" id="catalog-actions-note"><study-icon name="info" /> Tệp CSV chứa dữ liệu theo các bộ lọc đã áp dụng; liên kết tải có thời hạn ngắn.</p>
   @if (createSuccess()) {
     <p class="create-success" role="status" aria-live="polite">{{ createSuccess() }}</p>
   }
+  @if (exportState() !== 'idle') {
+    <section class="export-panel" [class.export-panel--error]="exportState() === 'failed' || exportState() === 'expired'" aria-live="polite">
+      <p [attr.role]="exportState() === 'failed' || exportState() === 'expired' ? 'alert' : 'status'">{{ exportMessage() }}</p>
+      <div class="export-actions">
+        @if (exportDownloadUrl() && exportState() === 'ready') {
+          <a class="export-download" [href]="exportDownloadUrl()" download="danh-sach-khoa-hoc.csv" target="_blank" rel="noopener" (click)="handleExportDownload($event)">
+            <study-icon name="file" /> Tải tệp CSV
+          </a>
+        }
+        @if (exportOperationId() && (exportState() === 'queued' || exportState() === 'running' || exportState() === 'failed')) {
+          <button type="button" [disabled]="exportBusy" (click)="checkExportStatus()">Kiểm tra trạng thái</button>
+        }
+      </div>
+    </section>
+  }
 
-  <section class="summary-grid" aria-label="Thông tin phân trang từ API #73" aria-live="polite">
-    <article class="summary-card"><span>Tổng kết quả</span><strong>{{ totalCount }}</strong><p>Theo phản hồi hiện tại</p><span class="summary-icon"><study-icon name="book" /></span></article>
-    <article class="summary-card"><span>Bản ghi trang này</span><strong>{{ currentResultCount }}</strong><p>Items trong trang hiện tại</p><span class="summary-icon summary-icon--warm"><study-icon name="database" /></span></article>
-    <article class="summary-card"><span>Trang hiện tại</span><strong>{{ pageCount }}</strong><p>Pagination từ API #73</p><span class="summary-icon summary-icon--green"><study-icon name="layers" /></span></article>
-    <article class="summary-card"><span>Kích thước trang</span><strong>{{ pageSize }}</strong><p>Giá trị do server trả về</p><span class="summary-icon summary-icon--slate"><study-icon name="activity" /></span></article>
+  <section class="summary-grid" aria-label="Tổng quan danh mục khóa học" aria-live="polite">
+    <article class="summary-card"><span>Tổng số khóa học</span><strong>{{ totalCount }}</strong><p>Theo danh sách hiện tại</p><span class="summary-icon"><study-icon name="book" /></span></article>
+    <article class="summary-card"><span>Khóa học trên trang</span><strong>{{ currentResultCount }}</strong><p>Kết quả đang hiển thị</p><span class="summary-icon summary-icon--warm"><study-icon name="database" /></span></article>
+    <article class="summary-card"><span>Trang hiện tại</span><strong>{{ pageCount }}</strong><p>Vị trí trong danh sách</p><span class="summary-icon summary-icon--green"><study-icon name="layers" /></span></article>
+    <article class="summary-card"><span>Hiển thị mỗi trang</span><strong>{{ pageSize }}</strong><p>Số mục trong một trang</p><span class="summary-icon summary-icon--slate"><study-icon name="activity" /></span></article>
   </section>
 
   <section class="filter-panel" aria-labelledby="filters-heading">
     <div class="filter-grid">
-      <label class="filter-field filter-field--locked" for="course-search">
+      <label class="filter-field" for="course-search">
         <span>Tìm kiếm khóa học</span>
-        <span class="input-wrap"><study-icon name="search" /><input id="course-search" type="search" placeholder="API #73 chưa hỗ trợ tìm kiếm" disabled /></span>
+        <span class="input-wrap"><study-icon name="search" /><input id="course-search" name="q" type="search" maxlength="120" placeholder="Tên khóa học hoặc giảng viên" [(ngModel)]="filters.q" /></span>
       </label>
       <label class="filter-field" for="course-status">
-        <span>Trạng thái chính xác</span>
-        <input id="course-status" type="text" placeholder="Chờ từ điển trạng thái được duyệt" disabled />
+        <span>Trạng thái</span>
+        <select id="course-status" name="status" [(ngModel)]="filters.status">
+          <option value="">Tất cả trạng thái</option>
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
       </label>
       <label class="filter-field" for="course-mentor">
-        <span>Mã mentor</span>
-        <input id="course-mentor" type="text" inputmode="numeric" placeholder="Chưa có nguồn chọn mentor" disabled />
+        <span>ID giảng viên</span>
+        <input id="course-mentor" name="mentor" type="text" inputmode="numeric" autocomplete="off" placeholder="Tìm theo tên ở ô tìm kiếm" [(ngModel)]="filters.mentor" />
       </label>
-      <div class="locked-category" aria-disabled="true"><study-icon name="lock" /><span>Bộ lọc danh mục chưa được hỗ trợ</span></div>
+      <label class="filter-field" for="course-category">
+        <span>Danh mục</span>
+        <select id="course-category" name="category" [(ngModel)]="filters.category" [disabled]="categoriesState() !== 'ready'">
+          <option value="">Tất cả danh mục</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (categoriesState() === 'loading') { <small role="status">Đang tải danh mục…</small> }
+        @else if (categoriesState() === 'error') { <small class="filter-error">{{ categoriesError() }}</small> }
+      </label>
     </div>
     <div class="filter-footer">
       <div class="filter-status">
-        <p id="filters-heading"><strong>Bộ lọc chưa được bật</strong><span>Status và mentor cần giá trị được duyệt; category hiện trả lỗi 422.</span></p>
+        <p id="filters-heading"><strong>Bộ lọc khóa học</strong><span>Áp dụng tìm kiếm theo tên/giảng viên, trạng thái, ID giảng viên và danh mục.</span></p>
         <p class="filter-summary">
-          <span>Tiêu chí lọc đang áp dụng:</span>
-          <strong>Không có bộ lọc nào được gửi cùng yêu cầu API #73.</strong>
+          <span>Đang áp dụng:</span>
+          <strong>{{ activeFilterSummary }}</strong>
         </p>
       </div>
       <div class="filter-actions">
-        <button type="button" disabled>Áp dụng bộ lọc</button>
-        <button type="button" disabled><study-icon name="refresh" /> Khôi phục mặc định</button>
+        <button class="filter-apply" type="button" (click)="applyFilters()">Áp dụng bộ lọc</button>
+        <button type="button" [disabled]="!hasActiveFilters && !filters.q && !filters.status && !filters.mentor && !filters.category" (click)="resetFilters()"><study-icon name="refresh" /> Khôi phục mặc định</button>
       </div>
     </div>
+    @if (filterError()) { <p class="filter-validation-error" role="alert">{{ filterError() }}</p> }
   </section>
 
   <section class="catalog-table-panel" aria-label="Danh sách khóa học">
     @if (viewState().status === 'loaded' && snapshotMismatch()) {
       <div class="snapshot-warning" role="status" aria-live="polite">
-        <div><strong>Số lượng và danh sách khóa học chưa đồng nhất</strong><p>Các dòng API trả về vẫn được giữ lại; tổng và phân trang đang ẩn cho đến khi tải lại.</p></div>
+        <div><strong>Danh sách vừa thay đổi</strong><p>Các khóa học đã tải vẫn được giữ lại. Tổng số và phân trang tạm ẩn cho đến khi làm mới.</p></div>
         <button type="button" (click)="refreshCourses()"><study-icon name="refresh" /> Tải lại trang này</button>
       </div>
     }
     <div class="table-scroll">
       <table>
-        <caption class="visually-hidden">Danh sách khóa học quản trị từ API #73</caption>
+        <caption class="visually-hidden">Danh sách khóa học quản trị</caption>
         <thead>
           <tr><th scope="col">Mã định danh</th><th scope="col">Tên khóa học</th><th scope="col">Giảng viên hướng dẫn</th><th scope="col">Học phí</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
         </thead>
         <tbody>
           @if (viewState().status === 'loading') {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải danh sách khóa học…</strong><span>Đang chờ phản hồi từ Study Server.</span></td></tr>
+            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải danh sách khóa học…</strong><span>Vui lòng chờ trong giây lát.</span></td></tr>
           } @else if (viewState().status === 'error') {
             <tr><td class="table-state table-state--error" colspan="6" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải danh sách khóa học</strong><span>{{ viewState().message }}</span></td></tr>
           } @else if (isOutOfRange) {
             <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="search" /></span><strong>Trang này không có bản ghi</strong><span>Danh sách đã thay đổi; hãy quay lại trang đầu để xem dữ liệu hiện có.</span><button class="state-action" type="button" (click)="returnToFirstPage()">Về trang đầu</button></td></tr>
           } @else if (snapshotMismatch() && (viewState().rows?.length ?? 0) === 0) {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang chưa đồng bộ</strong><span>API #73 trả về số dòng khác với tổng ở thời điểm đọc; không coi đây là danh sách rỗng.</span><button class="state-action" type="button" (click)="refreshCourses()">Tải lại trang này</button></td></tr>
+            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang chưa đồng bộ</strong><span>Tổng số và danh sách chưa khớp. Đây chưa được xem là kết quả rỗng.</span><button class="state-action" type="button" (click)="refreshCourses()">Làm mới danh sách</button></td></tr>
           } @else if (isEmpty) {
-            <tr><td class="table-state" colspan="6"><span class="state-mark"><study-icon name="book" /></span><strong>Không tìm thấy khóa học</strong><span>API #73 trả về danh sách rỗng cho trang hiện tại.</span></td></tr>
+            <tr><td class="table-state" colspan="6"><span class="state-mark"><study-icon name="book" /></span><strong>Chưa có khóa học phù hợp</strong><span>Danh sách hiện không có khóa học ở trang này.</span></td></tr>
           } @else {
             @for (row of viewState().rows ?? []; track row.values[0]) {
               <tr>
@@ -108,7 +141,6 @@
         </tbody>
       </table>
     </div>
-    <div class="source-note"><study-icon name="database" /><span>Nguồn dữ liệu: GET /api/v1/admin/courses · API #73 · thứ tự ID tăng dần</span></div>
     <div class="pagination-bar">
       <p>
         @if (viewState().status === 'loaded') {
@@ -140,9 +172,8 @@
   <form #createCourseFormElement class="create-form" (ngSubmit)="submitCreateCourse()">
     <header class="create-dialog__header">
       <div>
-        <span class="api-badge">API #104</span>
         <h2 id="create-course-title">Thêm khóa học mới</h2>
-        <p id="create-course-dialog-description">Khóa học mới sẽ được lưu ở trạng thái Nháp.</p>
+        <p id="create-course-dialog-description">Khóa học mới sẽ được tạo ở trạng thái Nháp.</p>
       </div>
       <button class="create-dialog__close" type="button" aria-label="Đóng biểu mẫu" [disabled]="createPending()" (click)="closeCreateDialog()">×</button>
     </header>
@@ -171,6 +202,18 @@
         <span>Học phí <strong aria-hidden="true">*</strong></span>
         <input id="create-course-price" name="price" type="text" inputmode="decimal" pattern="-?[0-9]{1,10}([.][0-9]{1,2})?" maxlength="14" required placeholder="Ví dụ: 250000.00" [(ngModel)]="createForm.price" />
         <small>Nhập số thập phân tối đa 2 chữ số sau dấu chấm.</small>
+      </label>
+
+      <label class="create-field" for="create-course-category">
+        <span>Danh mục <small>(không bắt buộc)</small></span>
+        <select id="create-course-category" name="categoryId" [(ngModel)]="createForm.categoryId" [disabled]="categoriesState() !== 'ready'">
+          <option value="">Không phân loại</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (categoriesState() === 'loading') { <small role="status">Đang tải danh mục…</small> }
+        @else if (categoriesState() === 'error') { <small class="create-field__error">{{ categoriesError() }} Có thể tiếp tục tạo khóa học không phân loại.</small> }
       </label>
 
       <label class="create-field" for="create-course-mentor">

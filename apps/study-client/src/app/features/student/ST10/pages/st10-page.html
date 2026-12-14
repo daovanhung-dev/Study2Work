@@ -42,7 +42,10 @@
 
       @if (lesson(); as lessonInfo) {
         @if (lessonInfo.status === 'PUBLISHED') {
-          <section class="lesson-entitlement__protected api-message" aria-labelledby="lesson-protected-title">
+          <section
+            class="lesson-entitlement__protected api-message"
+            aria-labelledby="lesson-protected-title"
+          >
             <div class="lesson-entitlement__protected-icon" aria-hidden="true">▰</div>
             <h2 id="lesson-protected-title">{{ lessonInfo.title }}</h2>
             <p>Khóa học đang hoạt động. Bắt đầu để mở nội dung bài học.</p>
@@ -64,7 +67,11 @@
       }
 
       <div class="lesson-entitlement__actions api-actions">
-        <a class="api-button secondary" routerLink="/student/courses">Quay lại khóa học của tôi</a>
+        <a
+          class="api-button secondary"
+          [routerLink]="lesson() ? ['/student/courses', lesson()!.course_id] : ['/student/courses']"
+          >Quay lại tổng quan khóa học</a
+        >
         <button
           class="api-button"
           type="button"
@@ -79,7 +86,9 @@
           {{ starting() ? 'Đang bắt đầu…' : started() ? 'Đã bắt đầu' : 'Bắt đầu học' }}
         </button>
         @if (started()) {
-          <a class="api-button secondary" [routerLink]="['/student/lessons', lessonId]">Mở bài học</a>
+          <a class="api-button secondary" [routerLink]="['/student/lessons', lessonId]"
+            >Mở bài học</a
+          >
         } @else if (!canStart() && !accessLoading() && !accessError() && !starting()) {
           <span id="lesson-start-reason">Bài học sẽ sẵn sàng khi được công bố.</span>
         }

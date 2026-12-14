@@ -30,4 +30,3 @@ class LessonResources(BaseModel):
     order: int
     status: str
     resources: list[ResourceItem] = []
-

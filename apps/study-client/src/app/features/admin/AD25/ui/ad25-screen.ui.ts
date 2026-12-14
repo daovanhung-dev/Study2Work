@@ -4,18 +4,13 @@ export const AD25_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD25",
   "title": "Trích xuất dữ liệu và theo dõi tiến trình xuất báo cáo",
   "eyebrow": "Báo cáo",
-  "description": "Chỉ tạo tác vụ và tải artifact khi operation, trạng thái, lưu trữ và liên kết tải xuống có contract được xác nhận.",
-  "mode": "export",
-  "fields": [
-    "Loại báo cáo",
-    "Định dạng",
-    "Khoảng thời gian",
-    "Phân khúc"
-  ],
-  "links": [
+  description: 'Xuất báo cáo tác động cộng đồng theo định dạng, phân khúc và khoảng ngày đã chọn. Theo dõi tác vụ đến khi có tệp tải xuống.',
+  mode: 'export',
+  fields: ['Phân khúc', 'Định dạng', 'Khoảng thời gian'],
+  links: [
     {
-      "label": "Quay lại báo cáo tác động",
-      "route": "/admin/reports/community-impact"
+      label: 'Quay lại báo cáo tác động',
+      route: '/admin/reports/community-impact'
     }
   ]
 };

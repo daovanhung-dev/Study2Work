@@ -85,9 +85,14 @@ def _query_error_response(exc: SQLAlchemyError, trace_id: str) -> JSONResponse:
 
 
 def _query_parameters(query: AdminNotificationsQuery) -> dict[str, Any]:
-    """Tạo bindings exact-match dùng chung cho count và page query."""
+    """Tạo cùng exact-match và literal-substring bindings cho count và page."""
 
-    return {"status": query.status, "channel": query.channel}
+    escaped = (query.q or "").replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    return {
+        "status": query.status,
+        "channel": query.channel,
+        "q_pattern": f"%{escaped}%" if query.q else None,
+    }
 
 
 def _normalize_count_row(count_row: Any, *, trace_id: str) -> int | None:
@@ -188,6 +193,7 @@ def get_admin_notifications(
     authorization: str | None,
     status_value: str | None,
     channel_value: str | None,
+    q_value: str | None,
     page_value: str | None,
     db: Session,
     trace_id: str,
@@ -199,6 +205,7 @@ def get_admin_notifications(
         authorization,
         status_value=status_value,
         channel_value=channel_value,
+        q_value=q_value,
         page_value=page_value,
         trace_id=trace_id,
     )

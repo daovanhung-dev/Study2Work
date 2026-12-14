@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.core.responses import ErrorDetail, error_response
 from app.modules.student.api_14_users_me_profile.models import ProfileUpdateRequest
-from app.utils.auth import validate_current_user_request  #edit
+from app.utils.auth import validate_current_user_request  # edit
 from starlette.responses import JSONResponse
 
 
@@ -55,6 +55,16 @@ def validate_profile_update_request(
         )
 
     avatar_url = _normalize_nullable_text(user_data.avatar_url)
+    # Bio mới được giới hạn 2000 ký tự; thiếu field không xóa bio đã lưu.
+    bio = _normalize_nullable_text(user_data.bio)
+    if bio is not None and len(bio) > 2000:
+        errors.append(
+            ErrorDetail(
+                field="bio",
+                code="STRING_TOO_LONG",
+                message="Tiểu sử tối đa 2000 ký tự.",
+            )
+        )
     if errors:
         return error_response(
             status_code=422,
@@ -64,13 +74,14 @@ def validate_profile_update_request(
             errors=errors,
         )
 
-    return user_id, user_data.model_copy(
-        update={
-            "full_name": full_name,
-            "phone": phone,
-            "avatar_url": avatar_url,
-        }
-    )
+    updates = {
+        "full_name": full_name,
+        "phone": phone,
+        "avatar_url": avatar_url,
+    }
+    if "bio" in user_data.model_fields_set:
+        updates["bio"] = bio
+    return user_id, user_data.model_copy(update=updates)
 
 
 def _normalize_nullable_text(value: str | None) -> str | None:

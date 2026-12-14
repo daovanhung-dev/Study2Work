@@ -31,10 +31,7 @@ def validate_admin_lesson_update_request(
         return authentication
 
     _admin_id, _roles = authentication
-    if (
-        len(lesson_id_value) > 20
-        or _SIGNED_INTEGER_PATTERN.fullmatch(lesson_id_value) is None
-    ):
+    if len(lesson_id_value) > 20 or _SIGNED_INTEGER_PATTERN.fullmatch(lesson_id_value) is None:
         lesson_id = None
     else:
         parsed_id = int(lesson_id_value)

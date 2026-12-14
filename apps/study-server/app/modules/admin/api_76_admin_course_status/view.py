@@ -118,8 +118,10 @@ def update_admin_course_status(
     if current is None:
         _rollback_safely(db, trace_id=trace_id)
         return _not_found(trace_id)
-    if not isinstance(current, Mapping) or "status" not in current or (
-        current.get("status") is not None and not isinstance(current.get("status"), str)
+    if (
+        not isinstance(current, Mapping)
+        or "status" not in current
+        or (current.get("status") is not None and not isinstance(current.get("status"), str))
     ):
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Admin course current status projection failed; trace_id=%s", trace_id)

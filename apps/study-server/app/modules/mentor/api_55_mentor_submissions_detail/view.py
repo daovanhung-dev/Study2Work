@@ -88,10 +88,9 @@ def _required_database_ids_are_valid(row: Mapping[str, Any]) -> bool:
         if type(value) is not int or not 1 <= value <= INT64_MAX:
             return False
     # Xác nhận JOIN thực sự khớp FK thay vì trả một projection sai quan hệ.
-    return (
-        row.get("matched_assignment_id") == row.get("assignment_id")
-        and row.get("matched_course_id") == row.get("course_id")
-    )
+    return row.get("matched_assignment_id") == row.get("assignment_id") and row.get(
+        "matched_course_id"
+    ) == row.get("course_id")
 
 
 def _map_submission(row: Mapping[str, Any]) -> SubmissionResponse | None:

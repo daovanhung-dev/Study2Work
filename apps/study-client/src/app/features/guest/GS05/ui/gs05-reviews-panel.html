@@ -33,7 +33,7 @@
     <div class="empty-card" role="status">
       <h3>Chưa có đánh giá hoặc thảo luận công khai.</h3>
     </div>
-  } @else {
+  } @else if (state.items.length > 0) {
   <div class="review-list" role="list" aria-label="Danh sách đánh giá và thảo luận">
     @for (review of state.items; track $index) {
       <article class="review-card" role="listitem">

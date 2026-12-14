@@ -6,15 +6,17 @@ api_name: "Lấy reported discussions"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "3. Data mapping"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "SOURCE_BACKED_LOCAL_SCHEMA_UNAPPLIED"
 ---
 
 # Data Mapping
 
+> Current source update — 2026-12-09: the queue filters `deleted_at IS NULL` and aliases `moderation_status` as `Discussion.status`. The report fields and ingestion questions below remain outside this response contract.
+
 ## Flow xử lý data
 
 ```text
-Admin Bearer principal -> shared ADMIN guard -> parse optional reason/severity/page -> Study-local `discussion_reports` active queue read -> one Discussion summary per ID -> fixed Page metadata -> 200 DESIGN_RESOURCE_RETRIEVED; auth failures 401/403; invalid page 422 DERIVED; internal failures 500
+Admin Bearer principal -> shared ADMIN guard -> parse optional reason/severity/page -> Study-local `discussion_reports` active queue read with `deleted_at IS NULL` -> one Discussion summary per ID (`moderation_status AS status`) -> Page metadata -> 200 DESIGN_RESOURCE_RETRIEVED
 ```
 
 ## Mục lục
@@ -66,7 +68,7 @@ Physical table and status/filter rules are a local `DERIVED` fallback; the migra
 
 | Candidate source | Candidate field | Possible response use | Evidence/status |
 |---|---|---|---|
-| legacy `discussions` | `id`, `course_id`, `content`, `status` | `Discussion` | Legacy candidate; required nulls/status strings are validated |
+| legacy `discussions` | `id`, `course_id`, `content`, `moderation_status` | `Discussion` | Current query maps `moderation_status AS status`; required nulls/status strings are validated |
 | legacy `discussions` | `content` | `Discussion.title` | Whitespace-normalized and clipped to 120 characters; `DERIVED` |
 | legacy `discussions` | `user_id` | Join key for author | Legacy nullable FK; absent user makes projection fail safely |
 | legacy `users` | `id`, `full_name`, `avatar_url` | `UserSummary` | Legacy join candidate, live schema unverified |
@@ -137,7 +139,7 @@ No mutation is declared. API #97 performs no `INSERT`, `UPDATE`, `DELETE`, repor
 | `data.items[].author.id` | int64 | `users.id` | Join by discussion.user_id | Legacy candidate |
 | `data.items[].author.full_name` | string | `users.full_name` | Direct mapping | Legacy candidate |
 | `data.items[].author.avatar_url` | uri? | `users.avatar_url` | Omit if null | Legacy candidate |
-| `data.items[].status` | `DiscussionStatus` | `discussions.status` | Return stored string | Legacy nullable; null fails projection |
+| `data.items[].status` | `DiscussionStatus` | `discussions.moderation_status` | Return stored string as `status` | Current source; live column availability unverified |
 | `data.items[].comments` | `DiscussionComment[]` | Queue summary | Always empty array | `DERIVED` |
 | `data.pagination` | `PageMeta` | Local page policy | Page 1 default, size 20 | `DERIVED` |
 | `data.pagination.page` | int32 | Request/default | Requested positive page or 1 | `DERIVED` |

@@ -19,6 +19,19 @@ export interface AdminCreateUserRequest {
   readonly role: AdminUserRole;
 }
 
+export interface AdminUserUpdateRequest {
+  readonly full_name: string;
+  readonly phone: string | null;
+  readonly avatar_url: string | null;
+  readonly role: AdminUserRole;
+}
+
+export type AdminUserStatusValue = 'ACTIVE' | 'SUSPENDED';
+
+export interface AdminUserStatusRequest {
+  readonly status: AdminUserStatusValue;
+}
+
 export interface AdminPagination {
   readonly page: number;
   readonly size: number;
@@ -45,6 +58,7 @@ export interface AdminCourse {
   readonly price: string;
   readonly status: string;
   readonly mentor: AdminMentorSummary;
+  readonly category_id: number | null;
 }
 
 export interface AdminCourseCreateRequest {
@@ -53,6 +67,36 @@ export interface AdminCourseCreateRequest {
   readonly thumbnail_url: string | null;
   readonly price: string;
   readonly mentor_id: number;
+  readonly category_id?: number | null;
+}
+
+export interface AdminCourseUpdateRequest {
+  readonly title: string;
+  readonly description: string | null;
+  readonly thumbnail_url: string | null;
+  readonly price: string;
+  readonly category_id?: number | null;
+}
+
+export type AdminCourseStatusValue = 'DRAFT' | 'PUBLISHED' | 'SUSPENDED';
+
+export interface AdminCourseStatusRequest {
+  readonly status: AdminCourseStatusValue;
+}
+
+export interface AdminDeletedResource {
+  readonly id: number;
+  readonly status: 'deleted';
+  readonly deleted_at: string;
+}
+
+export interface AdminCategory {
+  readonly id: number;
+  readonly name: string;
+  readonly slug: string;
+  readonly description?: string | null;
+  readonly locale?: string | null;
+  readonly status: 'ACTIVE';
 }
 
 export interface AdminContent {
@@ -74,6 +118,65 @@ export interface AdminLesson {
   readonly video_url: string | null;
   readonly order: number;
   readonly status: string;
+  readonly type?: 'TEXT' | 'VIDEO';
+}
+
+export interface AdminLessonSearchRow {
+  readonly id: number;
+  readonly course_id: number;
+  readonly title: string;
+  readonly content: string | null;
+  readonly video_url: string | null;
+  readonly order: number | null;
+  readonly status: string;
+  readonly type: 'TEXT' | 'VIDEO';
+}
+
+export interface AdminLessonCreateRequest {
+  readonly title: string;
+  readonly content: string | null;
+  readonly video_url: string | null;
+}
+
+export interface AdminLessonUpdateRequest {
+  readonly title: string;
+  readonly content: string | null;
+  readonly video_url: string | null;
+  readonly order: number;
+}
+
+export type AdminLessonStatusValue = 'DRAFT' | 'PUBLISHED' | 'SUSPENDED';
+
+export interface AdminLessonStatusRequest {
+  readonly status: AdminLessonStatusValue;
+}
+
+export interface AdminLessonDeleteResult {
+  readonly id: number;
+  readonly status: 'deleted';
+  readonly deleted_at: string;
+}
+
+export interface AdminLearningProgress {
+  readonly active_learners: number;
+  readonly lesson_assignments: number;
+  readonly not_started: number;
+  readonly in_progress: number;
+  readonly completed: number;
+  readonly generated_at: string;
+}
+
+export type AdminOperationStatus = 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'SENT';
+
+export interface AdminOperation {
+  readonly id: string;
+  readonly kind: string;
+  readonly status: AdminOperationStatus;
+  readonly owner_id: number;
+  readonly submitted_at: string;
+  readonly updated_at: string;
+  readonly completed_at?: string | null;
+  readonly result?: Readonly<Record<string, unknown>> | null;
 }
 
 export interface AdminQuiz {
@@ -82,10 +185,23 @@ export interface AdminQuiz {
   readonly title: string;
   readonly duration_minutes?: number | null;
   readonly passing_score: string;
-  readonly questions: readonly Readonly<Record<string, unknown>>[];
+  readonly questions: readonly AdminQuizQuestion[];
 }
 
-export interface AdminQuizStatistics {
+export interface AdminQuizQuestion {
+  readonly id: number;
+  readonly text: string;
+  readonly type: string;
+  readonly choices: readonly AdminQuizChoice[];
+}
+
+export interface AdminQuizChoice {
+  readonly id: number;
+  readonly text: string;
+  readonly is_correct: boolean;
+}
+
+export interface QuizStatistics {
   readonly quiz_id: number;
   readonly attempt_count: number;
   readonly submitted_attempt_count: number;
@@ -129,4 +245,10 @@ export interface AdminDiscussion {
   readonly author: AdminDiscussionAuthor;
   readonly status: string;
   readonly comments: readonly AdminDiscussionComment[];
+}
+
+export interface AdminDeletedDiscussion {
+  readonly id: number;
+  readonly status: 'deleted';
+  readonly deleted_at: string;
 }

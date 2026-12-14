@@ -4,7 +4,7 @@ export const AD04_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD04",
   "title": "Chỉnh sửa người dùng",
   "eyebrow": "Quản trị người dùng",
-  "description": "Biểu mẫu hồ sơ người dùng. Trường và giá trị chỉ được gửi sau khi request body, quyền và mapping vai trò được duyệt.",
+  "description": "Cập nhật họ tên, số điện thoại và URL ảnh đại diện của người dùng.",
   "mode": "edit",
   "fields": [
     "Họ và tên",

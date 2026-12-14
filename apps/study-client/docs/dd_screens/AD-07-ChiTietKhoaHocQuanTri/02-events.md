@@ -39,19 +39,19 @@
 
 - **Element/trigger:** #40; click attempt.
 - **Input:** Selected loaded `Course.id` plus current authorization context.
-- **Processing/result:** Current button is disabled, so browser emits no click action. Target route proposal `/admin/courses/:courseId/edit` passes the numeric ID to AD-08; AC-32 orders #74 detail before PUT #75. Enablement, editable fields, validation, and return route are owned by AD-08 and remain blocked here.
+- **Processing/result:** The link is shown only after #74 returns a Course ID that matches the safe raw route ID. It passes the unchanged route string to `/admin/courses/:courseId/edit`; AD-08 owns PUT #75, validation, confirmation/result and return navigation. AD-07 does not mutate.
 
 ### EV-04 — Navigate to status/delete actions
 
 - **Element/trigger:** #41; click attempt.
 - **Input:** Selected loaded `Course.id`; action choice and policy not established here.
-- **Processing/result:** Current button is disabled. Target proposal `/admin/courses/:courseId/actions` passes ID to AD-09, where the user/policy may choose API #76 or #77 after contract approval. Do not issue either mutation from AD-07 or infer confirm/cascade/delete semantics.
+- **Processing/result:** The link is shown only after #74 returns a Course ID that matches the safe raw route ID. It passes that unchanged ID to `/admin/courses/:courseId/actions`; AD-09 owns #76/#77 confirmation and mutation results. Do not issue either mutation from AD-07.
 
 ### EV-05 — Navigate to lessons
 
 - **Element/trigger:** #42; click attempt.
 - **Input:** Current `Course.id` is available in target screen state. API #82 accepts optional `course:int64`; inventory route query is not explicit.
-- **Processing/result:** Current button is disabled. `/admin/lessons?course=<Course.id>` is supported by current #82 filter source, but route usage must be approved. API #82 DD still has a catalog `Lesson` vs local `Lesson[]` mismatch. Once approved, AD-12 calls #82; AD-07 does not call it directly.
+- **Processing/result:** The course-to-lessons handoff remains unavailable. `/admin/lessons?course=<Course.id>` is supported by current #82 filter source, but route usage must be approved. API #82 DD still has a catalog `Lesson` vs local `Lesson[]` mismatch. Once approved, AD-12 calls #82; AD-07 does not call it directly.
 
 ### EV-06 — Map successful Course response
 
@@ -75,8 +75,8 @@
 ### Current Study Web source
 
 - `admin.routes.ts` registers `/admin/courses/:courseId`; `AD07Page` calls GET #74 via AD07ApiService/AdminApiService and uses `loading/loaded/error` UI states.
-- The AD-07 page has a back RouterLink to AD-06. AD-08, AD-09 and AD-12 action buttons are disabled and have no callers from AD-07.
-- `admin-detail-pages.spec.ts` covers the AD-07 request/fields/actions; the focused spec passed 2 tests after the ID label correction. Runtime remains unverified.
+- The AD-07 page has a back RouterLink to AD-06 and guarded RouterLinks to AD-08 and AD-09. The lesson handoff stays unavailable; no #82 call comes from AD-07.
+- `admin-detail-pages.spec.ts` passes 3 tests for the #74 request/fields, matched-ID links and mismatch guard. Runtime remains unverified.
 
 ## Trace links
 - [UI Elements](01-ui-elements.md) · [API Integration](04-api-integration.md) · [Business Rules](05-business-rules.md) · [Navigation](06-navigation.md) · [Test Cases](07-test-cases.md)

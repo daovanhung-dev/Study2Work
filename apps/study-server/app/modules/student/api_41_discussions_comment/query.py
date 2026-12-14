@@ -4,13 +4,16 @@ SELECT d.id, d.course_id, d.title, d.content, d.status, d.user_id,
 FROM discussions d
 JOIN users u ON u.id = d.user_id
 WHERE d.id = :discussion_id AND d.parent_id IS NULL AND d.status = 'ACTIVE'
-  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id = d.course_id AND e.status = 'ACTIVE')
+  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id =
+    d.course_id AND e.status = 'ACTIVE')
 FOR UPDATE
 """
 
 INSERT_DISCUSSION_COMMENT = """
-INSERT INTO discussions (course_id, user_id, parent_id, title, content, status, created_at, updated_at)
-VALUES (:course_id, :user_id, :parent_id, '', :content, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+INSERT INTO discussions (course_id, user_id, parent_id, title, content, status, created_at,
+    updated_at)
+VALUES (:course_id, :user_id, :parent_id, '', :content, 'ACTIVE', CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP)
 RETURNING id
 """
 

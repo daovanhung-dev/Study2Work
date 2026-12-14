@@ -10,8 +10,8 @@
 ## 2. Contract / source detail
 
 - API refs trong inventory: #74
-- Orchestration/data notes: GET #74 with numeric `Course.id`; do not use public GET #8. AC-32 then branches to #75/#76/#77. API #82 supports `course?:int64`, making `/admin/lessons?course=<Course.id>` a handoff candidate pending route approval and #82 response-contract resolution.
-- BE/source status và gate: **R** source/API #74 route/module/test; Angular route/page and GET #74 caller exist; API DD `Draft — Needs Confirmation`; **DD BLOCKED; WRITE FLOW BLOCKED:** counter definition, AC-32 permission mapping, singleton Page/live schema, prototype-only metrics/curriculum/quality claims, AD-12 query-route approval/#82 `Lesson` vs `Lesson[]` response remain open; **RUNTIME NOT VERIFIED**
+- Orchestration/data notes: GET #74 with numeric `Course.id`; do not use public GET #8. After a safe exact ID match, AD-07 navigates to AD-08 (#75) or AD-09 (#76/#77); these destination screens own the API calls. API #82 supports `course?:int64`, making `/admin/lessons?course=<Course.id>` a handoff candidate pending route approval and #82 response-contract resolution.
+- BE/source status và gate: **R** source/API #74 route/module/test; Angular route/page/GET #74 caller and guarded AD-08/AD-09 navigation exist; API DD `Draft — Needs Confirmation`; **DD BLOCKED:** counter definition, AC-32 permission mapping, singleton Page/live schema, prototype-only metrics/curriculum/quality claims, AD-12 query-route approval/#82 `Lesson` vs `Lesson[]` response remain open; **RUNTIME NOT VERIFIED**
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: API request/response matrix

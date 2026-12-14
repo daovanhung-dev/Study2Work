@@ -15,7 +15,9 @@ from starlette.responses import JSONResponse
 logger = logging.getLogger(__name__)
 
 
-def mark_all_notifications_read(*, authorization: str | None, db: Session, trace_id: str) -> dict[str, Any] | JSONResponse:
+def mark_all_notifications_read(
+    *, authorization: str | None, db: Session, trace_id: str
+) -> dict[str, Any] | JSONResponse:
     auth = validate_current_user_request(authorization, role="STUDENT", trace_id=trace_id)
     if isinstance(auth, JSONResponse):
         return auth
@@ -26,6 +28,16 @@ def mark_all_notifications_read(*, authorization: str | None, db: Session, trace
     except SQLAlchemyError:
         db.rollback()
         logger.exception("Mark all notifications read failed; trace_id=%s", trace_id)
-        return error_response(status_code=500, business_code="DESIGN_INTERNAL_ERROR", message="Notifications could not be updated.", trace_id=trace_id)
+        return error_response(
+            status_code=500,
+            business_code="DESIGN_INTERNAL_ERROR",
+            message="Notifications could not be updated.",
+            trace_id=trace_id,
+        )
     summary = NotificationsReadSummary(updated_count=count)
-    return success_response(business_code="DESIGN_RESOURCE_UPDATED", message="Notifications marked as read.", trace_id=trace_id, data=summary.model_dump(mode="json"))
+    return success_response(
+        business_code="DESIGN_RESOURCE_UPDATED",
+        message="Notifications marked as read.",
+        trace_id=trace_id,
+        data=summary.model_dump(mode="json"),
+    )

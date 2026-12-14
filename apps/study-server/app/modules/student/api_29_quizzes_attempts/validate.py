@@ -85,4 +85,3 @@ def attempt_conflict(
         message=message,
         trace_id=trace_id,
     )
-

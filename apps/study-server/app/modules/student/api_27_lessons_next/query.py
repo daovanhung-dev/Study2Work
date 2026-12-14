@@ -32,4 +32,3 @@ WHERE l.course_id = :course_id
 ORDER BY l.sort_order ASC, l.id ASC
 LIMIT 1
 """
-

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -8,7 +8,10 @@ import app.modules.shared.api_18_operations.view as operation_view
 import app.utils.auth as auth_utils
 import pytest
 from app.core.database import get_db
-from app.modules.shared.api_18_operations.query import FIND_NOTIFICATION_OPERATION
+from app.modules.shared.api_18_operations.query import (
+    FIND_NOTIFICATION_OPERATION,
+    FIND_STUDY_EXPORT_OPERATION,
+)
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -58,6 +61,7 @@ def operation_client(client: TestClient, monkeypatch: pytest.MonkeyPatch):
     session = FakeSession()
     state: dict[str, Any] = {
         "row": operation_row(),
+        "export_row": None,
         "query_error": False,
         "roles": ["STUDENT"],
         "subject": "1001",
@@ -75,7 +79,11 @@ def operation_client(client: TestClient, monkeypatch: pytest.MonkeyPatch):
         calls.append((query, dict(params or {})))
         if state["query_error"]:
             raise SQLAlchemyError("private database detail")
-        return state["row"]
+        if query == FIND_NOTIFICATION_OPERATION:
+            return state["row"]
+        if query == FIND_STUDY_EXPORT_OPERATION:
+            return state["export_row"]
+        raise AssertionError("unexpected Operation query")
 
     def fake_get_db():
         """Yield session giả cho dependency database của HTTP request."""
@@ -140,7 +148,7 @@ def test_get_operation_allows_documented_roles_and_binds_owner(
         (
             FIND_NOTIFICATION_OPERATION,
             {"operation_id": OPERATION_ID, "owner_id": 1001},
-        )
+        ),
     ]
     assert session.commit_count == 0
     assert session.rollback_count == 0
@@ -199,7 +207,11 @@ def test_get_operation_returns_404_for_missing_or_non_owned_operation(
         (
             FIND_NOTIFICATION_OPERATION,
             {"operation_id": OPERATION_ID, "owner_id": 1001},
-        )
+        ),
+        (
+            FIND_STUDY_EXPORT_OPERATION,
+            {"operation_id": OPERATION_ID, "owner_id": 1001},
+        ),
     ]
 
 
@@ -216,3 +228,92 @@ def test_get_operation_maps_query_error_to_safe_500(operation_client) -> None:
     assert "private database detail" not in response.text
     assert len(calls) == 1
     assert session.rollback_count == 1
+
+
+def test_get_operation_signs_owner_export_asset_for_five_minutes(
+    operation_client,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Completed export Operation returns ExportAsset with a fresh signed URL."""
+
+    client, session, state, calls = operation_client
+    state["row"] = None
+    expiry = datetime.now(UTC).replace(microsecond=0)
+    state["export_row"] = {
+        "id": OPERATION_ID,
+        "kind": "COMMUNITY_IMPACT_EXPORT",
+        "status": "COMPLETED",
+        "owner_id": 1001,
+        "submitted_at": SUBMITTED_AT,
+        "updated_at": UPDATED_AT,
+        "completed_at": UPDATED_AT,
+        "result": {"format": "CSV", "expires_at": expiry.isoformat()},
+        "export_asset_id": UUID("131e6c55-f657-4b84-99a7-3a64d6226157"),
+        "export_format": "CSV",
+        "export_storage_key": "study-exports/example.csv",
+        "export_expires_at": expiry + timedelta(hours=1),
+    }
+    signed: list[tuple[str, int]] = []
+
+    class FakeStorage:
+        """Ghi nhận signed URL requests mà không gọi Object Storage."""
+
+        def create_signed_url(self, *, storage_key: str, expires_in: int) -> str:
+            """Trả signed URL giả cho artifact export."""
+
+            signed.append((storage_key, expires_in))
+            return "https://storage.example.test/signed.csv"
+
+    monkeypatch.setattr(operation_view, "get_upload_storage_provider", lambda: FakeStorage())
+
+    response = get_operation(client)
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["kind"] == "COMMUNITY_IMPACT_EXPORT"
+    assert data["result"] == {
+        "download_url": "https://storage.example.test/signed.csv",
+        "format": "CSV",
+        "expires_at": state["export_row"]["export_expires_at"].isoformat().replace("+00:00", "Z"),
+    }
+    assert signed == [("study-exports/example.csv", 300)]
+    assert calls == [
+        (FIND_NOTIFICATION_OPERATION, {"operation_id": OPERATION_ID, "owner_id": 1001}),
+        (FIND_STUDY_EXPORT_OPERATION, {"operation_id": OPERATION_ID, "owner_id": 1001}),
+    ]
+    assert session.commit_count == 0
+    assert session.rollback_count == 0
+
+
+def test_get_operation_omits_signed_url_after_export_expiry(operation_client) -> None:
+    """Expired artifact keeps metadata but does not issue another signed URL."""
+
+    client, _session, state, calls = operation_client
+    state["row"] = None
+    expired_at = datetime.now(UTC) - timedelta(minutes=1)
+    state["export_row"] = {
+        "id": OPERATION_ID,
+        "kind": "COMMUNITY_IMPACT_EXPORT",
+        "status": "COMPLETED",
+        "owner_id": 1001,
+        "submitted_at": SUBMITTED_AT,
+        "updated_at": UPDATED_AT,
+        "completed_at": UPDATED_AT,
+        "result": {"format": "CSV", "expires_at": expired_at.isoformat()},
+        "export_asset_id": UUID("131e6c55-f657-4b84-99a7-3a64d6226157"),
+        "export_format": "CSV",
+        "export_storage_key": "study-exports/example.csv",
+        "export_expires_at": expired_at,
+    }
+
+    response = get_operation(client)
+
+    assert response.status_code == 200
+    assert response.json()["data"]["result"] == {
+        "format": "CSV",
+        "expires_at": expired_at.isoformat(),
+    }
+    assert calls == [
+        (FIND_NOTIFICATION_OPERATION, {"operation_id": OPERATION_ID, "owner_id": 1001}),
+        (FIND_STUDY_EXPORT_OPERATION, {"operation_id": OPERATION_ID, "owner_id": 1001}),
+    ]

@@ -121,11 +121,23 @@ def _map_operation(
     ):
         return None
 
+    delivery_count = row.get("delivery_count")
+    queued_count = row.get("queued_count")
+    sent_count = row.get("sent_count")
+    failed_count = row.get("failed_count")
+    if type(delivery_count) is not int:
+        return None
+    if type(queued_count) is not int:
+        return None
+    if type(sent_count) is not int:
+        return None
+    if type(failed_count) is not int:
+        return None
     status_value = _status_from_counts(
-        delivery_count=row.get("delivery_count"),
-        queued_count=row.get("queued_count"),
-        sent_count=row.get("sent_count"),
-        failed_count=row.get("failed_count"),
+        delivery_count=delivery_count,
+        queued_count=queued_count,
+        sent_count=sent_count,
+        failed_count=failed_count,
     )
     if status_value is None:
         return None
@@ -200,9 +212,7 @@ def get_mentor_notification_status(
 
     # Legacy notification rows without API #63 operation/outbox have no dispatch status resource.
     delivery_count = row.get("delivery_count")
-    if row.get("operation_id") is None or (
-        type(delivery_count) is int and delivery_count == 0
-    ):
+    if row.get("operation_id") is None or (type(delivery_count) is int and delivery_count == 0):
         return _not_found(trace_id)
 
     # Validate UUID, timestamps and state counts before constructing the direct Operation response.

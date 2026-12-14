@@ -23,7 +23,8 @@ LIMIT 1
 
 ATTEMPT_ANSWERS_BY_ID = """
 SELECT q.id AS question_id,
-       COALESCE(array_agg(ans.choice_id ORDER BY ans.id) FILTER (WHERE ans.choice_id IS NOT NULL), ARRAY[]::BIGINT[]) AS choice_ids,
+       COALESCE(array_agg(ans.choice_id ORDER BY ans.id) FILTER (WHERE ans.choice_id IS NOT
+    NULL), ARRAY[]::BIGINT[]) AS choice_ids,
        CASE WHEN COUNT(ans.id) = 0 THEN NULL ELSE BOOL_AND(ans.is_correct) END AS correct,
        CASE WHEN COUNT(ans.id) = 0 THEN NULL ELSE SUM(ans.score_received) END AS score
 FROM quiz_attempts AS a

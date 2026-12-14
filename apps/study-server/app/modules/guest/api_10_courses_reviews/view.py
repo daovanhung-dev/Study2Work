@@ -4,10 +4,6 @@ import logging
 from math import ceil
 from typing import Any
 
-from fastapi.responses import JSONResponse
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
-
 from app.core.database import query_many, query_one
 from app.core.responses import error_response, success_response
 from app.modules.guest.api_10_courses_reviews.models import CourseReviewsQuery
@@ -20,6 +16,9 @@ from app.modules.guest.api_10_courses_reviews.query import (
 from app.modules.guest.api_10_courses_reviews.validate import (
     validate_course_reviews_request,
 )
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -68,15 +67,9 @@ def find_review_replies(
     if not review_ids:
         return []
 
-    review_id_placeholders = ", ".join(
-        f":review_id_{index}"
-        for index in range(len(review_ids))
-    )
+    review_id_placeholders = ", ".join(f":review_id_{index}" for index in range(len(review_ids)))
 
-    reply_params = {
-        f"review_id_{index}": review_id
-        for index, review_id in enumerate(review_ids)
-    }
+    reply_params = {f"review_id_{index}": review_id for index, review_id in enumerate(review_ids)}
 
     reply_query = LIST_REVIEW_REPLIES.format(
         review_id_placeholders=review_id_placeholders,
@@ -122,7 +115,7 @@ def get_course_reviews(
             course_query=course_query,
             trace_id=trace_id,
         )
-    except:
+    except (TypeError, ValueError):
         # Quy tắc xử lý page không hợp lệ chưa được contract chốt.
         return error_response(
             status_code=500,
@@ -197,10 +190,8 @@ def get_course_reviews(
             reply_item = {
                 # ID của comment/reply.
                 "id": reply["id"],
-
                 # ID của review cha chứa comment/reply này.
                 "discussion_id": parent_id,
-
                 "content": reply["content"],
                 "author": {
                     "id": reply["author_id"],
@@ -222,11 +213,9 @@ def get_course_reviews(
                 {
                     "id": review_id,
                     "course_id": review["course_id"],
-
                     # Discussion.title đang là TBD trong tài liệu.
                     # Giữ None cho đến khi contract xác định giá trị.
                     "title": None,
-
                     "content": review["content"],
                     "author": {
                         "id": review["author_id"],
@@ -241,7 +230,7 @@ def get_course_reviews(
 
         total_pages = ceil(total / REVIEW_PAGE_SIZE) if total else 0
 
-        # Trả response thành công. Gọi success_response để chuẩn hóa response theo cấu trúc của hệ thống.
+        # Dùng success_response để chuẩn hóa envelope của hệ thống.
         return success_response(
             business_code="DESIGN_RESOURCE_RETRIEVED",
             message="Reviews retrieved" if items else "No reviews found",
@@ -257,7 +246,7 @@ def get_course_reviews(
             trace_id=trace_id,
         )
 
-    except:
+    except (KeyError, SQLAlchemyError, TypeError, ValueError):
         db.rollback()
 
         logger.exception(

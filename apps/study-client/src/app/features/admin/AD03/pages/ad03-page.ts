@@ -11,7 +11,6 @@ import type { AdminScreenField } from '../../../../shared/ui/admin-screen.model'
 @Component({
   imports: [RouterLink, StudyIcon],
   selector: 'study-ad03-page',
-  styleUrl: './ad03-page.css',
   templateUrl: './ad03-page.html',
 })
 export class AD03Page {
@@ -25,7 +24,7 @@ export class AD03Page {
     (userId) => this.api.getUser(userId),
     (user) => loadedFields(renderUserFields(user)),
     isSignedInt64RouteId,
-    'Mã người dùng phải là số nguyên signed 64-bit.',
+    'Mã người dùng không hợp lệ.',
     'DESIGN_RESOURCE_RETRIEVED',
   );
 

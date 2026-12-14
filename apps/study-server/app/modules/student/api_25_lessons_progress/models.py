@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StrictInt
 
 
 class LessonProgressUpdateRequest(BaseModel):
@@ -12,6 +12,7 @@ class LessonProgressUpdateRequest(BaseModel):
 
     percent: int
     completed: bool
+    position: StrictInt | None = None
 
 
 class LessonResponse(BaseModel):
@@ -26,4 +27,6 @@ class LessonResponse(BaseModel):
     video_url: str | None = None
     order: int
     status: str
-
+    position: int = 0
+    progress_percent: int = 0
+    completed: bool = False

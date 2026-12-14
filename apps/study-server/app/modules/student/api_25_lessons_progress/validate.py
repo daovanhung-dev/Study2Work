@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from app.core.responses import error_response
-from app.modules.student.api_25_lessons_progress.models import LessonProgressUpdateRequest
+from app.modules.student.api_25_lessons_progress.models import (
+    LessonProgressUpdateRequest,
+)
 from app.utils.auth import validate_current_user_request
 from starlette.responses import JSONResponse
 
@@ -42,6 +44,14 @@ def validate_lesson_progress_request(
             trace_id=trace_id,
         )
 
+    # Vị trí là số giây không âm trong miền int32.
+    if user_data.position is not None and not 0 <= user_data.position <= 2_147_483_647:
+        return error_response(
+            status_code=422,
+            business_code="DESIGN_VALIDATION_ERROR",
+            message="Position must be between 0 and 2147483647 seconds.",
+            trace_id=trace_id,
+        )
     return user_id, lesson_id, user_data
 
 

@@ -135,10 +135,19 @@ def test_get_admin_courses_returns_default_page_and_uses_read_only_queries(
         "full_name": "Ada Lovelace",
         "avatar_url": None,
     }
-    assert captured[0][1] == {"status": None, "mentor": None}
+    assert captured[0][1] == {
+        "status": None,
+        "mentor": None,
+        "category": None,
+        "q": None,
+        "q_pattern": None,
+    }
     assert captured[1][1] == {
         "status": None,
         "mentor": None,
+        "category": None,
+        "q": None,
+        "q_pattern": None,
         "limit": 20,
         "offset": 0,
     }
@@ -172,10 +181,19 @@ def test_get_admin_courses_applies_exact_status_and_mentor_filters(
         "total": 21,
         "total_pages": 2,
     }
-    assert captured[0][1] == {"status": "SUSPENDED", "mentor": 501}
+    assert captured[0][1] == {
+        "status": "SUSPENDED",
+        "mentor": 501,
+        "category": None,
+        "q": None,
+        "q_pattern": None,
+    }
     assert captured[1][1] == {
         "status": "SUSPENDED",
         "mentor": 501,
+        "category": None,
+        "q": None,
+        "q_pattern": None,
         "limit": 20,
         "offset": 20,
     }
@@ -225,26 +243,28 @@ def test_get_admin_courses_returns_empty_page_for_no_match_or_out_of_range_page(
     assert response.json()["data"] == expected_data
 
 
-def test_get_admin_courses_rejects_category_before_database(
+def test_get_admin_courses_applies_category_and_keyword_filters(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Không giả lập quan hệ category; trả fallback 422 trước query."""
+    """Category và keyword được áp dụng đồng nhất cho count lẫn page."""
 
     client.app.dependency_overrides[get_db] = override_db(FakeSession())
     allow_admin_token(monkeypatch)
+    captured = install_query_rows(monkeypatch, rows=[course_row(category_id=17)], total=1)
 
-    def fail_query(*_args, **_kwargs):
-        raise AssertionError("database should not be queried")
+    response = get_courses_response(
+        client,
+        params={"category": "17", "q": " algebra "},
+    )
 
-    monkeypatch.setattr(courses_view, "query_one", fail_query)
-    monkeypatch.setattr(courses_view, "query_many", fail_query)
-
-    response = get_courses_response(client, params={"category": "17"})
-
-    assert response.status_code == 422
-    assert response.json()["businessCode"] == "DESIGN_VALIDATION_ERROR"
-    assert response.json()["message"] == "Bộ lọc category chưa được hỗ trợ."
+    assert response.status_code == 200
+    assert response.json()["data"]["items"][0]["category_id"] == 17
+    assert captured[0][1]["category"] == captured[1][1]["category"] == 17
+    assert captured[0][1]["q"] == captured[1][1]["q"] == "algebra"
+    assert captured[0][1]["q_pattern"] == captured[1][1]["q_pattern"] == "%algebra%"
+    assert ":category" in captured[0][0] and ":category" in captured[1][0]
+    assert ":q_pattern" in captured[0][0] and ":q_pattern" in captured[1][0]
 
 
 @pytest.mark.parametrize(
@@ -392,7 +412,7 @@ def test_get_admin_courses_maps_course_mapper_exception_to_safe_500(
     def raise_mapping_error(_row):
         raise ValueError("invalid projection")
 
-    monkeypatch.setattr(courses_view, "map_course", raise_mapping_error)
+    monkeypatch.setattr(courses_view, "map_admin_course", raise_mapping_error)
 
     response = get_courses_response(client)
 
@@ -412,10 +432,18 @@ def test_get_admin_courses_openapi_declares_query_page_course_and_errors(
     operation = openapi["paths"]["/api/v1/admin/courses"]["get"]
     parameters = {item["name"]: item for item in operation["parameters"]}
 
-    assert set(parameters) == {"status", "mentor", "category", "page", "Authorization"}
+    assert set(parameters) == {
+        "status",
+        "mentor",
+        "category",
+        "q",
+        "page",
+        "Authorization",
+    }
     assert parameters["Authorization"]["required"] is True
     assert parameters["mentor"]["schema"] == {"type": "integer", "format": "int64"}
     assert parameters["category"]["schema"] == {"type": "integer", "format": "int64"}
+    assert parameters["q"]["schema"]["type"] == "string"
     assert parameters["page"]["schema"] == {
         "type": "integer",
         "format": "int32",

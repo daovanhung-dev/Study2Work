@@ -33,6 +33,11 @@ SELECT COUNT(*)::BIGINT AS total
 FROM notification_rows AS n
 WHERE (CAST(:status AS TEXT) IS NULL OR n.status = CAST(:status AS TEXT))
   AND (CAST(:channel AS VARCHAR) IS NULL OR CAST(:channel AS VARCHAR) = ANY(n.channels))
+  AND (
+      CAST(:q_pattern AS VARCHAR) IS NULL
+      OR n.title ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'
+      OR n.content ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'
+  )
 """
 
 LIST_ADMIN_NOTIFICATIONS = """
@@ -68,6 +73,11 @@ SELECT n.id, n.title, n.content, n.channels, n.status, n.created_at
 FROM notification_rows AS n
 WHERE (CAST(:status AS TEXT) IS NULL OR n.status = CAST(:status AS TEXT))
   AND (CAST(:channel AS VARCHAR) IS NULL OR CAST(:channel AS VARCHAR) = ANY(n.channels))
+  AND (
+      CAST(:q_pattern AS VARCHAR) IS NULL
+      OR n.title ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'
+      OR n.content ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'
+  )
 ORDER BY n.created_at DESC, n.id DESC
 LIMIT :limit OFFSET :offset
 """

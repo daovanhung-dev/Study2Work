@@ -6,7 +6,7 @@
 | Module | Admin |
 | Route | `/admin/notifications/:notificationId` — Angular route/page đã đăng ký trong Admin router; runtime chưa xác minh |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); **DD status:** `DD BLOCKED` — API detail/lifecycle/permission/operation mapping chưa đủ contract.; **Implementation status:** `IMPLEMENTATION PARTIAL SOURCE` — route/page và caller chỉ đọc #96 đã wired; #94/#95 và client handoff/poller #18 chưa wired.; **Runtime status:** `RUNTIME NOT VERIFIED`. |
+| DD status | `DD BLOCKED` — direct catalog gaps, lifecycle/permission/operation mapping remain open. **Implementation status:** #96 read and local #94/#95 callers are source-wired with DERIVED eligibility/confirmation behavior. **Runtime status:** `RUNTIME NOT VERIFIED`. |
 | Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
 | Version / last updated | 0.2 / 2026-11-20 |
 | Nguồn đối chiếu | [AD-21.md](../../screen_stitch/05_admin/AD-21_sua-kiem-soat-do-trang-thai-thong-bao/AD-21.md), [AD-21_PLAN.md](../../screen_stitch/05_admin/AD-21_sua-kiem-soat-do-trang-thai-thong-bao/AD-21_PLAN.md), [AD-21_markers.json](../../screen_stitch/05_admin/AD-21_sua-kiem-soat-do-trang-thai-thong-bao/AD-21_markers.json), [list_screen.md](../../list_screen.md) |
@@ -31,18 +31,19 @@
 | State | Nguồn | Giá trị |
 |---|---|---|
 | Inventory states | `list_screen.md` | expected: draft/scheduled/sending/delivered/failed; local fallback: QUEUED/SENT/FAILED |
-| Current Study Web source | Angular route/page + GET #96 | `loading / loaded / error`; invalid/missing route IDs stop locally before GET; runtime/deployment chưa xác minh |
+| Current Study Web source | Angular route/page + GET #96 and local #94/#95 callers | `loading / loaded / error / editing / saving / confirmation / unconfirmed / deleted`; invalid and JavaScript-unsafe IDs cannot mutate. #422 and ambiguous writes require a fresh #96 read. Runtime/deployment remain unverified. |
 
 ## 5. Luồng chính và hình ảnh
 - Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-21 source screen.png](../../screen_stitch/05_admin/AD-21_sua-kiem-soat-do-trang-thai-thong-bao/screen.png))
 - Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-21_sua-kiem-soat-do-trang-thai-thong-bao/screen_annotated.png))
-- Luồng: #96 là GET status, không có GET detail riêng và không trả delivery counts/per-channel status; #94 catalog path-only nhưng local body `{title,content}`/QUEUED-only là DERIVED; #95 catalog DELETE trả `deleted`, local source hard-delete row và không dừng provider; chỉ gọi #18 sau khi Operation ID/type/owner/producer mapping được duyệt.
-- Priority: P1; Gate/source status: **R** local #94/#95/#96 routes/modules/query/validator/model/test source; API DDs Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** notification detail/projection, status/lifecycle mapping, AC-36 permission vs `ADMIN`, #94 body/edit gate, #95 cancel/delete/retention/worker coordination, delivery metrics/channel mapping, candidate legacy/live schema, #18 UUID/int64/owner/result mapping; AD-21 route/page/#96 read caller source-wired, #94/#95 actions and #18 client handoff/poller unavailable; **RUNTIME NOT VERIFIED**
+- Luồng: #96 returns the aggregate Notification projection but no recipient or per-channel progress. AD-21 locally edits title/content via #94 and requests #95 deletion only after explicit acknowledgment; both operations are exposed only when the aggregate is `QUEUED`, while server-side checks remain authoritative. #95 hard-deletes a queued Notification row and does not prove provider cancellation. SH-07/#18 stays disabled.
+- Priority: P1; local #94/#95/#96 routes, response guards and screen actions are source-wired; API DDs remain Draft. **DD BLOCKED; implementation is local-source complete for this slice:** direct #94 body, notification-management permission vs shared `ADMIN`, exact lifecycle/recipient schema, #95 delete-vs-cancel/retention and worker coordination, live schema/PostgreSQL, per-channel metrics and #18 UUID/int64/owner/result mapping remain open or unverified. Unknown writes and eligibility 422 require #96 reload; runtime/browser remains `NOT VERIFIED`.
 
 ## 6. Open questions / Change log
 - `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
 - 2026-11-20 — AD21Page now validates raw `notificationId` against #96's positive signed-int64 parser before GET; invalid IDs stop locally and valid text remains unchanged.
+- 2026-12-14 — Wired local #94 title/content editing and explicitly confirmed #95 deletion with strict response validation and #96 reconciliation. Focused AD-21 client tests pass 13/13 and server #94–#96 tests pass 57/57 using fake DB sessions; browser and PostgreSQL runtime remain unverified.
 
 ## Trạng thái và ranh giới bằng chứng
 

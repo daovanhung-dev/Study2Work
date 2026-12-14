@@ -27,6 +27,7 @@ class FakeSession:
 
 def override_db(session: FakeSession):
     """Cung cấp fake session theo request qua dependency database của Study."""
+
     def dependency():
         """Yield fake session đã được test giữ lại."""
         yield session

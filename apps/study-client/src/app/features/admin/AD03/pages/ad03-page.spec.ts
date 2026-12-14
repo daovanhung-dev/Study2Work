@@ -42,8 +42,8 @@ describe('AD03Page', () => {
 
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('loaded');
-    expect(root.querySelector('h1')?.textContent).toContain('Hồ sơ chi tiết tài khoản');
-    expect(root.querySelector('.api-state')?.textContent).toContain('API #69 · Đã tải');
+    expect(root.querySelector('h1')?.textContent).toContain('Chi tiết người dùng');
+    expect(root.querySelector('.api-state')?.textContent).toContain('Đã tải');
     expect(root.querySelector('.identity-list')?.textContent).toContain('Nguyen Thi Mai');
     expect(root.querySelector('.identity-list')?.textContent).toContain('mai@example.test');
     expect(root.querySelector('.identity-list')?.textContent).toContain('+84 900 000 017');
@@ -67,7 +67,7 @@ describe('AD03Page', () => {
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('error');
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'Mã người dùng phải là số nguyên signed 64-bit.',
+      'Mã người dùng không hợp lệ.',
     );
     expect(root.querySelector('.api-state')?.textContent).toContain('Lỗi tải');
     http.expectNone('/api/v1/admin/users/not-an-id');

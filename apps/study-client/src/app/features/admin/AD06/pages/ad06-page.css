@@ -1,8 +1,8 @@
-:host {
+study-admin-layout study-ad06-page {
   display: block;
 }
 
-:host main.course-catalog {
+study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id="AD06"] {
   display: grid;
   width: min(calc(100% - 64px), 1120px);
   gap: 24px;
@@ -135,6 +135,66 @@ button:disabled {
   border-radius: 10px;
   color: var(--text-primary);
   background: var(--ocean-soft);
+}
+
+.export-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-primary);
+  background: var(--ocean-soft);
+}
+
+.export-panel p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.export-panel--error {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 5%, var(--surface));
+}
+
+.export-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.export-actions button,
+.export-download {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid var(--ocean-primary);
+  border-radius: 9px;
+  color: var(--surface);
+  background: var(--ocean-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.export-actions button:not(:disabled):hover,
+.export-download:hover {
+  border-color: var(--ocean-hover);
+  background: var(--ocean-hover);
+}
+
+.export-actions button:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 .create-dialog {
@@ -426,14 +486,15 @@ button:disabled {
   font-weight: 600;
 }
 
-.filter-field input {
+.filter-field input,
+.filter-field select {
   width: 100%;
   min-width: 0;
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  color: var(--text-muted);
+  color: var(--text-primary);
   background: var(--page-background);
   font: inherit;
   font-size: 14px;
@@ -442,6 +503,34 @@ button:disabled {
 .filter-field input::placeholder {
   color: var(--text-muted);
   opacity: 1;
+}
+
+.filter-field small {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.filter-field small.filter-error,
+.filter-validation-error {
+  color: var(--danger);
+}
+
+.filter-validation-error {
+  margin: 0 20px 14px;
+  font-size: 13px;
+}
+
+.filter-actions .filter-apply {
+  border-color: var(--ocean-primary);
+  color: var(--surface);
+  background: var(--ocean-primary);
+}
+
+.filter-actions .filter-apply:hover {
+  border-color: var(--ocean-hover);
+  background: var(--ocean-hover);
 }
 
 .input-wrap {
@@ -764,6 +853,25 @@ tbody tr:hover {
 }
 
 @media (max-width: 1023px) {
+  study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id="AD06"] {
+    width: min(calc(100% - 48px), 880px);
+  }
+
+  .catalog-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .catalog-actions {
+    flex-wrap: wrap;
+  }
+
+  .control-note {
+    justify-self: start;
+    margin: 0;
+  }
+
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -774,7 +882,7 @@ tbody tr:hover {
 }
 
 @media (max-width: 767px) {
-  :host main.course-catalog {
+  study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id="AD06"] {
     width: calc(100% - 32px);
     gap: 16px;
     padding-block: 20px 32px;
@@ -802,9 +910,23 @@ tbody tr:hover {
     min-height: 44px;
   }
 
+  .export-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .export-actions {
+    width: 100%;
+  }
+
+  .export-actions button,
+  .export-download {
+    flex: 1 1 0;
+  }
+
   .control-note {
     justify-self: start;
-    margin-top: -8px;
+    margin: 0;
   }
 
   .create-dialog__header,
@@ -857,6 +979,15 @@ tbody tr:hover {
   .filter-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-actions button {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .filter-validation-error {
+    margin-inline: 16px;
   }
 
   .pagination-controls {

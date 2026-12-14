@@ -32,6 +32,7 @@ from starlette.responses import JSONResponse
 
 logger = logging.getLogger(__name__)
 
+
 def _internal_error(trace_id: str) -> JSONResponse:
     """Dựng lỗi 500 an toàn cho truy vấn hoặc projection SupportRequest."""
 

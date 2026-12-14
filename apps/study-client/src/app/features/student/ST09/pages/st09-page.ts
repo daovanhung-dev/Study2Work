@@ -8,6 +8,7 @@ import {
   combineLatest,
   distinctUntilChanged,
   map,
+  merge,
   of,
   startWith,
   switchMap,
@@ -29,6 +30,8 @@ import {
 import type {
   StudentCourseProgress,
   StudentCourseSummary,
+  StudentLesson,
+  StudentPage,
 } from '../../shared/models/student-api.models';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
 
@@ -51,6 +54,9 @@ export class ST09Page implements OnInit {
   readonly progress = signal<StudentCourseProgress | null>(null);
   readonly notEnrolled = signal(false);
   readonly snapshotMismatch = signal(false);
+  readonly curriculumLoading = signal(false);
+  readonly curriculumError = signal<string | null>(null);
+  readonly lessons = signal<StudentLesson[]>([]);
 
   ngOnInit(): void {
     const courseId$ = this.route.paramMap.pipe(
@@ -64,6 +70,9 @@ export class ST09Page implements OnInit {
         tap(() => {
           this.enrollmentLoading.set(true);
           this.progressLoading.set(false);
+          this.curriculumLoading.set(false);
+          this.curriculumError.set(null);
+          this.lessons.set([]);
           this.error.set(null);
           this.course.set(null);
           this.progress.set(null);
@@ -78,6 +87,21 @@ export class ST09Page implements OnInit {
 
   retry(): void {
     if (this.courseId()) this.retryOverview$.next();
+  }
+
+  checkpoint(lessonId: number) {
+    return this.progress()?.lessons?.find((item) => item.id === lessonId);
+  }
+
+  checkpointLabel(lessonId: number): string {
+    const status = this.checkpoint(lessonId)?.status;
+    return status === 'COMPLETED'
+      ? 'Đã hoàn thành'
+      : status === 'IN_PROGRESS'
+        ? 'Đang học'
+        : status === 'NOT_STARTED'
+          ? 'Chưa học'
+          : 'Chưa tải tiến độ';
   }
 
   progressWidth(): number {
@@ -95,13 +119,23 @@ export class ST09Page implements OnInit {
         this.snapshotMismatch.set(lookup.snapshotMismatch);
         this.enrollmentLoading.set(false);
         this.progressLoading.set(true);
-        return this.data.progress(courseId).pipe(
-          map((response) => ({ type: 'progress', courseId, response }) as const),
-          catchError((error: unknown) => of({ type: 'progress-error', error } as const)),
+        this.curriculumLoading.set(true);
+        return merge(
+          this.data.progress(courseId).pipe(
+            map((response) => ({ type: 'progress', courseId, response }) as const),
+            catchError((error: unknown) => of({ type: 'progress-error', error } as const)),
+          ),
+          this.data.curriculum(courseId).pipe(
+            map((response) => ({ type: 'curriculum', courseId, response }) as const),
+            catchError((error: unknown) => of({ type: 'curriculum-error', error } as const)),
+          ),
         );
       }),
       catchError((error: unknown) =>
-        of({ type: 'request-error', message: studentApiErrorMessage(error) } as const),
+        of({
+          type: 'request-error',
+          message: studentApiErrorMessage(error),
+        } as const),
       ),
     );
   }
@@ -128,7 +162,12 @@ export class ST09Page implements OnInit {
         const match = response.data.items.find(
           (item) => toSafeStudyId(item.course_id) === courseId,
         );
-        if (match) return of({ type: 'found', course: match, snapshotMismatch } as const);
+        if (match)
+          return of({
+            type: 'found',
+            course: match,
+            snapshotMismatch,
+          } as const);
         if (snapshotMismatch) return of({ type: 'snapshot-mismatch' } as const);
         if (page < response.data.pagination.total_pages) {
           return this.findActiveCourse(courseId, page + 1);
@@ -136,12 +175,33 @@ export class ST09Page implements OnInit {
         return of({ type: 'not-enrolled' } as const);
       }),
       catchError((error: unknown) =>
-        of({ type: 'request-error', message: studentApiErrorMessage(error) } as const),
+        of({
+          type: 'request-error',
+          message: studentApiErrorMessage(error),
+        } as const),
       ),
     );
   }
 
   private applyOverviewResult(result: OverviewResult): void {
+    if (result.type === 'curriculum-error') {
+      this.curriculumLoading.set(false);
+      this.curriculumError.set(studentApiErrorMessage(result.error));
+      return;
+    }
+    if (result.type === 'curriculum') {
+      this.curriculumLoading.set(false);
+      if (
+        envelopeIssue(result.response) ||
+        result.response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
+        !isCurriculum(result.response.data, result.courseId)
+      ) {
+        this.curriculumError.set('Chưa thể tải danh sách bài học. Hãy thử lại.');
+      } else {
+        this.lessons.set(result.response.data.items);
+      }
+      return;
+    }
     this.progressLoading.set(false);
     if (result.type === 'invalid-course-id') {
       this.error.set('Không tìm thấy khóa học này.');
@@ -196,8 +256,48 @@ type OverviewResult =
   | { type: 'snapshot-mismatch' }
   | { type: 'not-enrolled' }
   | { type: 'request-error'; message: string }
-  | { type: 'progress'; courseId: string; response: ApiEnvelope<StudentCourseProgress> }
-  | { type: 'progress-error'; error: unknown };
+  | {
+      type: 'progress';
+      courseId: string;
+      response: ApiEnvelope<StudentCourseProgress>;
+    }
+  | { type: 'progress-error'; error: unknown }
+  | {
+      type: 'curriculum';
+      courseId: string;
+      response: ApiEnvelope<StudentPage<StudentLesson>>;
+    }
+  | { type: 'curriculum-error'; error: unknown };
+
+function isCurriculum(value: unknown, courseId: string): value is StudentPage<StudentLesson> {
+  if (!value || typeof value !== 'object') return false;
+  const page = value as StudentPage<StudentLesson>;
+  if (
+    !Array.isArray(page.items) ||
+    !page.pagination ||
+    page.pagination.page !== 1 ||
+    page.pagination.total !== page.items.length ||
+    page.pagination.size !== page.items.length ||
+    page.pagination.total_pages !== (page.items.length ? 1 : 0)
+  )
+    return false;
+  const ids = new Set<string>();
+  return page.items.every((lesson) => {
+    if (!lesson || typeof lesson !== 'object') return false;
+    const id = toSafeStudyId(lesson.id);
+    if (
+      !id ||
+      ids.has(id) ||
+      toSafeStudyId(lesson.course_id) !== courseId ||
+      typeof lesson.title !== 'string' ||
+      !Number.isInteger(lesson.order) ||
+      lesson.status !== 'PUBLISHED'
+    )
+      return false;
+    ids.add(id);
+    return true;
+  });
+}
 
 function envelopeIssue(value: unknown): string | null {
   if (

@@ -16,3 +16,9 @@ WHERE u.id = :user_id
 LIMIT 1
 """
 
+
+ENROLLED_COURSES = """
+SELECT DISTINCT c.id FROM courses c JOIN enrollments e ON e.course_id=c.id
+WHERE e.user_id=:user_id AND e.status='ACTIVE' AND c.status='PUBLISHED'
+ORDER BY c.id
+"""

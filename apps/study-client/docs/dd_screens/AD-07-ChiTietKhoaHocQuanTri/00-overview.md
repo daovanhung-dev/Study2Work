@@ -6,15 +6,15 @@
 | Module | Admin |
 | Route | `/admin/courses/:courseId` — route đã khai báo trong Angular Admin router; runtime/deployment chưa xác minh |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); **DD:** `BLOCKED` · **Implementation:** `PARTIAL SOURCE — route/page and GET #74 caller exist; actions to #75/#76/#77 and AD-12 handoff remain unavailable` · **Study Web runtime:** `NOT VERIFIED` |
+| DD status | Draft (package được chuyển đổi); **DD:** `BLOCKED` · **Implementation:** `PARTIAL SOURCE — route/page and GET #74 caller exist; guarded navigation to AD-08/AD-09 is wired; AD-12 handoff remains unavailable` · **Study Web runtime:** `NOT VERIFIED` |
 | Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
 | Version / last updated | 0.2 / 2026-11-20 (signed-int64 route guard) |
 | Nguồn đối chiếu | [AD-07.md](../../screen_stitch/05_admin/AD-07_chi-tiet-khoa-hoc-quan-tri/AD-07.md), [AD-07_PLAN.md](../../screen_stitch/05_admin/AD-07_chi-tiet-khoa-hoc-quan-tri/AD-07_PLAN.md), [AD-07_markers.json](../../screen_stitch/05_admin/AD-07_chi-tiet-khoa-hoc-quan-tri/AD-07_markers.json), [list_screen.md](../../list_screen.md) |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Xem Course metadata/owner/status fields returned by #74; do not show counters unless their contract is added.
-- In-scope: GET #74 with numeric `Course.id`; do not use public GET #8. AC-32 then branches to #75/#76/#77. API #82 supports `course?:int64`, making `/admin/lessons?course=<Course.id>` a handoff candidate pending route approval and #82 response-contract resolution.
-- Out-of-scope: Xem gate bên dưới; không suy ra downstream action/handoff hoặc runtime/deployment đã được xác minh.
+- In-scope: GET #74 with numeric `Course.id`; do not use public GET #8. Show links to AD-08 and AD-09 only after the returned course ID matches the raw route ID and is safe to represent; the destination screens own #75/#76/#77 mutations. API #82 supports `course?:int64`, making `/admin/lessons?course=<Course.id>` a handoff candidate pending route approval and #82 response-contract resolution.
+- Out-of-scope: Do not issue #75/#76/#77 directly from AD-07, infer further permissions or assert runtime/deployment without evidence.
 
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
@@ -31,18 +31,19 @@
 | State | Nguồn | Giá trị |
 |---|---|---|
 | Inventory states | `list_screen.md` | initial/loading/ready/404/unauthorized/forbidden/service-error |
-| Current source | Angular Admin route/page and GET #74 caller | Route/page exists; page state is `loading/loaded/error`; action buttons are disabled. Runtime/deployment: `NOT VERIFIED`. |
+| Current source | Angular Admin route/page and GET #74 caller | Route/page exists; page state is `loading/loaded/error`; edit and status/delete links appear only for a matched, JavaScript-safe ID. Runtime/deployment: `NOT VERIFIED`. |
 
 ## 5. Luồng chính và hình ảnh
 - Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-07 source screen.png](../../screen_stitch/05_admin/AD-07_chi-tiet-khoa-hoc-quan-tri/screen.png))
 - Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-07_chi-tiet-khoa-hoc-quan-tri/screen_annotated.png))
-- Luồng: GET #74 with numeric `Course.id`; do not use public GET #8. AC-32 then branches to #75/#76/#77. API #82 supports `course?:int64`, making `/admin/lessons?course=<Course.id>` a handoff candidate pending route approval and #82 response-contract resolution.
-- Priority: P1; Gate/source status: **R** source/API #74 route/module/test; API DD `Draft — Needs Confirmation`; **DD BLOCKED; WRITE FLOW BLOCKED:** counter definition, AC-32 permission mapping, singleton Page/live schema, prototype-only course code/metrics/curriculum/quality claims, AD-12 query-route approval/#82 `Lesson` vs `Lesson[]` response remain open; current route/page/#74 caller exist; **RUNTIME NOT VERIFIED**
+- Luồng: GET #74 with numeric `Course.id` → validate returned ID against the safe raw route ID → navigate to AD-08 for #75 or AD-09 for #76/#77. API #82 supports `course?:int64`, making `/admin/lessons?course=<Course.id>` a handoff candidate pending route approval and #82 response-contract resolution.
+- Priority: P1; Gate/source status: **R** source/API #74 route/module/test; API DD `Draft — Needs Confirmation`; **DD BLOCKED:** counter definition, AC-32 permission mapping, singleton Page/live schema, prototype-only course code/metrics/curriculum/quality claims, AD-12 query-route approval/#82 `Lesson` vs `Lesson[]` response remain open. Current route, ID-checked links and destination mutation screens exist; **RUNTIME NOT VERIFIED**
 
 ## 6. Open questions / Change log
 - `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
 - 2026-11-16 — Đồng bộ trạng thái source: route/page và GET #74 caller có thật; action downstream vẫn disabled. Đổi nhãn field hiển thị từ mã khóa học sang ID khóa học.
+- 2026-12-14 — Added guarded links to AD-08 and AD-09 after #74 response ID matches a safe route ID; destination screens own writes. AD-12 remains disabled pending its route/cardinality decision.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -80,6 +81,12 @@ API catalog #74 khai báo `GET /api/v1/admin/courses/{course_id}` với Bearer J
 - The curriculum/lesson panel states #74 has no such source; AD-08, AD-09 and AD-12 buttons remain disabled. The page has a RouterLink back to AD-06; no #75/#76/#77/#82 caller exists in AD-07.
 - `admin-detail-pages.spec.ts` covers GET #74, Bearer auth, fields, disabled actions and unsupported claims. Its AD-07 case was run after the ID-label correction: 1 file, 2 tests passed. Production build passed with existing CSS-budget warnings. Browser/runtime/deployment remains `NOT VERIFIED`.
 - The current local #74 view constructs a singleton `Page<Course>` with `page=1,size=1,total=1,total_pages=1`; AD-07 now validates that page plus the Course/mentor fields before rendering. API DD stays Draft, and counter, permission, live schema, status, and AD-12 handoff decisions remain open.
+
+### Current Study Web source re-audit — 2026-12-14
+
+- After #74 loads, AD-07 compares a safe Course response ID with the raw route ID. A mismatch is shown as an error; unsafe int64 values can still be displayed through the existing safe renderer but do not expose action links.
+- Edit and status/delete links target `/admin/courses/:courseId/edit` (AD-08) and `/admin/courses/:courseId/actions` (AD-09). AD-07 does not issue #75/#76/#77; those screens own the mutations and confirmations. The lessons handoff remains unavailable because route approval and #82 response cardinality are still open.
+- `admin-detail-pages.spec.ts` passes 3 tests for #74 projection, guarded action links, mismatched IDs and lesson text rendering. Browser, PostgreSQL and deployment remain unverified.
 
 ### Current Study Web source re-audit — 2026-11-20
 

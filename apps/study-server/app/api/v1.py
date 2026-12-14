@@ -1,7 +1,19 @@
 from typing import Any
 
 # Nhập các thành phần cần thiết từ FastAPI.
-from fastapi import APIRouter, Depends, File, Form, Header, Path, Query, Request, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Form,
+    Header,
+    Path,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
@@ -12,8 +24,6 @@ from app.core.database import get_db, get_engine
 from app.core.trace import get_trace_id
 from app.modules.admin.api_68_admin_users_list.models import GetAdminUsersEnvelope
 from app.modules.admin.api_68_admin_users_list.view import get_admin_users
-from app.modules.admin.api_105_admin_users_create.models import CreateAdminUserEnvelope
-from app.modules.admin.api_105_admin_users_create.view import create_admin_user
 
 # Nhập các thành phần từ những package nghiệp vụ của ứng dụng.
 from app.modules.admin.api_69_admin_user_detail.models import GetAdminUserEnvelope
@@ -32,8 +42,6 @@ from app.modules.admin.api_72_admin_user_delete.models import DeleteAdminUserEnv
 from app.modules.admin.api_72_admin_user_delete.view import delete_admin_user
 from app.modules.admin.api_73_admin_courses_list.models import GetAdminCoursesEnvelope
 from app.modules.admin.api_73_admin_courses_list.view import get_admin_courses
-from app.modules.admin.api_104_admin_courses_create.models import CreateAdminCourseEnvelope
-from app.modules.admin.api_104_admin_courses_create.view import create_admin_course
 from app.modules.admin.api_74_admin_course_detail.models import GetAdminCourseDetailEnvelope
 from app.modules.admin.api_74_admin_course_detail.view import get_admin_course_detail
 from app.modules.admin.api_75_admin_course_update.models import (
@@ -121,11 +129,52 @@ from app.modules.admin.api_98_admin_discussions_detail.models import (
     GetAdminDiscussionDetailEnvelope,
 )
 from app.modules.admin.api_98_admin_discussions_detail.view import get_admin_discussion_detail
+from app.modules.admin.api_99_admin_discussions_moderate.models import (
+    ModerateDiscussionEnvelope,
+)
+from app.modules.admin.api_99_admin_discussions_moderate.view import (
+    moderate_admin_discussion,
+)
+from app.modules.admin.api_100_admin_discussions_delete.models import (
+    DeleteAdminDiscussionEnvelope,
+)
+from app.modules.admin.api_100_admin_discussions_delete.view import (
+    delete_admin_discussion,
+)
 from app.modules.admin.api_101_admin_reports_summary.models import (
     GetAdminReportSummaryEnvelope,
 )
 from app.modules.admin.api_101_admin_reports_summary.view import get_admin_report_summary
-from app.modules.shared.course_catalog.constants import DEFAULT_PAGE, DEFAULT_SIZE
+from app.modules.admin.api_102_admin_reports_community_impact.models import (
+    GetCommunityImpactEnvelope,
+)
+from app.modules.admin.api_102_admin_reports_community_impact.view import (
+    get_community_impact_report,
+)
+from app.modules.admin.api_103_admin_reports_community_impact_export.models import (
+    CommunityExportOperationEnvelope,
+)
+from app.modules.admin.api_103_admin_reports_community_impact_export.view import (
+    request_community_impact_export,
+)
+from app.modules.admin.api_104_admin_courses_create.models import CreateAdminCourseEnvelope
+from app.modules.admin.api_104_admin_courses_create.view import create_admin_course
+from app.modules.admin.api_105_admin_users_create.models import CreateAdminUserEnvelope
+from app.modules.admin.api_105_admin_users_create.view import create_admin_user
+from app.modules.admin.api_106_admin_activity.models import GetAdminActivityEnvelope
+from app.modules.admin.api_106_admin_activity.view import get_admin_recent_activity
+from app.modules.admin.api_112_admin_quiz_detail.models import GetAdminQuizDetailEnvelope
+from app.modules.admin.api_112_admin_quiz_detail.view import get_admin_quiz_detail
+from app.modules.admin.api_113_admin_lessons_search.models import GetAdminLessonsSearchEnvelope
+from app.modules.admin.api_113_admin_lessons_search.view import get_admin_lessons_search
+from app.modules.admin.api_114_admin_directory_export.models import AdminDirectoryExportEnvelope
+from app.modules.admin.api_114_admin_directory_export.view import request_admin_directory_export
+from app.modules.admin.api_115_admin_learning_progress.models import GetAdminLearningProgressEnvelope
+from app.modules.admin.api_115_admin_learning_progress.view import get_admin_learning_progress
+from app.modules.admin.api_116_admin_lessons_create.models import CreateAdminLessonEnvelope
+from app.modules.admin.api_116_admin_lessons_create.view import create_admin_lesson
+from app.modules.admin.api_117_admin_categories_list.models import GetAdminCategoriesEnvelope
+from app.modules.admin.api_117_admin_categories_list.view import get_admin_categories
 from app.modules.guest.api_01_auth_register.models import RegisterRequest
 from app.modules.guest.api_01_auth_register.view import create_user
 from app.modules.guest.api_02_auth_verify_email_send.models import VerifyEmailSendRequest
@@ -134,7 +183,6 @@ from app.modules.guest.api_02_auth_verify_email_send.view import (
 )
 from app.modules.guest.api_03_auth_login.models import LoginRequest, RefreshRequest
 from app.modules.guest.api_03_auth_login.view import login, refresh
-from app.modules.student.api_04_users_me.view import get_current_user
 from app.modules.guest.api_05_categories.models import CategoryQuery
 from app.modules.guest.api_05_categories.view import get_categories
 from app.modules.guest.api_06_courses.models import CourseQuery
@@ -148,52 +196,10 @@ from app.modules.guest.api_10_courses_reviews.view import get_course_reviews
 from app.modules.guest.api_11_courses_resources.view import (
     get_course_resources as get_course_resources_view,
 )
-
+from app.modules.guest.api_12_resources_detail.view import get_resource_detail
 from app.modules.guest.api_15_courses_enrollment_status.view import (
     get_enrollment_status as get_enrollment_status_view,
 )
-from app.modules.student.api_16_orders.models import CreateOrderRequest
-from app.modules.student.api_16_orders.view import create_order
-from app.modules.student.api_17_payments.models import CreatePaymentRequest
-from app.modules.student.api_17_payments.view import create_payment
-from app.modules.shared.api_18_operations.view import get_operation
-from app.modules.student.api_19_courses_enrollments.models import CreateEnrollmentRequest
-from app.modules.student.api_19_courses_enrollments.view import create_enrollment
-from app.modules.student.api_20_users_me_courses.view import get_user_courses
-
-from app.modules.student.api_21_users_me_progress.view import (
-    get_user_progress as get_user_progress_view,
-)
-from app.modules.student.api_22_lessons_access.view import (
-    check_lesson_access as check_lesson_access_view,
-)
-from app.modules.student.api_23_lessons_start.view import (
-    start_lesson as start_lesson_view,
-)
-from app.modules.student.api_24_lessons_detail.view import (
-    get_lesson_detail as get_lesson_detail_view,
-)
-from app.modules.student.api_25_lessons_progress.models import (
-    LessonProgressUpdateRequest,
-)
-from app.modules.student.api_25_lessons_progress.view import (
-    update_lesson_progress as update_lesson_progress_view,
-)
-
-from app.modules.guest.api_12_resources_detail.view import get_resource_detail
-from app.modules.student.api_13_users_me_avatar.models import AvatarUploadRequest
-from app.modules.student.api_13_users_me_avatar.view import upload_avatar
-from app.modules.student.api_14_users_me_profile.models import ProfileUpdateRequest
-from app.modules.student.api_14_users_me_profile.view import update_profile
-from app.modules.student.api_26_lessons_resources.view import get_lesson_resources
-from app.modules.student.api_27_lessons_next.view import get_next_lesson
-from app.modules.student.api_28_quizzes_detail.view import get_quiz_detail
-from app.modules.student.api_29_quizzes_attempts.view import create_quiz_attempt
-from app.modules.student.api_30_attempts_answers.models import SaveAnswerRequest
-from app.modules.student.api_30_attempts_answers.view import save_attempt_answer
-from app.modules.student.api_31_attempts_submit.view import submit_attempt
-from app.modules.student.api_32_attempts_result.view import get_attempt_result
-from app.modules.student.api_33_assignments_detail.view import get_assignment_detail
 from app.modules.mentor.api_46_mentor_courses.models import MentorCourseQuery
 from app.modules.mentor.api_46_mentor_courses.view import get_mentor_courses
 from app.modules.mentor.api_47_mentor_lectures_create.models import (
@@ -306,8 +312,55 @@ from app.modules.mentor.api_67_mentor_student_progress.models import (
 from app.modules.mentor.api_67_mentor_student_progress.view import (
     get_mentor_student_progress,
 )
+from app.modules.mentor.api_107_mentor_courses_create.models import CreateMentorCourseRequest
+from app.modules.mentor.api_107_mentor_courses_create.view import create_mentor_course
+from app.modules.shared.api_18_operations.view import get_operation
 from app.modules.shared.api_34_uploads.models import UploadPurpose
 from app.modules.shared.api_34_uploads.view import create_upload
+from app.modules.shared.course_catalog.constants import DEFAULT_PAGE, DEFAULT_SIZE
+from app.modules.student.api_04_users_me.view import get_current_user
+from app.modules.student.api_13_users_me_avatar.models import AvatarUploadRequest
+from app.modules.student.api_13_users_me_avatar.view import upload_avatar
+from app.modules.student.api_14_users_me_profile.models import ProfileUpdateRequest
+from app.modules.student.api_14_users_me_profile.view import update_profile
+from app.modules.student.api_16_orders.models import CreateOrderRequest
+from app.modules.student.api_16_orders.view import (
+    create_order,
+    get_order_detail,
+    get_payment_providers,
+)
+from app.modules.student.api_17_payments.models import CreatePaymentRequest
+from app.modules.student.api_17_payments.view import create_payment
+from app.modules.student.api_19_courses_enrollments.models import CreateEnrollmentRequest
+from app.modules.student.api_19_courses_enrollments.view import create_enrollment
+from app.modules.student.api_20_users_me_courses.view import get_user_courses
+from app.modules.student.api_21_users_me_progress.view import (
+    get_user_progress as get_user_progress_view,
+)
+from app.modules.student.api_22_lessons_access.view import (
+    check_lesson_access as check_lesson_access_view,
+)
+from app.modules.student.api_23_lessons_start.view import (
+    start_lesson as start_lesson_view,
+)
+from app.modules.student.api_24_lessons_detail.view import (
+    get_lesson_detail as get_lesson_detail_view,
+)
+from app.modules.student.api_25_lessons_progress.models import (
+    LessonProgressUpdateRequest,
+)
+from app.modules.student.api_25_lessons_progress.view import (
+    update_lesson_progress as update_lesson_progress_view,
+)
+from app.modules.student.api_26_lessons_resources.view import get_lesson_resources
+from app.modules.student.api_27_lessons_next.view import get_next_lesson
+from app.modules.student.api_28_quizzes_detail.view import get_quiz_detail
+from app.modules.student.api_29_quizzes_attempts.view import create_quiz_attempt
+from app.modules.student.api_30_attempts_answers.models import SaveAnswerRequest
+from app.modules.student.api_30_attempts_answers.view import save_attempt_answer
+from app.modules.student.api_31_attempts_submit.view import submit_attempt
+from app.modules.student.api_32_attempts_result.view import get_attempt_result
+from app.modules.student.api_33_assignments_detail.view import get_assignment_detail
 from app.modules.student.api_35_assignments_submissions.models import CreateSubmissionRequest
 from app.modules.student.api_35_assignments_submissions.view import create_submission
 from app.modules.student.api_36_submissions_detail.view import get_submission_detail
@@ -322,6 +375,7 @@ from app.modules.student.api_42_discussions_detail.view import get_discussion_de
 from app.modules.student.api_43_users_me_notifications.view import get_notifications
 from app.modules.student.api_44_notifications_mark_read.view import mark_notification_read
 from app.modules.student.api_45_notifications_read_all.view import mark_all_notifications_read
+from app.modules.student.learning_extensions.view import get_attempt_detail, get_attempt_history
 from app.service.email.provider import (
     VerificationEmailProvider,
     get_verification_email_provider,
@@ -336,6 +390,7 @@ router = APIRouter(
     prefix="/api/v1",
     tags=["api v1"],
 )
+required_body = Body(...)
 db_dependency = Depends(get_db)
 category_query_dependency = Depends()
 verification_provider_dependency = Depends(get_verification_email_provider)
@@ -715,6 +770,7 @@ def course_resources(
         trace_id=get_trace_id(request),
     )
 
+
 # API #04 users_me
 @router.get(
     "/users/me",
@@ -895,6 +951,7 @@ def update_current_profile(
         trace_id=get_trace_id(request),
     )
 
+
 # API #15 courses_enrollment_status
 @router.get(
     "/courses/{course_id}/enrollment-status",
@@ -950,7 +1007,7 @@ def lesson_access(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Nhận lesson_id, Header Authorization, Session và trace ID rồi chuyển cho check_lesson_access."""
+    """Nhận request và chuyển tiếp tới check_lesson_access."""
     return check_lesson_access_view(
         lesson_id=lesson_id,
         authorization=authorization,
@@ -971,7 +1028,7 @@ def lesson_start(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Nhận lesson_id, Header Authorization, Session và trace ID rồi chuyển cho start_lesson."""
+    """Nhận request và chuyển tiếp tới start_lesson."""
     return start_lesson_view(
         lesson_id=lesson_id,
         authorization=authorization,
@@ -992,7 +1049,7 @@ def lesson_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Nhận lesson_id, Header Authorization, Session và trace ID rồi chuyển cho get_lesson_detail."""
+    """Nhận request và chuyển tiếp tới get_lesson_detail."""
     return get_lesson_detail_view(
         lesson_id=lesson_id,
         authorization=authorization,
@@ -1014,7 +1071,7 @@ def lesson_progress(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Nhận lesson_id, body tiến độ, Header Authorization, Session và trace ID rồi chuyển cho update_lesson_progress."""
+    """Nhận request và chuyển tiếp tới update_lesson_progress."""
     return update_lesson_progress_view(
         lesson_id=lesson_id,
         progress_data=progress_data,
@@ -1022,6 +1079,7 @@ def lesson_progress(
         db=db,
         trace_id=get_trace_id(request),
     )
+
 
 # API #26 lessons_resources
 @router.get(
@@ -1592,7 +1650,7 @@ def post_mentor_submission_grade(
         ...,
         json_schema_extra={"type": "integer", "format": "int64"},
     ),
-    grade_request: GradeSubmissionRequest = ...,
+    grade_request: GradeSubmissionRequest = required_body,
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
@@ -1620,7 +1678,7 @@ def post_mentor_submission_feedback(
         ...,
         json_schema_extra={"type": "integer", "format": "int64"},
     ),
-    feedback_request: FeedbackSubmissionRequest = ...,
+    feedback_request: FeedbackSubmissionRequest = required_body,
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
@@ -2126,6 +2184,42 @@ async def create_admin_user_endpoint(
     )
 
 
+# API #106 admin_activity
+@router.get(
+    "/admin/activity",
+    status_code=status.HTTP_200_OK,
+    response_model=GetAdminActivityEnvelope,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def get_admin_activity_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Đọc feed audit read-only; view xác thực ADMIN trước truy vấn."""
+
+    # Chuyển request qua threadpool theo các handler SQL đồng bộ của Study.
+    return await run_in_threadpool(
+        get_admin_recent_activity,
+        authorization=request.headers.get("Authorization"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
 # API #69 admin_user_detail
 @router.get(
     "/admin/users/{user_id}",
@@ -2333,6 +2427,12 @@ def delete_admin_user_endpoint(
                 "schema": {"type": "integer", "format": "int64"},
             },
             {
+                "name": "q",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "maxLength": 120},
+            },
+            {
                 "name": "page",
                 "in": "query",
                 "required": False,
@@ -2365,6 +2465,7 @@ def get_admin_courses_endpoint(
         mentor_value=request.query_params.get("mentor"),
         category_value=request.query_params.get("category"),
         page_value=request.query_params.get("page"),
+        q_value=request.query_params.get("q"),
         db=db,
         trace_id=get_trace_id(request),
     )
@@ -2797,6 +2898,32 @@ def reject_admin_content_endpoint(
     )
 
 
+# API #113 admin_lessons_search
+# Keep this literal path ahead of /admin/lessons/{lesson_id} so the fixed route is reachable.
+@router.get(
+    "/admin/lessons/search",
+    response_model=GetAdminLessonsSearchEnvelope,
+    response_model_exclude_none=True,
+    responses={401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"}, 403: {"description": "DESIGN_ACCESS_DENIED"}, 422: {"description": "DESIGN_VALIDATION_ERROR"}, 500: {"description": "DESIGN_INTERNAL_ERROR"}},
+)
+def admin_lessons_search_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Pass raw lesson filters through the Admin guard and query service."""
+
+    return get_admin_lessons_search(
+        authorization=request.headers.get("Authorization"),
+        course_id_value=request.query_params.get("course_id"),
+        status_value=request.query_params.get("status"),
+        type_value=request.query_params.get("type"),
+        q_value=request.query_params.get("q"),
+        page_value=request.query_params.get("page"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
 # API #82 admin_lessons_list
 @router.get(
     "/admin/lessons",
@@ -2998,6 +3125,16 @@ def delete_admin_lesson_endpoint(
     openapi_extra={
         "parameters": [
             {
+                "name": "q",
+                "in": "query",
+                "required": False,
+                "description": (
+                    "Chuỗi con không phân biệt hoa thường của tên bài kiểm tra; "
+                    "tối đa 120 ký tự."
+                ),
+                "schema": {"type": "string"},
+            },
+            {
                 "name": "course",
                 "in": "query",
                 "required": False,
@@ -3038,6 +3175,7 @@ def get_admin_quizzes_endpoint(
 
     return get_admin_quizzes(
         authorization=request.headers.get("Authorization"),
+        q_value=request.query_params.get("q"),
         course_value=request.query_params.get("course"),
         status_value=request.query_params.get("status"),
         page_value=request.query_params.get("page"),
@@ -3264,7 +3402,7 @@ async def get_admin_quiz_statistics_endpoint(
     responses={
         401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
         403: {"description": "DESIGN_ACCESS_DENIED"},
-        422: {"description": "DESIGN_VALIDATION_ERROR — DERIVED page validation"},
+        422: {"description": "DESIGN_VALIDATION_ERROR — DERIVED query validation"},
         500: {"description": "DESIGN_INTERNAL_ERROR"},
         503: {"description": "DESIGN_DEPENDENCY_UNAVAILABLE"},
     },
@@ -3281,6 +3419,13 @@ async def get_admin_quiz_statistics_endpoint(
                 "in": "query",
                 "required": False,
                 "schema": {"type": "string"},
+            },
+            {
+                "name": "q",
+                "in": "query",
+                "required": False,
+                "description": "DERIVED: literal case-insensitive substring in notification title or content; max 120 characters after trim.",
+                "schema": {"type": "string", "maxLength": 120},
             },
             {
                 "name": "page",
@@ -3314,6 +3459,7 @@ def get_admin_notifications_endpoint(
         authorization=request.headers.get("Authorization"),
         status_value=request.query_params.get("status"),
         channel_value=request.query_params.get("channel"),
+        q_value=request.query_params.get("q"),
         page_value=request.query_params.get("page"),
         db=db,
         trace_id=get_trace_id(request),
@@ -3583,6 +3729,19 @@ async def get_admin_notification_status_endpoint(
                 "schema": {"type": "string"},
             },
             {
+                "name": "q",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "maxLength": 120},
+                "description": "Exact discussion ID or case-insensitive content substring.",
+            },
+            {
+                "name": "status",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "enum": ["OPEN", "IN_REVIEW"]},
+            },
+            {
                 "name": "page",
                 "in": "query",
                 "required": False,
@@ -3614,6 +3773,8 @@ def get_admin_reported_discussions_endpoint(
         authorization=request.headers.get("Authorization"),
         reason_value=request.query_params.get("reason"),
         severity_value=request.query_params.get("severity"),
+        q_value=request.query_params.get("q"),
+        status_value=request.query_params.get("status"),
         page_value=request.query_params.get("page"),
         db=db,
         trace_id=get_trace_id(request),
@@ -3662,6 +3823,99 @@ async def get_admin_discussion_detail_endpoint(
 
     return await run_in_threadpool(
         get_admin_discussion_detail,
+        authorization=request.headers.get("Authorization"),
+        discussion_id_value=request.path_params["discussion_id"],
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #99 admin_discussions_moderate
+@router.patch(
+    "/admin/discussions/{discussion_id}/moderate",
+    status_code=status.HTTP_200_OK,
+    response_model=ModerateDiscussionEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        404: {"description": "DESIGN_RESOURCE_NOT_FOUND"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "discussion_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64", "minimum": 1},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def moderate_admin_discussion_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Chuyển raw body/path để API #99 xác thực ADMIN trước khi parse."""
+
+    # Đọc bytes nguyên bản để handler kiểm soát thứ tự auth rồi validate.
+    raw_body = await request.body()
+    return await run_in_threadpool(
+        moderate_admin_discussion,
+        authorization=request.headers.get("Authorization"),
+        discussion_id_value=request.path_params["discussion_id"],
+        body=raw_body,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #100 admin_discussions_delete
+@router.delete(
+    "/admin/discussions/{discussion_id}",
+    status_code=status.HTTP_200_OK,
+    response_model=DeleteAdminDiscussionEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        404: {"description": "DESIGN_RESOURCE_NOT_FOUND"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "discussion_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64", "minimum": 1},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def delete_admin_discussion_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Chuyển raw path cho API #100 để auth chạy trước signed-int64 parsing."""
+
+    return await run_in_threadpool(
+        delete_admin_discussion,
         authorization=request.headers.get("Authorization"),
         discussion_id_value=request.path_params["discussion_id"],
         db=db,
@@ -3721,17 +3975,27 @@ def create_order_endpoint(
     request: Request,
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_order(authorization=request.headers.get("Authorization"), payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_order(
+        authorization=request.headers.get("Authorization"),
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #17 payments — 202 when accepted; currently fail-closed with 503 before persistence.
-@router.post("/payments", status_code=status.HTTP_202_ACCEPTED, response_model=dict[str, Any])
+@router.post("/payments", status_code=status.HTTP_200_OK, response_model=dict[str, Any])
 def create_payment_endpoint(
     payload: CreatePaymentRequest,
     request: Request,
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_payment(authorization=request.headers.get("Authorization"), payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_payment(
+        authorization=request.headers.get("Authorization"),
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #18 operations
@@ -3739,7 +4003,16 @@ def create_payment_endpoint(
     "/operations/{operation_id}",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "operation_id", "in": "path", "required": True, "schema": {"type": "string", "format": "uuid"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "operation_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "format": "uuid"},
+            }
+        ]
+    },
 )
 def operation_detail(
     request: Request,
@@ -3747,7 +4020,12 @@ def operation_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_operation(authorization=authorization, operation_id_raw=operation_id, db=db, trace_id=get_trace_id(request))
+    return get_operation(
+        authorization=authorization,
+        operation_id_raw=operation_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #19 course enrollment
@@ -3755,7 +4033,16 @@ def operation_detail(
     "/courses/{course_id}/enrollments",
     status_code=status.HTTP_201_CREATED,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "course_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "course_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def create_enrollment_endpoint(
     payload: CreateEnrollmentRequest,
@@ -3764,7 +4051,13 @@ def create_enrollment_endpoint(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_enrollment(authorization=authorization, course_id_raw=course_id, payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_enrollment(
+        authorization=authorization,
+        course_id_raw=course_id,
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #20 current user's courses
@@ -3776,7 +4069,13 @@ def user_courses(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_user_courses(authorization=authorization, page_raw=page, status_filter=status_filter, db=db, trace_id=get_trace_id(request))
+    return get_user_courses(
+        authorization=authorization,
+        page_raw=page,
+        status_filter=status_filter,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #31 submit and grade an objective quiz attempt
@@ -3784,7 +4083,16 @@ def user_courses(
     "/attempts/{attempt_id}/submit",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "attempt_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "attempt_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def submit_quiz_attempt(
     request: Request,
@@ -3792,7 +4100,12 @@ def submit_quiz_attempt(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return submit_attempt(authorization=authorization, attempt_id_raw=attempt_id, db=db, trace_id=get_trace_id(request))
+    return submit_attempt(
+        authorization=authorization,
+        attempt_id_raw=attempt_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #35 assignment submission
@@ -3800,7 +4113,16 @@ def submit_quiz_attempt(
     "/assignments/{assignment_id}/submissions",
     status_code=status.HTTP_201_CREATED,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "assignment_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "assignment_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def assignment_submission(
     payload: CreateSubmissionRequest,
@@ -3809,7 +4131,13 @@ def assignment_submission(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_submission(authorization=authorization, assignment_id_raw=assignment_id, payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_submission(
+        authorization=authorization,
+        assignment_id_raw=assignment_id,
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #36 Student submission detail
@@ -3817,7 +4145,16 @@ def assignment_submission(
     "/submissions/{submission_id}",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "submission_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "submission_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def student_submission_detail(
     request: Request,
@@ -3825,7 +4162,12 @@ def student_submission_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_submission_detail(authorization=authorization, submission_id_raw=submission_id, db=db, trace_id=get_trace_id(request))
+    return get_submission_detail(
+        authorization=authorization,
+        submission_id_raw=submission_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #37 course-specific lesson progress
@@ -3833,7 +4175,16 @@ def student_submission_detail(
     "/users/me/progress/{course_id}",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "course_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "course_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def course_progress_detail(
     request: Request,
@@ -3841,7 +4192,9 @@ def course_progress_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_course_progress(authorization=authorization, course_id_raw=course_id, db=db, trace_id=get_trace_id(request))
+    return get_course_progress(
+        authorization=authorization, course_id_raw=course_id, db=db, trace_id=get_trace_id(request)
+    )
 
 
 # API #38 recorded achievements
@@ -3852,7 +4205,9 @@ def user_achievements(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_achievements(authorization=authorization, course_id_raw=course_id, db=db, trace_id=get_trace_id(request))
+    return get_achievements(
+        authorization=authorization, course_id_raw=course_id, db=db, trace_id=get_trace_id(request)
+    )
 
 
 # API #39 discussion list
@@ -3865,7 +4220,14 @@ def discussion_list(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_discussions(authorization=authorization, course_id_raw=course_id, page_raw=page, sort_raw=sort, db=db, trace_id=get_trace_id(request))
+    return get_discussions(
+        authorization=authorization,
+        course_id_raw=course_id,
+        page_raw=page,
+        sort_raw=sort,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #40 create root discussion
@@ -3876,7 +4238,9 @@ def create_student_discussion(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return create_discussion(authorization=authorization, payload=payload, db=db, trace_id=get_trace_id(request))
+    return create_discussion(
+        authorization=authorization, payload=payload, db=db, trace_id=get_trace_id(request)
+    )
 
 
 # API #41 add direct comment
@@ -3884,7 +4248,16 @@ def create_student_discussion(
     "/discussions/{discussion_id}/comments",
     status_code=status.HTTP_201_CREATED,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "discussion_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "discussion_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def create_student_discussion_comment(
     payload: CreateDiscussionCommentRequest,
@@ -3893,7 +4266,13 @@ def create_student_discussion_comment(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return add_discussion_comment(authorization=authorization, discussion_id_raw=discussion_id, payload=payload, db=db, trace_id=get_trace_id(request))
+    return add_discussion_comment(
+        authorization=authorization,
+        discussion_id_raw=discussion_id,
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #42 reload discussion thread
@@ -3901,7 +4280,16 @@ def create_student_discussion_comment(
     "/discussions/{discussion_id}",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "discussion_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "discussion_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def student_discussion_detail(
     request: Request,
@@ -3909,11 +4297,18 @@ def student_discussion_detail(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_discussion_detail(authorization=authorization, discussion_id_raw=discussion_id, db=db, trace_id=get_trace_id(request))
+    return get_discussion_detail(
+        authorization=authorization,
+        discussion_id_raw=discussion_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #43 list Student notifications
-@router.get("/users/me/notifications", status_code=status.HTTP_200_OK, response_model=dict[str, Any])
+@router.get(
+    "/users/me/notifications", status_code=status.HTTP_200_OK, response_model=dict[str, Any]
+)
 def student_notifications(
     request: Request,
     unread_only: bool = Query(default=False),
@@ -3921,7 +4316,13 @@ def student_notifications(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return get_notifications(authorization=authorization, unread_only=unread_only, page_raw=page, db=db, trace_id=get_trace_id(request))
+    return get_notifications(
+        authorization=authorization,
+        unread_only=unread_only,
+        page_raw=page,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #44 mark one Student notification read
@@ -3929,7 +4330,16 @@ def student_notifications(
     "/notifications/{notification_id}/read",
     status_code=status.HTTP_200_OK,
     response_model=dict[str, Any],
-    openapi_extra={"parameters": [{"name": "notification_id", "in": "path", "required": True, "schema": {"type": "integer", "format": "int64"}}]},
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "notification_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            }
+        ]
+    },
 )
 def mark_student_notification_read(
     request: Request,
@@ -3937,17 +4347,26 @@ def mark_student_notification_read(
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return mark_notification_read(authorization=authorization, notification_id_raw=notification_id, db=db, trace_id=get_trace_id(request))
+    return mark_notification_read(
+        authorization=authorization,
+        notification_id_raw=notification_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
 
 
 # API #45 mark all current Student notifications read
-@router.patch("/notifications/read-all", status_code=status.HTTP_200_OK, response_model=dict[str, Any])
+@router.patch(
+    "/notifications/read-all", status_code=status.HTTP_200_OK, response_model=dict[str, Any]
+)
 def mark_all_student_notifications_read(
     request: Request,
     authorization: str | None = Header(default=None, alias="Authorization"),
     db: Session = db_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    return mark_all_notifications_read(authorization=authorization, db=db, trace_id=get_trace_id(request))
+    return mark_all_notifications_read(
+        authorization=authorization, db=db, trace_id=get_trace_id(request)
+    )
 
 
 # API #101 admin_reports_summary
@@ -3996,6 +4415,320 @@ async def admin_report_summary_endpoint(
         authorization=request.headers.get("Authorization"),
         from_value=request.query_params.get("from"),
         to_value=request.query_params.get("to"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #102 admin_reports_community_impact
+@router.get(
+    "/admin/reports/community-impact",
+    status_code=status.HTTP_200_OK,
+    response_model=GetCommunityImpactEnvelope,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "from",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "format": "date"},
+            },
+            {
+                "name": "to",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "format": "date"},
+            },
+            {
+                "name": "segment",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "enum": ["learning", "community"]},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def admin_community_impact_report_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Chuyển raw query cho API #102 để ADMIN guard chạy trước parse."""
+
+    return await run_in_threadpool(
+        get_community_impact_report,
+        authorization=request.headers.get("Authorization"),
+        from_value=request.query_params.get("from"),
+        to_value=request.query_params.get("to"),
+        segment_value=request.query_params.get("segment"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #103 admin_reports_community_impact_export
+@router.get(
+    "/admin/reports/community-impact/export",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=CommunityExportOperationEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        503: {"description": "DESIGN_DEPENDENCY_UNAVAILABLE"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "filters",
+                "in": "query",
+                "required": False,
+                "schema": {
+                    "type": "string",
+                    "description": "URL-encoded JSON object: {from,to,segment}",
+                },
+            },
+            {
+                "name": "format",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "enum": ["CSV", "XLSX", "PDF"], "default": "CSV"},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def admin_community_impact_export_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> JSONResponse:
+    """Chuyển raw query cho API #103 để auth chạy trước việc parse filters/format."""
+
+    return await run_in_threadpool(
+        request_community_impact_export,
+        authorization=request.headers.get("Authorization"),
+        filters_value=request.query_params.get("filters"),
+        format_value=request.query_params.get("format"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# Các API bổ sung được người dùng cho phép trong phạm vi hoàn thiện Study.
+
+
+@router.post(
+    "/mentor/courses",
+    status_code=status.HTTP_201_CREATED,
+    response_model=dict[str, Any],
+)
+def create_mentor_course_endpoint(
+    payload: CreateMentorCourseRequest, request: Request, db: Session = db_dependency
+) -> dict[str, Any] | JSONResponse:
+    """Tạo DRAFT với owner lấy từ Mentor JWT, không nhận mentor_id trong body."""
+    return create_mentor_course(
+        authorization=request.headers.get("Authorization"),
+        payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+@router.get("/payments/providers", response_model=dict[str, Any])
+def payment_providers_endpoint(request: Request) -> dict[str, Any] | JSONResponse:
+    """Trả provider local/test chỉ khi được cấu hình tường minh."""
+    return get_payment_providers(
+        authorization=request.headers.get("Authorization"),
+        trace_id=get_trace_id(request),
+    )
+
+
+@router.get("/orders/{order_id}", response_model=dict[str, Any])
+def order_detail_endpoint(
+    order_id: str, request: Request, db: Session = db_dependency
+) -> dict[str, Any] | JSONResponse:
+    """Đọc đơn của chính Student đã xác thực."""
+    return get_order_detail(
+        authorization=request.headers.get("Authorization"),
+        order_id_raw=order_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+@router.get("/quizzes/{quiz_id}/attempts", response_model=dict[str, Any])
+def quiz_history_endpoint(
+    quiz_id: str,
+    request: Request,
+    page: int = Query(default=1, ge=1, le=2147483647),
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Đọc lịch sử lượt làm theo quiz và owner."""
+    return get_attempt_history(
+        authorization=request.headers.get("Authorization"),
+        quiz_id_raw=quiz_id,
+        page=page,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+@router.get("/attempts/{attempt_id}", response_model=dict[str, Any])
+def attempt_detail_endpoint(
+    attempt_id: str, request: Request, db: Session = db_dependency
+) -> dict[str, Any] | JSONResponse:
+    """Khôi phục lựa chọn đã lưu của chính Student, không trả đáp án đúng."""
+    return get_attempt_detail(
+        authorization=request.headers.get("Authorization"),
+        attempt_id_raw=attempt_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #112 admin_quiz_detail
+@router.get(
+    "/admin/quizzes/{quiz_id}",
+    response_model=GetAdminQuizDetailEnvelope,
+    response_model_exclude_none=True,
+    responses={401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"}, 403: {"description": "DESIGN_ACCESS_DENIED"}, 404: {"description": "DESIGN_RESOURCE_NOT_FOUND"}, 422: {"description": "DESIGN_VALIDATION_ERROR"}, 500: {"description": "DESIGN_INTERNAL_ERROR"}},
+)
+async def admin_quiz_detail_endpoint(
+    quiz_id: str,
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Read Admin quiz metadata, ordered questions and answer keys."""
+
+    return await run_in_threadpool(
+        get_admin_quiz_detail,
+        authorization=request.headers.get("Authorization"),
+        quiz_id_value=quiz_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #116 admin_lessons_create
+@router.post(
+    "/admin/courses/{course_id}/lessons",
+    status_code=status.HTTP_201_CREATED,
+    response_model=CreateAdminLessonEnvelope,
+    response_model_exclude_none=True,
+    responses={401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"}, 403: {"description": "DESIGN_ACCESS_DENIED"}, 404: {"description": "DESIGN_RESOURCE_NOT_FOUND"}, 422: {"description": "DESIGN_VALIDATION_ERROR"}, 500: {"description": "DESIGN_INTERNAL_ERROR"}},
+)
+async def admin_lessons_create_endpoint(
+    course_id: str,
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Create one lesson draft from a raw body after the Admin guard runs."""
+
+    raw_body = await request.body()
+    return await run_in_threadpool(
+        create_admin_lesson,
+        authorization=request.headers.get("Authorization"),
+        course_id_value=course_id,
+        raw_body=raw_body,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #117 admin_categories_list
+@router.get(
+    "/admin/categories",
+    response_model=GetAdminCategoriesEnvelope,
+    response_model_exclude_none=True,
+    responses={401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"}, 403: {"description": "DESIGN_ACCESS_DENIED"}, 500: {"description": "DESIGN_INTERNAL_ERROR"}},
+)
+def admin_categories_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Return active categories for Admin forms and filters."""
+
+    return get_admin_categories(
+        authorization=request.headers.get("Authorization"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #114 admin_directory_export
+@router.post(
+    "/admin/reports/directory/export",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=AdminDirectoryExportEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        503: {"description": "DESIGN_DEPENDENCY_UNAVAILABLE"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {"name": "resource", "in": "query", "required": True, "schema": {"type": "string", "enum": ["users", "courses"]}},
+            {"name": "filters", "in": "query", "required": False, "schema": {"type": "string", "description": "URL-encoded JSON object of the visible filter values."}},
+            {"name": "Authorization", "in": "header", "required": True, "schema": {"type": "string"}},
+        ]
+    },
+)
+async def admin_directory_export_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> JSONResponse:
+    """Queue an owner-bound CSV export and return its durable Operation ID."""
+
+    return await run_in_threadpool(
+        request_admin_directory_export,
+        authorization=request.headers.get("Authorization"),
+        resource_value=request.query_params.get("resource"),
+        filters_value=request.query_params.get("filters"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #115 admin_learning_progress
+@router.get(
+    "/admin/reports/learning-progress",
+    response_model=GetAdminLearningProgressEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+)
+def admin_learning_progress_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Return persisted progress-state counts for the Admin dashboard."""
+
+    return get_admin_learning_progress(
+        authorization=request.headers.get("Authorization"),
         db=db,
         trace_id=get_trace_id(request),
     )

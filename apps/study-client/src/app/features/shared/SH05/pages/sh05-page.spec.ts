@@ -84,6 +84,28 @@ describe('SH05Page', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('a.error-card__back')?.getAttribute('href'))
       .toBe('/courses');
   });
+
+  it('blocks external open-redirect return targets and hides login button on 403 (UTC_SH-05)', async () => {
+    window.history.replaceState({
+      sh05Error: {
+        kind: 'access-denied',
+        status: 403,
+        message: 'Access denied.',
+        traceId: 'trace-403-ext',
+        traceIdConflict: false,
+      },
+      sh05ReturnTo: 'https://evil.example/phish',
+    }, '', '/forbidden');
+    await TestBed.configureTestingModule({ imports: [SH05Page], providers: [provideRouter([])] }).compileComponents();
+
+    const fixture = TestBed.createComponent(SH05Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(fixture.componentInstance.returnTo()).toBeNull();
+    expect(root.querySelector('a.error-card__back')).toBeNull();
+    expect(root.querySelector('a.error-card__login')).toBeNull();
+  });
 });
 
 function errorResponse(

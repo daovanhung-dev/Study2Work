@@ -112,12 +112,19 @@ def get_resource_detail(
             logger.exception("Private resource signing failed; trace_id=%s", trace_id)
             return _dependency_unavailable(trace_id)
     else:
-        resource_url = resource_row.get("url")
+        resource_url_value = resource_row.get("url")
+        if not isinstance(resource_url_value, str):
+            return resource_not_found(trace_id)
+        resource_url = resource_url_value
         try:
-            parsed_url = urlsplit(resource_url) if isinstance(resource_url, str) else None
+            parsed_url = urlsplit(resource_url)
         except ValueError:
             parsed_url = None
-        if parsed_url is None or parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+        if (
+            parsed_url is None
+            or parsed_url.scheme not in {"http", "https"}
+            or not parsed_url.netloc
+        ):
             return resource_not_found(trace_id)
 
     try:

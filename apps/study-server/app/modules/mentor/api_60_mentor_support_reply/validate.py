@@ -54,8 +54,7 @@ def parse_attachment_refs(value: str, *, trace_id: str) -> list[int] | JSONRespo
     except (json.JSONDecodeError, TypeError):
         decoded = None
     if type(decoded) is not list or any(
-        type(asset_id) is not int or not INT64_MIN <= asset_id <= INT64_MAX
-        for asset_id in decoded
+        type(asset_id) is not int or not INT64_MIN <= asset_id <= INT64_MAX for asset_id in decoded
     ):
         return _validation_error(
             trace_id,

@@ -88,7 +88,7 @@ def normalize_course_count(value: Any) -> int | ErrorDetail:
     if value is None:
         return 0
     if type(value) is int:
-        count = value
+        count: int | None = value
     elif isinstance(value, str):
         count = parse_integer(value)
     else:

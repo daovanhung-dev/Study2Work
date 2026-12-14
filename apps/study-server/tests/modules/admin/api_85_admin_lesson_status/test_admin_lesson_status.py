@@ -433,9 +433,7 @@ def test_patch_admin_lesson_status_rejects_missing_or_invalid_update_projection(
     response = patch_lesson_status(client)
 
     expected_status = 404 if updated is None else 500
-    expected_code = (
-        "DESIGN_RESOURCE_NOT_FOUND" if updated is None else "DESIGN_INTERNAL_ERROR"
-    )
+    expected_code = "DESIGN_RESOURCE_NOT_FOUND" if updated is None else "DESIGN_INTERNAL_ERROR"
     assert response.status_code == expected_status
     assert response.json()["businessCode"] == expected_code
     assert response.json()["data"] is None
@@ -471,9 +469,7 @@ def test_patch_admin_lesson_status_openapi_describes_body_and_catalog_errors(
 ) -> None:
     """OpenAPI công bố PATCH, body status và tập error codes catalog."""
 
-    operation = client.app.openapi()["paths"][
-        "/api/v1/admin/lessons/{lesson_id}/status"
-    ]["patch"]
+    operation = client.app.openapi()["paths"]["/api/v1/admin/lessons/{lesson_id}/status"]["patch"]
 
     assert operation["requestBody"]["required"] is True
     assert operation["responses"]["200"]["description"] == "Successful Response"

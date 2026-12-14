@@ -18,7 +18,7 @@ def validate_assignment_id(
 
     try:
         parsed_assignment_id = int(assignment_id)
-    except:
+    except ValueError:
         return assignment_not_found(trace_id)
 
     if not MIN_INT64 <= parsed_assignment_id <= MAX_INT64:

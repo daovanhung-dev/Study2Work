@@ -1,5 +1,17 @@
-/** Base path used by the Study Server API. */
-export const STUDY_API_BASE_PATH = '/api/v1';
+/** Runtime settings that the container writes before Nginx starts. */
+declare global {
+  interface Window {
+    __STUDY_RUNTIME_CONFIG__?: {
+      readonly apiBaseUrl?: string;
+    };
+  }
+}
+
+const runtimeApiBaseUrl =
+  typeof window === 'undefined' ? undefined : window.__STUDY_RUNTIME_CONFIG__?.apiBaseUrl;
+
+/** Base URL used by the Study Server API; local development keeps its same-origin proxy path. */
+export const STUDY_API_BASE_URL = runtimeApiBaseUrl?.replace(/\/+$/, '') || '/api/v1';
 
 export type StudyApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type StudyApiStatus = 'WIRED' | 'STUB' | 'UNWIRED' | 'SOURCE_ONLY';
@@ -9,7 +21,7 @@ export interface StudyApiDescriptor {
   readonly id: StudyApiId;
   readonly relatedApiId?: number;
   readonly method: StudyApiMethod;
-  /** Path relative to STUDY_API_BASE_PATH; dynamic segments use {parameter}. */
+  /** Path relative to STUDY_API_BASE_URL; dynamic segments use {parameter}. */
   readonly path: string;
   readonly status: StudyApiStatus;
 }
@@ -36,8 +48,8 @@ export const STUDY_SERVER_APIS = {
     path: '/courses/{course_id}/enrollment-status',
     status: 'WIRED',
   },
-  API_016: { id: 16, method: 'POST', path: '/orders', status: 'UNWIRED' },
-  API_017: { id: 17, method: 'POST', path: '/payments', status: 'UNWIRED' },
+  API_016: { id: 16, method: 'POST', path: '/orders', status: 'WIRED' },
+  API_017: { id: 17, method: 'POST', path: '/payments', status: 'WIRED' },
   API_018: { id: 18, method: 'GET', path: '/operations/{operation_id}', status: 'WIRED' },
   API_019: { id: 19, method: 'POST', path: '/courses/{course_id}/enrollments', status: 'WIRED' },
   API_020: { id: 20, method: 'GET', path: '/users/me/courses', status: 'WIRED' },
@@ -198,24 +210,36 @@ export const STUDY_SERVER_APIS = {
     id: 99,
     method: 'PATCH',
     path: '/admin/discussions/{discussion_id}/moderate',
-    status: 'UNWIRED',
+    status: 'WIRED',
   },
   API_100: {
     id: 100,
     method: 'DELETE',
     path: '/admin/discussions/{discussion_id}',
-    status: 'UNWIRED',
+    status: 'WIRED',
   },
   API_101: { id: 101, method: 'GET', path: '/admin/reports/summary', status: 'WIRED' },
-  API_102: { id: 102, method: 'GET', path: '/admin/reports/community-impact', status: 'UNWIRED' },
+  API_102: { id: 102, method: 'GET', path: '/admin/reports/community-impact', status: 'WIRED' },
   API_103: {
     id: 103,
     method: 'GET',
     path: '/admin/reports/community-impact/export',
-    status: 'UNWIRED',
+    status: 'WIRED',
   },
   API_104: { id: 104, method: 'POST', path: '/admin/courses', status: 'WIRED' },
   API_105: { id: 105, method: 'POST', path: '/admin/users', status: 'WIRED' },
+  API_106: { id: 106, method: 'GET', path: '/admin/activity', status: 'WIRED' },
+  API_107: { id: 107, method: 'POST', path: '/mentor/courses', status: 'WIRED' },
+  API_108: { id: 108, method: 'GET', path: '/payments/providers', status: 'WIRED' },
+  API_109: { id: 109, method: 'GET', path: '/orders/{order_id}', status: 'WIRED' },
+  API_110: { id: 110, method: 'GET', path: '/quizzes/{quiz_id}/attempts', status: 'WIRED' },
+  API_111: { id: 111, method: 'GET', path: '/attempts/{attempt_id}', status: 'WIRED' },
+  API_112: { id: 112, method: 'GET', path: '/admin/quizzes/{quiz_id}', status: 'WIRED' },
+  API_113: { id: 113, method: 'GET', path: '/admin/lessons/search', status: 'WIRED' },
+  API_114: { id: 114, method: 'POST', path: '/admin/reports/directory/export', status: 'WIRED' },
+  API_115: { id: 115, method: 'GET', path: '/admin/reports/learning-progress', status: 'WIRED' },
+  API_116: { id: 116, method: 'POST', path: '/admin/courses/{course_id}/lessons', status: 'WIRED' },
+  API_117: { id: 117, method: 'GET', path: '/admin/categories', status: 'WIRED' },
   API_003_REFRESH: {
     id: 'R-X01',
     relatedApiId: 3,

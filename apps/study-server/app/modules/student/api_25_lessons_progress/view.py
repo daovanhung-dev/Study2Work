@@ -32,9 +32,7 @@ def find_lesson_by_id(db: Session, *, lesson_id: int) -> dict[str, Any] | None:
     return query_one(db, FIND_LESSON_BY_ID, {"lesson_id": lesson_id})
 
 
-def find_active_enrollment(
-    db: Session, *, user_id: int, course_id: int
-) -> dict[str, Any] | None:
+def find_active_enrollment(db: Session, *, user_id: int, course_id: int) -> dict[str, Any] | None:
     """Truy vấn bản ghi ghi danh hợp lệ của học viên trong khóa học."""
     return query_one(
         db,
@@ -43,9 +41,7 @@ def find_active_enrollment(
     )
 
 
-def find_lesson_progress(
-    db: Session, *, user_id: int, lesson_id: int
-) -> dict[str, Any] | None:
+def find_lesson_progress(db: Session, *, user_id: int, lesson_id: int) -> dict[str, Any] | None:
     """Truy vấn bản ghi tiến độ hiện có của học viên đối với bài học."""
     return query_one(
         db,
@@ -62,6 +58,7 @@ def insert_lesson_progress_state(
     status: str,
     progress_percent: int,
     completed: bool,
+    position: int | None = None,
 ) -> dict[str, Any] | None:
     """Tạo mới bản ghi tiến độ bài học với trạng thái và phần trăm hoàn thành chỉ định."""
     return query_one(
@@ -73,6 +70,7 @@ def insert_lesson_progress_state(
             "status": status,
             "progress_percent": progress_percent,
             "completed": completed,
+            "position": position,
         },
     )
 
@@ -84,6 +82,7 @@ def update_lesson_progress_state(
     status: str,
     progress_percent: int,
     completed: bool,
+    position: int | None = None,
 ) -> dict[str, Any] | None:
     """Cập nhật bản ghi tiến độ bài học hiện có với trạng thái và phần trăm mới."""
     return query_one(
@@ -94,6 +93,7 @@ def update_lesson_progress_state(
             "status": status,
             "progress_percent": progress_percent,
             "completed": completed,
+            "position": position,
         },
     )
 
@@ -187,25 +187,50 @@ def update_lesson_progress(
             user_id=user_id,
             lesson_id=validated_lesson_id,
         )
+        # Autosave từ tab cũ không hạ trạng thái bài đã hoàn thành.
+        completed = validated_payload.completed or bool(
+            existing_progress
+            and (
+                existing_progress.get("status") == "COMPLETED"
+                or existing_progress.get("completed_at") is not None
+            )
+        )
+        percent = 100 if completed else validated_payload.percent
+        target_status = "COMPLETED" if completed else "IN_PROGRESS"
         if existing_progress is None:
             insert_lesson_progress_state(
                 db,
                 user_id=user_id,
                 lesson_id=validated_lesson_id,
                 status=target_status,
-                progress_percent=validated_payload.percent,
-                completed=validated_payload.completed,
+                progress_percent=percent,
+                completed=completed,
+                position=validated_payload.position,
             )
         else:
             update_lesson_progress_state(
                 db,
                 progress_id=existing_progress["id"],
                 status=target_status,
-                progress_percent=validated_payload.percent,
-                completed=validated_payload.completed,
+                progress_percent=percent,
+                completed=completed,
+                position=validated_payload.position,
             )
 
-        data = LessonResponse.model_validate(lesson)
+        # Trả checkpoint đã xác nhận cùng trạng thái tiến độ thực tế.
+        position = (
+            validated_payload.position
+            if validated_payload.position is not None
+            else (existing_progress or {}).get("position_seconds", 0)
+        )
+        data = LessonResponse.model_validate(
+            {
+                **lesson,
+                "position": position,
+                "progress_percent": percent,
+                "completed": completed,
+            }
+        )
         db.commit()
     except Exception:
         db.rollback()
@@ -219,4 +244,3 @@ def update_lesson_progress(
         trace_id=trace_id,
         data=data.model_dump(mode="json"),
     )
-

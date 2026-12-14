@@ -6,14 +6,14 @@
 | Module | Admin |
 | Route | `/admin/quizzes/new` và `/admin/quizzes/:quizId/edit` đã đăng ký trong `admin.routes.ts`; `/admin` lazy-load route này. Runtime navigation chưa xác minh. |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | `DD BLOCKED` · `IMPLEMENTATION 100% STATIC DD-SAFE` for source-backed create behavior and the explicit edit gate; nested schema/edit remain blocked · `RUNTIME NOT VERIFIED` |
+| DD status | `DD BLOCKED` · create/edit source paths are implemented with DERIVED local contracts; catalog approval, database integration and browser runtime remain unverified |
 | Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
 | Version / last updated | 0.3 / 2026-11-21 |
 | Nguồn đối chiếu | [AD-16.md](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/AD-16.md), [AD-16_PLAN.md](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/AD-16_PLAN.md), [AD-16_markers.json](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/AD-16_markers.json), [list_screen.md](../../list_screen.md) |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Builder create/update với dirty/draft-loss guard cần được chốt; AD-15 là entry, AD-17 là statistics handoff theo AC-35.
-- In-scope: POST #88 khi tạo; PUT #89 khi sửa. Không giả định GET admin quiz detail; #87 metadata-only và `questions=[]` local. #89 catalog không khai báo body; local fallback yêu cầu replacement body. Autosave copy trong prototype chưa có persistence source.
+- In-scope: POST #88 khi tạo; GET #112 và PUT #89 khi sửa theo user-authorized DERIVED local implementation. #112 is not in the direct API catalog, and #89 still has no catalog body; create/update nested schemas and full-replacement behavior remain DERIVED. Autosave copy in the prototype has no persistence source.
 - Out-of-scope: Không kết luận AC-35 create/update đã hoàn tất hoặc runtime đã chạy. Angular route và safe draft page hiện đã có trong source.
 
 ## 2. Use cases chính
@@ -31,13 +31,13 @@
 | State | Nguồn | Giá trị |
 |---|---|---|
 | Inventory states | `list_screen.md` | blank/draft/loading/ready/dirty/invalid/saving/created/updated/not-found/conflict/unauthorized/forbidden/error |
-| Current source/runtime | Angular routes, page, API services and existing spec source | Route/page and scoped responsive stylesheet wired; create loads Course options from #73, verifies response `pagination.page` matches the requested page, and submits the current #88 shape; edit ID follows route-param changes and must be positive signed-int64; edit detail/#89 remain gated; nested #88 fields are `DERIVED`; `RUNTIME NOT VERIFIED` |
+| Current source/runtime | Angular routes, page, API services and focused specs | Create loads Course options from #73 and submits #88. Edit validates positive signed-int64 plus JavaScript-safe IDs, loads ordered quiz/question/choice data from local #112, and submits the #88-shaped full replacement via #89. The client validates the returned Quiz, locks uncertain writes until #112 reconciliation, and blocks edits until detail loads. Nested request/detail schema and replacement semantics are `DERIVED`; PostgreSQL/browser runtime is `NOT VERIFIED`. |
 
 ## 5. Luồng chính và hình ảnh
 - Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-16 source screen.png](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/screen.png))
 - Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/screen_annotated.png))
-- Luồng: create đọc lựa chọn khóa học từ #73 và POST #88; edit chưa gọi PUT #89. Không giả định GET admin quiz detail; #87 metadata-only và `questions=[]` local. #89 catalog không khai báo body; local fallback yêu cầu replacement body. Autosave copy trong prototype chưa có persistence source.
-- Priority: P1; Gate/source status: **R** local #73/#88/#89 route/module/query/model/validator/test source; API DDs remain Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL:** create fields/question editor gọi #88 theo current nested validator (`DERIVED`); thiếu GET detail/question set, #89 body discrepancy, AC-35 permission vs `ADMIN`, legacy/V1-PILOT/live schema, autosave/navigation còn mở; **RUNTIME NOT VERIFIED**
+- Luồng: create đọc lựa chọn khóa học từ #73 và POST #88; edit GET #112 rồi PUT #89 với current full-replacement body. A changed or uncertain update must be reconciled by reloading #112 before another write. API #112 is locally registered but absent from the direct catalog; #89 body remains absent from the catalog. Autosave and post-save navigation policy are still open.
+- Priority: P1; local #73/#88/#89/#112 source and focused screen specs exist. API DDs remain Draft. **DD BLOCKED; source implementation present:** local edit uses ordered detail plus whole-question-set replacement and refuses retries after an unknown write until reread; these are `DERIVED`. AC-35 fine-grained permission vs shared `ADMIN`, legacy/V1-PILOT/live schema, PostgreSQL transaction behavior, autosave/navigation and browser runtime remain unverified.
 
 ## 6. Open questions / Change log
 - `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
@@ -45,6 +45,7 @@
 - 2026-11-16 — Đối chiếu Angular source: route AD-16 đã đăng ký; page chỉ giữ draft local, khóa edit/add/save và chưa gọi API. Runtime vẫn chưa xác minh.
 - 2026-11-21 — Create mode tải options qua #73 và gọi #88 với outer body đúng catalog; nested request theo current validator và vẫn `DERIVED`. Edit/#89 tiếp tục khóa. Không kiểm tra runtime.
 - 2026-11-21 — Create mode đối chiếu `pagination.page` từ #73 với trang đã gửi; backend source echo trang yêu cầu, kể cả khi trang vượt `total_pages`. Không kiểm tra runtime.
+- 2026-12-14 — Edit mode now loads #112 and submits the current #89 full-replacement request; focused AD-16 tests pass 10/10. This verifies client HTTP behavior against fixtures only. Catalog contract approval, PostgreSQL, authenticated browser and production deployment remain unverified.
 
 ## Trạng thái và ranh giới bằng chứng
 

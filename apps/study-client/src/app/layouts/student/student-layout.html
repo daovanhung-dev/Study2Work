@@ -11,9 +11,19 @@
         <p class="student-auth-eyebrow">KHU VỰC HỌC VIÊN</p>
         <h1 id="student-auth-title">Đăng nhập để tiếp tục học</h1>
         <p class="student-auth-copy">
-          Study Server xác nhận quyền Học viên trước khi trả dữ liệu cá nhân. Phiên chỉ được giữ
-          trong bộ nhớ tab.
+          Study Server xác nhận quyền Học viên trước khi trả dữ liệu cá nhân. Refresh token được
+          lưu trên thiết bị để khôi phục phiên; access token chỉ giữ trong bộ nhớ.
         </p>
+        @if (session.restoreError()) {
+          <div class="student-restore-error" role="alert">
+            <span>Chưa thể khôi phục phiên. Kiểm tra kết nối rồi thử lại.</span>
+            <button type="button" [disabled]="isRestoringSession()" (click)="retryRestore()">
+              {{ isRestoringSession() ? 'Đang kết nối…' : 'Thử khôi phục' }}
+            </button>
+          </div>
+        } @else if (isRestoringSession()) {
+          <p class="student-restore-status" role="status">Đang khôi phục phiên…</p>
+        }
         <form (ngSubmit)="login()">
           <label for="student-email">Email</label>
           <input
@@ -40,10 +50,13 @@
             {{ loginBusy() ? 'Đang xác thực…' : 'Đăng nhập' }}
           </button>
         </form>
-        <small>API #03 · vai trò Student · token chỉ lưu trong tab</small>
+        <small>API #03 · vai trò Student</small>
       </section>
     </main>
   } @else {
+    @if (session.persistenceWarning()) {
+      <p class="session-storage-warning" role="status">Không thể lưu refresh token trên thiết bị; phiên hiện chỉ hoạt động trong tab này.</p>
+    }
     @if (shellMode === 'legacy') {
       <header class="student-header">
         <div class="header-content">

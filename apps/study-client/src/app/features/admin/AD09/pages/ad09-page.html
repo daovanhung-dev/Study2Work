@@ -10,33 +10,25 @@
       <li aria-current="page">Thao tác khóa học</li>
     </ol>
     <a class="back-link" [routerLink]="isCourseIdValid() ? ['/admin/courses', courseId()] : '/admin/courses'">
-      <study-icon name="chevron" /> {{ isCourseIdValid() ? 'Quay lại chi tiết khóa học (AD-07)' : 'Danh sách khóa học' }}
+      <study-icon name="chevron" /> {{ isCourseIdValid() ? 'Quay lại chi tiết khóa học' : 'Danh sách khóa học' }}
     </a>
   </nav>
 
   <header class="actions-hero">
     <div>
-      <span class="eyebrow"><study-icon name="info" /> QUẢN LÝ KHÓA HỌC · API #74 / #76 / #77</span>
+      <span class="eyebrow"><study-icon name="info" /> QUẢN LÝ KHÓA HỌC</span>
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
-      <p class="route-id">Course ID từ đường dẫn: <code>{{ courseId() || '—' }}</code></p>
+      <p class="route-id">Mã khóa học: <code>{{ courseId() || '—' }}</code></p>
     </div>
-    <span class="blocked-badge">THAO TÁC ĐANG KHÓA</span>
+    <span class="blocked-badge">{{ isDeleted() ? 'ĐÃ ĐÁNH DẤU XÓA' : 'THAO TÁC CẦN XÁC NHẬN' }}</span>
   </header>
-
-  <aside class="source-notice" aria-labelledby="source-notice-title">
-    <span class="notice-icon"><study-icon name="info" /></span>
-    <div>
-      <strong id="source-notice-title">Màn hình chỉ đọc chi tiết hiện có</strong>
-      <p>#74 cung cấp dữ liệu khóa học. #76/#77 có route và local handler, nhưng các policy được AD-09 yêu cầu vẫn chưa được xác nhận; trang không gửi yêu cầu thay đổi.</p>
-    </div>
-  </aside>
 
   @if (state.status === 'loading') {
     <section class="course-state" role="status" aria-live="polite">
       <span class="state-icon"><study-icon name="refresh" /></span>
       <strong>Đang tải khóa học</strong>
-      <span>Đang chờ phản hồi từ Study Server API #74.</span>
+      <span>Đang tải dữ liệu khóa học.</span>
     </section>
   } @else if (state.status === 'error') {
     <section class="course-state course-state--error" role="alert">
@@ -46,25 +38,32 @@
       <a routerLink="/admin/courses">Quay lại danh sách khóa học</a>
     </section>
   } @else {
-    @let course = state.course;
+    @let course = currentCourse() ?? state.course;
     <section class="course-summary" aria-labelledby="course-summary-title">
       <div class="summary-heading">
         <div>
           <span class="summary-icon" aria-hidden="true">▤</span>
           <div>
-            <p class="section-kicker">KHÓA HỌC ĐANG ĐƯỢC XEM</p>
+            <p class="section-kicker">THÔNG TIN KHÓA HỌC</p>
             <h2 id="course-summary-title">{{ course.title }}</h2>
           </div>
         </div>
         <span class="status-chip"><span aria-hidden="true">●</span> {{ course.status }}</span>
       </div>
       <div class="summary-meta">
-        <div><span>ID khóa học</span><strong>{{ courseId() }}</strong></div>
+        <div><span>Mã khóa học</span><strong>{{ courseId() }}</strong></div>
         <div><span>Giảng viên</span><strong>{{ course.mentor.full_name }}</strong></div>
         <div><span>Học phí (VND)</span><strong>{{ course.price }}</strong></div>
       </div>
-      <p class="summary-note">Trạng thái được hiển thị nguyên văn từ response. Màn hình không tự gán trạng thái đó vào lựa chọn chuyển đổi.</p>
     </section>
+
+    @if (feedback(); as message) {
+      <p class="mutation-feedback" [class.mutation-feedback--success]="message.kind === 'success'" [class.mutation-feedback--warning]="message.kind === 'warning'" [class.mutation-feedback--error]="message.kind === 'error'" [attr.role]="message.kind === 'error' ? 'alert' : 'status'" aria-live="polite">{{ message.message }}</p>
+    }
+
+    @if (uncertainMutation()) {
+      <button class="action-button action-button--primary" type="button" [disabled]="reconciling()" (click)="reconcileCourse()">{{ reconciling() ? 'Đang tải lại…' : 'Tải lại dữ liệu để đối soát' }}</button>
+    }
 
     <div class="action-grid">
       <section class="action-card" aria-labelledby="status-action-title">
@@ -75,42 +74,57 @@
             <h2 id="status-action-title">Cập nhật trạng thái</h2>
           </div>
         </header>
-        <p class="card-copy">API #76 có candidate status trong local source, nhưng body, enum, transition, hiệu lực truy cập và permission của màn hình chưa được phê duyệt.</p>
-        <div class="contract-note" id="status-gate">
-          <strong>Chưa thể chọn trạng thái đích</strong>
-          <span>Mockup dùng <code>ARCHIVED</code>, giá trị này không có trong candidate model hiện tại. Các giá trị local khác cũng chưa phải contract đã duyệt.</span>
-        </div>
-        <button class="action-button action-button--primary" type="button" disabled aria-describedby="status-gate">
-          Cập nhật trạng thái
-        </button>
+        <p class="card-copy">Chọn trạng thái mới. Thay đổi được ghi nhận trong lịch sử trạng thái khóa học.</p>
+        <label class="status-select" for="course-status">
+          <span>Trạng thái mới</span>
+          <select id="course-status" [value]="selectedStatus()" [disabled]="isDeleted() || saving() || uncertainMutation()" (change)="setSelectedStatus($event)">
+            @for (status of statusChoices; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </label>
+        <button class="action-button action-button--primary" type="button" [disabled]="!canChangeStatus()" (click)="requestStatusConfirmation()">Tiếp tục thay đổi trạng thái</button>
+
+        @if (pendingStatus(); as nextStatus) {
+          <section class="confirmation-panel" role="group" aria-labelledby="status-confirm-heading">
+            <strong id="status-confirm-heading">Xác nhận chuyển sang {{ nextStatus }}</strong>
+            <p>Trạng thái hiện tại: {{ course.status }}. Thao tác sẽ cập nhật trạng thái ngay lập tức.</p>
+            <div><button class="action-button action-button--quiet" type="button" [disabled]="saving()" (click)="cancelConfirmation()">Hủy</button><button class="action-button action-button--primary" type="button" [disabled]="saving()" (click)="confirmStatusChange()">{{ saving() ? 'Đang cập nhật…' : 'Xác nhận trạng thái' }}</button></div>
+          </section>
+        }
       </section>
 
       <section class="action-card action-card--danger" aria-labelledby="delete-action-title">
         <header class="card-heading">
           <span class="card-icon card-icon--red" aria-hidden="true">⌫</span>
           <div>
-            <p class="section-kicker">THAO TÁC CÓ ẢNH HƯỞNG LÂU DÀI</p>
+            <p class="section-kicker">THAO TÁC CẦN XÁC NHẬN</p>
             <h2 id="delete-action-title">Đánh dấu xóa khóa học</h2>
           </div>
         </header>
-        <p class="card-copy">API #77 hiện là bodyless DELETE và local SQL đặt status thành <code>DELETED</code>; đây không phải contract permanent-delete như nội dung Stitch mô tả.</p>
+        <p class="card-copy">Đây là xóa mềm. Khóa học có học viên đăng ký hoặc nội dung sẽ được giữ lại và từ chối thao tác.</p>
         <div class="contract-note contract-note--danger" id="delete-gate">
-          <strong>Không có bước xem trước dependency</strong>
-          <span>Local handler kiểm tra enrollment, Content còn hoạt động, Lesson, Quiz và Assignment. Tập kiểm tra, repeat/restore và lifecycle chưa được chủ sở hữu policy xác nhận.</span>
+          <strong>Không xóa dữ liệu liên kết</strong>
+          <span>API chỉ đổi trạng thái khóa học thành DELETED sau khi kiểm tra dependency.</span>
         </div>
-        <button class="action-button action-button--danger" type="button" disabled aria-describedby="delete-gate">
-          Đánh dấu xóa
-        </button>
+        <button class="action-button action-button--danger" type="button" [disabled]="!canDelete()" aria-describedby="delete-gate" (click)="requestDeleteConfirmation()">Yêu cầu xóa mềm</button>
+
+        @if (confirmDelete()) {
+          <section class="confirmation-panel confirmation-panel--danger" role="group" aria-labelledby="delete-confirm-heading">
+            <strong id="delete-confirm-heading">Xác nhận đánh dấu xóa</strong>
+            <p>Khóa học “{{ course.title }}” sẽ chuyển sang DELETED. Học viên và nội dung liên quan được giữ nguyên.</p>
+            <div><button class="action-button action-button--quiet" type="button" [disabled]="saving()" (click)="cancelConfirmation()">Hủy</button><button class="action-button action-button--danger" type="button" [disabled]="saving()" (click)="confirmCourseDelete()">{{ saving() ? 'Đang xử lý…' : 'Xác nhận xóa mềm' }}</button></div>
+          </section>
+        }
       </section>
     </div>
 
     <section class="reason-card" aria-labelledby="reason-title">
       <div>
         <p class="section-kicker">GHI CHÚ THAO TÁC</p>
-        <h2 id="reason-title">Lý do thay đổi</h2>
-        <p>#76 candidate body chỉ có status; #77 không nhận body. Chưa có field lý do để gửi hoặc lưu.</p>
+        <h2 id="reason-title">Thông tin lưu vết</h2>
+        <p>API ghi nhận trạng thái trước/sau và người thực hiện. Lý do chưa được lưu bởi contract hiện tại.</p>
       </div>
-      <textarea aria-label="Lý do thay đổi chưa khả dụng" rows="3" disabled placeholder="Chưa có request contract cho trường lý do"></textarea>
     </section>
   }
 
@@ -118,6 +132,6 @@
     <a class="footer-link" [routerLink]="isCourseIdValid() ? ['/admin/courses', courseId()] : '/admin/courses'">
       {{ isCourseIdValid() ? 'Quay về chi tiết khóa học' : 'Danh sách khóa học' }}
     </a>
-    <span><study-icon name="database" /> Nguồn đọc: GET /api/v1/admin/courses/&#123;course_id&#125; · API #74</span>
+    <span><study-icon name="database" /> Thông tin khóa học được tải từ hệ thống quản trị.</span>
   </footer>
 </main>

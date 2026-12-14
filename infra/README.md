@@ -1,8 +1,12 @@
 # Infrastructure
 
-Local infrastructure is currently defined in the root `docker-compose.yml`.
+Infrastructure definitions are scoped under this directory. The standalone
+Study Server and PostgreSQL 17 package is defined in
+`infra/docker/study-server/compose.yaml`; its build/export instructions are in
+that directory's README. The former root `docker-compose.yml` is absent from
+the current checkout.
 
-The historical compose inventory includes:
+The historical compose inventory (not a runnable current root stack) included:
 
 - Study PostgreSQL
 - Study Redis

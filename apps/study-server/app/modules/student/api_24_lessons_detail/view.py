@@ -11,6 +11,7 @@ from app.modules.student.api_24_lessons_detail.models import LessonResponse
 from app.modules.student.api_24_lessons_detail.query import (
     FIND_ACTIVE_ENROLLMENT,
     FIND_LESSON_AND_COURSE_STATUS,
+    FIND_PERSONAL_PROGRESS,
 )
 from app.modules.student.api_24_lessons_detail.validate import (
     validate_lesson_detail_request,
@@ -21,9 +22,7 @@ from starlette.responses import JSONResponse
 logger = logging.getLogger(__name__)
 
 
-def find_lesson_with_course(
-    db: Session, *, lesson_id: int
-) -> dict[str, Any] | None:
+def find_lesson_with_course(db: Session, *, lesson_id: int) -> dict[str, Any] | None:
     """Truy vấn thông tin bài học cùng trạng thái khóa học cha theo lesson_id."""
     return query_one(
         db,
@@ -32,9 +31,7 @@ def find_lesson_with_course(
     )
 
 
-def find_active_enrollment(
-    db: Session, *, user_id: int, course_id: int
-) -> dict[str, Any] | None:
+def find_active_enrollment(db: Session, *, user_id: int, course_id: int) -> dict[str, Any] | None:
     """Truy vấn bản ghi ghi danh hợp lệ của học viên trong khóa học."""
     return query_one(
         db,
@@ -126,7 +123,13 @@ def get_lesson_detail(
 
     # Ánh xạ thông tin bài học sang model phản hồi chuẩn.
     try:
-        data = LessonResponse.model_validate(lesson)
+        # Chỉ đọc checkpoint của chính Student sau khi xác nhận quyền học.
+        progress = query_one(
+            db,
+            FIND_PERSONAL_PROGRESS,
+            {"user_id": user_id, "lesson_id": validated_lesson_id},
+        )
+        data = LessonResponse.model_validate({**lesson, **(progress or {})})
     except Exception:
         logger.exception("Lesson response mapping failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)
@@ -138,4 +141,3 @@ def get_lesson_detail(
         trace_id=trace_id,
         data=data.model_dump(mode="json"),
     )
-

@@ -48,14 +48,14 @@ describe('AD22Page', () => {
     expect(headers).toContain('Trạng thái thảo luận');
     expect(headers).not.toContain('Số report');
     expect(headers).not.toContain('Lý do báo cáo');
-    expect(text).toContain('1 thảo luận trong kết quả API #97');
-    expect(text).toContain('Response chưa có thông tin của từng report.');
+    expect(text).toContain('1 thảo luận trong kết quả');
+    expect(text).toContain('Số lượng, lý do, mức độ, người gửi và thời điểm của từng báo cáo chưa khả dụng.');
     expect(text).not.toContain('report đang mở');
     expect(root.querySelector('a[href="/admin/discussions/701/moderate"]')).not.toBeNull();
-    expect(root.querySelector<HTMLInputElement>('#discussion-search')?.disabled).toBe(true);
+    expect(root.querySelector<HTMLInputElement>('#discussion-search')?.disabled).toBe(false);
   });
 
-  it('sends exact reason and severity filters without adding unsupported keyword search', async () => {
+  it('trims the supported keyword search while preserving exact reason and severity filters', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD22Page);
     fixture.detectChanges();
@@ -66,19 +66,22 @@ describe('AD22Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const reason = root.querySelector<HTMLInputElement>('#discussion-reason')!;
     const severity = root.querySelector<HTMLInputElement>('#discussion-severity')!;
+    const keyword = root.querySelector<HTMLInputElement>('#discussion-search')!;
     reason.value = 'SPAM';
     reason.dispatchEvent(new Event('input'));
     severity.value = 'HIGH';
     severity.dispatchEvent(new Event('input'));
+    keyword.value = '  review  ';
+    keyword.dispatchEvent(new Event('input'));
     root.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const request = http.expectOne('/api/v1/admin/discussions/reported?reason=SPAM&severity=HIGH&page=1');
-    expect(request.request.params.keys()).toEqual(['reason', 'severity', 'page']);
+    const request = http.expectOne('/api/v1/admin/discussions/reported?reason=SPAM&severity=HIGH&q=review&page=1');
+    expect(request.request.params.keys()).toEqual(['reason', 'severity', 'q', 'page']);
     expect(request.request.params.get('reason')).toBe('SPAM');
     expect(request.request.params.get('severity')).toBe('HIGH');
-    expect(request.request.params.has('search')).toBe(false);
+    expect(request.request.params.get('q')).toBe('review');
     request.flush(successEnvelope(page([], 1, 0, 0)));
   });
 
@@ -117,7 +120,7 @@ describe('AD22Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Không có thảo luận phù hợp');
-    expect(root.textContent).toContain('0 thảo luận trong kết quả API #97');
+    expect(root.textContent).toContain('0 thảo luận trong kết quả');
     expect(root.querySelector('.pagination-controls')).toBeNull();
   });
 

@@ -9,28 +9,26 @@
         <li aria-current="page">Chi tiết tài khoản</li>
       </ol>
     </nav>
-    <span class="api-state" aria-live="polite">API #69 · {{ apiStateLabel }}</span>
+    <span class="api-state" aria-live="polite">{{ apiStateLabel }}</span>
   </div>
 
   <a class="back-link" routerLink="/admin/users">
     <study-icon name="chevron" />
-    <span>Quay lại danh sách người dùng (AD-02)</span>
+    <span>Quay lại danh sách người dùng</span>
   </a>
 
   <header class="detail-hero">
     <span class="hero-icon"><study-icon name="users" /></span>
     <div>
-      <h1>Hồ sơ chi tiết tài khoản</h1>
-      <p>Xem thông tin định danh, vai trò và trạng thái tài khoản từ API quản trị.</p>
+      <h1>Chi tiết người dùng</h1>
+      <p>Thông tin định danh, vai trò và trạng thái tài khoản.</p>
     </div>
-    <span class="screen-id">Mã màn hình: AD-03</span>
   </header>
 
   <div class="detail-grid">
     <section class="panel identity-panel" aria-labelledby="identity-heading">
       <header class="panel-heading">
         <h2 id="identity-heading"><study-icon name="person" /> Thông tin định danh và liên hệ</h2>
-        <span class="sync-badge">API #69</span>
       </header>
 
       @if (viewState().status === 'loading') {
@@ -55,7 +53,7 @@
           }
         </dl>
       }
-      <p class="source-note">Nguồn hiện không cung cấp nhật ký kiểm toán, lịch sử phiên hoặc trạng thái đồng bộ.</p>
+      <p class="source-note">Nhật ký hoạt động và lịch sử phiên chưa khả dụng.</p>
     </section>
 
     <div class="detail-side-column">
@@ -67,7 +65,7 @@
           disabled
           aria-describedby="admin-actions-unavailable"
         >
-          Chỉnh sửa thông tin (AD-04)
+          Chỉnh sửa thông tin
         </button>
         <button
           class="action-link action-link--muted"
@@ -75,12 +73,12 @@
           disabled
           aria-describedby="admin-actions-unavailable"
         >
-          Khóa hoặc thay đổi trạng thái (AD-05)
+          Quản lý trạng thái người dùng
         </button>
         <span class="visually-hidden" id="admin-actions-unavailable">
-          Hành động bị khóa cho tới khi quyền quản lý và contract của AD-04/AD-05 được xác nhận.
+          Các thao tác này hiện chưa khả dụng.
         </span>
-        <p class="action-note">Các thay đổi chỉ được thực hiện qua contract và quyền đã xác nhận ở màn hình tương ứng.</p>
+        <p class="action-note">Bạn vẫn có thể xem thông tin tài khoản ở màn hình này.</p>
       </section>
 
       <section class="panel activity-panel" aria-labelledby="activity-heading">
@@ -88,7 +86,7 @@
         <div class="activity-empty" role="status">
           <span class="activity-icon"><study-icon name="info" /></span>
           <strong>Không có nguồn lịch sử hoạt động</strong>
-          <p>API #69 chỉ trả hồ sơ người dùng; không có API nhật ký trong contract hiện tại.</p>
+          <p>Nhật ký hoạt động chưa được hỗ trợ.</p>
         </div>
       </section>
     </div>

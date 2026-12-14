@@ -100,6 +100,15 @@ def validate_create_admin_course_request(
             )
         )
 
+    if request.category_id is not None and not 1 <= request.category_id <= MAX_INT64:
+        errors.append(
+            ErrorDetail(
+                field="category_id",
+                code="INT64_RANGE",
+                message="category_id must be a positive signed 64-bit integer.",
+            )
+        )
+
     price = _parse_course_price(request.price)
     if price is None:
         errors.append(
@@ -110,7 +119,7 @@ def validate_create_admin_course_request(
             )
         )
 
-    if errors:
+    if errors or price is None:
         return _validation_response(trace_id, errors)
 
     return request.model_copy(update={"title": title}), price

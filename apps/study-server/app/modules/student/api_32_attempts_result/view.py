@@ -97,18 +97,11 @@ def _build_attempt_result(
             return None
         passed = earned_points * Decimal("100") >= possible_points * passing_score
     # Chỉ trả question_id vì DD chưa chốt quyền lộ lựa chọn, đúng/sai hoặc điểm từng câu.
-    answers = [
-        QuizAnswer(question_id=answer_row["question_id"])
-        for answer_row in answer_rows
-    ]
+    answers = [QuizAnswer(question_id=answer_row["question_id"]) for answer_row in answer_rows]
 
     # Việc chỉ trả score khi GRADED là cách xử lý tạm theo ví dụ DD;
     # chính sách score cho các trạng thái khác vẫn cần được xác nhận.
-    score = (
-        attempt_row.get("score")
-        if graded
-        else None
-    )
+    score = attempt_row.get("score") if graded else None
 
     return QuizAttempt(
         id=attempt_row["id"],

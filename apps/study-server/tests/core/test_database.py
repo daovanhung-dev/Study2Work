@@ -37,9 +37,8 @@ def test_database_url_escapes_credentials() -> None:
     )
 
 
-def test_database_url_preserves_neon_connection_options() -> None:
-    """Kiểm tra khi chuẩn hóa driver, URL vẫn giữ các tùy chọn SSL và channel
-    binding cần cho Neon."""
+def test_database_url_uses_local_components_without_cloud_options() -> None:
+    """Kiểm tra DB_* tạo URL PostgreSQL local và không gắn tùy chọn riêng của cloud."""
     url = build_database_url(
         Settings(
             db_host="localhost",
@@ -50,19 +49,16 @@ def test_database_url_preserves_neon_connection_options() -> None:
     )
 
     assert url.drivername == "postgresql+psycopg"
-    assert url.host == "ep-red-frog-b3yp4d4v-pooler.c-4.ap-southeast-1.aws.neon.tech"
-    assert url.database == "neondb"
-    assert url.query == {
-        "sslmode": "require",
-        "channel_binding": "require",
-    }
+    assert url.host == "localhost"
+    assert url.database == "local_database"
+    assert url.password == "local_password"
+    assert url.query == {}
 
 
 def test_build_engine_registers_transaction_schema_hook_without_startup_option(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Kiểm tra engine PostgreSQL gắn schema cho mỗi transaction, giữ URL Neon và pool options,
-    không gửi schema trong startup options."""
+    """Kiểm tra engine PostgreSQL gắn schema transaction-local và pool options mà không kết nối."""
     config = Settings(
         db_host="localhost",
         db_name="local_database",
@@ -100,7 +96,9 @@ def test_build_engine_registers_transaction_schema_hook_without_startup_option(
     assert result is database_engine
     assert isinstance(captured_args[0], URL)
     assert captured_args[0].drivername == "postgresql+psycopg"
-    assert captured_args[0].query == {"sslmode": "require", "channel_binding": "require"}
+    assert captured_args[0].host == "localhost"
+    assert captured_args[0].database == "local_database"
+    assert captured_args[0].query == {}
     assert captured_kwargs == {
         "pool_pre_ping": True,
         "pool_size": config.database_pool_size,
@@ -164,6 +162,7 @@ def test_query_helpers_return_plain_dictionaries() -> None:
 def test_get_db_closes_the_request_session() -> None:
     """Kiểm tra dependency get_db đóng Session sau khi caller hoàn tất, kể cả khi generator được
     đóng."""
+
     class FakeSession:
         closed = False
 

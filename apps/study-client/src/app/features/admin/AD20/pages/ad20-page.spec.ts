@@ -38,6 +38,9 @@ describe('AD20Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(getRecipients).toHaveBeenCalledWith(1);
     expect(root.textContent).toContain('Student One');
+    expect(root.querySelector('.local-badge')?.textContent?.trim()).toBe('Chưa gửi');
+    expect(root.querySelector('.preview-meta')?.textContent?.trim()).toBe('Xem trước tại chỗ · chưa gửi');
+    expect(root.textContent).not.toContain('Bản nháp');
 
     setInput(root, '#notice-title', 'Thông báo');
     setInput(root, '#notice-content', 'Nội dung');

@@ -1,5 +1,7 @@
 # AD-18 — Events (đặc tả xử lý)
 
+> **Current source update (2026-12-14):** Route load now calls #112 for safe positive JavaScript integer IDs and displays the returned quiz title, course ID, and question count. EV-04 is enabled only after explicit confirmation and calls bodyless #90. HTTP 404 after a pending write confirms the target is absent; network/5xx outcomes lock repeat submission and expose a fresh #112 check. The screen does not send an audit reason because #90 has no request body. Focused AD-18 specs pass 7/7; live DB and browser checks were not run. This remains user-authorized DERIVED implementation, while the DD approval/policy gates stay open.
+
 ## 1. Event index
 | Event ID trong package | Source Event ID / heading | Chi tiết |
 |---|---|---|

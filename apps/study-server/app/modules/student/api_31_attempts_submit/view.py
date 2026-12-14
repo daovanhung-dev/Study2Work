@@ -28,7 +28,9 @@ from starlette.responses import JSONResponse
 logger = logging.getLogger(__name__)
 
 
-def submit_attempt(*, authorization: str | None, attempt_id_raw: str, db: Session, trace_id: str) -> dict[str, Any] | JSONResponse:
+def submit_attempt(
+    *, authorization: str | None, attempt_id_raw: str, db: Session, trace_id: str
+) -> dict[str, Any] | JSONResponse:
     validated = validate_submit_attempt(authorization, attempt_id_raw, trace_id=trace_id)
     if isinstance(validated, JSONResponse):
         return validated
@@ -36,11 +38,26 @@ def submit_attempt(*, authorization: str | None, attempt_id_raw: str, db: Sessio
     try:
         attempt = query_one(db, LOCK_SUBMIT_ATTEMPT, {"attempt_id": attempt_id})
         if attempt is None:
-            return error_response(status_code=404, business_code="DESIGN_RESOURCE_NOT_FOUND", message="Attempt not found.", trace_id=trace_id)
+            return error_response(
+                status_code=404,
+                business_code="DESIGN_RESOURCE_NOT_FOUND",
+                message="Attempt not found.",
+                trace_id=trace_id,
+            )
         if attempt.get("user_id") != user_id:
-            return error_response(status_code=403, business_code="DESIGN_ACCESS_DENIED", message="Access denied to this attempt.", trace_id=trace_id)
+            return error_response(
+                status_code=403,
+                business_code="DESIGN_ACCESS_DENIED",
+                message="Access denied to this attempt.",
+                trace_id=trace_id,
+            )
         if attempt.get("status") != "IN_PROGRESS":
-            return error_response(status_code=409, business_code="DESIGN_STATE_CONFLICT", message="Attempt is already closed.", trace_id=trace_id)
+            return error_response(
+                status_code=409,
+                business_code="DESIGN_STATE_CONFLICT",
+                message="Attempt is already closed.",
+                trace_id=trace_id,
+            )
 
         questions = query_many(db, LIST_QUIZ_QUESTIONS, {"quiz_id": attempt["quiz_id"]})
         # Kiểm tra thang điểm trước mọi UPDATE để không chấm một Quiz sai cấu hình.
@@ -71,7 +88,12 @@ def submit_attempt(*, authorization: str | None, attempt_id_raw: str, db: Sessio
             or not Decimal("0") <= passing_score <= Decimal("100")
         ):
             db.rollback()
-            return error_response(status_code=409, business_code="DESIGN_STATE_CONFLICT", message="Quiz scoring configuration is invalid.", trace_id=trace_id)
+            return error_response(
+                status_code=409,
+                business_code="DESIGN_STATE_CONFLICT",
+                message="Quiz scoring configuration is invalid.",
+                trace_id=trace_id,
+            )
 
         answer_rows = query_many(db, LIST_ATTEMPT_ANSWERS, {"attempt_id": attempt_id})
         selected: dict[int, set[int]] = {}
@@ -85,7 +107,12 @@ def submit_attempt(*, authorization: str | None, attempt_id_raw: str, db: Sessio
             question_type = question.get("question_type")
             if question_type not in {"SINGLE_CHOICE", "MULTIPLE_CHOICE", "TRUE_FALSE"}:
                 db.rollback()
-                return error_response(status_code=409, business_code="DESIGN_STATE_CONFLICT", message="Attempt contains an unsupported question type.", trace_id=trace_id)
+                return error_response(
+                    status_code=409,
+                    business_code="DESIGN_STATE_CONFLICT",
+                    message="Attempt contains an unsupported question type.",
+                    trace_id=trace_id,
+                )
             correct_rows = query_many(db, LIST_QUESTION_CHOICES, {"question_id": question_id})
             correct_ids = {row["id"] for row in correct_rows}
             selected_ids = selected.get(question_id, set())
@@ -94,16 +121,46 @@ def submit_attempt(*, authorization: str | None, attempt_id_raw: str, db: Sessio
             if exact_match:
                 score_total += question_score
             if selected_ids:
-                db.execute(text(MARK_QUESTION_ANSWERS), {"attempt_id": attempt_id, "question_id": question_id, "is_correct": exact_match})
+                db.execute(
+                    text(MARK_QUESTION_ANSWERS),
+                    {
+                        "attempt_id": attempt_id,
+                        "question_id": question_id,
+                        "is_correct": exact_match,
+                    },
+                )
                 if exact_match:
-                    db.execute(text(SET_QUESTION_SCORE), {"attempt_id": attempt_id, "question_id": question_id, "score": question_score})
+                    db.execute(
+                        text(SET_QUESTION_SCORE),
+                        {
+                            "attempt_id": attempt_id,
+                            "question_id": question_id,
+                            "score": question_score,
+                        },
+                    )
 
         now = datetime.now(UTC)
-        final_row = query_one(db, FINALIZE_ATTEMPT, {"attempt_id": attempt_id, "user_id": user_id, "submitted_at": now, "score": score_total})
+        final_row = query_one(
+            db,
+            FINALIZE_ATTEMPT,
+            {
+                "attempt_id": attempt_id,
+                "user_id": user_id,
+                "submitted_at": now,
+                "score": score_total,
+            },
+        )
         if final_row is None:
             db.rollback()
-            return error_response(status_code=409, business_code="DESIGN_STATE_CONFLICT", message="Attempt is already closed.", trace_id=trace_id)
-        answer_results = query_many(db, LIST_GRADED_ANSWERS, {"attempt_id": attempt_id, "quiz_id": attempt["quiz_id"]})
+            return error_response(
+                status_code=409,
+                business_code="DESIGN_STATE_CONFLICT",
+                message="Attempt is already closed.",
+                trace_id=trace_id,
+            )
+        answer_results = query_many(
+            db, LIST_GRADED_ANSWERS, {"attempt_id": attempt_id, "quiz_id": attempt["quiz_id"]}
+        )
         passed = score_total * Decimal("100") >= possible_points * passing_score
         response = SubmittedAttempt(
             **final_row,
@@ -114,5 +171,15 @@ def submit_attempt(*, authorization: str | None, attempt_id_raw: str, db: Sessio
     except (SQLAlchemyError, ValidationError, KeyError, TypeError):
         db.rollback()
         logger.exception("Submit quiz attempt failed; trace_id=%s", trace_id)
-        return error_response(status_code=500, business_code="DESIGN_INTERNAL_ERROR", message="Attempt could not be submitted.", trace_id=trace_id)
-    return success_response(business_code="DESIGN_RESOURCE_UPDATED", message="Attempt submitted.", trace_id=trace_id, data=response.model_dump(mode="json"))
+        return error_response(
+            status_code=500,
+            business_code="DESIGN_INTERNAL_ERROR",
+            message="Attempt could not be submitted.",
+            trace_id=trace_id,
+        )
+    return success_response(
+        business_code="DESIGN_RESOURCE_UPDATED",
+        message="Attempt submitted.",
+        trace_id=trace_id,
+        data=response.model_dump(mode="json"),
+    )

@@ -253,13 +253,9 @@ def get_mentor_student_progress(
 
     # Dùng cùng completed count và floor-average với aggregate roster API #65.
     total_lessons = len(lessons)
-    completed_lessons = sum(
-        1 for lesson in lessons if lesson.progress_status == "COMPLETED"
-    )
+    completed_lessons = sum(1 for lesson in lessons if lesson.progress_status == "COMPLETED")
     progress_percent = (
-        sum(lesson.progress_percent for lesson in lessons) // total_lessons
-        if total_lessons
-        else 0
+        sum(lesson.progress_percent for lesson in lessons) // total_lessons if total_lessons else 0
     )
     try:
         progress = StudentCourseProgress(

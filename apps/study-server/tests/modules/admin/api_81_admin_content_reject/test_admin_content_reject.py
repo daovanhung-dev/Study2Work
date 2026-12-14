@@ -410,9 +410,7 @@ def test_admin_content_rejection_openapi_matches_catalog(
 ) -> None:
     """OpenAPI khai báo path int64, Authorization, reason body và catalog errors."""
 
-    operation = client.app.openapi()["paths"][
-        "/api/v1/admin/content/{content_id}/reject"
-    ]["patch"]
+    operation = client.app.openapi()["paths"]["/api/v1/admin/content/{content_id}/reject"]["patch"]
     parameters = {(item["name"], item["in"]): item for item in operation["parameters"]}
     body_schema = operation["requestBody"]["content"]["application/json"]["schema"]
 
@@ -480,4 +478,3 @@ def test_pending_detail_and_approval_routes_remain_reachable(
     assert detail.json()["data"]["status"] == "PENDING_REVIEW"
     assert approval.status_code == 200
     assert approval.json()["data"]["status"] == "APPROVED"
-

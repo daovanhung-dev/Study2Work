@@ -2,37 +2,72 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { StudentLesson } from '../../shared/models/student-api.models';
 import { ST11LessonService } from '../data-access/st11-lesson.service';
 import { ST11Page } from './st11-page';
 
-@Component({ standalone: true, template: '<p>Lesson resources route reached</p>' })
+@Component({
+  standalone: true,
+  template: '<p>Lesson resources route reached</p>',
+})
 class LessonResourcesRouteStub {}
 
 describe('ST11Page', () => {
   let loadLesson: ReturnType<typeof vi.fn>;
+  let saveProgress: ReturnType<typeof vi.fn>;
+  let nextLesson: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     loadLesson = vi.fn(() => of(apiEnvelope(lesson())));
+    saveProgress = vi.fn(() => of(apiEnvelope(lesson(), 'DESIGN_RESOURCE_UPDATED')));
+    nextLesson = vi.fn(() => of(apiEnvelope({ ...lesson(), id: 43, order: 3 })));
 
     await TestBed.configureTestingModule({
       imports: [ST11Page, LessonResourcesRouteStub],
       providers: [
         provideRouter([
           { path: 'student/lessons/:lessonId', component: ST11Page },
-          { path: 'student/lessons/:lessonId/resources', component: LessonResourcesRouteStub },
+          {
+            path: 'student/lessons/:lessonId/resources',
+            component: LessonResourcesRouteStub,
+          },
         ]),
-        { provide: ST11LessonService, useValue: { lesson: loadLesson } },
+        {
+          provide: ST11LessonService,
+          useValue: {
+            lesson: loadLesson,
+            complete: saveProgress,
+            courseProgress: vi.fn(() =>
+              of(
+                apiEnvelope({
+                  course_id: String(lesson().course_id),
+                  completed_lessons: 0,
+                  total_lessons: 0,
+                  completed_quizzes: 0,
+                  total_quizzes: 0,
+                  completed_assignments: 0,
+                  total_assignments: 0,
+                  progress_percent: 0,
+                  has_content: false,
+                  lessons: [],
+                  resume_lesson_id: null,
+                }),
+              ),
+            ),
+            next: nextLesson,
+          },
+        },
       ],
     }).compileComponents();
   });
 
   afterEach(() => TestBed.resetTestingModule());
 
-  it('loads API #24 content and keeps the unavailable player and progress actions gated', async () => {
+  it('plays the authorized video and waits for explicit completion before saving', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/student/lessons/42', ST11Page);
     await harness.fixture.whenStable();
@@ -43,13 +78,73 @@ describe('ST11Page', () => {
     expect(root.querySelector('h1')?.textContent).toContain('Bài học an toàn');
     expect(root.textContent).toContain('Nội dung hướng dẫn an toàn.');
     expect(root.querySelector('.api-pill')?.textContent).toContain('Đã xuất bản');
-    expect(root.textContent).toContain('Video bài học hiện chưa khả dụng');
-    expect(root.textContent).toContain('Bài học sẽ không được tự đánh dấu hoàn thành.');
-    expect(root.querySelector('video, iframe, audio, button')).toBeNull();
-    expect(root.textContent).not.toContain('media.example.test');
+    expect(root.querySelector('video')?.getAttribute('src')).toBe(
+      'https://media.example.test/lesson.mp4',
+    );
+    expect(root.querySelector('video')?.hasAttribute('controls')).toBe(true);
+    expect(saveProgress).not.toHaveBeenCalled();
+    expect(nextLesson).not.toHaveBeenCalled();
     expect(root.querySelector<HTMLAnchorElement>('.api-actions a')?.getAttribute('href')).toBe(
       '/student/lessons/42/resources',
     );
+  });
+
+  it('saves completion once and routes the next lesson through the access gate', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/student/lessons/42', ST11Page);
+    page.complete();
+    page.complete();
+    harness.fixture.detectChanges();
+    expect(saveProgress).toHaveBeenCalledExactlyOnceWith('42');
+    expect(nextLesson).toHaveBeenCalledExactlyOnceWith('42');
+    expect(
+      harness.routeNativeElement?.querySelector('a[href="/student/lessons/43/start"]'),
+    ).not.toBeNull();
+    expect(page.completed()).toBe(true);
+  });
+
+  it('does not load a next lesson or claim completion if the save fails', async () => {
+    saveProgress.mockReturnValueOnce(throwError(() => new Error('offline')));
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/student/lessons/42', ST11Page);
+    page.complete();
+    expect(page.completed()).toBe(false);
+    expect(page.saveError()).toBeTruthy();
+    expect(nextLesson).not.toHaveBeenCalled();
+  });
+
+  it('handles no next lesson without claiming the course is complete', async () => {
+    nextLesson.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 404 })));
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/student/lessons/42', ST11Page);
+    page.complete();
+    harness.fixture.detectChanges();
+    expect(page.noNext()).toBe(true);
+    expect(harness.routeNativeElement?.textContent).not.toContain('hoàn thành khóa học');
+  });
+
+  it('does not apply a late save response to another lesson', async () => {
+    const pending = new Subject<ReturnType<typeof apiEnvelope<StudentLesson>>>();
+    saveProgress.mockReturnValueOnce(pending.asObservable());
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/student/lessons/42', ST11Page);
+    page.complete();
+    loadLesson.mockReturnValueOnce(of(apiEnvelope({ ...lesson(), id: 99 })));
+    await harness.navigateByUrl('/student/lessons/99', ST11Page);
+    pending.next(apiEnvelope(lesson(), 'DESIGN_RESOURCE_UPDATED'));
+    expect(page.completed()).toBe(false);
+    expect(nextLesson).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'data:text/html,test',
+    'https://user:secret@example.com/video.mp4',
+  ])('does not render an unsafe video URL: %s', async (video_url) => {
+    loadLesson.mockReturnValueOnce(of(apiEnvelope({ ...lesson(), video_url })));
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/lessons/42', ST11Page);
+    expect(harness.routeNativeElement?.querySelector('video')).toBeNull();
   });
 
   it('does not call #24 for an invalid route lesson ID', async () => {

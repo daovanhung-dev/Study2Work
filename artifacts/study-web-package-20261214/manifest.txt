@@ -1,0 +1,13 @@
+Study API image: study-server:local
+Study API image ID: sha256:3cff11be6e1df8dc218b668077fd83aaad260d3b9c663770e7f9f6a06e705d26
+Study Web image: study-web:local
+Study Web image ID: sha256:3f3781d4e9b5629cf9c672e0d9e13a7c1e8b923ada6584587810067e18d002ea
+
+SHA256 checksums:
+1970a8a7da7359b057582c712672dc3ff4509203dcb6ef723368da3129757534  study-server-cors.tar
+060b174bdfae3f4b2888ea0432453426968add3186d368b587c10da1ea8423f1  study-web.tar
+7337306da2b8d52a72b5f0f24d3cbd02a62090e0ce2103df9db25cad90869292  compose.yaml
+32155128ed824e7b51cc3f340cd635550a9fe6c9538833bb141c69394a69ebd3  README.md
+0482b4b83fc9f9c1a8020e709ea8d196d8042d47acef313982e59cbfbb213ddb  .env.example
+dec1b6742b23163b8c4c0165f5c3e76ec0ae7d775c2fec353fc61a6e57cc1507  nginx-study-web.conf
+34982d2c1b8368ee794b4b4847065da7f6c96c78927c7fa79ae4203e2265b74a  Dockerfile.cors-patch

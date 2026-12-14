@@ -63,11 +63,15 @@ def discussion_row(**overrides: Any) -> dict[str, Any]:
         "id": 701,
         "course_id": 55,
         "content": "  Cần   xem xét\nphản ánh này. ",
-        "status": "ACTIVE",
+        "status": "VISIBLE",
         "author_id": 8,
         "author_full_name": "Nguyễn An",
         "author_avatar_url": "https://example.test/avatar.png",
-        "latest_reported_at": datetime(2026, 10, 26, 8, 30, tzinfo=UTC),
+        "report_count": 2,
+        "latest_report_reason_code": "SPAM",
+        "latest_report_severity": "HIGH",
+        "latest_report_status": "OPEN",
+        "latest_report_created_at": datetime(2026, 10, 26, 8, 30, tzinfo=UTC),
         **overrides,
     }
 
@@ -77,23 +81,33 @@ def install_query_results(
     *,
     rows: Any = None,
     count_row: Any = None,
+    summary_row: Any = None,
     failure: tuple[str, SQLAlchemyError] | None = None,
 ) -> list[tuple[str, dict[str, Any]]]:
     """Cài query doubles và ghi nhận SQL cùng bindings theo thứ tự gọi."""
 
     result_rows = [discussion_row()] if rows is None else rows
     result_count = {"total": len(result_rows)} if count_row is None else count_row
+    result_summary = (
+        {"open_reports": len(result_rows), "in_review_reports": 0}
+        if summary_row is None
+        else summary_row
+    )
     captured: list[tuple[str, dict[str, Any]]] = []
 
     def query_one(_db, query, params):
-        """Trả count giả hoặc phát lỗi count đã cấu hình."""
+        """Trả total/summary giả hoặc phát lỗi query đã cấu hình."""
 
         captured.append((query, dict(params)))
-        if query != reported_view.COUNT_ADMIN_REPORTED_DISCUSSIONS:
-            raise AssertionError("unexpected count query")
-        if failure is not None and failure[0] == "count":
-            raise failure[1]
-        return result_count
+        if query == reported_view.COUNT_ADMIN_REPORTED_DISCUSSIONS:
+            if failure is not None and failure[0] == "count":
+                raise failure[1]
+            return result_count
+        if query == reported_view.COUNT_ADMIN_REPORTED_DISCUSSION_SUMMARY:
+            if failure is not None and failure[0] == "summary":
+                raise failure[1]
+            return result_summary
+        raise AssertionError("unexpected count query")
 
     def query_many(_db, query, params):
         """Trả page giả hoặc phát lỗi list đã cấu hình."""
@@ -162,25 +176,44 @@ def test_get_admin_reported_discussions_returns_page_and_is_read_only(
                 "full_name": "Nguyễn An",
                 "avatar_url": "https://example.test/avatar.png",
             },
-            "status": "ACTIVE",
+            "status": "VISIBLE",
             "comments": [],
+            "report_count": 2,
+            "latest_report": {
+                "reason_code": "SPAM",
+                "severity": "HIGH",
+                "status": "OPEN",
+                "created_at": "2026-10-26T08:30:00Z",
+            },
         }
     ]
-    assert captured[0][1] == {"reason": "SPAM", "severity": "HIGH"}
-    assert captured[1][1] == {
+    assert captured[0][1] == {
         "reason": "SPAM",
         "severity": "HIGH",
+        "q": None,
+        "status": None,
+    }
+    assert captured[1] == (reported_view.COUNT_ADMIN_REPORTED_DISCUSSION_SUMMARY, {})
+    assert captured[2][1] == {
+        "reason": "SPAM",
+        "severity": "HIGH",
+        "q": None,
+        "status": None,
         "limit": 20,
         "offset": 20,
     }
+    assert payload["data"]["summary"] == {"open_reports": 1, "in_review_reports": 0}
     assert "COUNT(DISTINCT d.id)" in captured[0][0]
+    assert "d.deleted_at IS NULL" in captured[0][0]
     assert "r.status IN ('OPEN', 'IN_REVIEW')" in captured[0][0]
     assert "r.reason_code = CAST(:reason AS VARCHAR)" in captured[0][0]
     assert "r.severity = CAST(:severity AS VARCHAR)" in captured[0][0]
-    assert "r.reason_code = CAST(:reason AS VARCHAR)" in captured[1][0]
-    assert "r.severity = CAST(:severity AS VARCHAR)" in captured[1][0]
-    assert "DISTINCT ON (r.discussion_id)" in captured[1][0]
-    assert "ORDER BY r.created_at DESC, d.id DESC" in captured[1][0]
+    assert "r.reason_code = CAST(:reason AS VARCHAR)" in captured[2][0]
+    assert "r.severity = CAST(:severity AS VARCHAR)" in captured[2][0]
+    assert "DISTINCT ON (r.discussion_id)" in captured[2][0]
+    assert "d.moderation_status AS status" in captured[2][0]
+    assert "d.deleted_at IS NULL" in captured[2][0]
+    assert "ORDER BY r.created_at DESC, d.id DESC" in captured[2][0]
     assert response.headers["X-Trace-Id"] == payload["traceId"]
     assert session.commit_count == 0
     assert session.rollback_count == 0
@@ -204,19 +237,63 @@ def test_get_admin_reported_discussions_uses_default_page_and_empty_page(
     assert payload["data"] == {
         "items": [],
         "pagination": {"page": 1, "size": 20, "total": 0, "total_pages": 0},
+        "summary": {"open_reports": 0, "in_review_reports": 0},
     }
     assert payload["message"] == "No reported discussions found."
-    assert captured[0][1] == {"reason": None, "severity": None}
-    assert captured[1][1] == {
+    assert captured[0][1] == {"reason": None, "severity": None, "q": None, "status": None}
+    assert captured[1] == (reported_view.COUNT_ADMIN_REPORTED_DISCUSSION_SUMMARY, {})
+    assert captured[2][1] == {
         "reason": None,
         "severity": None,
+        "q": None,
+        "status": None,
         "limit": 20,
         "offset": 0,
     }
     assert "CAST(:reason AS VARCHAR) IS NULL" in captured[0][0]
     assert "CAST(:severity AS VARCHAR) IS NULL" in captured[0][0]
-    assert "CAST(:reason AS VARCHAR) IS NULL" in captured[1][0]
-    assert "CAST(:severity AS VARCHAR) IS NULL" in captured[1][0]
+    assert "CAST(:reason AS VARCHAR) IS NULL" in captured[2][0]
+    assert "CAST(:severity AS VARCHAR) IS NULL" in captured[2][0]
+
+
+def test_get_admin_reported_discussions_trims_and_applies_keyword_search(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Trim q and use the same bound ID/content filter for count and list, not summary."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_query_results(monkeypatch, rows=[], count_row={"total": 0})
+
+    response = get_reported_response(client, params={"q": "  lesson notes  "})
+
+    assert response.status_code == 200
+    assert captured[0][1]["q"] == "lesson notes"
+    assert captured[1] == (reported_view.COUNT_ADMIN_REPORTED_DISCUSSION_SUMMARY, {})
+    assert captured[2][1]["q"] == "lesson notes"
+    for query, _parameters in (captured[0], captured[2]):
+        assert "CAST(d.id AS VARCHAR) = CAST(:q AS VARCHAR)" in query
+        assert "POSITION(LOWER(CAST(:q AS VARCHAR)) IN LOWER(d.content)) > 0" in query
+
+
+def test_get_admin_reported_discussions_rejects_search_over_120_characters(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Reject overlong q after authentication and before accessing the database."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_query_results(monkeypatch)
+
+    response = get_reported_response(client, params={"q": "x" * 121})
+
+    assert response.status_code == 422
+    assert response.json()["meta"]["fieldErrors"][0]["field"] == "q"
+    assert captured == []
 
 
 @pytest.mark.parametrize("page", ["abc", "0", "-1", "2147483648", "1.5"])
@@ -344,4 +421,51 @@ def test_get_admin_reported_discussions_maps_invalid_count_to_500(
 
     assert response.status_code == 500
     assert response.json()["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert session.rollback_count == 1
+
+
+def test_get_admin_reported_discussions_maps_summary_database_error_to_500(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Rollback và trả lỗi an toàn nếu truy vấn summary thất bại."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_query_results(
+        monkeypatch,
+        failure=("summary", SQLAlchemyError("summary query failure")),
+    )
+
+    response = get_reported_response(client)
+
+    assert response.status_code == 500
+    assert response.json()["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert [query for query, _ in captured] == [
+        reported_view.COUNT_ADMIN_REPORTED_DISCUSSIONS,
+        reported_view.COUNT_ADMIN_REPORTED_DISCUSSION_SUMMARY,
+    ]
+    assert session.rollback_count == 1
+
+
+def test_get_admin_reported_discussions_maps_invalid_summary_to_500(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Không trả summary giả khi trường số liệu thiếu hoặc sai kiểu."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_query_results(
+        monkeypatch,
+        summary_row={"open_reports": "1", "in_review_reports": 0},
+    )
+
+    response = get_reported_response(client)
+
+    assert response.status_code == 500
+    assert response.json()["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert captured[1][0] == reported_view.COUNT_ADMIN_REPORTED_DISCUSSION_SUMMARY
     assert session.rollback_count == 1

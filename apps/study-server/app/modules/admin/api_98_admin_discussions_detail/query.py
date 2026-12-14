@@ -5,7 +5,7 @@ SELECT
     d.id,
     d.course_id,
     d.content,
-    d.status,
+    d.moderation_status AS status,
     u.id AS author_id,
     u.full_name AS author_full_name,
     u.avatar_url AS author_avatar_url

@@ -44,7 +44,7 @@ describe('AD15Page', () => {
     expect(text).toContain('42');
     expect(text).toContain('30');
     expect(text).toContain('70.00');
-    expect(headers).toContain('ID bài kiểm tra');
+    expect(headers).toContain('Mã bài thi');
     expect(headers).toContain('ID khóa học');
     expect(root.querySelector('label[for="quiz-course"]')?.textContent).toContain('ID khóa học');
     expect(headers).toContain('Điểm đạt');
@@ -52,8 +52,12 @@ describe('AD15Page', () => {
     expect(headers).not.toContain('Trạng thái');
     expect(text).not.toContain('0 câu hỏi');
     expect(root.querySelector('a[href="/admin/quizzes/88/statistics"]')).not.toBeNull();
-    expect(root.querySelector('a[href="/admin/quizzes/88/delete"]')?.textContent).toContain('Xóa');
-    expect(root.querySelector('a[href="/admin/quizzes/new"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/admin/quizzes/88/delete"]')).toBeNull();
+    expect(root.querySelector<HTMLAnchorElement>('.create-button')?.getAttribute('href'))
+      .toBe('/admin/quizzes/new');
+    expect(root.querySelector<HTMLInputElement>('#quiz-search')?.disabled).toBe(false);
+    expect(root.querySelector<HTMLInputElement>('#quiz-search')?.placeholder).toBe('Nhập tên bài kiểm tra');
+    expect(request.request.params.keys()).not.toContain('q');
   });
 
   it('sends the exact course/status keys and preserves the signed-int64 course text', async () => {
@@ -65,8 +69,11 @@ describe('AD15Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
+    const keywordInput = root.querySelector<HTMLInputElement>('#quiz-search')!;
     const courseInput = root.querySelector<HTMLInputElement>('#quiz-course')!;
     const statusInput = root.querySelector<HTMLInputElement>('#quiz-status')!;
+    keywordInput.value = '  Biology  ';
+    keywordInput.dispatchEvent(new Event('input'));
     courseInput.value = '9223372036854775807';
     courseInput.dispatchEvent(new Event('input'));
     statusInput.value = 'ARCHIVED';
@@ -75,14 +82,15 @@ describe('AD15Page', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const request = http.expectOne('/api/v1/admin/quizzes?course=9223372036854775807&status=ARCHIVED&page=1');
-    expect(request.request.params.keys()).toEqual(['course', 'status', 'page']);
+    const request = http.expectOne('/api/v1/admin/quizzes?q=Biology&course=9223372036854775807&status=ARCHIVED&page=1');
+    expect(request.request.params.keys()).toEqual(['q', 'course', 'status', 'page']);
+    expect(request.request.params.get('q')).toBe('Biology');
     expect(request.request.params.get('course')).toBe('9223372036854775807');
     expect(request.request.params.get('status')).toBe('ARCHIVED');
     request.flush(successEnvelope(page([], 1, 0, 0)));
   });
 
-  it('uses server pagination bounds and displays an actual empty response', async () => {
+  it('shows a real empty response and keeps the empty paginator disabled at 0 / 0', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD15Page);
     fixture.detectChanges();
@@ -91,9 +99,10 @@ describe('AD15Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Không có bài kiểm tra phù hợp');
-    expect(root.textContent).toContain('0 bài kiểm tra phù hợp');
-    expect(root.querySelector('.pagination-controls')).toBeNull();
+    expect(root.textContent).toContain('Chưa có bài kiểm tra phù hợp');
+    expect(root.textContent).toContain('0 bài kiểm tra');
+    expect(root.querySelector('.pagination-controls')?.textContent).toContain('0 / 0');
+    expect(Array.from(root.querySelectorAll<HTMLButtonElement>('.pagination-controls button')).every((button) => button.disabled)).toBe(true);
   });
 
   it('loads the next page within the returned pagination range', async () => {

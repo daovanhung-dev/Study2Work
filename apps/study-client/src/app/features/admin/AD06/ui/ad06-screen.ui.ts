@@ -2,9 +2,9 @@ import type { AdminScreenDefinition } from '../../../../shared/ui/admin-screen.m
 
 export const AD06_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | 'description' | 'mode' | 'columns' | 'filters'> = {
   "id": "AD06",
-  "title": "Quản lý danh mục khóa học",
+  "title": "Danh sách khóa học",
   "eyebrow": "Quản lý khóa học",
-  "description": "Danh sách khóa học theo API quản trị #73. Bộ lọc và thao tác khác vẫn khóa khi hợp đồng sản phẩm chưa được xác nhận.",
+  "description": "Tìm kiếm và lọc khóa học theo từ khóa, trạng thái, giảng viên và danh mục. Tạo khóa học mới ở trạng thái Nháp và xuất CSV theo bộ lọc hiện tại.",
   "mode": "list",
   "columns": [
     "Mã định danh",

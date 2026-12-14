@@ -30,6 +30,7 @@ class FakeSession:
 
 def override_db(session: FakeSession):
     """Provide a request-scoped fake session through the Study DB dependency."""
+
     def dependency():
         """Yield the fake session captured by the test."""
         yield session
@@ -137,9 +138,11 @@ def test_create_lecture_preserves_markdown_content_and_assets_in_request_order(
     monkeypatch.setattr(
         lecture_view,
         "query_one",
-        lambda db, query, params: find_course(db, query, params)
-        if "FROM courses" in query
-        else insert_lecture(db, query, params),
+        lambda db, query, params: (
+            find_course(db, query, params)
+            if "FROM courses" in query
+            else insert_lecture(db, query, params)
+        ),
     )
 
     response = post_lecture(client)
@@ -439,16 +442,22 @@ def test_create_lecture_rolls_back_when_commit_fails(
     client.app.dependency_overrides[get_db] = override_db(session)
     allow_mentor_token(monkeypatch)
     install_owner_course(monkeypatch)
-    monkeypatch.setattr(lecture_view, "query_one", lambda _db, query, _params: (
-        course_row() if "FROM courses" in query else {
-            "id": 47003,
-            "course_id": 101,
-            "name": "Bài học mở đầu",
-            "content": "9",
-            "sort_order": 1,
-            "status": "PUBLISHED",
-        }
-    ))
+    monkeypatch.setattr(
+        lecture_view,
+        "query_one",
+        lambda _db, query, _params: (
+            course_row()
+            if "FROM courses" in query
+            else {
+                "id": 47003,
+                "course_id": 101,
+                "name": "Bài học mở đầu",
+                "content": "9",
+                "sort_order": 1,
+                "status": "PUBLISHED",
+            }
+        ),
+    )
     monkeypatch.setattr(lecture_view, "query_many", lambda *_args, **_kwargs: [])
 
     response = post_lecture(client, request_body(asset_refs="[]"))
@@ -529,8 +538,7 @@ def test_create_lecture_route_openapi_contract(client: TestClient) -> None:
 
     assert operation["responses"]["201"]
     assert any(
-        parameter["name"] == "course_id"
-        and parameter["schema"].get("format") == "int64"
+        parameter["name"] == "course_id" and parameter["schema"].get("format") == "int64"
         for parameter in operation["parameters"]
     )
     request_schema = schema["components"]["schemas"]["CreateLectureRequest"]["properties"]

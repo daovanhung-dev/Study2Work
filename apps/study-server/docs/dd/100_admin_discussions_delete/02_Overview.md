@@ -6,8 +6,11 @@ api_name: "Xóa discussion theo policy"
 source_workbook: "DD_API_Template(1).xlsx"
 source_sheet: "Overview"
 format: markdown
-status: "Draft — Needs Confirmation"
+status: "IMPLEMENTED_LOCALLY_SCHEMA_UNAPPLIED"
 ---
+
+> Implementation status: this sheet preserves its original workbook-derived design evidence. For current accepted behavior and local source status, follow [OPEN_QUESTIONS.md](./OPEN_QUESTIONS.md) and [PLAN_RESULT.md](./PLAN_RESULT.md); those decisions supersede conflicting pre-implementation text below.
+
 
 # Overview
 
@@ -27,7 +30,7 @@ status: "Draft — Needs Confirmation"
 | Direct response | HTTP 200 `ApiEnvelope<DeleteResult>`. |
 | Direct errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 404 `DESIGN_RESOURCE_NOT_FOUND`; 422 `DESIGN_VALIDATION_ERROR`; 500 `DESIGN_INTERNAL_ERROR`. |
 | AC-37 position | Sau #99 và quyết định “Cần xóa nội dung?”; sau đó reload moderation queue. |
-| Runtime state | `UNWIRED / NOT_FOUND`; chưa có route/module/test #100. |
+| Runtime state | Route/module and focused fake-source tests are present; bootstrap schema/live DB/deployment remain unverified. |
 | Side effects | Soft delete + preserve audit trail là logical effect DIRECT; physical mapping và audit append policy chưa rõ. |
 | Transaction | `TBD`; chưa có nguồn xác nhận update/audit atomicity. |
 

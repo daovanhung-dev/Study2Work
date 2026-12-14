@@ -1,11 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, firstValueFrom, from, map, switchMap, throwError } from 'rxjs';
 
 import { AdminSessionService } from '../../../../core/auth/admin-session.service';
 import { MentorSessionService } from '../../../../core/auth/mentor-session.service';
 import { StudentSessionService } from '../../../../core/auth/student-session.service';
 import { STUDY_SERVER_APIS } from '../../../../core/constant/api.constants';
+import { StudySessionTokenStore } from '../../../../core/auth/study-session-token-store';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import { StudentApiService } from '../../../../core/http/student-api.service';
 import { StudyApiService } from '../../../../core/http/study-api.service';
@@ -28,6 +29,7 @@ export class SH02LoginError extends Error {
 @Injectable({ providedIn: 'root' })
 export class SH02LoginService {
   private readonly studyApi = inject(StudyApiService);
+  private readonly tokenStore = inject(StudySessionTokenStore);
   private readonly studentApi = inject(StudentApiService);
   private readonly studentSession = inject(StudentSessionService);
   private readonly mentorSession = inject(MentorSessionService);
@@ -51,29 +53,31 @@ export class SH02LoginService {
           const role = readSupportedRole(envelope.data);
           if (!role) return throwError(() => new SH02LoginError('UNSUPPORTED_ROLE'));
 
-          this.endAllSessions();
+          return from(this.tokenStore.withAllRoleLocks(async () => {
+            this.endAllSessions();
 
-          if (role === 'STUDENT') {
-            this.studentSession.acceptLoginEnvelope(envelope);
-            return this.verifyStudentProfile().pipe(
-              map(() => '/student' as const),
-              catchError((error: unknown) => {
+            if (role === 'STUDENT') {
+              this.studentSession.acceptLoginEnvelope(envelope);
+              try {
+                await firstValueFrom(this.verifyStudentProfile());
+              } catch (error) {
                 if (error instanceof HttpErrorResponse && error.status === 401) {
-                  return throwError(() => new SH02LoginError('STUDENT_PROFILE_UNVERIFIED'));
+                  throw new SH02LoginError('STUDENT_PROFILE_UNVERIFIED');
                 }
                 this.studentSession.endLocalSession();
-                return throwError(() => error);
-              }),
-            );
-          }
+                throw error;
+              }
+              return '/student' as const;
+            }
 
-          if (role === 'MENTOR') {
-            this.mentorSession.acceptLoginEnvelope(envelope);
-            return of('/mentor' as const);
-          }
+            if (role === 'MENTOR') {
+              this.mentorSession.acceptLoginEnvelope(envelope);
+              return '/mentor' as const;
+            }
 
-          this.adminSession.acceptLoginEnvelope(envelope);
-          return of('/admin' as const);
+            this.adminSession.acceptLoginEnvelope(envelope);
+            return '/admin' as const;
+          }));
         }),
       );
   }

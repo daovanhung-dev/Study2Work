@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,10 +27,19 @@ describe('AD06Page', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders only the source-backed course projection and pagination', async () => {
-    await signIn();
+  async function mountPage(): Promise<ComponentFixture<AD06Page>> {
     const fixture = TestBed.createComponent(AD06Page);
     fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/categories').flush(successEnvelope({ items: [adminCategory(17)] }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return fixture;
+  }
+
+  it('renders only the source-backed course projection and pagination', async () => {
+    await signIn();
+    const fixture = await mountPage();
     await fixture.whenStable();
 
     const request = http.expectOne('/api/v1/admin/courses?page=1');
@@ -44,6 +53,9 @@ describe('AD06Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Danh sách khóa học');
+    expect(text).toContain('Tìm kiếm và lọc khóa học theo từ khóa, trạng thái, giảng viên và danh mục.');
+    expect(text).not.toContain('vẫn khóa');
     expect(text).toContain('Biology Foundations');
     expect(text).toContain('A course description.');
     expect(text).toContain('An Nguyen');
@@ -60,8 +72,7 @@ describe('AD06Page', () => {
 
   it('loads the next page only within API pagination bounds', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD06Page);
-    fixture.detectChanges();
+    const fixture = await mountPage();
     await fixture.whenStable();
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope(coursePage(
       1,
@@ -88,8 +99,7 @@ describe('AD06Page', () => {
 
   it('announces access errors instead of rendering them as an empty result', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD06Page);
-    fixture.detectChanges();
+    const fixture = await mountPage();
     await fixture.whenStable();
 
     http.expectOne('/api/v1/admin/courses?page=1').flush(
@@ -106,11 +116,9 @@ describe('AD06Page', () => {
     expect(root.textContent).not.toContain('Không tìm thấy khóa học');
   });
 
-  it('keeps unsupported search and filters gated while enabling course creation', async () => {
+  it('applies supported search and filters and resets to the unfiltered first page', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD06Page);
-    fixture.detectChanges();
-    await fixture.whenStable();
+    const fixture = await mountPage();
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
       items: [],
       pagination: { page: 1, size: 20, total: 0, total_pages: 0 },
@@ -118,14 +126,68 @@ describe('AD06Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelectorAll<HTMLInputElement>('.filter-grid input:disabled')).toHaveLength(3);
-    expect(root.querySelector<HTMLButtonElement>('.catalog-actions button:first-child')?.disabled).toBe(true);
+    expect(root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('.filter-grid input:disabled, .filter-grid select:disabled')).toHaveLength(0);
+    expect(root.querySelector<HTMLButtonElement>('.catalog-actions button:first-child')?.disabled).toBe(false);
     expect(root.querySelector<HTMLButtonElement>('.catalog-actions .catalog-action--primary')?.disabled).toBe(false);
-    expect(Array.from(root.querySelectorAll<HTMLButtonElement>('.filter-actions button')).every((button) => button.disabled)).toBe(true);
-    expect(root.querySelector('.filter-summary')?.textContent).toContain('Không có bộ lọc nào được gửi cùng yêu cầu API #73.');
-    expect(root.textContent).not.toContain('Tất cả danh mục gốc');
-    expect(root.textContent).toContain('Không tìm thấy khóa học');
-    expect(root.textContent).not.toContain('đang được đồng bộ');
+
+    setFormValue(root, '#course-search', 'Biology');
+    setFormValue(root, '#course-status', 'PUBLISHED', 'change');
+    setFormValue(root, '#course-mentor', '8');
+    setFormValue(root, '#course-category', '17', 'change');
+    root.querySelector<HTMLButtonElement>('.filter-apply')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const filtered = http.expectOne('/api/v1/admin/courses?page=1&q=Biology&status=PUBLISHED&mentor=8&category=17');
+    filtered.flush(successEnvelope({
+      items: [course(42, 'Biology Foundations', null, 'An Nguyen', '250000', 'PUBLISHED')],
+      pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
+    }));
+    fixture.detectChanges();
+    expect(root.querySelector('.filter-summary')?.textContent).toContain('Từ khóa: “Biology”');
+    expect(root.textContent).toContain('Biology Foundations');
+
+    root.querySelector<HTMLButtonElement>('.catalog-actions button:first-child')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const exportRequest = http.expectOne((request) =>
+      request.method === 'POST'
+      && request.url === '/api/v1/admin/reports/directory/export'
+      && request.params.get('resource') === 'courses'
+      && request.params.get('filters') === '{"q":"Biology","status":"PUBLISHED","mentor":8,"category":17}',
+    );
+    expect(exportRequest.request.body).toBeNull();
+    exportRequest.flush(successEnvelope(adminOperation('QUEUED'), 'DESIGN_OPERATION_ACCEPTED'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const operationId = '11111111-1111-4111-8111-111111111111';
+    http.expectOne(`/api/v1/operations/${operationId}`).flush(successEnvelope(
+      adminOperation('RUNNING'),
+      'DESIGN_OPERATION_RETRIEVED',
+    ));
+    fixture.detectChanges();
+    expect(root.querySelector('.export-panel')?.textContent).toContain('đang được tạo');
+    fixture.componentInstance.checkExportStatus();
+    fixture.detectChanges();
+    http.expectOne(`/api/v1/operations/${operationId}`).flush(successEnvelope(
+      adminOperation('COMPLETED', {
+        download_url: 'https://storage.example.test/signed.csv',
+        format: 'CSV',
+        expires_at: new Date(Date.now() + 300_000).toISOString(),
+      }),
+      'DESIGN_OPERATION_RETRIEVED',
+    ));
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLAnchorElement>('.export-download')?.href).toBe('https://storage.example.test/signed.csv');
+
+    root.querySelector<HTMLButtonElement>('.filter-actions button:last-child')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
+      items: [],
+      pagination: { page: 1, size: 20, total: 0, total_pages: 0 },
+    }));
+    fixture.detectChanges();
+    expect(root.querySelector('.filter-summary')?.textContent).toContain('Không có bộ lọc tùy chỉnh.');
   });
 
   it('preserves a signed-int64 mentor query as its original string', async () => {
@@ -144,8 +206,7 @@ describe('AD06Page', () => {
 
   it('loads active mentors and creates a DRAFT course before navigating to AD-07', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD06Page);
-    fixture.detectChanges();
+    const fixture = await mountPage();
     await fixture.whenStable();
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
       items: [],
@@ -173,6 +234,7 @@ describe('AD06Page', () => {
     setFormValue(root, '#create-course-description', 'Mô tả mới');
     setFormValue(root, '#create-course-thumbnail', 'https://example.test/new.png');
     setFormValue(root, '#create-course-price', '250000.00');
+    setFormValue(root, '#create-course-category', '17', 'change');
     setFormValue(root, '#create-course-mentor', '8', 'change');
     fixture.detectChanges();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -187,9 +249,10 @@ describe('AD06Page', () => {
       thumbnail_url: 'https://example.test/new.png',
       price: '250000.00',
       mentor_id: 8,
+      category_id: 17,
     });
     createRequest.flush(successEnvelope(
-      course(77, 'Khóa học mới', 'Mô tả mới', 'Giảng viên A', '250000.00', 'DRAFT'),
+      course(77, 'Khóa học mới', 'Mô tả mới', 'Giảng viên A', '250000.00', 'DRAFT', 17),
       'DESIGN_RESOURCE_CREATED',
     ), { status: 201, statusText: 'Created' });
     await fixture.whenStable();
@@ -205,8 +268,7 @@ describe('AD06Page', () => {
 
   it('keeps the create form open when API #104 rejects the request', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD06Page);
-    fixture.detectChanges();
+    const fixture = await mountPage();
     await fixture.whenStable();
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
       items: [],
@@ -245,15 +307,14 @@ describe('AD06Page', () => {
     fixture.detectChanges();
 
     expect(root.querySelector('dialog')?.open).toBe(true);
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Study Server từ chối');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Một hoặc nhiều thông tin chưa hợp lệ.');
     expect(page.createForm.title).toBe('Khóa học chưa tạo');
     expect(page.createPending()).toBe(false);
   });
 
   it('disables course creation when API #68 returns no active mentors', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD06Page);
-    fixture.detectChanges();
+    const fixture = await mountPage();
     await fixture.whenStable();
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
       items: [],
@@ -277,8 +338,7 @@ describe('AD06Page', () => {
 
   it('disables stale Mentor choices and submit after a later Mentor page fails', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD06Page);
-    fixture.detectChanges();
+    const fixture = await mountPage();
     await fixture.whenStable();
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
       items: [],
@@ -318,8 +378,7 @@ describe('AD06Page', () => {
 
   it('does not accept a successful envelope when API #104 does not return HTTP 201', async () => {
     await signIn();
-    const fixture = TestBed.createComponent(AD06Page);
-    fixture.detectChanges();
+    const fixture = await mountPage();
     await fixture.whenStable();
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
       items: [],
@@ -381,6 +440,7 @@ function course(
   mentorName: string,
   price: string,
   status: string,
+  categoryId: number | null = null,
 ): AdminCourse {
   return {
     id,
@@ -390,6 +450,7 @@ function course(
     price,
     status,
     mentor: { id: 8, full_name: mentorName, avatar_url: null },
+    category_id: categoryId,
   };
 }
 
@@ -427,6 +488,34 @@ function adminMentor(id: number) {
     status: 'ACTIVE',
     created_at: '2026-01-01T00:00:00Z',
     updated_at: '2026-01-01T00:00:00Z',
+  };
+}
+
+function adminCategory(id: number) {
+  return {
+    id,
+    name: 'Biology',
+    slug: 'biology',
+    description: 'Biology courses',
+    locale: 'vi-VN',
+    status: 'ACTIVE',
+  };
+}
+
+function adminOperation(
+  status: 'QUEUED' | 'RUNNING' | 'COMPLETED',
+  result: Record<string, unknown> | null = null,
+) {
+  const completedAt = status === 'COMPLETED' ? '2026-12-14T10:00:00Z' : null;
+  return {
+    id: '11111111-1111-4111-8111-111111111111',
+    kind: 'ADMIN_DIRECTORY_EXPORT',
+    status,
+    owner_id: 1,
+    submitted_at: '2026-12-14T09:55:00Z',
+    updated_at: '2026-12-14T10:00:00Z',
+    completed_at: completedAt,
+    result,
   };
 }
 

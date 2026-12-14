@@ -57,17 +57,17 @@ export const studentRoutes: Routes = [
       {
         path: 'checkout/:courseId',
         component: ST05Page,
-        data: { apiIds: [8, 16], shell: 'custom' },
+        data: { apiIds: [8, 16, 108], shell: 'custom' },
       },
       {
         path: 'pay/:orderId',
         component: ST06Page,
-        data: { apiIds: [17, 18], shell: 'custom' },
+        data: { apiIds: [17, 109], shell: 'custom' },
       },
       {
         path: 'enroll/result/:courseId',
         component: ST07Page,
-        data: { apiIds: [18, 19, 20], shell: 'custom' },
+        data: { apiIds: [15], shell: 'custom' },
       },
       {
         path: 'courses',
@@ -92,7 +92,7 @@ export const studentRoutes: Routes = [
       {
         path: 'quizzes/:quizId/attempts/:attemptId',
         component: ST14Page,
-        data: { apiIds: [28, 29, 30], shell: 'exam' },
+        data: { apiIds: [28, 30, 111], shell: 'exam' },
       },
       {
         path: 'attempts/:attemptId/submit',
@@ -157,12 +157,12 @@ export const studentRoutes: Routes = [
       {
         path: 'quizzes/:quizId',
         component: ST13Page,
-        data: { apiIds: [28, 29], shell: 'portal' },
+        data: { apiIds: [28, 29, 110], shell: 'portal' },
       },
       {
         path: 'lessons/:lessonId',
         component: ST11Page,
-        data: { apiIds: [24, 25, 26, 27], shell: 'legacy' },
+        data: { apiIds: [24, 25, 26, 27, 37], shell: 'legacy' },
       },
     ],
   },

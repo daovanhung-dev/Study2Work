@@ -26,9 +26,7 @@ def find_lesson_by_id(db: Session, *, lesson_id: int) -> dict[str, Any] | None:
     return query_one(db, FIND_LESSON_BY_ID, {"lesson_id": lesson_id})
 
 
-def find_active_enrollment(
-    db: Session, *, user_id: int, course_id: int
-) -> dict[str, Any] | None:
+def find_active_enrollment(db: Session, *, user_id: int, course_id: int) -> dict[str, Any] | None:
     """Truy vấn bản ghi ghi danh hợp lệ của học viên trong khóa học."""
     return query_one(
         db,
@@ -129,4 +127,3 @@ def check_lesson_access(
         trace_id=trace_id,
         data=data.model_dump(mode="json"),
     )
-
