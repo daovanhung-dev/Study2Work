@@ -1,11 +1,10 @@
-<<<<<<< HEAD
-<div class="public-site" [class.public-site--embedded]="!showChrome">
+<div
+  class="public-site"
+  [class.public-site--embedded]="!showChrome"
+  [class.public-site--shared]="variant === 'shared'"
+>
   @if (showChrome) {
     <header class="site-header">
-=======
-<div class="public-site" [class.public-site--shared]="variant === 'shared'">
-  <header class="site-header">
->>>>>>> origin/daovanhung-dev_update_UI_share
     <div class="header-content">
       <study-brand-logo class="brand" route="/" />
 
