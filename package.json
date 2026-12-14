@@ -1,0 +1,12 @@
+{
+  "name": "study2work",
+  "private": true,
+  "packageManager": "npm@10.9.9",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "postinstall": "npm --prefix apps/study-client install",
+    "start": "npm --prefix apps/study-client start"
+  }
+}

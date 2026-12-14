@@ -52,13 +52,11 @@
             ],
             "styles": [
               "src/styles.css",
-<<<<<<< HEAD
               {
                 "input": "src/admin.css",
                 "bundleName": "admin",
                 "inject": false
-              }
-=======
+              },
               "src/app/shared/ui/admin-screen-surface.css",
               "src/app/shared/ui/admin-detail-page.css",
               "src/app/features/admin/AD04/pages/ad04-page.css",
@@ -80,7 +78,6 @@
               "src/app/features/admin/AD25/pages/ad25-page.css",
               "src/admin-design-system.css",
               "src/student-workspace.css"
->>>>>>> origin/tvduc-fix-st01-st13-dd
             ]
           },
           "configurations": {

@@ -37,74 +37,42 @@ export const studentRoutes: Routes = [
         path: '',
         pathMatch: 'full',
         component: ST01Page,
-<<<<<<< HEAD
-        data: { apiIds: [20, 21, 38, 43], shell: 'portal' },
-=======
         data: { apiIds: [20, 21, 38, 43], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'profile',
         component: ST02Page,
-<<<<<<< HEAD
-        data: { apiIds: [4], shell: 'portal' },
-=======
         data: { apiIds: [4], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'profile/edit',
         component: ST03Page,
-<<<<<<< HEAD
-        data: { apiIds: [4, 13, 14], shell: 'portal' },
-=======
         data: { apiIds: [4, 13, 14], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'enroll/:courseId',
         component: ST04Page,
-<<<<<<< HEAD
-        data: { apiIds: [8, 15, 19, 20], shell: 'focus' },
-=======
         data: { apiIds: [8, 15, 19, 20], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'checkout/:courseId',
         component: ST05Page,
-<<<<<<< HEAD
-        data: { apiIds: [8, 16, 108], shell: 'focus' },
-=======
         data: { apiIds: [8, 16, 108], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'pay/:orderId',
         component: ST06Page,
-<<<<<<< HEAD
-        data: { apiIds: [17, 109], shell: 'focus' },
-=======
         data: { apiIds: [17, 109], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'enroll/result/:courseId',
         component: ST07Page,
-<<<<<<< HEAD
-        data: { apiIds: [15], shell: 'portal' },
-=======
         data: { apiIds: [15], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'courses',
         component: ST08Page,
-<<<<<<< HEAD
-        data: { apiIds: [20, 21], shell: 'portal' },
-=======
         data: { apiIds: [20, 21], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'courses/:courseId',
@@ -114,11 +82,7 @@ export const studentRoutes: Routes = [
       {
         path: 'lessons/:lessonId/start',
         component: ST10Page,
-<<<<<<< HEAD
-        data: { apiIds: [22, 23, 24], shell: 'portal' },
-=======
         data: { apiIds: [22, 23, 24], shell: 'custom', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
       {
         path: 'lessons/:lessonId/resources',
@@ -198,11 +162,7 @@ export const studentRoutes: Routes = [
       {
         path: 'lessons/:lessonId',
         component: ST11Page,
-<<<<<<< HEAD
-        data: { apiIds: [24, 25, 26, 27, 37], shell: 'focus' },
-=======
         data: { apiIds: [24, 25, 26, 27, 37], shell: 'legacy', studentWorkspace: true },
->>>>>>> origin/tvduc-fix-st01-st13-dd
       },
     ],
   },

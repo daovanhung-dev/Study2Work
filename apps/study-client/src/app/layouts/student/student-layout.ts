@@ -15,23 +15,14 @@ import {
   StudentSessionError,
   StudentSessionService,
 } from '../../core/auth/student-session.service';
-<<<<<<< HEAD
 import { studentApiErrorMessage } from '../../core/http/student-api-errors';
 import { StudyBrandLogo } from '../../shared/ui/study-brand-logo';
 import { StudyIcon } from '../../shared/ui/study-icon';
-=======
-import { StudyIcon } from '../../shared/ui/study-icon';
-import { studentApiErrorMessage } from '../../features/student/shared/models/student-api-errors';
->>>>>>> origin/tvduc-fix-st01-st13-dd
 
-type StudentShellMode = 'portal' | 'focus' | 'custom';
+type StudentShellMode = 'portal' | 'focus' | 'custom' | 'legacy' | 'blank';
 
 @Component({
-<<<<<<< HEAD
   imports: [FormsModule, RouterLink, RouterLinkActive, RouterOutlet, StudyBrandLogo, StudyIcon],
-=======
-  imports: [FormsModule, RouterLink, RouterOutlet, StudyIcon],
->>>>>>> origin/tvduc-fix-st01-st13-dd
   selector: 'study-student-layout',
   styleUrl: './student-layout.css',
   templateUrl: './student-layout.html',
@@ -46,17 +37,13 @@ export class StudentLayout {
   email = '';
   password = '';
 
-<<<<<<< HEAD
   shellMode: StudentShellMode = 'portal';
-=======
-  shellMode: StudentShellMode = 'legacy';
   isLearningWorkspace = false;
 
   get workspaceSection(): 'overview' | 'courses' | 'profile' {
     if (this.router.url.split('?')[0] === '/student') return 'overview';
     return this.router.url.startsWith('/student/profile') ? 'profile' : 'courses';
   }
->>>>>>> origin/tvduc-fix-st01-st13-dd
 
   constructor() {
     this.router.events
@@ -68,24 +55,19 @@ export class StudentLayout {
   }
 
   setShellMode(): void {
-    const shell = this.route.firstChild?.snapshot.data['shell'];
-<<<<<<< HEAD
-    if (shell === 'custom') {
-      this.shellMode = 'custom';
-      return;
-    }
-    if (shell === 'focus' || shell === 'exam' || shell === 'legacy') {
+    const routeData = this.route.firstChild?.snapshot.data;
+    const shell = routeData?.['shell'];
+    this.isLearningWorkspace = routeData?.['studentWorkspace'] === true;
+
+    if (shell === 'focus' || shell === 'exam') {
       this.shellMode = 'focus';
       return;
     }
+    if (shell === 'portal' || shell === 'custom' || shell === 'legacy' || shell === 'blank') {
+      this.shellMode = shell;
+      return;
+    }
     this.shellMode = 'portal';
-=======
-    this.isLearningWorkspace = this.route.firstChild?.snapshot.data['studentWorkspace'] === true;
-    this.shellMode =
-      shell === 'portal' || shell === 'exam' || shell === 'blank' || shell === 'custom'
-        ? shell
-        : 'legacy';
->>>>>>> origin/tvduc-fix-st01-st13-dd
   }
 
   login(): void {

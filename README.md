@@ -10,23 +10,23 @@ AI API và DB Admin Web/API. Các trạng thái trong README này phản ánh so
 hiện tại; file tồn tại nhưng chưa được import hoặc đăng ký runtime không được
 coi là chức năng đã chạy.
 
-## Lưu ý về working tree hiện tại
+## Lệnh npm tại root
 
-Tại thời điểm cập nhật, một số file orchestration/config ở root đang ở trạng
-thái bị xóa nhưng chưa commit: `package.json`, `pnpm-workspace.yaml`,
-`docker-compose.yml`, `.env.example`, `pyproject.toml`, các lockfile và config
-liên quan. Vì vậy các lệnh root và Docker Compose dưới đây mô tả workflow của
-repository nhưng chỉ chạy được sau khi các file đó được khôi phục.
+Lệnh npm tại root cài dependency Study Web theo lockfile của app và chuyển
+`npm start` tới Angular dev server trong `apps/study-client/`. Các lệnh này không khởi động toàn bộ
+deployable trong monorepo; Study API và các app khác vẫn có lệnh riêng.
 
-Ngoài ra, Study Web hiện có source blocker trong
-[`vite.config.ts`](apps/study-client/vite.config.ts) ở token đầu file. README
-không tuyên bố build/runtime đã pass khi toolchain hoặc source hiện tại chưa
-cho phép xác minh.
+```bash
+npm install
+npm start
+```
+
+Study Web mở tại `http://localhost:4200/`.
 
 ## Kiến trúc tổng thể
 
 ```text
-Study Web (Vue) ── configured API boundary ──> Study API (FastAPI) ──> PostgreSQL/Neon
+Study Web (Angular 22) ── `/api/v1` ──> Study API (FastAPI) ──> PostgreSQL/Neon
 
 Work Web (React) ── relative /api/v1 ──> Work API (Express) ──> Prisma ──> PostgreSQL/Neon
 
@@ -45,13 +45,13 @@ Boundary quan trọng:
 - Work Mobile hiện là direct-data client, không gọi HTTP route của Work API; direct Neon/Gemini là boundary prototype cần harden trước production.
 - DB Admin là control plane local độc lập, không import business module/schema của Study, Work hoặc AI.
 - AI API dùng Ollama; nó độc lập với Gemini client trong Work Mobile.
-- Study Web hiện là static home shell; Study OpenAPI vẫn là placeholder nên không suy diễn request/response từ Work.
+- Study Web là Angular 22 SPA; Study OpenAPI vẫn là placeholder nên không suy diễn request/response từ Work.
 
 ## Mini projects
 
 | Mini project | Đường dẫn | Công nghệ và kiến trúc | Trạng thái runtime hiện tại |
 |---|---|---|---|
-| Study Web | [`apps/study-client`](apps/study-client) | Vue 3, TypeScript, Vite, Vue Router, Pinia, Vue Query, Zod | Static home shell; chưa có live API request; Study OpenAPI chưa có contract đầy đủ |
+| Study Web | [`apps/study-client`](apps/study-client) | Angular 22 standalone, TypeScript, Angular Router | SPA với các route/caller riêng theo màn hình; lệnh root `npm start` chạy Angular dev server |
 | Study API | [`apps/study-server`](apps/study-server) | FastAPI, Python 3.12+, SQLAlchemy sync core, PostgreSQL/Neon, JWT/refresh token, Ollama adapter | Health, register, login và refresh được compose; các module khác chỉ là DD/design hoặc chưa wired |
 | Work Web | [`apps/work-client/web`](apps/work-client/web) | React, TypeScript, Vite, React Query, Zustand, Zod | Dùng relative `/api/v1`; Vite proxy `/api`, `/uploads`, `/img` tới Work API |
 | Work API | [`apps/work-server`](apps/work-server) | Express 4, TypeScript, Prisma, PostgreSQL/Neon, JWT Bearer, Multer | JSON API; student/business auth, jobs, CV và applications hiện có route; nhiều target domain routes chưa wired |
@@ -72,36 +72,33 @@ Boundary quan trọng:
 
 Toolchain đề nghị:
 
-- Node.js và Corepack/pnpm cho các app TypeScript/JavaScript.
+- Node.js 22.22.3+ (hoặc 24.15.0+) và npm 10.9.9 cho Study Web.
+- Node.js và Corepack/pnpm cho các app TypeScript/JavaScript có workflow riêng.
 - Python 3.12+ và `uv` cho các app FastAPI.
 - Flutter/Dart SDK cho Work Mobile.
 - Docker Compose cho local infrastructure stack.
 - Ollama nếu chạy AI API; mặc định adapter dùng `http://127.0.0.1:11434`.
 
-Khi root manifests còn đầy đủ, cài dependency JavaScript từ root:
+Root npm shortcuts chỉ cài và chạy Study Web:
 
 ```bash
-corepack pnpm install
+npm install
 ```
 
 Không đưa credential thật vào README, source, log hoặc file tracked. Study,
 Work và DB Admin hiện đọc phần lớn cấu hình runtime từ constants/config của
 từng app; kiểm tra README của app trước khi chạy local.
 
-## Lệnh tổng hợp
+## Lệnh tại root
 
-Chạy từ root sau khi khôi phục root `package.json` và workspace files:
+Các lệnh npm tại root áp dụng cho Study Web:
 
 ```bash
-corepack pnpm build
-corepack pnpm lint
-corepack pnpm typecheck
-corepack pnpm test
+npm install
+npm start
 ```
 
-Các lệnh trên áp dụng cho JavaScript workspace packages và contract validation
-được khai báo ở root. `corepack pnpm docs:validate` hiện không thể xác minh vì
-`docs/BD` không tồn tại trong working tree.
+Không có lệnh root nào khởi động cả tám deployable.
 
 Local Study/Work infrastructure stack theo Compose:
 
@@ -127,16 +124,16 @@ cần khởi động bằng các lệnh riêng bên dưới.
 Package: [`apps/study-client/package.json`](apps/study-client/package.json).
 
 ```bash
-corepack pnpm --filter study-web dev
-corepack pnpm --filter study-web typecheck
-corepack pnpm --filter study-web test
-corepack pnpm --filter study-web build
-corepack pnpm --filter study-web exec vite preview --host 127.0.0.2 --port 3002
+cd apps/study-client
+npm install
+npm start
+npm test
+npm run build
 ```
 
-Build output là `apps/study-client/dist/`; Vite dev/preview bind tại
-`http://127.0.0.2:3002`. Build hiện bị chặn bởi malformed token trong
-`vite.config.ts` cho tới khi source được sửa.
+Study Web dùng Angular 22. Build output là `apps/study-client/dist/`; dev
+server bind tại `http://localhost:4200/`. Các request `/api/v1` cần Study API
+đang chạy tại `http://127.0.0.1:3003`.
 
 ### 2. Study API
 
@@ -287,7 +284,7 @@ nhận Neon credential.
 
 | Thành phần | Địa chỉ hoặc artifact |
 |---|---|
-| Study Web dev/preview | `http://127.0.0.2:3002` |
+| Study Web dev server | `http://localhost:4200` |
 | Study API | `http://127.0.0.1:3003` |
 | Work Web dev/preview | `http://127.0.0.2:3001` |
 | Work API | `http://127.0.0.1:3002` |

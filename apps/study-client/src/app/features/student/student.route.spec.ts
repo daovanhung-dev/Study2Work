@@ -35,15 +35,11 @@ describe('studentRoutes', () => {
     const overviewRoute = layoutRoute?.children?.find((route) => route.path === '');
 
     expect(overviewRoute?.component).toBe(ST01Page);
-<<<<<<< HEAD
-    expect(overviewRoute?.data).toEqual({ apiIds: [20, 21, 38, 43], shell: 'portal' });
-=======
     expect(overviewRoute?.data).toEqual({
       apiIds: [20, 21, 38, 43],
       shell: 'custom',
       studentWorkspace: true,
     });
->>>>>>> origin/tvduc-fix-st01-st13-dd
   });
 
   it('maps ST-02 to the Student profile API without enabling a request', () => {
@@ -51,11 +47,7 @@ describe('studentRoutes', () => {
     const profileRoute = layoutRoute?.children?.find((route) => route.path === 'profile');
 
     expect(profileRoute?.component).toBe(ST02Page);
-<<<<<<< HEAD
-    expect(profileRoute?.data).toEqual({ apiIds: [4], shell: 'portal' });
-=======
     expect(profileRoute?.data).toEqual({ apiIds: [4], shell: 'custom', studentWorkspace: true });
->>>>>>> origin/tvduc-fix-st01-st13-dd
   });
 
   it('maps ST-03 to profile APIs while preserving its closed UI gate', () => {
@@ -63,15 +55,11 @@ describe('studentRoutes', () => {
     const profileEditRoute = layoutRoute?.children?.find((route) => route.path === 'profile/edit');
 
     expect(profileEditRoute?.component).toBe(ST03Page);
-<<<<<<< HEAD
-    expect(profileEditRoute?.data).toEqual({ apiIds: [4, 13, 14], shell: 'portal' });
-=======
     expect(profileEditRoute?.data).toEqual({
       apiIds: [4, 13, 14],
       shell: 'custom',
       studentWorkspace: true,
     });
->>>>>>> origin/tvduc-fix-st01-st13-dd
   });
 
   it('maps ST-04 to course and enrollment APIs without inferring enrollment state', () => {
@@ -81,15 +69,11 @@ describe('studentRoutes', () => {
     );
 
     expect(enrollmentRoute?.component).toBe(ST04Page);
-<<<<<<< HEAD
-    expect(enrollmentRoute?.data).toEqual({ apiIds: [8, 15, 19, 20], shell: 'focus' });
-=======
     expect(enrollmentRoute?.data).toEqual({
       apiIds: [8, 15, 19, 20],
       shell: 'custom',
       studentWorkspace: true,
     });
->>>>>>> origin/tvduc-fix-st01-st13-dd
   });
 
   it('maps ST-05 to course, local provider and order APIs', () => {
@@ -99,15 +83,11 @@ describe('studentRoutes', () => {
     );
 
     expect(checkoutRoute?.component).toBe(ST05Page);
-<<<<<<< HEAD
-    expect(checkoutRoute?.data).toEqual({ apiIds: [8, 16, 108], shell: 'focus' });
-=======
     expect(checkoutRoute?.data).toEqual({
       apiIds: [8, 16, 108],
       shell: 'custom',
       studentWorkspace: true,
     });
->>>>>>> origin/tvduc-fix-st01-st13-dd
   });
 
   it('maps ST-06 to owned order and synchronous local payment APIs', () => {
@@ -115,15 +95,11 @@ describe('studentRoutes', () => {
     const paymentRoute = layoutRoute?.children?.find((route) => route.path === 'pay/:orderId');
 
     expect(paymentRoute?.component).toBe(ST06Page);
-<<<<<<< HEAD
-    expect(paymentRoute?.data).toEqual({ apiIds: [17, 109], shell: 'focus' });
-=======
     expect(paymentRoute?.data).toEqual({
       apiIds: [17, 109],
       shell: 'custom',
       studentWorkspace: true,
     });
->>>>>>> origin/tvduc-fix-st01-st13-dd
   });
 
   it('maps the Student enrollment result to its assigned APIs without claiming enrollment', () => {
@@ -133,11 +109,7 @@ describe('studentRoutes', () => {
     );
 
     expect(resultRoute?.component).toBe(ST07Page);
-<<<<<<< HEAD
-    expect(resultRoute?.data).toEqual({ apiIds: [15], shell: 'portal' });
-=======
     expect(resultRoute?.data).toEqual({ apiIds: [15], shell: 'custom', studentWorkspace: true });
->>>>>>> origin/tvduc-fix-st01-st13-dd
   });
 
   it('maps ST-08 and ST-09 to course and progress APIs without private API calls', () => {
@@ -146,15 +118,11 @@ describe('studentRoutes', () => {
     const courseRoute = layoutRoute?.children?.find((route) => route.path === 'courses/:courseId');
 
     expect(coursesRoute?.component).toBe(ST08Page);
-<<<<<<< HEAD
-    expect(coursesRoute?.data).toEqual({ apiIds: [20, 21], shell: 'portal' });
-=======
     expect(coursesRoute?.data).toEqual({
       apiIds: [20, 21],
       shell: 'custom',
       studentWorkspace: true,
     });
->>>>>>> origin/tvduc-fix-st01-st13-dd
     expect(courseRoute?.component).toBe(ST09Page);
     expect(courseRoute?.data).toEqual({
       apiIds: [9, 20, 37],
@@ -170,32 +138,38 @@ describe('studentRoutes', () => {
     );
 
     expect(startRoute?.component).toBe(ST10Page);
-<<<<<<< HEAD
-    expect(startRoute?.data).toEqual({ apiIds: [22, 23, 24], shell: 'portal' });
-=======
     expect(startRoute?.data).toEqual({
       apiIds: [22, 23, 24],
       shell: 'custom',
       studentWorkspace: true,
     });
->>>>>>> origin/tvduc-fix-st01-st13-dd
   });
 
   it('registers all 26 Student screens with their page, API, and shell metadata', () => {
     const layoutRoute = studentRoutes.find((route) => route.component === StudentLayout);
     const children = layoutRoute?.children ?? [];
     const screens = [
-      { path: '', page: ST01Page, apiIds: [20, 21, 38, 43], shell: 'portal' },
-      { path: 'profile', page: ST02Page, apiIds: [4], shell: 'portal' },
-      { path: 'profile/edit', page: ST03Page, apiIds: [4, 13, 14], shell: 'portal' },
-      { path: 'enroll/:courseId', page: ST04Page, apiIds: [8, 15, 19, 20], shell: 'focus' },
-      { path: 'checkout/:courseId', page: ST05Page, apiIds: [8, 16, 108], shell: 'focus' },
-      { path: 'pay/:orderId', page: ST06Page, apiIds: [17, 109], shell: 'focus' },
-      { path: 'enroll/result/:courseId', page: ST07Page, apiIds: [15], shell: 'portal' },
-      { path: 'courses', page: ST08Page, apiIds: [20, 21], shell: 'portal' },
-      { path: 'courses/:courseId', page: ST09Page, apiIds: [9, 20, 37], shell: 'portal' },
-      { path: 'lessons/:lessonId/start', page: ST10Page, apiIds: [22, 23, 24], shell: 'portal' },
-      { path: 'lessons/:lessonId', page: ST11Page, apiIds: [24, 25, 26, 27, 37], shell: 'focus' },
+      { path: '', page: ST01Page, apiIds: [20, 21, 38, 43], shell: 'custom' },
+      { path: 'profile', page: ST02Page, apiIds: [4], shell: 'custom' },
+      { path: 'profile/edit', page: ST03Page, apiIds: [4, 13, 14], shell: 'custom' },
+      { path: 'enroll/:courseId', page: ST04Page, apiIds: [8, 15, 19, 20], shell: 'custom' },
+      { path: 'checkout/:courseId', page: ST05Page, apiIds: [8, 16, 108], shell: 'custom' },
+      { path: 'pay/:orderId', page: ST06Page, apiIds: [17, 109], shell: 'custom' },
+      { path: 'enroll/result/:courseId', page: ST07Page, apiIds: [15], shell: 'custom' },
+      { path: 'courses', page: ST08Page, apiIds: [20, 21], shell: 'custom' },
+      {
+        path: 'courses/:courseId',
+        page: ST09Page,
+        apiIds: [9, 20, 37],
+        shell: 'portal',
+      },
+      { path: 'lessons/:lessonId/start', page: ST10Page, apiIds: [22, 23, 24], shell: 'custom' },
+      {
+        path: 'lessons/:lessonId',
+        page: ST11Page,
+        apiIds: [24, 25, 26, 27, 37],
+        shell: 'legacy',
+      },
       { path: 'lessons/:lessonId/resources', page: ST12Page, apiIds: [12, 26], shell: 'portal' },
       { path: 'quizzes/:quizId', page: ST13Page, apiIds: [28, 29, 110], shell: 'portal' },
       {
