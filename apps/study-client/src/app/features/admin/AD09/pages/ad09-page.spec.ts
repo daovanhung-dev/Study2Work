@@ -47,6 +47,15 @@ describe('AD09Page', () => {
     http.expectNone((candidate) => candidate.method !== 'GET');
   });
 
+  it('loads an unassigned course and shows an explicit mentor placeholder', async () => {
+    await signIn();
+    const fixture = await createLoadedPage(course({ mentor: null }));
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain('Chưa phân công giảng viên');
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it('changes status only after explicit confirmation and renders the server result', async () => {
     await signIn();
     const fixture = await createLoadedPage(course());

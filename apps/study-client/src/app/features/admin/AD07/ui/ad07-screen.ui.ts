@@ -7,7 +7,7 @@ export const AD07_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "description": "Thông tin khóa học từ API quản trị. Số bài học, lượt đăng ký và chỉ số chất lượng không nằm trong projection hiện tại.",
   "mode": "detail",
   "fields": [
-    "Mã khóa học",
+    "ID khóa học",
     "Tên khóa học",
     "Mô tả",
     "Chủ khóa học",

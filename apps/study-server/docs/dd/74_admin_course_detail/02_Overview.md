@@ -21,7 +21,7 @@ status: "Draft — Needs Confirmation"
 | Consumer/Actor | Admin có quyền course management |
 | Authentication | Bearer JWT |
 | Authorization | Shared JWT guard yêu cầu role `ADMIN`; dedicated course-management permission chưa có policy source và chưa được kiểm tra riêng. |
-| Direct response | `ApiEnvelope<Page<Course>>` |
+| Direct response | `ApiEnvelope<Page<AdminCourse>>`; `mentor` may be `null` when no mentor is assigned |
 | Basis | Method/path/auth/path/response/status/errors DIRECT; truy vấn, page singleton và status visibility DERIVED; counter mapping chưa có nguồn. |
 | Status | `Draft — Needs Confirmation` |
 | Current local source state | `VERIFIED_LOCAL_SOURCE` — route, module, middleware route-template mapping và focused tests đã có; live DB/deployment chưa xác minh. |
@@ -61,7 +61,7 @@ Không có — API GET chỉ đọc.
 - AC-32 yêu cầu đọc course, owner và counters; response `Course` không khai báo counter. Không tạo field, `meta` counter hoặc aggregate query khi chưa có contract.
 - Admin quản lý nhiều trạng thái qua #73/#76; không áp dụng filter `PUBLISHED` của API #08.
 - `Course.category` optional nhưng legacy schema không có quan hệ course-category; proposal là omit field.
-- `Course.mentor` bắt buộc nhưng legacy DDL cho phép `mentor_id` NULL; API #08 hiện coi thiếu mentor là lỗi toàn vẹn 500.
+- Shared/public `Course.mentor` bắt buộc; Admin response cho phép `mentor: null` khi `mentor_id IS NULL` để Admin xem và khôi phục dữ liệu. Non-null mentor ID không có user tương ứng vẫn là lỗi toàn vẹn 500.
 - CourseStatus enum members/casing chưa thống nhất; #76 nêu `draft/published/suspended`, legacy/API #08 dùng `DRAFT`/`PUBLISHED`.
 
 ## Assumptions

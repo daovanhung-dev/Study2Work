@@ -1,6 +1,9 @@
 <main class="admin-detail-page course-detail-page page-width" data-screen-id="AD07">
-  @if (courseCreated) {
-    <p class="state-notice" role="status" aria-live="polite">Khóa học đã được tạo thành công ở trạng thái Nháp.</p>
+  @if (courseCreated()) {
+    <div class="state-notice create-success-notice" role="status" aria-live="polite">
+      <span>Khóa học đã được tạo thành công ở trạng thái Nháp.</span>
+      <button type="button" aria-label="Đóng thông báo tạo khóa học" (click)="dismissCourseCreatedNotice()">×</button>
+    </div>
   }
   <div class="detail-toolbar">
     <nav aria-label="Đường dẫn khóa học">
@@ -48,7 +51,7 @@
           <p class="state-notice state-notice--error" role="alert">{{ viewState().message }}</p>
           <div class="empty-state">
             <span class="empty-icon"><study-icon name="book" /></span>
-            <div><strong>Chưa có hồ sơ khóa học để hiển thị</strong><p>Kiểm tra lại mã khóa học hoặc quay về danh sách để chọn một bản ghi.</p></div>
+            <div><strong>Chưa có hồ sơ khóa học để hiển thị</strong><p>Kiểm tra lại ID khóa học hoặc quay về danh sách để chọn một bản ghi.</p></div>
             <a class="primary-link" routerLink="/admin/courses">Mở danh sách khóa học</a>
           </div>
         } @else {
@@ -82,15 +85,16 @@
       <section class="panel" aria-labelledby="course-actions-heading">
         <header class="panel-heading panel-heading--compact"><div class="heading-title"><span class="heading-icon"><study-icon name="checklist" /></span><h2 id="course-actions-heading">Thao tác quản trị khóa học</h2></div></header>
         @if (courseActionId) {
-          <a class="primary-link" [routerLink]="['/admin/courses', courseActionId, 'edit']"><study-icon name="checklist" /> Chỉnh sửa thông tin khóa học</a>
-          <a class="primary-link" [routerLink]="['/admin/courses', courseActionId, 'actions']"><study-icon name="checklist" /> Quản lý trạng thái và xóa</a>
+          <div class="action-list">
+            <a class="primary-link" [routerLink]="['/admin/courses', courseActionId, 'edit']"><study-icon name="checklist" /> Chỉnh sửa thông tin khóa học</a>
+            <a class="primary-link" [routerLink]="['/admin/courses', courseActionId, 'actions']"><study-icon name="checklist" /> Quản lý trạng thái và xóa</a>
+          </div>
         } @else {
           <div class="unavailable-panel" role="note">
             <span class="empty-icon"><study-icon name="info" /></span>
-            <div><strong>Thao tác khóa học chưa khả dụng</strong><p>Tải được hồ sơ có mã khớp và biểu diễn chính xác trước khi mở thao tác quản trị.</p></div>
+            <div><strong>Thao tác khóa học chưa khả dụng</strong><p>Tải được hồ sơ có ID khớp và biểu diễn chính xác trước khi mở thao tác quản trị.</p></div>
           </div>
         }
-        <a class="primary-link" routerLink="/admin/lessons"><study-icon name="layers" /> Mở danh sách bài học</a>
       </section>
 
       <section class="panel coverage-panel" aria-labelledby="course-coverage-heading">

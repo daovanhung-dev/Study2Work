@@ -125,9 +125,9 @@ LIMIT :limit OFFSET :offset
 
 ### 2.2. Q1 result integrity
 
-- `courses.mentor_id` nullable trong legacy DDL nhưng `Course.mentor` required.
-- Candidate đọc mentor bằng LEFT JOIN để phát hiện missing mentor; không silently bỏ course bằng INNER JOIN.
-- API #06 coi missing mentor là lỗi integrity và trả safe 500; áp dụng cho #73 là proposal cần xác nhận vì Admin có thể cần xem/sửa dữ liệu mồ côi.
+- `courses.mentor_id` nullable trong legacy DDL; Admin Course response trả `mentor: null` khi cột này NULL để không làm mất khóa học khỏi trang.
+- Candidate đọc mentor bằng LEFT JOIN; không silently bỏ course bằng INNER JOIN.
+- `mentor_id` khác NULL nhưng LEFT JOIN không tìm được user vẫn là lỗi integrity và trả safe 500. API #06 dùng chung Course model nên giữ nguyên contract của API đó.
 
 ### 2.3. Joins
 
@@ -187,7 +187,7 @@ WHERE (:status IS NULL OR c.status = :status)
 
 ### 4.1. Thành công có dữ liệu
 
-- Map từng record Q1 sau khi xác nhận Course và required mentor fields hợp lệ.
+- Map từng record Q1; mentor được map thành `null` chỉ khi `courses.mentor_id IS NULL`, còn projection mentor thiếu một phần hoặc tham chiếu không hợp lệ trả safe 500.
 - Không trả PII ngoài `UserSummary`.
 
 ### 4.2. Thành công không có dữ liệu
@@ -281,8 +281,9 @@ WHERE (:status IS NULL OR c.status = :status)
 | `data.items[].thumbnail_url` | uri? | `courses.thumbnail_url` | null when source NULL | Optional; #06 precedent. |
 | `data.items[].price` | decimal-string | `courses.price` via exact Decimal formatting | Required; NULL → candidate 500 | #06 source precedent. |
 | `data.items[].status` | string | `courses.status` | Preserve source value | Runtime model uses string; enum/case incomplete. |
-| `data.items[].mentor.id` | int64 | `users.id` joined on mentor_id | Required; missing mentor → candidate 500 | Legacy nullable integrity gap. |
-| `data.items[].mentor.full_name` | string | `users.full_name` | Required | UserSummary candidate. |
+| `data.items[].mentor` | `UserSummary?` | `users` LEFT JOIN on `courses.mentor_id` | `null` only when `courses.mentor_id IS NULL` | Admin recovery behavior is DERIVED; public Course model is unchanged. |
+| `data.items[].mentor.id` | int64 | `users.id` joined on mentor_id | Required when mentor is assigned | A non-null dangling mentor ID remains a safe 500 integrity error. |
+| `data.items[].mentor.full_name` | string | `users.full_name` | Required when mentor is assigned | UserSummary candidate. |
 | `data.items[].mentor.avatar_url` | uri? | `users.avatar_url` | null when source NULL | Optional; #06 precedent. |
 | `data.items[].category` | Category? | Catalog optional; runtime Course model omits field | Omitted | Relation/runtime schema discrepancy. |
 | `data.pagination.page` | int32 | Effective page/default 1 | 1 when omitted | Default DERIVED. |

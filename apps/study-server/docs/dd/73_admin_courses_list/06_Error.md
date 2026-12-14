@@ -19,7 +19,7 @@ status: "Draft — Needs Confirmation"
 | 4 | Validation | Page range | page | Page nhỏ hơn 1 theo proposal | 422 | DESIGN_VALIDATION_ERROR | Chưa quy định | [Data Mapping](./05_Data_Mapping.md#step-1-validate-data-input) | No | Status/code DIRECT; minimum DERIVED. |
 | 5 | System error | Database query | Q1/Q2 | DB/query/count failure | 500 | DESIGN_INTERNAL_ERROR | Chưa quy định | [Data Mapping](./05_Data_Mapping.md#step-4-check-ket-qua) | Candidate rollback khi cần; read-only | DIRECT code/status; không trả raw DB details. |
 | 6 | System error | Course mapping | Course fields | Price NULL/invalid hoặc required Course field không map được | 500 | DESIGN_INTERNAL_ERROR | Chưa quy định | [Data Mapping](./05_Data_Mapping.md#step-4-check-ket-qua) | Rollback; read-only | Runtime maps shared Course errors to safe 500. |
-| 7 | System error | Mentor integrity | `Course.mentor` | `missing_mentor_count > 0` hoặc mentor mapping thiếu | 500 | DESIGN_INTERNAL_ERROR | Chưa quy định | [Data Mapping](./05_Data_Mapping.md#step-2-get-thong-tin) | Rollback; read-only | API #06 precedent; Admin recovery behavior cần xác nhận. |
+| 7 | System error | Mentor integrity | `Course.mentor` | Non-null `mentor_id` không có user tương ứng hoặc mentor projection không đầy đủ | 500 | DESIGN_INTERNAL_ERROR | Chưa quy định | [Data Mapping](./05_Data_Mapping.md#step-2-get-thong-tin) | Rollback; read-only | Null `mentor_id` được trả thành `mentor: null` cho Admin theo behavior DERIVED. |
 
 ## Candidate branches — không thêm HTTP contract
 

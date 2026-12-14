@@ -62,7 +62,7 @@ Admin Bearer principal -> shared JWT guard kiểm tra role ADMIN -> parse signed
 
 - Sau khi authorization thành công, bind `course_id` vào Q1.
 - Base relation candidate là legacy `courses AS c`; DDL/mapping không xác nhận live schema.
-- LEFT JOIN candidate `users AS m` theo `m.id = c.mentor_id` để tạo `Course.mentor`.
+- LEFT JOIN candidate `users AS m` theo `m.id = c.mentor_id`; khi `c.mentor_id IS NULL`, Admin response giữ course và trả `mentor: null` để hỗ trợ khôi phục dữ liệu.
 - Điều kiện lọc chỉ là `c.id = :course_id`; không lọc `PUBLISHED`, vì Admin cần quản lý lifecycle trong AC-32.
 - Giới hạn tối đa một row theo khóa course; không chạy count query cho Page singleton.
 - Không JOIN `categories`; legacy/pilot chưa có relationship source-backed.
@@ -89,7 +89,7 @@ Admin Bearer principal -> shared JWT guard kiểm tra role ADMIN -> parse signed
 | `courses AS c` | `N/A` | `BASE` |
 | `users AS m` | `m.id = c.mentor_id` | `LEFT JOIN` |
 
-> LEFT JOIN theo API #08 source giúp nhìn thấy course thiếu mentor; mapping hiện tại xem thiếu `mentor.id` hoặc `mentor.full_name` là lỗi toàn vẹn, ánh xạ candidate 500 thay vì bỏ âm thầm course.
+> LEFT JOIN giữ course khi chưa được phân công mentor; mapping Admin trả `mentor: null` chỉ khi `mentor_id IS NULL`. Thiếu user cho một mentor ID khác NULL vẫn là lỗi toàn vẹn và trả 500.
 
 ### 2.4. WHERE / ORDER / pagination
 
@@ -127,7 +127,7 @@ Admin Bearer principal -> shared JWT guard kiểm tra role ADMIN -> parse signed
 ### 4.1. Thành công
 
 - Q1 trả đúng một row: kiểm tra các trường bắt buộc của Course và UserSummary.
-- Thiếu `mentor.id`, `mentor.full_name` hoặc `price` trả 500 `DESIGN_INTERNAL_ERROR` theo fallback `DERIVED` và test local; owner cần xác nhận cách Admin xử lý course mồ côi.
+- Thiếu giá hoặc projection mentor không đầy đủ trả 500 `DESIGN_INTERNAL_ERROR`; mentor null do `mentor_id IS NULL` là trạng thái chưa phân công hợp lệ trong Admin response.
 - Map các trường theo [04_Response.md](./04_Response.md#response-fields).
 - Không SELECT email, phone, password hash, learner count hoặc PII khác.
 
@@ -153,8 +153,7 @@ Admin Bearer principal -> shared JWT guard kiểm tra role ADMIN -> parse signed
 - `items[0].thumbnail_url = c.thumbnail_url`.
 - `items[0].price = decimal string từ c.price`, không qua float.
 - `items[0].status = c.status`, giữ nguyên stored value.
-- `items[0].mentor.id = m.id`.
-- `items[0].mentor.full_name = m.full_name`.
+- Khi `c.mentor_id IS NULL`, `items[0].mentor = null`; nếu đã phân công, `items[0].mentor.id = m.id` và `items[0].mentor.full_name = m.full_name`.
 - `items[0].mentor.avatar_url = m.avatar_url`.
 - `items[0].category` được omit vì optional và chưa có relation source-backed.
 - Nullable description/thumbnail/avatar proposal serialize `null` theo Course model hiện tại; cần chốt null-vs-omit.
@@ -225,8 +224,9 @@ Admin Bearer principal -> shared JWT guard kiểm tra role ADMIN -> parse signed
 | `data.items[].thumbnail_url` | uri? | Direct DB | `courses.thumbnail_url` | 5.1 | Copy | Null candidate | #08 model precedent; confirm. |
 | `data.items[].price` | decimal-string | Direct DB/transform | `courses.price` | 5.1 | Exact decimal format, no float | NULL → candidate 500 | Required contract; nullable DDL conflict. |
 | `data.items[].status` | CourseStatus | Direct DB | `courses.status` | 5.1 | Preserve value | All statuses, no filter | Enum members/casing open. |
-| `data.items[].mentor.id` | int64 | Direct DB via join | `users.id` | 5.1 | Copy | Required; missing → candidate 500 | Legacy relation candidate. |
-| `data.items[].mentor.full_name` | string | Direct DB via join | `users.full_name` | 5.1 | Copy | Required; missing → candidate 500 | Legacy relation candidate. |
+| `data.items[].mentor` | `UserSummary?` | Direct DB via LEFT JOIN | `users` | 5.1 | Map when assigned | `null` only when `courses.mentor_id IS NULL`; dangling ID → 500 | Admin recovery behavior is DERIVED. |
+| `data.items[].mentor.id` | int64 | Direct DB via join | `users.id` | 5.1 | Copy | Required when mentor is assigned | UserSummary candidate. |
+| `data.items[].mentor.full_name` | string | Direct DB via join | `users.full_name` | 5.1 | Copy | Required when mentor is assigned | UserSummary candidate. |
 | `data.items[].mentor.avatar_url` | uri? | Direct DB via join | `users.avatar_url` | 5.1 | Copy | Null candidate | #08 model precedent. |
 | `data.items[].category` | `Category?` | No approved source | N/A | N/A | N/A | Omit; optional | `SOURCE_REQUIRED`. |
 | `data.pagination.page` | int32 | Calculated/fixed | Singleton Page | 5.2 | Fixed `1` | `1` | DERIVED. |

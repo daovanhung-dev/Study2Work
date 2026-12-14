@@ -101,7 +101,7 @@ Q1 là candidate trên legacy BIGINT `courses`; live schema chưa xác minh.
 
 - Nếu UPDATE không trả row: rollback transaction và trả 404 `DESIGN_RESOURCE_NOT_FOUND`.
 - Nếu UPDATE trả đúng ID: chạy Q2 Course/mentor projection trong cùng Session.
-- Nếu Q2 thiếu row, identity lệch hoặc required mentor/price không map được: trả 500 và rollback.
+- Nếu Q2 thiếu row, identity lệch, giá không map được hoặc mentor_id khác NULL nhưng không có projection tương ứng: trả 500 và rollback. Với khóa học chưa phân công (`mentor_id IS NULL`), phản hồi giữ `mentor: null` và không tự thay đổi owner.
 - Nếu mapping hợp lệ: dựng singleton `Page<Course>` `DERIVED`, commit transaction và trả `DESIGN_RESOURCE_UPDATED`.
 - Lỗi UPDATE/Q2/projection/commit trả 500 an toàn; rollback khi transaction đã bắt đầu.
 

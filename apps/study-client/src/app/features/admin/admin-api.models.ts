@@ -57,7 +57,7 @@ export interface AdminCourse {
   readonly thumbnail_url: string | null;
   readonly price: string;
   readonly status: string;
-  readonly mentor: AdminMentorSummary;
+  readonly mentor: AdminMentorSummary | null;
   readonly category_id: number | null;
 }
 

@@ -1,7 +1,5 @@
 | STT | Tên target                                                                           | Tiến độ hoàn thiện |
 | ---: | ------------------------------------------------------------------------------------- | ----------------------: |
-| 402 | Áp dụng migration khóa học vào database Study local                                  |                      0% |
-| 403 | Tạo khóa học Lập trình C++ từ biểu mẫu AD06                                          |                      0% |
 |   1 | Tạo UTC chính thức cho AD-02 — DanhSachNguoiDung                                  |                     90% |
 |   2 | Rà soát hai commit đang chờ push                                                  |                      0% |
 |   3 | Push commit Study lên origin/main                                                    |                      0% |
@@ -353,3 +351,9 @@
 | 399 | Đóng gói migration job chạy bằng DB owner | 100% |
 | 400 | Xác minh migration và Admin APIs trên bootstrap schema đầy đủ | 100% |
 | 401 | Bootstrap Admin từ secret runtime mà không ghi đè account | 100% |
+| 352 | Tạo khóa học Lập trình C++ từ biểu mẫu AD06 | 75% |
+| 407 | Xác minh AD-07 sau chỉnh sửa | 75% |
+| 408 | API #73 trả khóa học chưa được phân công giảng viên | 0% |
+| 409 | API #74 trả chi tiết khóa học chưa có giảng viên | 0% |
+| 410 | AD06 hiển thị rõ khóa học chưa phân công giảng viên | 0% |
+| 411 | Build Study Web với trường mentor Admin có thể null | 0% |

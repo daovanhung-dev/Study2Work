@@ -509,7 +509,7 @@ export class AD06Page implements OnInit, OnDestroy {
         const course = envelope.data;
         if (envelope.success !== true || envelope.businessCode !== 'DESIGN_RESOURCE_CREATED'
           || !isAdminCourse(course) || course.status !== 'DRAFT'
-          || course.title !== request.title || course.mentor.id !== request.mentor_id
+          || course.title !== request.title || course.mentor?.id !== request.mentor_id
           || course.category_id !== request.category_id) {
           this.createPending.set(false);
           this.createError.set('Dữ liệu khóa học chưa hợp lệ. Hãy tải lại danh sách trước khi thử lại.');

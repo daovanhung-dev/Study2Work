@@ -5,6 +5,7 @@ SCHEMA_ARTIFACT_STATUS: LOCAL_BOOTSTRAP_SOURCE_BACKED (infra/postgres/study-serv
 LIVE_STATUS: LOCAL_POSTGRES_CONNECTED (Study API DB probe and categories return HTTP 200 on 2026-12-09)
 MIGRATION_DIRECTORY_STATUS: PRESENT (apps/study-server/alembic/)
 MIGRATION_RUNNER_STATUS: VERIFIED_DISPOSABLE_POSTGRES_2026_12_14 (revision 20261214_01 only)
+CURRENT_LOCAL_MIGRATION_STATUS: VERIFIED_STUDY2WORK_PUBLIC_2026_12_14 (revision 20261214_01)
 PRODUCTION_MIGRATION_STATUS: NOT_APPLIED_OR_VERIFIED
 RUNTIME_DB_HELPER: VERIFIED
 ```
@@ -99,6 +100,16 @@ created the FK/index. A second upgrade was a no-op. The disposable container
 was stopped afterward. This verifies the runner/revision against that minimal
 fixture only; it does not verify historical API migrations, a complete
 bootstrap, production credentials/schema/permissions or production rollout.
+
+Current local follow-up (2026-12-14): Study Server settings targeted
+`local` / `127.0.0.1:5432` / `study2work` / `public`. Before migration,
+`courses.category_id` and `public.alembic_version` were absent; the existing
+course table had the required BIGINT identity/mentor columns and the configured
+role had the needed schema/table ownership. `alembic upgrade head` applied
+`20261214_01`; a new connection confirmed the nullable BIGINT column, the
+`categories.id` FK with `ON DELETE SET NULL`, its index, and the revision.
+The existing two course rows remained. This is evidence for that local database
+only; it does not establish production schema or migration state.
 
 `/api/v1/test/db` only declares `SELECT NOW()`; health readiness only reports configuration label and does not probe the DB.
 

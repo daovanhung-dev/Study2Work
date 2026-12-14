@@ -3,7 +3,7 @@
 COUNT_ADMIN_COURSES = """
 SELECT
     COUNT(*) AS total,
-    COUNT(*) FILTER (WHERE m.id IS NULL) AS missing_mentor_count
+    COUNT(*) FILTER (WHERE c.mentor_id IS NOT NULL AND m.id IS NULL) AS missing_mentor_count
 FROM courses AS c
 LEFT JOIN users AS m ON m.id = c.mentor_id
 WHERE (CAST(:status AS VARCHAR) IS NULL OR c.status = CAST(:status AS VARCHAR))

@@ -59,9 +59,14 @@ describe('AD07Page', () => {
 
   it('announces that a newly created draft course opened from AD-06', async () => {
     const fixture = await createPage(true);
-    const notice = (fixture.nativeElement as HTMLElement).querySelector('[role="status"]');
+    const root = fixture.nativeElement as HTMLElement;
+    const notice = root.querySelector('.create-success-notice');
 
     expect(notice?.textContent).toContain('Khóa học đã được tạo thành công ở trạng thái Nháp.');
+    expect(notice?.querySelector<HTMLButtonElement>('button')?.getAttribute('aria-label')).toBe('Đóng thông báo tạo khóa học');
+    notice?.querySelector<HTMLButtonElement>('button')?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.create-success-notice')).toBeNull();
   });
 
   it('does not show the create notice when the navigation has no create state', async () => {

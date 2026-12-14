@@ -51,6 +51,16 @@ describe('AD08Page', () => {
     expect(fixture.componentInstance.canSave()).toBe(false);
   });
 
+  it('loads an unassigned course and keeps the read-only mentor field safe', async () => {
+    await signIn();
+    const fixture = await createLoadedPage(course({ mentor: null }));
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector<HTMLInputElement>('#course-mentor')?.value).toBe('Chưa phân công giảng viên');
+    expect(root.textContent).toContain('Chưa phân công giảng viên');
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it('sends supported edits through #75 and renders the returned saved values', async () => {
     await signIn();
     const fixture = await createLoadedPage(course());

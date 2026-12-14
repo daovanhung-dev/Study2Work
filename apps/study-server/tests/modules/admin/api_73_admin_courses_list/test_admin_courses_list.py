@@ -159,6 +159,38 @@ def test_get_admin_courses_returns_default_page_and_uses_read_only_queries(
     assert session.rollback_count == 0
 
 
+# Xác nhận khóa học chưa được phân công mentor vẫn xuất hiện trong danh sách Admin.
+def test_get_admin_courses_returns_course_without_assigned_mentor(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Trả khóa học mentor null cùng phân trang thành công thay vì lỗi toàn danh sách."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    install_query_rows(
+        monkeypatch,
+        rows=[course_row(id=1, mentor_id=None, mentor_full_name=None, mentor_avatar_url=None)],
+        total=1,
+    )
+
+    response = get_courses_response(client)
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["data"]["pagination"] == {
+        "page": 1,
+        "size": 20,
+        "total": 1,
+        "total_pages": 1,
+    }
+    assert payload["data"]["items"][0]["id"] == 1
+    assert payload["data"]["items"][0]["mentor"] is None
+    assert session.commit_count == 0
+    assert session.rollback_count == 0
+
+
 def test_get_admin_courses_applies_exact_status_and_mentor_filters(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
@@ -349,6 +381,7 @@ def test_get_admin_courses_rejects_auth_before_database_and_query_validation(
         ({"total": 1, "missing_mentor_count": None}, []),
         ({"total": 1}, []),
         ({"total": 1, "missing_mentor_count": 1}, []),
+        ({"total": 1, "missing_mentor_count": 0}, [course_row(mentor_id=None, mentor_full_name="Misprojected Mentor")]),
         ({"total": 1, "missing_mentor_count": 0}, [{"id": 11}]),
     ],
 )

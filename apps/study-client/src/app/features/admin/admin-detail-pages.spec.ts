@@ -69,7 +69,9 @@ describe('Admin detail pages', () => {
     expect(text).not.toContain('ISO-29990');
     expect(root.querySelector('a[href="/admin/courses/42/edit"]')?.textContent).toContain('Chỉnh sửa thông tin khóa học');
     expect(root.querySelector('a[href="/admin/courses/42/actions"]')?.textContent).toContain('Quản lý trạng thái và xóa');
-    expect(root.querySelector('a[href="/admin/lessons"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/admin/lessons"]')).toBeNull();
+    expect(text).not.toContain('Mở danh sách bài học');
+    expect(text).toContain('Chỉ số khóa học chưa khả dụng');
     expect(text).not.toContain('API hiện chưa hỗ trợ các thao tác này.');
   });
 
@@ -98,6 +100,34 @@ describe('Admin detail pages', () => {
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('không khớp với đường dẫn');
     expect(root.querySelector('a[href="/admin/courses/42/edit"]')).toBeNull();
     expect(root.querySelector('a[href="/admin/courses/42/actions"]')).toBeNull();
+  });
+
+  it('renders an unassigned course mentor explicitly on AD-07', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD07Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    http.expectOne('/api/v1/admin/courses/42').flush(successEnvelope({
+      items: [{
+        id: 42,
+        category_id: null,
+        title: 'Draft without mentor',
+        description: null,
+        thumbnail_url: null,
+        price: '0',
+        status: 'DRAFT',
+        mentor: null,
+      }],
+      pagination: { page: 1, size: 1, total: 1, total_pages: 1 },
+    }));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Draft without mentor');
+    expect(root.textContent).toContain('Chưa phân công giảng viên');
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(root.querySelector('a[href="/admin/courses/42/edit"]')).not.toBeNull();
   });
 
   it('renders API #83 lesson fields as text and does not fabricate resource counts or embed media', async () => {

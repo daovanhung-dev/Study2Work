@@ -10,12 +10,13 @@
 ## 2. Điểm vào
 | From screen/route | Trigger | Params | Guard / fallback |
 |---|---|---|---|
-| [AD-06](../AD-06-DanhSachKhoaHocQuanTri/00-overview.md), [AD-08](../AD-08-ChinhSuaKhoaHoc/00-overview.md), [AD-09](../AD-09-ThayDoiTrangThaiXoaKhoa/00-overview.md) | Theo DD nguồn/inventory | Theo source; không suy diễn | AD-07 route/page exists; downstream navigation/actions remain disabled or unapproved; runtime unverified |
+| [AD-06](../AD-06-DanhSachKhoaHocQuanTri/00-overview.md), [AD-08](../AD-08-ChinhSuaKhoaHoc/00-overview.md), [AD-09](../AD-09-ThayDoiTrangThaiXoaKhoa/00-overview.md) | Theo DD nguồn/inventory | Theo source; không suy diễn | AD-07 route/page exists; guarded edit/status-delete links appear only after #74 returns an exact JavaScript-safe ID match; downstream screens own mutations; runtime unverified |
 
 ## 3. Điểm ra
 | Destination | Trigger | Params | Điều kiện |
 |---|---|---|---|
-| [AD-08](../AD-08-ChinhSuaKhoaHoc/00-overview.md), [AD-09](../AD-09-ThayDoiTrangThaiXoaKhoa/00-overview.md), [AD-12](../AD-12-DanhSachBaiHocQuanTri/00-overview.md) | Source event/inventory navigation | Theo source DD | Buttons exist but are disabled; no downstream caller is made by AD-07 |
+| [AD-08](../AD-08-ChinhSuaKhoaHoc/00-overview.md), [AD-09](../AD-09-ThayDoiTrangThaiXoaKhoa/00-overview.md) | Source event/inventory navigation | Matched safe Course ID | Guarded RouterLinks are available after #74 validates the Course ID; AD-07 does not issue #75/#76/#77 |
+| [AD-12](../AD-12-DanhSachBaiHocQuanTri/00-overview.md) | Future course-filtered handoff | `course=<Course.id>` candidate | Unavailable pending route approval and resolution of the #82 response-cardinality discrepancy; do not link to the unfiltered lesson list |
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.

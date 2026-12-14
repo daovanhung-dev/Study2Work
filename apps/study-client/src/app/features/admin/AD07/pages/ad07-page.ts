@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AD07ApiService } from '../data-access/ad07-api.service';
@@ -16,7 +16,7 @@ import type { AdminScreenField } from '../../../../shared/ui/admin-screen.model'
 })
 export class AD07Page {
   private readonly route = inject(ActivatedRoute);
-  readonly courseCreated = inject(Router).getCurrentNavigation()?.extras.state?.['courseCreated'] === true;
+  readonly courseCreated = signal(inject(Router).getCurrentNavigation()?.extras.state?.['courseCreated'] === true);
   private readonly api = inject(AD07ApiService);
   private responseCourseId: number | null = null;
   readonly viewState = adminRouteState(
@@ -26,7 +26,7 @@ export class AD07Page {
     (page) => {
       if (!isAdminCourseDetailPage(page)) {
         this.responseCourseId = null;
-        return { status: 'error', message: 'Không tìm thấy khóa học theo mã đã chọn.' };
+        return { status: 'error', message: 'Không tìm thấy khóa học theo ID đã chọn.' };
       }
 
       const course = page.items[0];
@@ -34,14 +34,14 @@ export class AD07Page {
       this.responseCourseId = null;
       if (rawCourseId && isSignedInt64RouteId(rawCourseId) && Number.isSafeInteger(Number(rawCourseId))) {
         if (!Number.isSafeInteger(course.id) || BigInt(course.id) !== BigInt(rawCourseId)) {
-          return { status: 'error', message: 'Mã khóa học trong phản hồi không khớp với đường dẫn.' };
+          return { status: 'error', message: 'ID khóa học trong phản hồi không khớp với đường dẫn.' };
         }
         this.responseCourseId = course.id;
       }
       return loadedFields(renderCourseFields(course));
     },
     isSignedInt64RouteId,
-    'Mã khóa học không hợp lệ.',
+    'ID khóa học không hợp lệ.',
     'DESIGN_RESOURCE_RETRIEVED',
   );
 
@@ -74,5 +74,9 @@ export class AD07Page {
       return null;
     }
     return rawCourseId;
+  }
+
+  dismissCourseCreatedNotice(): void {
+    this.courseCreated.set(false);
   }
 }

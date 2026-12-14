@@ -70,6 +70,22 @@ describe('AD06Page', () => {
     expect(text).not.toContain('Số bài học');
   });
 
+  it('keeps an unassigned course visible and labels its missing mentor', async () => {
+    await signIn();
+    const fixture = await mountPage();
+    const unassignedCourse: AdminCourse = {
+      ...course(1, 'Draft without mentor', null, 'Unused', '0', 'DRAFT'),
+      mentor: null,
+    };
+    http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope(coursePage(1, 1, unassignedCourse)));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Draft without mentor');
+    expect(root.textContent).toContain('Chưa phân công giảng viên');
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it('loads the next page only within API pagination bounds', async () => {
     await signIn();
     const fixture = await mountPage();

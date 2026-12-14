@@ -202,6 +202,30 @@ def test_put_admin_course_updates_only_metadata_and_returns_course_page(
     assert session.rollback_count == 0
 
 
+# Xác nhận cập nhật metadata vẫn có phản hồi hợp lệ cho khóa học chưa phân công mentor.
+def test_put_admin_course_preserves_unassigned_mentor_in_response(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Cho phép cập nhật metadata và trả mentor null mà không gán lại chủ sở hữu."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_update_queries(
+        monkeypatch,
+        detail_row=course_row(mentor_id=None, mentor_full_name=None, mentor_avatar_url=None),
+    )
+
+    response = put_course_response(client, "11")
+
+    assert response.status_code == 200
+    assert response.json()["data"]["items"][0]["mentor"] is None
+    assert "mentor_id =" not in captured[0][0]
+    assert session.commit_count == 1
+    assert session.rollback_count == 0
+
+
 @pytest.mark.parametrize(
     ("authorization", "roles", "expected_status", "expected_code"),
     [

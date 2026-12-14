@@ -57,7 +57,11 @@ study-ad07-page .description-card dd { white-space: pre-wrap; font-weight: 450; 
 :is(study-ad07-page, study-ad13-page) .panel-heading--compact { padding-bottom: 13px; }
 :is(study-ad07-page, study-ad13-page) .panel-heading--compact .heading-title h2 { font-size: 18px; }
 study-ad07-page .action-list { display: flex; flex-direction: column; gap: 8px; padding: 0 19px 16px; }
+study-ad07-page .action-list a { width: 100%; justify-content: flex-start; gap: 9px; text-align: left; }
 study-ad07-page .action-list button { display: flex; width: 100%; min-height: 46px; align-items: center; gap: 9px; padding: 10px 12px; border: 0; border-radius: 9px; color: #66748b; background: #eff2f8; font: inherit; font-size: 13px; text-align: left; }
+study-ad07-page .create-success-notice { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+study-ad07-page .create-success-notice button { display: grid; flex: 0 0 auto; width: 36px; height: 36px; place-items: center; border: 1px solid var(--border); border-radius: 8px; color: var(--ocean-deep); background: var(--surface); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+study-ad07-page .create-success-notice button:hover { border-color: var(--ocean-primary); color: var(--ocean-primary); }
 study-ad07-page .action-list button:disabled,
 study-ad13-page .locked-action:disabled { cursor: not-allowed; opacity: .78; }
 study-ad13-page .side-intro { margin: 0 20px 14px; color: #5a6880; font-size: 14px; line-height: 1.55; }

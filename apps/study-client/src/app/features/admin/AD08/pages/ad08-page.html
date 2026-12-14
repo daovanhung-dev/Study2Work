@@ -61,7 +61,7 @@
 
               <label class="field-group" for="course-mentor">
                 <span>Giảng viên phụ trách · chỉ đọc</span>
-                <input id="course-mentor" type="text" aria-describedby="mentor-help" [value]="course.mentor.full_name" readonly />
+                <input id="course-mentor" type="text" aria-describedby="mentor-help" [value]="course.mentor?.full_name ?? 'Chưa phân công giảng viên'" readonly />
                 <small id="mentor-help">Giảng viên hiện tại; không chỉnh sửa tại màn hình này.</small>
               </label>
 
@@ -132,7 +132,7 @@
             </div>
             <h3>{{ currentDraft.title || 'Chưa có tiêu đề' }}</h3>
             <p class="preview-description">{{ currentDraft.description || 'Chưa có mô tả' }}</p>
-            <div class="mentor-summary"><span aria-hidden="true">{{ course.mentor.full_name.slice(0, 1) }}</span><div><strong>{{ course.mentor.full_name }}</strong><small>Giảng viên hiện tại</small></div></div>
+            <div class="mentor-summary"><span aria-hidden="true">{{ course.mentor?.full_name?.slice(0, 1) ?? '—' }}</span><div><strong>{{ course.mentor?.full_name ?? 'Chưa phân công giảng viên' }}</strong><small>Giảng viên hiện tại</small></div></div>
             <div class="preview-meta"><div><strong>{{ currentDraft.price || '—' }}</strong><span>Học phí (VND)</span></div><div><strong>{{ course.status }}</strong><span>Trạng thái hiện tại</span></div></div>
           </section>
 

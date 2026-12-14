@@ -34,19 +34,20 @@ export function isAdminCourse(value: unknown): value is AdminCourse {
     return false;
   }
 
-  const mentor = value['mentor'];
-  if (!isRecord(mentor)) {
-    return false;
-  }
-
-  return Number.isInteger(value['id'])
+  const isCourseProjectionValid = Number.isInteger(value['id'])
     && typeof value['title'] === 'string'
     && (value['description'] === null || typeof value['description'] === 'string')
     && (value['thumbnail_url'] === null || typeof value['thumbnail_url'] === 'string')
     && typeof value['price'] === 'string'
     && typeof value['status'] === 'string'
-    && (value['category_id'] === null || Number.isSafeInteger(value['category_id']))
-    && Number.isInteger(mentor['id'])
+    && (value['category_id'] === null || Number.isSafeInteger(value['category_id']));
+  if (!isCourseProjectionValid) return false;
+
+  const mentor = value['mentor'];
+  if (mentor === null) return true;
+  if (!isRecord(mentor)) return false;
+
+  return Number.isInteger(mentor['id'])
     && typeof mentor['full_name'] === 'string'
     && (mentor['avatar_url'] === undefined
       || mentor['avatar_url'] === null

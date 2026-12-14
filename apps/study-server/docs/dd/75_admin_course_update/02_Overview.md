@@ -23,7 +23,7 @@ status: "Draft — Needs Confirmation"
 | Authorization | Runtime hiện gọi shared `validate_current_user_request(..., role="ADMIN")`; riêng permission course management chưa có policy source. |
 | Direct request | `path{course_id:int64!}`; catalog/diagram không khai báo body hoặc query. |
 | Proposed request | JSON full replacement gồm `title`, `description`, `thumbnail_url`, `price`; toàn bộ body là `DERIVED`. |
-| Direct response | `ApiEnvelope<Page<Course>>`; HTTP 200 `DESIGN_RESOURCE_UPDATED`. |
+| Direct response | `ApiEnvelope<Page<AdminCourse>>` (mentor nullable for unassigned courses); HTTP 200 `DESIGN_RESOURCE_UPDATED`. |
 | Direct errors | 401, 403, 404, 422, 500 với đúng `DESIGN_*` code trong catalog. |
 | Basis | Method/path/auth/path type/response/status/error set DIRECT; body, query/update projection, singleton Page và persistence là DERIVED hoặc SOURCE_REQUIRED. |
 | Status | `Draft — Needs Confirmation` |

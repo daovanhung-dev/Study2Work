@@ -58,7 +58,7 @@ Không có — API GET chỉ đọc.
 - Query có `page` nhưng không có `size` hoặc `sort`; `PageMeta` lại yêu cầu `size`. Proposal là page 1-based mặc định 1, size cố định 20 và thứ tự `courses.id ASC`, cần owner xác nhận.
 - Admin list không áp dụng predicate `PUBLISHED` của API #06; khi không truyền status, proposal là không lọc status để quản lý mọi lifecycle.
 - Catalog khai báo filter `category`, nhưng legacy/pilot DDL không có quan hệ course-category; API #06 từ chối category. API #73 dùng cùng pattern và trả 422 `DESIGN_VALIDATION_ERROR` cho category int64 hợp lệ trước DB; đây là fallback `DERIVED`, không phải behavior catalog-approved.
-- Catalog `Course.category` là optional; reusable runtime `Course` model hiện không khai báo field đó nên response omit field này. `Course.mentor` required trong khi legacy `courses.mentor_id` nullable; runtime phát hiện missing mentor qua count và trả safe 500 theo precedent #06.
+- Catalog `Course.category` là optional; reusable runtime `Course` model hiện không khai báo field đó nên response omit field này. Admin Course response cho phép `mentor: null` khi `courses.mentor_id IS NULL`, để Admin vẫn xem và khôi phục khóa học chưa phân công; đây là quyết định `DERIVED` theo yêu cầu khôi phục màn Admin. `mentor_id` khác NULL nhưng không join được user vẫn là lỗi toàn vẹn và trả safe 500.
 - `CourseStatus` enum members/casing chưa có contract thống nhất; #76 ghi draft/published/suspended, legacy/API #06 có `DRAFT`/`PUBLISHED`.
 
 ## Assumptions
@@ -67,7 +67,7 @@ Không có — API GET chỉ đọc.
 - Không có status filter thì lấy mọi status có trong nguồn; không dùng `PUBLISHED` mặc định.
 - `page` mặc định 1; fixed size 20 theo API #06 và proposal API #68; empty/out-of-range page trả 200 theo API #06 precedent.
 - Order mặc định `courses.id ASC` để pagination ổn định; catalog không có sort query.
-- Nếu course thiếu mentor, candidate trả safe `500 DESIGN_INTERNAL_ERROR` theo API #06 integrity rule thay vì bịa UserSummary; cần owner xác nhận ảnh hưởng tới khả năng Admin sửa dữ liệu mồ côi.
+- Course chưa phân công mentor (`mentor_id IS NULL`) vẫn được trả trong danh sách với `mentor: null`; không tự gán giảng viên. Tham chiếu mentor khác NULL nhưng không tồn tại vẫn trả `500 DESIGN_INTERNAL_ERROR`.
 - Category request hợp lệ bị từ chối bằng 422 trước DB; khi chưa có category, query chỉ dùng status/mentor.
 
 ## Conflicts

@@ -551,8 +551,8 @@ decisions and verification boundaries.
 
 - `admin/api_104_admin_courses_create` handles `POST /api/v1/admin/courses` for the user-approved AD-06 create extension.
 - `models.py` declares the request/result model; `validate.py` trims a required 1–200-character title, validates positive signed-int64 Mentor ID and exact decimal string compatible with `NUMERIC(12,2)`; optional description/thumbnail URL remain nullable. Thumbnail URL policy is only represented by the Web URL input; the API does not invent an additional URL scheme rule.
-- `query.py` provides SQL constants to lock-check `users.id` with exact `MENTOR`/`ACTIVE` status, insert the existing course columns with explicit `DRAFT`, and read the response projection. `view.py` runs shared ADMIN auth before parsing, owns transaction commit/rollback, maps the created row through the shared Course mapper, and returns HTTP 201 `DESIGN_RESOURCE_CREATED`.
-- Focused API #104 tests: 6 passed on 2026-11-22. They use fake sessions and do not verify live PostgreSQL schema or deployment. No migration was added.
+- `query.py` provides SQL constants to lock-check `users.id` with exact `MENTOR`/`ACTIVE` status, insert the course fields (including nullable `category_id`) with explicit `DRAFT`, and read the response projection. `view.py` runs shared ADMIN auth before parsing, owns transaction commit/rollback, maps the created row through the shared Course mapper, and returns HTTP 201 `DESIGN_RESOURCE_CREATED`.
+- Focused API #104 tests: 6 passed on 2026-11-22. They use fake sessions and do not verify live PostgreSQL schema or deployment. The later Alembic revision `20261214_01_course_category.py` adds the nullable category relation; it was applied and verified on the current local `study2work.public` database on 2026-12-14. Production migration state remains unverified.
 
 ## API #105 Admin user creation
 

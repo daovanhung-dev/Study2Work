@@ -156,6 +156,31 @@ def test_get_admin_course_returns_singleton_page_and_preserves_projection(
     assert session.rollback_count == 0
 
 
+# Xác nhận chi tiết khóa học vẫn tải được khi chưa có mentor được phân công.
+def test_get_admin_course_returns_null_mentor_for_unassigned_course(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Trả Course detail với mentor null và giữ nguyên transaction chỉ đọc."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    install_course_row(
+        monkeypatch,
+        row=course_row(mentor_id=None, mentor_full_name=None, mentor_avatar_url=None),
+    )
+
+    response = get_course_response(client, "11")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["data"]["items"][0]["mentor"] is None
+    assert payload["data"]["pagination"]["total"] == 1
+    assert session.commit_count == 0
+    assert session.rollback_count == 0
+
+
 @pytest.mark.parametrize(
     ("authorization", "roles", "expected_status", "expected_code"),
     [
