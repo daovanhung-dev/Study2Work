@@ -1,5 +1,7 @@
 | STT | Tên target                                                                           | Tiến độ hoàn thiện |
 | ---: | ------------------------------------------------------------------------------------- | ----------------------: |
+| 402 | Áp dụng migration khóa học vào database Study local                                  |                      0% |
+| 403 | Tạo khóa học Lập trình C++ từ biểu mẫu AD06                                          |                      0% |
 |   1 | Tạo UTC chính thức cho AD-02 — DanhSachNguoiDung                                  |                     90% |
 |   2 | Rà soát hai commit đang chờ push                                                  |                      0% |
 |   3 | Push commit Study lên origin/main                                                    |                      0% |
