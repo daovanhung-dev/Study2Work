@@ -1,5 +1,7 @@
 <div
   class="student-shell"
+  [attr.id]="isLearningWorkspace && session.isAuthenticated() ? 'student-learning-workspace' : null"
+  [class.learning-workspace]="isLearningWorkspace && session.isAuthenticated()"
   [class.portal-shell]="shellMode === 'portal'"
   [class.focus-shell]="shellMode === 'focus'"
 >
@@ -9,7 +11,12 @@
         <study-brand-logo class="student-auth-brand" route="/" ariaLabel="Study2Work — Trang chủ" />
         <h1 id="student-auth-title">Đăng nhập để tiếp tục học</h1>
         <p class="student-auth-copy">
+<<<<<<< HEAD
           Đăng nhập bằng tài khoản Học viên để truy cập khóa học, bài tập và tiến độ học tập của bạn.
+=======
+          Study Server xác nhận quyền Học viên trước khi trả dữ liệu cá nhân. Refresh token được lưu
+          trên thiết bị để khôi phục phiên; access token chỉ giữ trong bộ nhớ.
+>>>>>>> origin/tvduc-fix-st01-st13-dd
         </p>
         @if (session.restoreError()) {
           <div class="student-restore-error" role="alert">
@@ -50,6 +57,7 @@
       </section>
     </main>
   } @else {
+<<<<<<< HEAD
     @if (session.persistenceWarning()) {
       <p class="session-storage-warning" role="status">
         Không thể lưu refresh token trên thiết bị; phiên hiện chỉ hoạt động trong tab này.
@@ -60,6 +68,74 @@
       <header class="focus-header">
         <div class="focus-header-content">
           <study-brand-logo route="/" size="sm" ariaLabel="Study2Work — Trang chủ" />
+=======
+    @if (isLearningWorkspace) {
+      <aside class="workspace-sidebar" aria-label="Không gian học viên">
+        <a class="workspace-brand" routerLink="/student" aria-label="Study2Work, tổng quan học tập">
+          <img src="/brand/study2work-mark.png" alt="" />
+          <span><strong>Study2Work</strong><small>Không gian học tập</small></span>
+        </a>
+        <p class="workspace-nav-label">Học tập</p>
+        <nav class="workspace-nav" aria-label="Điều hướng học viên">
+          <a
+            routerLink="/student"
+            [class.is-current]="workspaceSection === 'overview'"
+            [attr.aria-current]="workspaceSection === 'overview' ? 'page' : null"
+            ><study-icon name="dashboard" /><span>Tổng quan</span></a
+          >
+          <a
+            routerLink="/student/courses"
+            [class.is-current]="workspaceSection === 'courses'"
+            [attr.aria-current]="workspaceSection === 'courses' ? 'page' : null"
+            ><study-icon name="book" /><span>Khóa học của tôi</span></a
+          >
+          <a routerLink="/courses"><study-icon name="search" /><span>Khám phá khóa học</span></a>
+          <a routerLink="/student/progress"
+            ><study-icon name="chart" /><span>Tiến độ học tập</span></a
+          >
+          <a
+            routerLink="/student/profile"
+            [class.is-current]="workspaceSection === 'profile'"
+            [attr.aria-current]="workspaceSection === 'profile' ? 'page' : null"
+            ><study-icon name="person" /><span>Hồ sơ cá nhân</span></a
+          >
+        </nav>
+        <div class="workspace-sidebar-foot">
+          <study-icon name="shield" /><span>Tài khoản học viên<br />Học theo tiến độ của bạn</span>
+        </div>
+      </aside>
+      <header class="workspace-header">
+        <p class="workspace-header-title">Không gian học tập</p>
+        <div class="workspace-header-account">
+          <a
+            class="workspace-notifications"
+            routerLink="/student/notifications"
+            aria-label="Thông báo"
+            ><study-icon name="bell"
+          /></a>
+          <a class="workspace-profile" routerLink="/student/profile" aria-label="Hồ sơ cá nhân">
+            <span class="workspace-avatar" aria-hidden="true">{{
+              session.profile()?.full_name?.slice(0, 1) || 'H'
+            }}</span>
+            <span class="workspace-profile-copy"
+              ><strong>{{ session.profile()?.full_name || 'Học viên' }}</strong
+              ><small>Học viên</small></span
+            >
+          </a>
+          <button class="workspace-logout" type="button" (click)="logout()">Đăng xuất</button>
+        </div>
+      </header>
+    }
+    @if (session.persistenceWarning()) {
+      <p class="session-storage-warning" role="status">
+        Không thể lưu refresh token trên thiết bị; phiên hiện chỉ hoạt động trong tab này.
+      </p>
+    }
+    @if (shellMode === 'legacy' && !isLearningWorkspace) {
+      <header class="student-header">
+        <div class="header-content">
+          <a class="brand" routerLink="/student" aria-label="Study2Work">Study2Work</a>
+>>>>>>> origin/tvduc-fix-st01-st13-dd
           <a class="back-link" routerLink="/student/courses">
             <study-icon name="arrow-left" />
             <span>Quay lại khóa học của tôi</span>
@@ -69,7 +145,7 @@
       </header>
     }
 
-    @if (shellMode === 'portal') {
+    @if (shellMode === 'portal' && !isLearningWorkspace) {
       <header class="portal-header">
         <div class="portal-header-content">
           <study-brand-logo route="/" subtitle="Học viên" ariaLabel="Study2Work — Trang chủ" />
@@ -128,6 +204,13 @@
       </header>
     }
 
+<<<<<<< HEAD
+=======
+    @if (shellMode === 'blank' && !isLearningWorkspace) {
+      <header class="blank-header"></header>
+    }
+
+>>>>>>> origin/tvduc-fix-st01-st13-dd
     <main
       class="student-main"
       [class.portal-main]="shellMode === 'portal'"
@@ -137,10 +220,17 @@
       <router-outlet (activate)="setShellMode()" />
     </main>
 
+<<<<<<< HEAD
     @if (shellMode === 'portal') {
       <footer class="portal-footer">
         <div class="portal-footer-content">
           <study-brand-logo route="/" size="sm" ariaLabel="Study2Work — Trang chủ" />
+=======
+    @if (shellMode === 'legacy' && !isLearningWorkspace) {
+      <footer class="student-footer">
+        <div class="footer-content">
+          <div class="footer-brand">Study2Work</div>
+>>>>>>> origin/tvduc-fix-st01-st13-dd
           <nav aria-label="Điều hướng cuối trang">
             <a routerLink="/student">Tổng quan</a>
             <a routerLink="/courses">Khóa học</a>
@@ -152,5 +242,35 @@
         </div>
       </footer>
     }
+<<<<<<< HEAD
+=======
+
+    @if (shellMode === 'portal' && !isLearningWorkspace) {
+      <footer class="portal-footer">
+        <div class="portal-footer-content">
+          <div>
+            <strong>Study2Work LMS</strong>
+            <p>Học tập theo tiến độ của bạn, với dữ liệu được tải từ Study Server.</p>
+          </div>
+          <div>
+            <strong>Học tập</strong><a routerLink="/courses">Danh mục khóa học</a
+            ><a routerLink="/student/courses">Khóa học của tôi</a>
+          </div>
+          <div>
+            <strong>Cộng đồng</strong><a routerLink="/student/discussions">Diễn đàn trao đổi</a
+            ><a routerLink="/student/notifications">Thông báo</a>
+          </div>
+          <div>
+            <strong>Tài khoản</strong><a routerLink="/student/profile">Hồ sơ cá nhân</a
+            ><button type="button" (click)="logout()">Đăng xuất</button>
+          </div>
+        </div>
+        <div class="portal-copyright">© Study2Work <span>Học viên</span></div>
+      </footer>
+    }
+    @if (shellMode === 'blank' && !isLearningWorkspace) {
+      <footer class="blank-footer"></footer>
+    }
+>>>>>>> origin/tvduc-fix-st01-st13-dd
   }
 </div>

@@ -39,6 +39,9 @@ SCOPE: STUDY_WEB_ONLY
 - Design decisions do not authorize new routes, features, API fields, data
   flows, persistence or backend behavior.
 
+## Approved ST01–ST13 exception — 2026-12-13
+
+The user explicitly approved aligning only ST01–ST13 with the existing Admin visual system: white surfaces, navy text, blue #2149c7 actions, a248px sidebar and68px header. `studentWorkspace: true` is set on those thirteen routes only. `apps/study-client/src/student-workspace.css` is gated by `#student-learning-workspace`, which StudentLayout renders only for an authenticated matching route. ST14–ST26, Shared, Guest, Mentor and Admin keep their existing appearance. Admin files remain a read-only reference for this task. Existing API contracts, forms, payment LOCAL_TEST gating and lesson/quiz persistence are unchanged. The task worklog records runtime/screenshots and remaining prior DD limits; this exception does not certify every DD requirement.
 ## Design direction
 
 Study Web should feel calm, polished and welcoming. Keep the learning content
