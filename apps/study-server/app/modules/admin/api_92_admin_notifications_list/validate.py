@@ -56,6 +56,7 @@ def validate_admin_notifications_request(
     *,
     status_value: str | None,
     channel_value: str | None,
+    q_value: str | None,
     page_value: str | None,
     trace_id: str,
 ) -> AdminNotificationsQuery | JSONResponse:
@@ -93,9 +94,27 @@ def validate_admin_notifications_request(
             ],
         )
 
+    # Tìm theo tiêu đề/nội dung như literal substring, với giới hạn chống truy vấn lớn.
+    query_text = q_value.strip() if q_value is not None else ""
+    if len(query_text) > 120:
+        return error_response(
+            status_code=422,
+            business_code="DESIGN_VALIDATION_ERROR",
+            message="Dữ liệu đầu vào không hợp lệ.",
+            trace_id=trace_id,
+            errors=[
+                ErrorDetail(
+                    field="q",
+                    code="STRING_TOO_LONG",
+                    message="q must contain at most 120 characters after trimming.",
+                )
+            ],
+        )
+
     # Không chuẩn hóa enum chưa được khai báo; DB so sánh đúng chuỗi nhận được.
     return AdminNotificationsQuery(
         status=status_value,
         channel=channel_value,
+        q=query_text or None,
         page=page,
     )

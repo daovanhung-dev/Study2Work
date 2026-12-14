@@ -19,6 +19,11 @@ from app.modules.admin.api_102_admin_reports_community_impact.query import (
     COUNT_COMMUNITY_IMPACT_LEARNERS,
     COUNT_COMMUNITY_IMPACT_REPLIES,
     COUNT_COMMUNITY_IMPACT_TOPICS,
+    GET_COMMUNITY_IMPACT_DAILY_SERIES,
+)
+from app.modules.admin.api_114_admin_directory_export.query import (
+    COUNT_ADMIN_EXPORT_USERS,
+    LIST_ADMIN_EXPORT_USERS,
 )
 from app.service.object_storage.upload import UploadStorageUnavailableError
 from app.service.report_export.query import (
@@ -30,6 +35,7 @@ from app.service.report_export.query import (
     REQUEUE_OR_FAIL_COMMUNITY_EXPORT,
 )
 from app.service.report_export.render import render_community_impact_export
+from app.service.report_export.render import render_admin_directory_csv
 
 OPERATION_ID = UUID("e2b730ad-2be6-4964-b8e0-857357f68194")
 
@@ -127,6 +133,28 @@ def test_renderer_outputs_bytes_for_each_supported_format(export_format: str) ->
         assert content_type == "application/pdf"
 
 
+def test_directory_csv_allowlists_columns_and_neutralizes_formulas() -> None:
+    file_bytes, content_type = render_admin_directory_csv(
+        "users",
+        [
+            {
+                "id": 9,
+                "full_name": "=HYPERLINK(\"https://bad.example\")",
+                "email": "person@example.test",
+                "phone": "+1-555-0100",
+                "role": "STUDENT",
+                "status": "ACTIVE",
+                "password_hash": "must-not-export",
+            }
+        ],
+    )
+
+    assert file_bytes.startswith(b"\xef\xbb\xbf")
+    assert b"'=HYPERLINK" in file_bytes
+    assert b"must-not-export" not in file_bytes
+    assert content_type == "text/csv; charset=utf-8"
+
+
 def test_worker_claims_renders_uploads_and_completes_one_operation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -174,8 +202,23 @@ def test_worker_claims_renders_uploads_and_completes_one_operation(
         assert query in expected_report_queries
         return {"total": expected_report_queries.index(query) + 2}
 
+    def report_query_many(_db: Any, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        assert query == GET_COMMUNITY_IMPACT_DAILY_SERIES
+        days = (params["to_date"] - params["from_date"]).days + 1
+        return [
+            {
+                "report_date": params["from_date"] + timedelta(days=offset),
+                "unique_enrolled_learners": 0,
+                "course_completions": 0,
+                "discussion_topics_created": 0,
+                "discussion_replies_created": 0,
+            }
+            for offset in range(days)
+        ]
+
     monkeypatch.setattr(export_worker, "query_one", worker_query_one)
     monkeypatch.setattr(report_view, "query_one", report_query_one)
+    monkeypatch.setattr(report_view, "query_many", report_query_many)
 
     processed = export_worker.process_one_community_export(session, storage=storage)
 
@@ -193,6 +236,71 @@ def test_worker_claims_renders_uploads_and_completes_one_operation(
     assert completion["operation_id"] == OPERATION_ID
     assert '"format":"CSV"' in completion["result"]
     assert '"expires_at"' in completion["result"]
+
+
+def test_worker_processes_admin_directory_export_and_stores_safe_csv(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = FakeSession()
+    storage = FakeStorage()
+    request_data = {
+        "resource": "users",
+        "filters": {"status": "ACTIVE", "q": "Ada"},
+        "format": "CSV",
+        "attempt": 1,
+    }
+    asset_expiry = datetime.now(UTC) + timedelta(hours=24)
+    worker_calls: list[tuple[str, dict[str, Any]]] = []
+
+    def worker_query_one(_db: Any, query: str, params: dict[str, Any]) -> Any:
+        worker_calls.append((query, dict(params)))
+        if query == CLAIM_NEXT_COMMUNITY_EXPORT:
+            return {
+                "id": OPERATION_ID,
+                "kind": "ADMIN_DIRECTORY_EXPORT",
+                "owner_id": 9001,
+                "request_data": request_data,
+            }
+        if query == COUNT_ADMIN_EXPORT_USERS:
+            return {"total": 1}
+        if query == INSERT_COMMUNITY_EXPORT_ASSET:
+            return {
+                "id": UUID("d7417d56-0d3a-40ab-87b3-8e87d9f16508"),
+                "expires_at": asset_expiry,
+            }
+        if query == COMPLETE_COMMUNITY_EXPORT:
+            return {"id": OPERATION_ID}
+        raise AssertionError(f"unexpected worker query: {query}")
+
+    def worker_query_many(_db: Any, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        worker_calls.append((query, dict(params)))
+        assert query == LIST_ADMIN_EXPORT_USERS
+        return [
+            {
+                "id": 9,
+                "full_name": "=HYPERLINK(\"https://bad.example\")",
+                "email": "person@example.test",
+                "phone": None,
+                "role": "STUDENT",
+                "status": "ACTIVE",
+                "created_at": datetime(2026, 12, 1, tzinfo=UTC),
+            }
+        ]
+
+    monkeypatch.setattr(export_worker, "query_one", worker_query_one)
+    monkeypatch.setattr(export_worker, "query_many", worker_query_many)
+    processed = export_worker.process_one_community_export(session, storage=storage)
+
+    assert processed is True
+    assert session.commit_count == 2
+    assert session.rollback_count == 0
+    assert len(storage.uploads) == 1
+    storage_key, file_bytes, content_type = storage.uploads[0]
+    assert storage_key == f"study-exports/admin-directory/{OPERATION_ID}/users.csv"
+    assert b"'=HYPERLINK" in file_bytes
+    assert content_type == "text/csv; charset=utf-8"
+    count_params = next(params for query, params in worker_calls if query == COUNT_ADMIN_EXPORT_USERS)
+    assert count_params == {"q": "Ada", "q_pattern": "%Ada%", "status": "ACTIVE", "role": None}
 
 
 def test_worker_requeues_storage_failure_before_retry_limit(
@@ -232,8 +340,23 @@ def test_worker_requeues_storage_failure_before_retry_limit(
         assert query in expected_report_queries
         return {"total": 0}
 
+    def report_query_many(_db: Any, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        assert query == GET_COMMUNITY_IMPACT_DAILY_SERIES
+        days = (params["to_date"] - params["from_date"]).days + 1
+        return [
+            {
+                "report_date": params["from_date"] + timedelta(days=offset),
+                "unique_enrolled_learners": 0,
+                "course_completions": 0,
+                "discussion_topics_created": 0,
+                "discussion_replies_created": 0,
+            }
+            for offset in range(days)
+        ]
+
     monkeypatch.setattr(export_worker, "query_one", worker_query_one)
     monkeypatch.setattr(report_view, "query_one", report_query_one)
+    monkeypatch.setattr(report_view, "query_many", report_query_many)
 
     processed = export_worker.process_one_community_export(session, storage=storage)
 

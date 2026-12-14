@@ -122,6 +122,138 @@ study-ad12-page .add-lesson-button {
   flex: 0 0 auto;
 }
 
+study-ad12-page .mutation-feedback,
+study-ad12-page .filter-error {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+study-ad12-page .mutation-feedback--success {
+  border-color: color-mix(in srgb, var(--success, #16854a) 36%, var(--border));
+  color: var(--success, #16854a);
+  background: color-mix(in srgb, var(--success, #16854a) 7%, var(--surface));
+}
+
+study-ad12-page .mutation-feedback--warning {
+  border-color: color-mix(in srgb, var(--warning) 36%, var(--border));
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 7%, var(--surface));
+}
+
+study-ad12-page .mutation-feedback--error,
+study-ad12-page .filter-error {
+  border-color: color-mix(in srgb, var(--danger) 36%, var(--border));
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+
+study-ad12-page .create-lesson-panel {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ocean-deep) 4%, transparent);
+}
+
+study-ad12-page .create-lesson-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+study-ad12-page .create-lesson-panel h2 {
+  margin: 4px 0 0;
+  color: var(--ocean-deep);
+  font-size: 20px;
+}
+
+study-ad12-page .section-kicker {
+  margin: 0;
+  color: var(--ocean-primary);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+study-ad12-page .draft-badge {
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--warning) 32%, var(--border));
+  border-radius: 999px;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 7%, var(--surface));
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+study-ad12-page .create-lesson-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+study-ad12-page .create-lesson-form label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+study-ad12-page .create-lesson-form input,
+study-ad12-page .create-lesson-form select,
+study-ad12-page .create-lesson-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+}
+
+study-ad12-page .create-lesson-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+study-ad12-page .create-lesson-form label small {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+study-ad12-page .create-lesson-form__full {
+  grid-column: 1 / -1;
+}
+
+study-ad12-page .create-lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+study-ad12-page .create-lesson-actions .primary-button {
+  border-color: var(--ocean-primary);
+  color: #fff;
+  background: var(--ocean-primary);
+}
+
 study-ad12-page .control-note {
   display: flex;
   max-width: 100%;
@@ -426,6 +558,21 @@ study-ad12-page .table-footer p strong {
   color: var(--text-primary);
 }
 
+study-ad12-page .pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+study-ad12-page .pagination-controls button {
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
 study-ad12-page .pagination-note,
 study-ad12-page .source-note {
   display: flex;
@@ -543,6 +690,19 @@ study-ad12-page .visually-hidden {
     justify-content: center;
   }
 
+  study-ad12-page .create-lesson-panel {
+    padding: 16px;
+  }
+
+  study-ad12-page .create-lesson-panel > header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  study-ad12-page .create-lesson-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   study-ad12-page .control-note {
     justify-self: stretch;
     margin-top: -6px;
@@ -557,6 +717,25 @@ study-ad12-page .visually-hidden {
   study-ad12-page .filter-grid {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
+  }
+
+  study-ad12-page .table-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-inline: 16px;
+  }
+
+  study-ad12-page .pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  study-ad12-page .create-lesson-actions {
+    justify-content: stretch;
+  }
+
+  study-ad12-page .create-lesson-actions button {
+    flex: 1 1 100%;
   }
 
   study-ad12-page .filter-actions {

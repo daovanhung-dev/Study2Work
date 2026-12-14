@@ -51,7 +51,7 @@ describe('AD10Page', () => {
     expect(text).toContain('42');
     expect(text).toContain('VIDEO');
     expect(text).toContain('ARTICLE');
-    expect(text).toContain('2 nội dung phù hợp');
+    expect(text).toContain('2 nội dung trong hàng đợi');
     expect(headers).toContain('Mã nội dung');
     expect(headers).toContain('Mã khóa học');
     expect(headers).toContain('Thứ tự');

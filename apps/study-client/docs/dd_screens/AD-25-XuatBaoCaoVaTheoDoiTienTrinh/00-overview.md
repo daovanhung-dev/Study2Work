@@ -6,7 +6,7 @@
 | Module | Admin |
 | Route | `/admin/reports/export` — registered in the current Study Client router; deployment/runtime is not verified |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; #103 request/result, filters, artifact and export-worker contracts remain blocked. **Implementation status:** PARTIAL — the AD-25 route/page and Admin session gate are source-wired; export submission/download are gated. API #103 has no handler and current #18 source is notification-only. T041 approvals describe intended export policy, not current export runtime. **Runtime status:** NOT VERIFIED. |
+| DD status | Draft with local `DERIVED` mappings recorded below. **Implementation status:** #103, the export worker, owner-bound #18 polling and signed artifact links are source-wired; database/object-storage/browser/deployment verification remains open. **Runtime status:** NOT VERIFIED. |
 | Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
 | Version / last updated | 0.2 / 2026-11-20 |
 | Nguồn đối chiếu | [AD-25.md](../../screen_stitch/05_admin/AD-25_xuat-bao-cao-va-theo-doi-tien-trinh/AD-25.md), [AD-25_PLAN.md](../../screen_stitch/05_admin/AD-25_xuat-bao-cao-va-theo-doi-tien-trinh/AD-25_PLAN.md), [AD-25_markers.json](../../screen_stitch/05_admin/AD-25_xuat-bao-cao-va-theo-doi-tien-trinh/AD-25_markers.json), [list_screen.md](../../list_screen.md) |
@@ -31,7 +31,7 @@
 | State | Nguồn | Giá trị |
 |---|---|---|
 | Inventory states | `list_screen.md` | expected: queued/processing/ready/failed/expired; current: static/submit-blocked/download-disabled |
-| Current source | Study Client route/page + AdminLayout | Route/page source-wired; selections are local; submit/download are disabled because export APIs are unavailable. |
+| Current source | Study Client route/page + AdminLayout | #103 submit, #18 operation polling and valid signed-link download are source-wired; runtime/storage configuration is not verified. |
 | Runtime | Worklog/context Study Web | `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
@@ -104,6 +104,14 @@ Original asset hashes recorded before authoring:
 
 - `screen.png`: `5d90eabc1fcf154433771d58b91e814e6fc6a40e89933ffac9c5b0f35522b722`
 - `code.html`: `0cd68b7aba2052a35cf89289241cf125c64ca1c1cce9e23d5d0187c276a861be`
+
+### Current source addendum — 2026-12-14 (export operation and download)
+
+- API #103 currently accepts the documented GET query, validates Admin before parsing filters, commits a durable `COMMUNITY_IMPACT_EXPORT` Operation and returns HTTP 202 `DESIGN_OPERATION_ACCEPTED`.
+- API #18 validates the caller and UUID before querying, reads only owner-bound notification or export Operations, and signs a fresh URL only while stored bytes remain within the 24-hour retention. Signed links last 300 seconds; the worker stores no URL in the database.
+- AD-25 maps inclusive week/month/custom dates and `all`/`learning`/`community` selections to `from`/`to`/`segment`; it supports CSV/XLSX/PDF, tracks `QUEUED`/`RUNNING`/`COMPLETED`/`FAILED`, and exposes a download only for a validated live result.
+- **DISCREPANCY:** T041's one-hour URL target differs from the current API #18 implementation's 300-second signed URL. Current code follows the shorter lifetime and exposes a refresh-link action; the deployed storage provider still needs verification.
+- Local browser, authenticated API, PostgreSQL migration, object storage, worker process and production deployment are `NOT VERIFIED`. AD-24 filter continuity and the old prototype's SH-07 placeholder remain outside the current wired flow.
 
 ### Expected versus current discrepancies
 

@@ -14,9 +14,15 @@ export interface AD24ReportMetric {
   readonly label: string;
 }
 
+export interface AD24ReportDay {
+  readonly date: string;
+  readonly metrics: readonly AD24ReportMetric[];
+}
+
 export interface AD24Report {
   readonly period: { readonly from: string; readonly to: string };
   readonly metrics: readonly AD24ReportMetric[];
+  readonly series: readonly AD24ReportDay[];
   readonly generatedAt: string;
 }
 
@@ -55,6 +61,7 @@ export function parseAD24Report(
 
   const period = envelope.data['period'];
   const metrics = envelope.data['metrics'];
+  const series = envelope.data['series'];
   const generatedAt = envelope.data['generated_at'];
   const expectedKeys = filters.segment === 'learning'
     ? METRIC_KEYS.slice(0, 2)
@@ -70,6 +77,12 @@ export function parseAD24Report(
     || period['to'] !== filters.to
     || !Array.isArray(metrics)
     || metrics.length !== expectedKeys.length
+    || !Array.isArray(series)
+    || !isISODate(filters.from)
+    || !isISODate(filters.to)
+    || filters.from > filters.to
+    || daysInclusive(filters.from, filters.to) > 366
+    || series.length !== daysInclusive(filters.from, filters.to)
     || typeof generatedAt !== 'string'
     || Number.isNaN(Date.parse(generatedAt))
   ) {
@@ -91,15 +104,47 @@ export function parseAD24Report(
     parsedMetrics.push({ key, value: metric['value'], label: metric['label'] });
   }
 
+  const parsedSeries: AD24ReportDay[] = [];
+  for (let index = 0; index < series.length; index += 1) {
+    const point = series[index];
+    const expectedDate = shiftISODate(filters.from, index);
+    if (!isRecord(point) || point['date'] !== expectedDate || !Array.isArray(point['metrics'])
+      || point['metrics'].length !== expectedKeys.length) {
+      return null;
+    }
+    const pointMetrics: AD24ReportMetric[] = [];
+    for (const key of expectedKeys) {
+      const metric = point['metrics'].find((candidate: unknown) => isRecord(candidate) && candidate['key'] === key);
+      if (!isRecord(metric) || typeof metric['value'] !== 'string' || !/^\d+$/.test(metric['value'])
+        || typeof metric['label'] !== 'string' || !metric['label'].trim()) {
+        return null;
+      }
+      pointMetrics.push({ key, value: metric['value'], label: metric['label'] });
+    }
+    parsedSeries.push({ date: expectedDate, metrics: pointMetrics });
+  }
+
   return {
     period: { from: period['from'], to: period['to'] },
     metrics: parsedMetrics,
+    series: parsedSeries,
     generatedAt,
   };
 }
 
 export function formatAD24Count(value: string): string {
   return value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function daysInclusive(from: string, to: string): number {
+  const start = Date.parse(`${from}T00:00:00.000Z`);
+  const end = Date.parse(`${to}T00:00:00.000Z`);
+  return Math.floor((end - start) / 86_400_000) + 1;
+}
+
+function shiftISODate(value: string, days: number): string {
+  const start = Date.parse(`${value}T00:00:00.000Z`);
+  return new Date(start + days * 86_400_000).toISOString().slice(0, 10);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -15,13 +15,31 @@
       <p>{{ definition.description }}</p>
     </div>
     <div class="catalog-actions" aria-describedby="catalog-actions-note">
-      <button type="button" disabled><study-icon name="file" /> Xuất báo cáo</button>
+      <button type="button" [disabled]="exportBusy || viewState().status !== 'loaded' || snapshotMismatch()" (click)="exportCourses()">
+        <study-icon name="file" />
+        @if (exportBusy) { Đang tạo CSV… } @else { Xuất báo cáo CSV }
+      </button>
       <button #addCourseButton class="catalog-action--primary" type="button" (click)="openCreateDialog()"><study-icon name="book" /> Thêm khóa học mới</button>
     </div>
   </header>
-  <p class="control-note" id="catalog-actions-note"><study-icon name="info" /> Có thể thêm khóa học mới. Xuất danh mục chưa khả dụng.</p>
+  <p class="control-note" id="catalog-actions-note"><study-icon name="info" /> Tệp CSV chứa dữ liệu theo các bộ lọc đã áp dụng; liên kết tải có thời hạn ngắn.</p>
   @if (createSuccess()) {
     <p class="create-success" role="status" aria-live="polite">{{ createSuccess() }}</p>
+  }
+  @if (exportState() !== 'idle') {
+    <section class="export-panel" [class.export-panel--error]="exportState() === 'failed' || exportState() === 'expired'" aria-live="polite">
+      <p [attr.role]="exportState() === 'failed' || exportState() === 'expired' ? 'alert' : 'status'">{{ exportMessage() }}</p>
+      <div class="export-actions">
+        @if (exportDownloadUrl() && exportState() === 'ready') {
+          <a class="export-download" [href]="exportDownloadUrl()" download="danh-sach-khoa-hoc.csv" target="_blank" rel="noopener" (click)="handleExportDownload($event)">
+            <study-icon name="file" /> Tải tệp CSV
+          </a>
+        }
+        @if (exportOperationId() && (exportState() === 'queued' || exportState() === 'running' || exportState() === 'failed')) {
+          <button type="button" [disabled]="exportBusy" (click)="checkExportStatus()">Kiểm tra trạng thái</button>
+        }
+      </div>
+    </section>
   }
 
   <section class="summary-grid" aria-label="Tổng quan danh mục khóa học" aria-live="polite">
@@ -33,33 +51,49 @@
 
   <section class="filter-panel" aria-labelledby="filters-heading">
     <div class="filter-grid">
-      <label class="filter-field filter-field--locked" for="course-search">
+      <label class="filter-field" for="course-search">
         <span>Tìm kiếm khóa học</span>
-        <span class="input-wrap"><study-icon name="search" /><input id="course-search" type="search" placeholder="Tìm kiếm chưa khả dụng" disabled /></span>
+        <span class="input-wrap"><study-icon name="search" /><input id="course-search" name="q" type="search" maxlength="120" placeholder="Tên khóa học hoặc giảng viên" [(ngModel)]="filters.q" /></span>
       </label>
       <label class="filter-field" for="course-status">
-        <span>Trạng thái chính xác</span>
-        <input id="course-status" type="text" placeholder="Lọc trạng thái chưa khả dụng" disabled />
+        <span>Trạng thái</span>
+        <select id="course-status" name="status" [(ngModel)]="filters.status">
+          <option value="">Tất cả trạng thái</option>
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
       </label>
       <label class="filter-field" for="course-mentor">
-        <span>Mã mentor</span>
-        <input id="course-mentor" type="text" inputmode="numeric" placeholder="Lọc giảng viên chưa khả dụng" disabled />
+        <span>ID giảng viên</span>
+        <input id="course-mentor" name="mentor" type="text" inputmode="numeric" autocomplete="off" placeholder="Tìm theo tên ở ô tìm kiếm" [(ngModel)]="filters.mentor" />
       </label>
-      <div class="locked-category" aria-disabled="true"><study-icon name="lock" /><span>Bộ lọc danh mục chưa được hỗ trợ</span></div>
+      <label class="filter-field" for="course-category">
+        <span>Danh mục</span>
+        <select id="course-category" name="category" [(ngModel)]="filters.category" [disabled]="categoriesState() !== 'ready'">
+          <option value="">Tất cả danh mục</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (categoriesState() === 'loading') { <small role="status">Đang tải danh mục…</small> }
+        @else if (categoriesState() === 'error') { <small class="filter-error">{{ categoriesError() }}</small> }
+      </label>
     </div>
     <div class="filter-footer">
       <div class="filter-status">
-        <p id="filters-heading"><strong>Bộ lọc chưa khả dụng</strong><span>Tìm kiếm, trạng thái, giảng viên và danh mục chưa thể lọc từ trang này.</span></p>
+        <p id="filters-heading"><strong>Bộ lọc khóa học</strong><span>Áp dụng tìm kiếm theo tên/giảng viên, trạng thái, ID giảng viên và danh mục.</span></p>
         <p class="filter-summary">
-          <span>Tiêu chí lọc đang áp dụng:</span>
-          <strong>Chưa có bộ lọc nào được áp dụng.</strong>
+          <span>Đang áp dụng:</span>
+          <strong>{{ activeFilterSummary }}</strong>
         </p>
       </div>
       <div class="filter-actions">
-        <button type="button" disabled>Áp dụng bộ lọc</button>
-        <button type="button" disabled><study-icon name="refresh" /> Khôi phục mặc định</button>
+        <button class="filter-apply" type="button" (click)="applyFilters()">Áp dụng bộ lọc</button>
+        <button type="button" [disabled]="!hasActiveFilters && !filters.q && !filters.status && !filters.mentor && !filters.category" (click)="resetFilters()"><study-icon name="refresh" /> Khôi phục mặc định</button>
       </div>
     </div>
+    @if (filterError()) { <p class="filter-validation-error" role="alert">{{ filterError() }}</p> }
   </section>
 
   <section class="catalog-table-panel" aria-label="Danh sách khóa học">
@@ -168,6 +202,18 @@
         <span>Học phí <strong aria-hidden="true">*</strong></span>
         <input id="create-course-price" name="price" type="text" inputmode="decimal" pattern="-?[0-9]{1,10}([.][0-9]{1,2})?" maxlength="14" required placeholder="Ví dụ: 250000.00" [(ngModel)]="createForm.price" />
         <small>Nhập số thập phân tối đa 2 chữ số sau dấu chấm.</small>
+      </label>
+
+      <label class="create-field" for="create-course-category">
+        <span>Danh mục <small>(không bắt buộc)</small></span>
+        <select id="create-course-category" name="categoryId" [(ngModel)]="createForm.categoryId" [disabled]="categoriesState() !== 'ready'">
+          <option value="">Không phân loại</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (categoriesState() === 'loading') { <small role="status">Đang tải danh mục…</small> }
+        @else if (categoriesState() === 'error') { <small class="create-field__error">{{ categoriesError() }} Có thể tiếp tục tạo khóa học không phân loại.</small> }
       </label>
 
       <label class="create-field" for="create-course-mentor">

@@ -5,13 +5,14 @@
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
 |---|---|---|---|---|
-| `AD-18-API-001` | #90 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
+| `AD-18-API-001` | #112 | `GET /api/v1/admin/quizzes/{quiz_id}` | EV-01 preview | Bearer JWT; shared local ADMIN guard |
+| `AD-18-API-002` | #90 | `DELETE /api/v1/admin/quizzes/{quiz_id}` | EV-04 confirmed deletion | Bearer JWT; shared local ADMIN guard |
 
 ## 2. Contract / source detail
 
-- API refs trong inventory: #90
-- Orchestration/data notes: Candidate DELETE #90 path-only; on success invalidate/refetch #87 theo inventory. `conflict` không được #90 catalog khai báo (không có 409); 422 local là invalid `quiz_id`, không phải conflict.
-- BE/source status và gate: **R** local #90 route/module/query/model/validator/test source; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL:** AD-18 read-only route/navigation is source-wired; delete flow remains blocked. AC-35 chỉ yêu cầu soft-delete khi có attempts, no-attempt branch không xác định; local hard-delete/no-history và soft-delete on linked answer are DERIVED; tombstone/timestamp/repeat, #29 race, permission, #87/#89/#91 visibility, target data/detail API and live schema remain open; browser/API runtime **NOT VERIFIED**.
+- API refs trong inventory: #90; local Admin detail extension #112 is the user-authorized preview source.
+- Orchestration/data notes: GET #112 loads preview → explicit checkbox → bodyless DELETE #90. On success, return navigation reloads the quiz list. `conflict` không được #90 catalog khai báo (không có 409); 422 local là invalid `quiz_id`, không phải conflict.
+- BE/source status and gate: local #90 and #112 route/modules are present and tested with fake sessions; Angular caller/spec is wired and focused AD-18 passes 7/7. API/DDs remain Draft and owner approval is open. AC-35 only requires soft-delete with attempts; current no-history hard-delete and linked-answer soft-delete branches remain DERIVED. #29 race, fine-grained permission, other screen visibility, live schema and browser/API runtime remain unverified.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: API #90 — direct contract và local source

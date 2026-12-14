@@ -94,13 +94,65 @@
       }
     </section>
 
-    <section class="report-boundary" aria-label="Phạm vi dữ liệu báo cáo">
-      <span class="boundary-icon"><study-icon name="info" /></span>
-      <div>
-        <strong>Số liệu tổng hợp theo khoảng ngày</strong>
-        <p>Báo cáo gồm lượt ghi danh, hoàn thành khóa học, chủ đề và phản hồi thảo luận. Biểu đồ theo thời gian chưa khả dụng.</p>
+    <section class="timeline-panel" aria-labelledby="timeline-heading">
+      <header class="timeline-heading">
+        <div>
+          <p class="section-eyebrow">Diễn biến từng ngày</p>
+          <h2 id="timeline-heading">Hoạt động trong kỳ đã chọn</h2>
+          <p>Số lượt ghi nhận theo ngày; bộ lọc phân khúc áp dụng cho cả chỉ số và biểu đồ.</p>
+        </div>
+        <span class="generated-at">Cập nhật {{ report.generatedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+      </header>
+
+      <div class="timeline-legend" aria-label="Chọn chỉ số trong biểu đồ">
+        @for (metric of report.metrics; track metric.key; let index = $index) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="visibleMetricKeys.has(metric.key)"
+              (change)="toggleMetric(metric.key, $event)"
+            />
+            <span class="legend-dot" [attr.data-index]="index" aria-hidden="true"></span>
+            <span>{{ metric.label }}</span>
+          </label>
+        }
       </div>
-      <span class="generated-at">Cập nhật {{ report.generatedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+
+      <div class="chart-scroll" role="img" [attr.aria-label]="'Biểu đồ đường với giá trị tối đa ' + chartMaximum">
+        <svg class="timeline-chart" viewBox="0 0 900 270" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="48" y1="30" x2="852" y2="30" />
+          <line x1="48" y1="125" x2="852" y2="125" />
+          <line x1="48" y1="220" x2="852" y2="220" />
+          <text x="4" y="34">{{ chartMaximum }}</text>
+          <text x="4" y="224">0</text>
+          @for (line of chartLines; track line.key) {
+            <polyline [attr.points]="line.points" [attr.stroke]="line.color" />
+          }
+        </svg>
+      </div>
+      <div class="timeline-axis" aria-hidden="true">
+        @for (label of chartDateLabels; track label) { <span>{{ label }}</span> }
+      </div>
+
+      <details class="series-data">
+        <summary>Xem dữ liệu theo ngày ({{ report.series.length }} ngày)</summary>
+        <div class="series-table-scroll">
+          <table>
+            <caption class="visually-hidden">Dữ liệu báo cáo theo ngày</caption>
+            <thead><tr><th scope="col">Ngày</th>@for (metric of report.metrics; track metric.key) { <th scope="col">{{ metric.label }}</th> }</tr></thead>
+            <tbody>
+              @for (day of report.series; track day.date) {
+                <tr>
+                  <th scope="row">{{ day.date }}</th>
+                  @for (metric of report.metrics; track metric.key) {
+                    <td>{{ formatCount(dailyValue(day, metric.key)) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>
   }
 

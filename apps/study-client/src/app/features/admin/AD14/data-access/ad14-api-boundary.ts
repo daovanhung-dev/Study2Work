@@ -7,6 +7,6 @@ export const AD14_API_BOUNDARY: AdminScreenApiBoundary = {
     "#85",
     "#86"
   ],
-  "sourceState": "contract-blocked",
-  "sourceNote": "#83 tải Lesson hiện có. Trường màn hình ở chế độ chỉ đọc. #84 body chưa được catalog chốt; #85 enum/transition và #86 dependency policy còn mở. Không gửi mutation."
+  "sourceState": "data-backed",
+  "sourceNote": "#83 tải Lesson; #84 thay thế đầy đủ title/content/video_url/order và giữ course/status; #85 nhận DRAFT, PUBLISHED hoặc SUSPENDED và ghi audit; #86 xóa mềm sau khi máy chủ xác nhận không có lesson_progress, resources hoặc lesson_uploads."
 };

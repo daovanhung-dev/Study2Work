@@ -21,16 +21,8 @@
       <p>{{ definition.description }}</p>
       <p class="route-id">Mã khóa học: <code>{{ courseId() || '—' }}</code></p>
     </div>
-    <span class="blocked-badge">TẠM THỜI CHƯA KHẢ DỤNG</span>
+    <span class="blocked-badge">{{ isDeleted() ? 'ĐÃ ĐÁNH DẤU XÓA' : 'THAO TÁC CẦN XÁC NHẬN' }}</span>
   </header>
-
-  <aside class="source-notice" aria-labelledby="source-notice-title">
-    <span class="notice-icon"><study-icon name="info" /></span>
-    <div>
-      <strong id="source-notice-title">Một số thao tác đang tạm khóa</strong>
-      <p>Bạn vẫn có thể xem thông tin khóa học. Thay đổi trạng thái và xóa khóa học sẽ khả dụng khi quy tắc được xác nhận.</p>
-    </div>
-  </aside>
 
   @if (state.status === 'loading') {
     <section class="course-state" role="status" aria-live="polite">
@@ -46,7 +38,7 @@
       <a routerLink="/admin/courses">Quay lại danh sách khóa học</a>
     </section>
   } @else {
-    @let course = state.course;
+    @let course = currentCourse() ?? state.course;
     <section class="course-summary" aria-labelledby="course-summary-title">
       <div class="summary-heading">
         <div>
@@ -65,6 +57,14 @@
       </div>
     </section>
 
+    @if (feedback(); as message) {
+      <p class="mutation-feedback" [class.mutation-feedback--success]="message.kind === 'success'" [class.mutation-feedback--warning]="message.kind === 'warning'" [class.mutation-feedback--error]="message.kind === 'error'" [attr.role]="message.kind === 'error' ? 'alert' : 'status'" aria-live="polite">{{ message.message }}</p>
+    }
+
+    @if (uncertainMutation()) {
+      <button class="action-button action-button--primary" type="button" [disabled]="reconciling()" (click)="reconcileCourse()">{{ reconciling() ? 'Đang tải lại…' : 'Tải lại dữ liệu để đối soát' }}</button>
+    }
+
     <div class="action-grid">
       <section class="action-card" aria-labelledby="status-action-title">
         <header class="card-heading">
@@ -74,14 +74,24 @@
             <h2 id="status-action-title">Cập nhật trạng thái</h2>
           </div>
         </header>
-        <p class="card-copy">Quy tắc chuyển trạng thái chưa được xác nhận nên thao tác này hiện chưa khả dụng.</p>
-        <div class="contract-note" id="status-gate">
-          <strong>Chưa thể chọn trạng thái mới</strong>
-          <span>Trạng thái hiện tại vẫn được giữ nguyên. Bạn có thể quay lại chi tiết khóa học để tiếp tục xem thông tin.</span>
-        </div>
-        <button class="action-button action-button--primary" type="button" disabled aria-describedby="status-gate">
-          Thay đổi trạng thái
-        </button>
+        <p class="card-copy">Chọn trạng thái mới. Thay đổi được ghi nhận trong lịch sử trạng thái khóa học.</p>
+        <label class="status-select" for="course-status">
+          <span>Trạng thái mới</span>
+          <select id="course-status" [value]="selectedStatus()" [disabled]="isDeleted() || saving() || uncertainMutation()" (change)="setSelectedStatus($event)">
+            @for (status of statusChoices; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </label>
+        <button class="action-button action-button--primary" type="button" [disabled]="!canChangeStatus()" (click)="requestStatusConfirmation()">Tiếp tục thay đổi trạng thái</button>
+
+        @if (pendingStatus(); as nextStatus) {
+          <section class="confirmation-panel" role="group" aria-labelledby="status-confirm-heading">
+            <strong id="status-confirm-heading">Xác nhận chuyển sang {{ nextStatus }}</strong>
+            <p>Trạng thái hiện tại: {{ course.status }}. Thao tác sẽ cập nhật trạng thái ngay lập tức.</p>
+            <div><button class="action-button action-button--quiet" type="button" [disabled]="saving()" (click)="cancelConfirmation()">Hủy</button><button class="action-button action-button--primary" type="button" [disabled]="saving()" (click)="confirmStatusChange()">{{ saving() ? 'Đang cập nhật…' : 'Xác nhận trạng thái' }}</button></div>
+          </section>
+        }
       </section>
 
       <section class="action-card action-card--danger" aria-labelledby="delete-action-title">
@@ -89,27 +99,32 @@
           <span class="card-icon card-icon--red" aria-hidden="true">⌫</span>
           <div>
             <p class="section-kicker">THAO TÁC CẦN XÁC NHẬN</p>
-            <h2 id="delete-action-title">Yêu cầu xóa khóa học</h2>
+            <h2 id="delete-action-title">Đánh dấu xóa khóa học</h2>
           </div>
         </header>
-        <p class="card-copy">Chính sách xóa và cách xử lý dữ liệu liên kết chưa được xác nhận.</p>
+        <p class="card-copy">Đây là xóa mềm. Khóa học có học viên đăng ký hoặc nội dung sẽ được giữ lại và từ chối thao tác.</p>
         <div class="contract-note contract-note--danger" id="delete-gate">
-          <strong>Chưa thể thực hiện thao tác xóa</strong>
-          <span>Thông tin khóa học và dữ liệu liên quan vẫn được giữ nguyên.</span>
+          <strong>Không xóa dữ liệu liên kết</strong>
+          <span>API chỉ đổi trạng thái khóa học thành DELETED sau khi kiểm tra dependency.</span>
         </div>
-        <button class="action-button action-button--danger" type="button" disabled aria-describedby="delete-gate">
-          Yêu cầu xóa
-        </button>
+        <button class="action-button action-button--danger" type="button" [disabled]="!canDelete()" aria-describedby="delete-gate" (click)="requestDeleteConfirmation()">Yêu cầu xóa mềm</button>
+
+        @if (confirmDelete()) {
+          <section class="confirmation-panel confirmation-panel--danger" role="group" aria-labelledby="delete-confirm-heading">
+            <strong id="delete-confirm-heading">Xác nhận đánh dấu xóa</strong>
+            <p>Khóa học “{{ course.title }}” sẽ chuyển sang DELETED. Học viên và nội dung liên quan được giữ nguyên.</p>
+            <div><button class="action-button action-button--quiet" type="button" [disabled]="saving()" (click)="cancelConfirmation()">Hủy</button><button class="action-button action-button--danger" type="button" [disabled]="saving()" (click)="confirmCourseDelete()">{{ saving() ? 'Đang xử lý…' : 'Xác nhận xóa mềm' }}</button></div>
+          </section>
+        }
       </section>
     </div>
 
     <section class="reason-card" aria-labelledby="reason-title">
       <div>
         <p class="section-kicker">GHI CHÚ THAO TÁC</p>
-        <h2 id="reason-title">Lý do thay đổi</h2>
-        <p>Trường lý do sẽ khả dụng khi quy tắc ghi nhận thao tác được xác nhận.</p>
+        <h2 id="reason-title">Thông tin lưu vết</h2>
+        <p>API ghi nhận trạng thái trước/sau và người thực hiện. Lý do chưa được lưu bởi contract hiện tại.</p>
       </div>
-      <textarea aria-label="Lý do thao tác chưa khả dụng" rows="3" disabled placeholder="Trường này hiện chưa khả dụng"></textarea>
     </section>
   }
 

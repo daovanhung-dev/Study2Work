@@ -7,7 +7,8 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Xem Course metadata/owner/status fields returned by #74; do not show counters unless their contract is added.
-- Gate/status (giữ nguyên): **R** source/API #74 route/module/test; Angular route/page and GET #74 caller exist; API DD `Draft — Needs Confirmation`; **DD BLOCKED; WRITE FLOW BLOCKED:** counter definition, AC-32 permission mapping, singleton Page/live schema, prototype-only metrics/curriculum/quality claims, AD-12 query-route approval/#82 `Lesson` vs `Lesson[]` response remain open; **RUNTIME NOT VERIFIED**
+- Gate/status: **R** source/API #74 route/module/test; guarded AD-08/AD-09 links are available after a safe exact route/response ID match. The destination screens own #75/#76/#77 writes. API DD remains `Draft — Needs Confirmation`; counter definition, AC-32 fine-grained permission mapping, singleton Page/live schema, prototype-only metrics/curriculum/quality claims and AD-12/#82 route/cardinality remain open; **RUNTIME NOT VERIFIED**.
+- **DERIVED client safeguard:** If the #74 numeric ID is unsafe in JavaScript or differs from the raw route ID, AD-07 does not offer links that could navigate to another Course. The server remains the authorization and mutation authority.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 > CẦN_XÁC_NHẬN: DD nguồn không có section rule/security/blocker riêng; không tự tạo rule mới.

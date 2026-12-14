@@ -20,14 +20,14 @@
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
-    <span class="locked-badge">CHỈ XEM</span>
+    <span class="locked-badge">{{ isDirty() ? 'CÓ THAY ĐỔI' : 'ĐÃ ĐỒNG BỘ' }}</span>
   </header>
 
   <aside class="source-notice" aria-labelledby="source-notice-title">
     <span class="notice-icon"><study-icon name="info" /></span>
     <div>
-      <strong>Chức năng chỉnh sửa đang tạm khóa</strong>
-      <p>Thông tin dưới đây chỉ dùng để xem. Quyền và phạm vi dữ liệu được phép chỉnh sửa đang được hoàn thiện.</p>
+      <strong>Các trường có thể chỉnh sửa</strong>
+      <p>Họ tên, số điện thoại và URL ảnh đại diện được lưu. Email, vai trò và trạng thái chỉ đọc.</p>
     </div>
   </aside>
 
@@ -49,90 +49,102 @@
       }
     </section>
   } @else {
-    @let user = state.user;
-    <div class="editor-grid">
-      <section class="profile-card" aria-labelledby="profile-fields-heading">
-        <header class="section-heading">
-          <div>
-            <span class="section-icon" aria-hidden="true">▤</span>
-            <div><p class="section-kicker">HỒ SƠ</p><h2 id="profile-fields-heading">Thông tin tài khoản</h2></div>
-          </div>
-          <span class="read-only-badge">CHỈ ĐỌC</span>
-        </header>
+    @let user = currentUser() ?? state.user;
+    @let currentDraft = draft();
+    @if (currentDraft) {
+      <div class="editor-grid">
+        <section class="profile-card" aria-labelledby="profile-fields-heading">
+          <header class="section-heading">
+            <div>
+              <span class="section-icon" aria-hidden="true">▤</span>
+              <div><p class="section-kicker">HỒ SƠ</p><h2 id="profile-fields-heading">Thông tin tài khoản</h2></div>
+            </div>
+            <span class="read-only-badge">{{ isDirty() ? 'CHƯA LƯU' : 'ĐÃ ĐỒNG BỘ' }}</span>
+          </header>
 
-        <div class="profile-form">
-          <label class="field-group" for="user-name">
-            <span>Họ và tên</span>
-            <input id="user-name" type="text" [value]="user.full_name" disabled />
-          </label>
+          <form (submit)="saveUser($event)">
+            <div class="profile-form">
+              <label class="field-group" for="user-name">
+                <span>Họ và tên</span>
+                <input id="user-name" name="full_name" type="text" maxlength="150" required autocomplete="name" [value]="currentDraft.fullName" [disabled]="saving() || uncertainSave() || userUnavailable()" (input)="updateDraft('fullName', $event)" />
+                <small>Tối đa 150 ký tự.</small>
+              </label>
 
-          <label class="field-group" for="user-id">
-            <span>Mã người dùng</span>
-            <input id="user-id" type="text" [value]="userId()" disabled />
-          </label>
+              <label class="field-group" for="user-id">
+                <span>Mã người dùng · chỉ đọc</span>
+                <input id="user-id" type="text" [value]="userId()" disabled />
+              </label>
 
-          <label class="field-group field-group--full" for="user-email">
-            <span>Địa chỉ email</span>
-            <input id="user-email" type="email" [value]="user.email" disabled />
-          </label>
+              <label class="field-group field-group--full" for="user-email">
+                <span>Địa chỉ email · chỉ đọc</span>
+                <input id="user-email" type="email" [value]="user.email" disabled />
+              </label>
 
-          <label class="field-group" for="user-phone">
-            <span>Số điện thoại</span>
-            <input id="user-phone" type="text" [value]="user.phone ?? '—'" disabled />
-          </label>
+              <label class="field-group" for="user-phone">
+                <span>Số điện thoại</span>
+                <input id="user-phone" name="phone" type="tel" maxlength="20" autocomplete="tel" [value]="currentDraft.phone" [disabled]="saving() || uncertainSave() || userUnavailable()" (input)="updateDraft('phone', $event)" />
+                <small>Tối đa 20 ký tự; để trống nếu không có.</small>
+              </label>
 
-          <label class="field-group" for="user-role">
-            <span>Vai trò</span>
-            <input id="user-role" type="text" [value]="user.role" disabled />
-          </label>
+              <label class="field-group" for="user-role">
+                <span>Vai trò · chỉ đọc</span>
+                <input id="user-role" type="text" [value]="user.role" disabled />
+              </label>
 
-          <label class="field-group" for="user-status">
-            <span>Trạng thái tài khoản</span>
-            <input id="user-status" type="text" [value]="user.status" disabled />
-          </label>
+              <label class="field-group" for="user-status">
+                <span>Trạng thái tài khoản · chỉ đọc</span>
+                <input id="user-status" type="text" [value]="user.status" disabled />
+              </label>
 
-          <label class="field-group field-group--full" for="user-avatar-url">
-            <span>URL ảnh đại diện</span>
-            <input id="user-avatar-url" type="text" [value]="user.avatar_url ?? '—'" disabled />
-          </label>
-        </div>
+              <label class="field-group field-group--full" for="user-avatar-url">
+                <span>URL ảnh đại diện</span>
+                <input id="user-avatar-url" name="avatar_url" type="text" autocomplete="url" [value]="currentDraft.avatarUrl" [disabled]="saving() || uncertainSave() || userUnavailable()" (input)="updateDraft('avatarUrl', $event)" />
+                <small>Để trống để xóa URL ảnh. Tải tệp trực tiếp chưa được hỗ trợ.</small>
+              </label>
+            </div>
 
-        <div class="notes-unavailable" role="note">
-          <span aria-hidden="true">ⓘ</span>
-          <p>Ghi chú quản trị chưa khả dụng.</p>
-        </div>
+            @if (feedback(); as message) {
+              <p class="mutation-feedback" [class.mutation-feedback--success]="message.kind === 'success'" [class.mutation-feedback--warning]="message.kind === 'warning'" [class.mutation-feedback--error]="message.kind === 'error'" [attr.role]="message.kind === 'error' ? 'alert' : 'status'" aria-live="polite">{{ message.message }}</p>
+            }
 
-        <footer class="form-actions">
-          <a class="button button--quiet" [routerLink]="['/admin/users', userId()]">Hủy và quay lại hồ sơ</a>
-          <button class="button button--primary" type="button" disabled>Lưu thay đổi</button>
-        </footer>
-      </section>
+            @if (uncertainSave()) {
+              <button class="button button--quiet reconcile-button" type="button" [disabled]="reconciling()" (click)="reconcileUser()">{{ reconciling() ? 'Đang tải lại…' : 'Tải lại hồ sơ để đối soát' }}</button>
+            }
 
-      <aside class="profile-side-column">
-        <section class="preview-card" aria-labelledby="preview-heading">
-          <header class="side-heading"><div><span class="preview-icon"><study-icon name="person" /></span><h2 id="preview-heading">Tóm tắt hồ sơ</h2></div><span>Đang xem</span></header>
-          <div class="avatar-placeholder" role="img" aria-label="Ảnh đại diện chưa được tải">
-            <span aria-hidden="true">{{ user.full_name.slice(0, 1) || '?' }}</span>
-          </div>
-          <h3>{{ user.full_name }}</h3>
-          <div class="profile-meta">
-            <div><strong>{{ user.role }}</strong><span>Vai trò</span></div>
-            <div><strong>{{ user.status }}</strong><span>Trạng thái</span></div>
-          </div>
-          <p class="source-caption">Tóm tắt chỉ gồm thông tin hiện có trong hồ sơ.</p>
+            <footer class="form-actions">
+              <a class="button button--quiet" [routerLink]="['/admin/users', userId()]">Hủy và quay lại hồ sơ</a>
+              <button class="button button--primary" type="submit" [disabled]="!canSave()">{{ saving() ? 'Đang lưu…' : 'Lưu thay đổi' }}</button>
+            </footer>
+          </form>
         </section>
 
-        <section class="contract-card" aria-labelledby="contract-heading">
-          <header class="side-heading"><div><span class="contract-icon"><study-icon name="info" /></span><h2 id="contract-heading">Trạng thái chỉnh sửa</h2></div></header>
-          <div class="contract-row"><span class="api-label api-label--blocked">Tạm khóa</span><div><strong>Chưa thể lưu thay đổi</strong><p>Chỉnh sửa tài khoản hiện chưa khả dụng.</p></div></div>
-          <p class="source-status">Các thông tin trong trang chỉ ở chế độ xem.</p>
-        </section>
-      </aside>
-    </div>
+        <aside class="profile-side-column">
+          <section class="preview-card" aria-labelledby="preview-heading">
+            <header class="side-heading"><div><span class="preview-icon"><study-icon name="person" /></span><h2 id="preview-heading">Tóm tắt hồ sơ</h2></div><span>{{ isDirty() ? 'Chưa lưu' : 'Đã đồng bộ' }}</span></header>
+            <div class="avatar-placeholder" role="img" aria-label="Ảnh đại diện được quản lý bằng URL">
+              <span aria-hidden="true">{{ currentDraft.fullName.slice(0, 1) || '?' }}</span>
+            </div>
+            <h3>{{ currentDraft.fullName }}</h3>
+            <p class="preview-email">{{ user.email }}</p>
+            <div class="profile-meta">
+              <div><strong>{{ user.role }}</strong><span>Vai trò</span></div>
+              <div><strong>{{ user.status }}</strong><span>Trạng thái</span></div>
+            </div>
+            <p class="source-caption">{{ currentDraft.avatarUrl || 'Chưa có URL ảnh đại diện' }}</p>
+          </section>
+
+          <section class="contract-card" aria-labelledby="contract-heading">
+            <header class="side-heading"><div><span class="contract-icon"><study-icon name="info" /></span><h2 id="contract-heading">Trạng thái chỉnh sửa</h2></div></header>
+            <div class="contract-row"><span class="api-label api-label--wired">API #70</span><div><strong>{{ isDirty() ? 'Có thay đổi chờ lưu' : 'Thông tin đã đồng bộ' }}</strong><p>Email, vai trò và trạng thái không được thay đổi tại trang này.</p></div></div>
+            <p class="source-status">Họ tên, số điện thoại và URL ảnh dùng dữ liệu được API trả về.</p>
+          </section>
+        </aside>
+      </div>
+    }
   }
 
   <footer class="editor-footer">
     <a routerLink="/admin/users">Danh sách người dùng</a>
-    <span><study-icon name="database" /> Thông tin hồ sơ ở chế độ chỉ đọc</span>
+    <span><study-icon name="database" /> Thay đổi hồ sơ được xác nhận qua Study Server.</span>
   </footer>
 </main>

@@ -1,6 +1,6 @@
 # AD-15 — Events (đặc tả xử lý)
 
-> The event details below preserve the 2026-11-08 prototype/target snapshot. Current implementation evidence: initial load, exact `course`/`status` filters, server pagination and manual refresh are wired to #87; safe numeric IDs link to AD-17. Search, edit, and delete are not wired on this page. Create is navigation to AD-16 only. See [current-source addendum](00-overview.md#current-source-addendum--2026-11-20); no API/catalog gate is closed by these source events.
+> The event details below preserve the 2026-11-08 prototype/target snapshot. Current implementation evidence: initial load, name search, exact `course`/`status` filters, server pagination and manual refresh are wired to #87; safe numeric IDs link to AD-17. Edit and delete are not wired on this page. Create is navigation to AD-16 only. See the dated source addenda; API/catalog and permission gates remain open.
 
 ## Current-source addendum — 2026-11-20
 
@@ -52,3 +52,8 @@
 
 - EV-01 and EV-08 now require the exact #87 success code and validate Quiz/Page fields, fixed size, requested-page echo and safe total_pages arithmetic. A valid response with COUNT/LIST row-count disagreement keeps rows visible, hides stale totals/pagination, and retries the applied course/status/page when the user refreshes.
 - An empty late page has a separate page-1 recovery action. A matching zero-result response remains a valid empty state with manual refresh. No automatic retry/polling or new API parameter was added; catalog, permission, schema and browser-runtime gaps remain open.
+
+## Current-source addendum — 2026-12-14
+
+- The user authorized end-to-end search implementation using practical defaults. EV-02 now trims the submitted keyword, omits a blank value, sends `q` to API #87, and resets to page 1. Server matching is a case-insensitive literal substring of quiz name only; the prototype's code search is unsupported because the available model has no code field. The server bounds `q` at 120 characters after trim and applies the same predicate to count and list queries.
+- A 422 for an overlong keyword is a local DERIVED input-validation result after the Admin guard. The direct API contract remains Draft; no owner approval, live database, or browser runtime is implied.

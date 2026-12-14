@@ -4,8 +4,9 @@ export const AD16_API_BOUNDARY: AdminScreenApiBoundary = {
   "apiReferences": [
     "#73",
     "#88",
-    "#89"
+    "#89",
+    "#112"
   ],
-  "sourceState": "contract-blocked",
-  "sourceNote": "Create mode đọc khóa học từ #73 và gửi POST #88 theo current nested validator (DERIVED). Edit giữ khóa do thiếu GET detail và #89 catalog chưa khai báo body."
+  "sourceState": "data-backed",
+  "sourceNote": "Create mode reads courses from #73 and sends the #88 outer string body. Edit mode loads ordered question/choice data with correct-answer flags from local #112, then submits the same full-replacement body to #89. This request composition is user-authorized DERIVED from current Study source; API DD owner approval remains open."
 };

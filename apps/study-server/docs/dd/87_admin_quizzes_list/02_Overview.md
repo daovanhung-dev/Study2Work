@@ -23,7 +23,7 @@ status: "Draft — Needs Confirmation"
 | Authorization | Runtime dùng shared `ADMIN` role guard trước query/DB; permission quiz-management riêng của AC-35 chưa có policy source. |
 | Basis | Method/path/query/200/direct `ApiEnvelope<Quiz>`/401/403/500 DIRECT; `Page<Quiz>`, page defaults, metadata-only projection, tombstone filter và query-validation 422 là local DERIVED behavior. |
 | Status | Draft — Needs Confirmation |
-| Current implementation | WIRED locally: route, Admin module, middleware path and 20 focused HTTP tests are present. Tests use fake DB sessions; live database remains unverified. |
+| Current implementation | WIRED locally: route, Admin module, middleware path and 22 focused HTTP tests are present, including user-authorized DERIVED `q` search. Tests use fake DB sessions; live database remains unverified. |
 | Transaction | N/A — GET chỉ đọc. |
 | Side effects | Không ghi dữ liệu. Thao tác tạo/sửa/xóa/thống kê thuộc #88–#91. |
 
@@ -59,6 +59,7 @@ Không có — GET chỉ đọc.
 - Runtime trả `questions: []` trong từng list item và không đọc child tables. Đây là projection metadata-only theo nhánh list; không khẳng định Quiz không có questions. Schema child local hiện có qua migration 013/API #88, nhưng AC-35 list node chỉ nêu “Query quizzes” và API #87 chưa tải nested tree.
 - Catalog vẫn không định nghĩa QuestionType values hoặc QuizChoice fields. API #88 bổ sung local DERIVED `question_type`, `sort_order` và Admin choice `{id,text,is_correct}`; API #87 không query choices. Student API #28 phải tiếp tục omit `is_correct`.
 - Query `course` và `status` dùng exact match; khi vắng mặt filter tương ứng không áp dụng. `status` được giữ nguyên, không trim/case-normalize/whitelist.
+- User-authorized implementation adds optional DERIVED `q`: trim, omit blank, limit to 120 characters, and match a case-insensitive literal substring of `quizzes.name`; escape `!`, `%` and `_`; use the same predicate for count and page. It does not search code because the current model/projection has no code field.
 - `page` là 1-based, default 1, fixed page size 20, `id ASC`, count/page dùng cùng filter; đây là DERIVED theo #07/#78. API không nhận `size` hoặc `sort`.
 - Quiz có `status='DELETED'` luôn bị ẩn, kể cả khi filter gửi `status=DELETED`, theo local AC-35/#90 proposal và precedent #82. Tombstone value vẫn chưa canonical.
 - Legacy `quizzes.course_id` và `passing_score` cho phép NULL dù Quiz yêu cầu cả hai; current mapper trả safe 500 nếu row không đáp ứng required fields. `duration_minutes` null bị omit. Live database/schema chưa xác minh.
@@ -68,6 +69,7 @@ Không có — GET chỉ đọc.
 ## Assumptions
 
 - Filter course/status dùng phép so sánh bằng chính xác; status giữ nguyên giá trị client gửi, không trim/uppercase hoặc whitelist khi chưa có enum.
+- Under the user's end-to-end instruction, `q` is a practical DERIVED default: name-only case-insensitive literal substring, trim and omit blank, max 120 characters after trim; this does not change the formal API DD status.
 - Local query/page behavior uses page 1, fixed size 20, `id ASC`, exact optional filters and matched total count.
 - Response uses `ApiEnvelope<Page<Quiz>>`; each metadata-only Quiz item contains `questions=[]` because the required nested schema cannot be built from selected legacy sources.
 - Query validation returns 422 `DESIGN_VALIDATION_ERROR` for malformed/out-of-range `course`/`page`; this adds local behavior beyond the direct catalog error set.
@@ -80,6 +82,7 @@ Không có — GET chỉ đọc.
 - `question_type`/choice ordering hiện là local migration candidate từ API #88; owner approval/live schema chưa xác nhận. Catalog QuizChoice shape vẫn thiếu.
 - AC-35 requires quiz-management permission; local code enforces shared `ADMIN` role, not a dedicated permission policy.
 - Direct catalog errors are 401/403/500; local input validation also returns 422 `DESIGN_VALIDATION_ERROR`. The route is now in `DESIGN_CONTRACT_PATHS`.
+- `q` longer than 120 characters returns the same local 422 after ADMIN auth and before DB access; the direct catalog still lists neither `q` nor 422.
 - Current `error_response` serializes omitted `data` as JSON null, matching API Guidelines.
 
 ## Security note
@@ -98,10 +101,10 @@ Không có — GET chỉ đọc.
 
 ## Contract interpretation
 
-- DIRECT: GET/path, Admin Bearer role, query names/types, `ApiEnvelope<Quiz>`, HTTP 200 and catalog errors 401/403/500.
-- DERIVED/current locally: shared ADMIN role fallback, exact filters, positive page default 1, fixed size 20, `id ASC`, `Page<Quiz>`, metadata-only `questions=[]`, hidden `DELETED`, empty Page 200 and 422 query validation.
+- DIRECT: GET/path, Admin Bearer role, `course`/`status`/`page` query names/types, `ApiEnvelope<Quiz>`, HTTP 200 and catalog errors 401/403/500.
+- DERIVED/current locally: shared ADMIN role fallback, user-authorized name-only `q` substring search, exact course/status filters, positive page default 1, fixed size 20, `id ASC`, `Page<Quiz>`, metadata-only `questions=[]`, hidden `DELETED`, empty Page 200 and 422 query validation.
 - SOURCE_REQUIRED: dedicated permission, active schema, canonical tombstone/status policy, complete QuestionType/QuizChoice contract and live DB behavior.
-- DISCREPANCY: catalog singleton response vs list/Page runtime; nested Quiz fields vs empty list projection; local 422 vs catalog error set.
+- DISCREPANCY: catalog omits local `q`; singleton response vs list/Page runtime; nested Quiz fields vs empty list projection; local 422 vs catalog error set.
 
 ## Tình trạng nhóm AC-35
 

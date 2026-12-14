@@ -9,6 +9,7 @@ import { hasAdminPageCountMismatch, isAdminQuizPage } from '../../admin-api-guar
 import { renderQuizRow } from '../../admin-screen-renderers';
 
 interface AD15Query {
+  q?: string;
   course?: string;
   status?: string;
   page: number;
@@ -22,6 +23,7 @@ interface AD15Query {
 export class AD15Page {
   readonly definition = AD15_SCREEN;
   private readonly api = inject(AD15ApiService);
+  readonly filterKeyword = signal('');
   readonly filterCourse = signal('');
   readonly filterStatus = signal('');
   readonly query = signal<AD15Query>({ page: 1 });
@@ -54,6 +56,10 @@ export class AD15Page {
     this.filterCourse.set(value);
   }
 
+  setFilterKeyword(value: string): void {
+    this.filterKeyword.set(value);
+  }
+
   setFilterStatus(value: string): void {
     this.filterStatus.set(value);
   }
@@ -61,6 +67,7 @@ export class AD15Page {
   applyFilters(filters: Readonly<Record<string, string>>): void {
     this.clearPageFlags();
     this.query.set({
+      q: filters['q']?.trim() || undefined,
       course: filters['course'] || undefined,
       status: filters['status'] || undefined,
       page: 1,
@@ -69,11 +76,16 @@ export class AD15Page {
 
   submitFilters(event: Event): void {
     event.preventDefault();
-    this.applyFilters({ course: this.filterCourse(), status: this.filterStatus() });
+    this.applyFilters({
+      q: this.filterKeyword(),
+      course: this.filterCourse(),
+      status: this.filterStatus(),
+    });
   }
 
   clearFilters(): void {
     this.clearPageFlags();
+    this.filterKeyword.set('');
     this.filterCourse.set('');
     this.filterStatus.set('');
     this.query.set({ page: 1 });

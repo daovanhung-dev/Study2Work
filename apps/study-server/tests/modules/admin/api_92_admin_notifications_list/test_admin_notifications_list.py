@@ -150,10 +150,11 @@ def test_get_admin_notifications_returns_page_and_is_read_only(
             "created_at": "2026-10-26T08:30:00Z",
         }
     ]
-    assert captured[0][1] == {"status": None, "channel": None}
+    assert captured[0][1] == {"status": None, "channel": None, "q_pattern": None}
     assert captured[1][1] == {
         "status": None,
         "channel": None,
+        "q_pattern": None,
         "limit": 20,
         "offset": 0,
     }
@@ -193,10 +194,15 @@ def test_get_admin_notifications_applies_exact_filters_and_page_offset(
         "total": 30,
         "total_pages": 2,
     }
-    assert captured[0][1] == {"status": " queued ", "channel": "push"}
+    assert captured[0][1] == {
+        "status": " queued ",
+        "channel": "push",
+        "q_pattern": None,
+    }
     assert captured[1][1] == {
         "status": " queued ",
         "channel": "push",
+        "q_pattern": None,
         "limit": 20,
         "offset": 20,
     }
@@ -204,6 +210,53 @@ def test_get_admin_notifications_applies_exact_filters_and_page_offset(
     assert "n.status = CAST(:status AS TEXT)" in captured[1][0]
     assert "CAST(:channel AS VARCHAR) = ANY(n.channels)" in captured[0][0]
     assert "CAST(:channel AS VARCHAR) = ANY(n.channels)" in captured[1][0]
+
+
+def test_get_admin_notifications_searches_title_and_content_with_escaped_literal_query(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Trim q, escape SQL LIKE metacharacters, and bind the same predicate for both reads."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_query_rows(monkeypatch, rows=[notification_row()], total=1)
+
+    response = get_notifications_response(client, params={"q": "  50%_off!  "})
+
+    assert response.status_code == 200
+    assert [params["q_pattern"] for _query, params in captured] == ["%50!%!_off!!%"] * 2
+    for query, _params in captured:
+        assert "n.title ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'" in query
+        assert "n.content ILIKE CAST(:q_pattern AS VARCHAR) ESCAPE '!'" in query
+
+
+def test_get_admin_notifications_rejects_overlong_search_after_admin_auth(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A trimmed keyword over 120 characters is a safe 422 before any database query."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    query_calls = 0
+
+    def unexpected_query(*_args, **_kwargs):
+        nonlocal query_calls
+        query_calls += 1
+        raise AssertionError("database must not be queried")
+
+    monkeypatch.setattr(notifications_view, "query_one", unexpected_query)
+    monkeypatch.setattr(notifications_view, "query_many", unexpected_query)
+
+    response = get_notifications_response(client, params={"q": f" {'x' * 121} "})
+
+    assert response.status_code == 422
+    assert response.json()["meta"]["fieldErrors"][0]["field"] == "q"
+    assert response.json()["meta"]["fieldErrors"][0]["code"] == "STRING_TOO_LONG"
+    assert query_calls == 0
 
 
 @pytest.mark.parametrize(
@@ -412,7 +465,8 @@ def test_get_admin_notifications_openapi_declares_query_and_catalog_errors(
     operation = paths["/api/v1/admin/notifications"]["get"]
     parameters = {parameter["name"]: parameter for parameter in operation["parameters"]}
 
-    assert set(parameters) == {"Authorization", "channel", "page", "status"}
+    assert set(parameters) == {"Authorization", "channel", "page", "q", "status"}
+    assert parameters["q"]["schema"] == {"type": "string", "maxLength": 120}
     assert parameters["page"]["schema"] == {
         "type": "integer",
         "format": "int32",

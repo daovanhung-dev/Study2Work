@@ -100,11 +100,28 @@ def validate_admin_reported_discussions_request(
             message="Input should be greater than or equal to 1",
         )
 
+    # Bound and trim the user-authorized queue search before it reaches SQL.
+    query_text = q_value.strip() if q_value is not None else ""
+    if len(query_text) > 120:
+        return error_response(
+            status_code=422,
+            business_code="DESIGN_VALIDATION_ERROR",
+            message="Dữ liệu đầu vào không hợp lệ.",
+            trace_id=trace_id,
+            errors=[
+                ErrorDetail(
+                    field="q",
+                    code="STRING_TOO_LONG",
+                    message="q must contain at most 120 characters after trimming.",
+                )
+            ],
+        )
+
     # Không tự đặt taxonomy; hai filter được DB so sánh exact-match.
     return AdminReportedDiscussionsQuery(
         reason=reason_value,
         severity=severity_value,
-        q=q_value,
+        q=query_text or None,
         status=cast(ReportQueueStatus | None, status_value),
         page=page,
     )

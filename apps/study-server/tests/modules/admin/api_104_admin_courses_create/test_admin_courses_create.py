@@ -147,6 +147,7 @@ def test_create_admin_course_persists_draft_and_returns_course(
         "thumbnail_url": "https://example.test/course.png",
         "price": "250000.00",
         "status": "DRAFT",
+        "category_id": None,
         "mentor": {"id": 801, "full_name": "Giảng viên A", "avatar_url": None},
     }
     assert [query for query, _ in captured] == [
@@ -161,6 +162,7 @@ def test_create_admin_course_persists_draft_and_returns_course(
         "description": "Mô tả khóa học",
         "thumbnail_url": "https://example.test/course.png",
         "price": Decimal("250000.00"),
+            "category_id": None,
     }
     assert "FOR SHARE" in SELECT_ACTIVE_ADMIN_COURSE_MENTOR
     assert "'DRAFT'" in INSERT_ADMIN_COURSE

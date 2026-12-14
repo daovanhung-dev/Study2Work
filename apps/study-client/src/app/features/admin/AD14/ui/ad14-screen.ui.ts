@@ -4,7 +4,7 @@ export const AD14_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD14",
   "title": "Chỉnh sửa bài học",
   "eyebrow": "Quản lý bài học",
-  "description": "Xem thông tin Lesson từ API #83. Biểu mẫu ở chế độ chỉ đọc; cập nhật, đổi trạng thái và xóa chờ contract được xác nhận.",
+  "description": "Cập nhật metadata bài học, đổi trạng thái có ghi nhận và xóa mềm khi các quan hệ cho phép.",
   "mode": "edit",
   "fields": [
     "Tiêu đề",

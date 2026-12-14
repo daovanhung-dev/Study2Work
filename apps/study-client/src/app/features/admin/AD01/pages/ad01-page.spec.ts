@@ -10,20 +10,32 @@ import { AD01ReportService } from '../data-access/ad01-report.service';
 import { createAD01DateRange } from '../models/ad01-report.model';
 import type { AD01DateRange } from '../models/ad01-report.model';
 import { AD01Page } from './ad01-page';
+import { AD01InsightsService } from '../data-access/ad01-insights.service';
 
 describe('AD01Page', () => {
   let getSummary: ReturnType<typeof vi.fn>;
   let getRecent: ReturnType<typeof vi.fn>;
+  let getLearningProgress: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     getSummary = vi.fn((range: AD01DateRange) => of(reportEnvelope(range)));
     getRecent = vi.fn(() => of(activityEnvelope([])));
+    getLearningProgress = vi.fn(() => of(progressEnvelope(sampleLearningProgress())));
     await TestBed.configureTestingModule({
       imports: [AD01Page],
       providers: [
         provideRouter([]),
         { provide: AD01ReportService, useValue: { getSummary } },
         { provide: AD01ActivityService, useValue: { getRecent } },
+        {
+          provide: AD01InsightsService,
+          useValue: {
+            getLearnerAccounts: () => of(directoryEnvelope()),
+            getCourses: () => of(directoryEnvelope()),
+            getLearningSummary: (range: AD01DateRange) => of(completionEnvelope(range)),
+            getLearningProgress,
+          },
+        },
       ],
     }).compileComponents();
   });
@@ -44,7 +56,7 @@ describe('AD01Page', () => {
       '116',
       '31',
     ]);
-    expect(root.querySelector('.context-status')?.textContent).toContain('Số liệu đã cập nhật');
+    expect(root.querySelector('.context-status')?.textContent).toContain('Báo cáo kỳ đã cập nhật');
     expect(root.querySelector('#services-title')?.textContent).toContain('vận hành máy chủ');
     expect(root.querySelector('.services-empty')?.textContent).toContain('Chưa có nguồn dữ liệu vận hành');
   });
@@ -55,6 +67,34 @@ describe('AD01Page', () => {
     expect(createAD01DateRange('today', now)).toEqual({ from: '2026-11-22', to: '2026-11-22' });
     expect(createAD01DateRange('last7', now)).toEqual({ from: '2026-11-16', to: '2026-11-22' });
     expect(createAD01DateRange('last30', now)).toEqual({ from: '2026-10-24', to: '2026-11-22' });
+  });
+
+  it('renders the current learning-progress snapshot and reconciled status percentages', () => {
+    const fixture = TestBed.createComponent(AD01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(getLearningProgress).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('#progress-title')?.textContent).toContain('Tiến độ học tập');
+    expect(root.textContent).toContain('12');
+    expect(root.textContent).toContain('64,3%');
+    expect(root.textContent).toContain('Chưa bắt đầu');
+    expect(root.textContent).toContain('Đang học');
+    expect(root.querySelectorAll('.progress-row progress')).toHaveLength(3);
+    expect(root.querySelector('.progress-row progress')?.getAttribute('value')).toBe('21.4');
+  });
+
+  it('rejects learning-progress totals that do not reconcile', () => {
+    getLearningProgress.mockReturnValueOnce(of(progressEnvelope({
+      ...sampleLearningProgress(),
+      completed: 1,
+    })));
+    const fixture = TestBed.createComponent(AD01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.progress-message--error')?.textContent).toContain('chưa đúng định dạng');
+    expect(root.querySelector('.progress-breakdown')).toBeNull();
   });
 
   it('requests the selected period and refreshes the same period on demand', () => {
@@ -80,12 +120,12 @@ describe('AD01Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('.context-status')?.textContent).toContain('Đang tải số liệu');
+    expect(root.querySelector('.context-status')?.textContent).toContain('Đang tải báo cáo kỳ');
     expect(root.querySelectorAll('.metric-card')).toHaveLength(0);
 
     pendingResponse.next(reportEnvelope(createAD01DateRange('last30')));
     fixture.detectChanges();
-    expect(root.querySelector('.context-status')?.textContent).toContain('Số liệu đã cập nhật');
+    expect(root.querySelector('.context-status')?.textContent).toContain('Báo cáo kỳ đã cập nhật');
     expect(root.querySelectorAll('.metric-card')).toHaveLength(4);
   });
 
@@ -103,7 +143,7 @@ describe('AD01Page', () => {
 
     expect(getSummary).toHaveBeenCalledTimes(2);
     expect(root.querySelector('[role="alert"]')).toBeNull();
-    expect(root.querySelector('.context-status')?.textContent).toContain('Số liệu đã cập nhật');
+    expect(root.querySelector('.context-status')?.textContent).toContain('Báo cáo kỳ đã cập nhật');
   });
 
   it('keeps unknown service health neutral and preserves safe shortcuts', () => {
@@ -223,5 +263,53 @@ function sampleActivity(): Record<string, unknown> {
     previous_status: 'DRAFT',
     new_status: 'PUBLISHED',
     occurred_at: '2026-12-12T07:00:00+00:00',
+  };
+}
+
+function directoryEnvelope(): ApiEnvelope<unknown> {
+  return {
+    success: true,
+    businessCode: 'DESIGN_RESOURCE_RETRIEVED',
+    message: 'Directory retrieved.',
+    data: { items: [], pagination: { page: 1, size: 20, total: 0, total_pages: 0 } },
+    meta: {},
+    traceId: '00000000-0000-4000-8000-000000000000',
+  };
+}
+
+function completionEnvelope(range: AD01DateRange): ApiEnvelope<unknown> {
+  return {
+    success: true,
+    businessCode: 'DESIGN_RESOURCE_RETRIEVED',
+    message: 'Learning report retrieved.',
+    data: {
+      period: { ...range, segment: 'learning' },
+      metrics: [{ key: 'course_completions', value: '17', label: 'Lượt hoàn thành' }],
+      generated_at: '2026-11-22T00:00:00Z',
+    },
+    meta: {},
+    traceId: '00000000-0000-4000-8000-000000000000',
+  };
+}
+
+function sampleLearningProgress() {
+  return {
+    active_learners: 9,
+    lesson_assignments: 14,
+    not_started: 3,
+    in_progress: 2,
+    completed: 9,
+    generated_at: '2026-12-14T07:00:00Z',
+  };
+}
+
+function progressEnvelope(data: unknown): ApiEnvelope<unknown> {
+  return {
+    success: true,
+    businessCode: 'DESIGN_RESOURCE_RETRIEVED',
+    message: 'Learning progress retrieved.',
+    data,
+    meta: {},
+    traceId: '00000000-0000-4000-8000-000000000000',
   };
 }

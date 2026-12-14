@@ -37,8 +37,10 @@ study-ad04-page .read-only-badge, study-ad04-page .side-heading > span { padding
 study-ad04-page .profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 study-ad04-page .field-group { display: grid; min-width: 0; gap: 8px; margin-bottom: 16px; color: var(--text-primary); font-size: 16px; font-weight: 650; }
 study-ad04-page .field-group--full { grid-column: 1 / -1; }
-study-ad04-page .field-group input { width: 100%; min-width: 0; min-height: 46px; padding: 12px 16px; border: 1px solid transparent; border-radius: 9px; color: var(--text-muted); background: var(--ocean-soft); font: inherit; font-size: 16px; font-weight: 400; }
-study-ad04-page .field-group input:disabled { cursor: not-allowed; opacity: .9; }
+study-ad04-page .field-group input { width: 100%; min-width: 0; min-height: 46px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 9px; color: var(--text-primary); background: var(--surface); font: inherit; font-size: 16px; font-weight: 400; }
+study-ad04-page .field-group input:disabled { color: var(--text-muted); background: var(--ocean-soft); cursor: not-allowed; opacity: .9; }
+study-ad04-page .field-group input:focus-visible, study-ad04-page button:focus-visible, study-ad04-page a:focus-visible { outline: 3px solid var(--ocean-primary); outline-offset: 3px; }
+study-ad04-page .field-group small { color: var(--text-muted); font-size: 13px; font-weight: 400; line-height: 1.45; }
 study-ad04-page .notes-unavailable { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 12px; color: var(--text-muted); background: var(--page-background); }
 study-ad04-page .notes-unavailable > span { color: var(--warning); }
 study-ad04-page .notes-unavailable p { margin: 0; font-size: 14px; line-height: 1.5; }
@@ -47,6 +49,11 @@ study-ad04-page .button { display: inline-flex; min-height: 44px; align-items: c
 study-ad04-page .button--quiet { color: var(--text-primary); background: var(--ocean-soft); }
 study-ad04-page .button--primary { color: var(--surface); background: var(--ocean-primary); }
 study-ad04-page .button--primary:disabled { color: var(--text-muted); background: var(--ocean-soft); cursor: not-allowed; }
+study-ad04-page .mutation-feedback { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); background: var(--surface); font-size: 14px; line-height: 1.5; }
+study-ad04-page .mutation-feedback--success { border-color: var(--success); color: var(--success); }
+study-ad04-page .mutation-feedback--warning { border-color: var(--warning); color: var(--warning); }
+study-ad04-page .mutation-feedback--error { border-color: var(--danger); color: var(--danger); }
+study-ad04-page .reconcile-button { margin-bottom: 16px; }
 study-ad04-page .profile-side-column { display: grid; align-content: start; gap: 16px; min-width: 0; }
 study-ad04-page .side-heading { margin-bottom: 16px; }
 study-ad04-page .side-heading h2 { font-size: 16px; }

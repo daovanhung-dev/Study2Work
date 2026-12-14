@@ -46,6 +46,14 @@
 
 **Current implementation evidence (2026-11-22):** AD-02 posts through #105, handles success by refreshing the current #68 query and retains the draft on safe errors. Focused Angular tests pass 11/11 and API #105 fake-session tests pass 15/15. Other listed policy/schema/runtime blockers remain open.
 
+### Current-source addendum — CSV export (2026-12-14)
+
+- User export is now source-wired through API #114 and owner-bound operation lookup #18. It exports all rows matching the current applied keyword/role/status filters; the current page number is not sent.
+- The worker supports up to 100,000 rows and rejects a count/list mismatch instead of silently truncating the CSV. Export results include contact fields, so this screen explicitly names email and phone in the ready-state copy.
+- Client safeguards require `COMPLETED`, `format=CSV`, a parseable unexpired asset, and HTTPS in production before rendering the download link. Owner identity remains enforced by API #18.
+- `DERIVED`: keep export disabled until the filtered #68 page has consistent counts; this avoids exporting from a stale or malformed list state. A manual export remains a new user action and does not include the visible page limit.
+- Open: fine-grained user-management permission, approved PII export audit policy, live DB/schema verification, Chrome/browser acceptance and deployment remain unverified.
+
 ## 3. Quy tắc chưa xác nhận
 - `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

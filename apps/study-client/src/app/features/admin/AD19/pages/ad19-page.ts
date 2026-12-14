@@ -11,6 +11,7 @@ import { renderNotificationRow } from '../../admin-screen-renderers';
 interface AD19Query {
   status?: string;
   channel?: string;
+  q?: string;
   page: number;
 }
 
@@ -24,6 +25,7 @@ export class AD19Page {
   private readonly api = inject(AD19ApiService);
   readonly filterStatus = signal('');
   readonly filterChannel = signal('');
+  readonly filterKeyword = signal('');
   readonly query = signal<AD19Query>({ page: 1 });
   readonly snapshotMismatch = signal(false);
   readonly pageOutOfRange = signal(false);
@@ -53,24 +55,34 @@ export class AD19Page {
     this.filterChannel.set(value);
   }
 
+  setFilterKeyword(value: string): void {
+    this.filterKeyword.set(value);
+  }
+
   applyFilters(filters: Readonly<Record<string, string>>): void {
     this.clearPageFlags();
     this.query.set({
       status: filters['status'] || undefined,
       channel: filters['channel'] || undefined,
+      q: filters['q']?.trim() || undefined,
       page: 1,
     });
   }
 
   submitFilters(event: Event): void {
     event.preventDefault();
-    this.applyFilters({ status: this.filterStatus(), channel: this.filterChannel() });
+    this.applyFilters({
+      status: this.filterStatus(),
+      channel: this.filterChannel(),
+      q: this.filterKeyword().trim(),
+    });
   }
 
   clearFilters(): void {
     this.clearPageFlags();
     this.filterStatus.set('');
     this.filterChannel.set('');
+    this.filterKeyword.set('');
     this.query.set({ page: 1 });
   }
 

@@ -53,6 +53,7 @@ def test_course_progress_uses_student_identity_and_returns_aggregate(
         }
 
     monkeypatch.setattr(view_module, "query_one", query_one)
+    monkeypatch.setattr(view_module, "query_many", lambda *args: [])
 
     response = client.get(
         f"/api/v1/users/me/progress/{course_id}",
@@ -84,6 +85,8 @@ def test_course_progress_uses_student_identity_and_returns_aggregate(
         "total_assignments": 2,
         "progress_percent": 40,
         "has_content": True,
+        "lessons": [],
+        "resume_lesson_id": None,
     }
 
 
@@ -110,6 +113,7 @@ def test_course_progress_returns_empty_zero_aggregate_for_active_course(
             "total_assignments": 0,
         },
     )
+    monkeypatch.setattr(view_module, "query_many", lambda *args: [])
 
     response = client.get(
         "/api/v1/users/me/progress/42",
@@ -127,6 +131,8 @@ def test_course_progress_returns_empty_zero_aggregate_for_active_course(
         "total_assignments": 0,
         "progress_percent": 0,
         "has_content": False,
+        "lessons": [],
+        "resume_lesson_id": None,
     }
 
 

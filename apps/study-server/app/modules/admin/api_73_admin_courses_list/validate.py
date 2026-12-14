@@ -68,9 +68,10 @@ def validate_admin_courses_query(
     mentor_value: str | None,
     category_value: str | None,
     page_value: str | None,
+    q_value: str | None,
     trace_id: str,
 ) -> AdminCoursesQuery | JSONResponse:
-    """Parse int64 filters/int32 page; reject category because no relation is source-backed."""
+    """Parse optional int64 filters, a bounded keyword and the 1-based page."""
 
     mentor = _parse_int64(mentor_value)
     if mentor_value is not None and mentor is None:
@@ -113,12 +114,13 @@ def validate_admin_courses_query(
             message=f"Input should be less than or equal to {MAX_PAGE}",
         )
 
-    if category is not None:
-        return error_response(
-            status_code=422,
-            business_code="DESIGN_VALIDATION_ERROR",
-            message="Bộ lọc category chưa được hỗ trợ.",
+    q = (q_value or "").strip()
+    if len(q) > 120:
+        return _validation_error(
             trace_id=trace_id,
+            field="q",
+            code="STRING_TOO_LONG",
+            message="Search text must be at most 120 characters",
         )
 
-    return AdminCoursesQuery(status=status, mentor=mentor, page=page)
+    return AdminCoursesQuery(status=status, mentor=mentor, category=category, q=q or None, page=page)

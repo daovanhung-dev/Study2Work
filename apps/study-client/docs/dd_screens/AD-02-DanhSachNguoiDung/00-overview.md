@@ -134,3 +134,9 @@ API #68 direct contract đã đồng bộ catalog/AC thành `ApiEnvelope<Page<Us
 - The user-approved API #105 extension is now source-wired from the AD-02 Add user button. Admin enters full name, email, initial password and one of `STUDENT`, `MENTOR` or `ADMIN`; a valid HTTP 201 `DESIGN_RESOURCE_CREATED` with an `ACTIVE` safe `UserProfile` closes the dialog, announces success and refetches the current #68 query without changing its filters/page.
 - API #105 uses the shared `ADMIN` guard before body parsing, existing email/name validation helpers and Argon2id hashing. It rejects duplicate email and returns only the existing profile projection; the password and hash are excluded. The list API #68 remains read-only.
 - Focused AD-02 Angular tests pass 11/11 and API #105 fake-session route tests pass 15/15. `DD BLOCKED` remains for other policy/contract, filter vocabulary, export/audit, live-schema and deployment questions. Authenticated browser, live DB and deployment behavior remain `NOT VERIFIED`.
+
+### Current-source addendum — 2026-12-14 (filtered users CSV export)
+
+- AD-02 enables CSV export only after the current #68 page passes its response and count checks. It maps the applied filters to `POST #114` (`resource=users`, `filters={q,role,status}`), omitting the current page so the worker exports every matching account rather than only the visible page.
+- The accepted owner-bound `ADMIN_DIRECTORY_EXPORT` UUID is polled through API #18. The page exposes a download only for a completed CSV with a future expiry and an HTTPS URL (HTTP is allowed only from a loopback local browser origin); the URL is rechecked before navigation.
+- CSV fields include full name, email, phone, role, status and creation time. User-facing copy discloses the contact fields. Role/permission ownership, PII audit policy, authenticated Chrome behavior, live database integration and deployment remain unverified; DD status remains `BLOCKED` for those decisions.

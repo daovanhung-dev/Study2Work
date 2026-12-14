@@ -5,8 +5,7 @@ including public API #2 verify-email dispatch, API #5 categories, API #6
 courses, API #7 course search, API #46 Mentor courses, API #47 Mentor lecture
 creation, API #48 lecture detail, API #49–#53 Content routes, API #54 Mentor
 submissions, API #55 submission detail, API #56 grade, API #57 feedback and
-API #58 support requests, API #59 support-request detail, API #60 reply, API #61 resolve, API #62 course-student roster, API #63 notification dispatch, API #64 notification status, API #65 course progress, API #66 course activity analytics, API #67 Student progress and Admin APIs #68–#106, including #99/#100 discussion moderation/deletion, #101–#103 report/export and #106 recent status activity. Mentor routes #46–#67 and Admin routes #68–#92 have current HTTP test modules;
-the full suite result is recorded in `tests.md` (1217 local tests passed; 54 API paths / 63 operations).
+API #58 support requests, API #59 support-request detail, API #60 reply, API #61 resolve, API #62 course-student roster, API #63 notification dispatch, API #64 notification status, API #65 course progress, API #66 course activity analytics, API #67 Student progress and Admin APIs #68–#117, including #99/#100 discussion moderation/deletion, #101–#103 report/export, #106 recent status activity and local extensions #112–#117. The full suite currently passes 1,674 tests; verification and fake-DB boundaries are recorded in `tests.md`.
 
 The local Study API startup address is `127.0.0.1:3003`. Containerized startup
 binds internally to `0.0.0.0:3003` and publishes the host address separately.
@@ -418,7 +417,7 @@ use fake DB results and do not verify live schema/deployment.
 
 ## API #87 Admin quiz list
 
-`GET /api/v1/admin/quizzes` is wired in `app/api/v1.py` and `DESIGN_CONTRACT_PATHS`. The route forwards raw `course`, `status`, `page`, and Authorization values, so the shared `ADMIN` guard runs first. The local fallback returns a count-matched `Page<Quiz>` (page 1, size 20, `id ASC`), exact filters, and hides `DELETED`; these choices differ from the direct singleton catalog type and remain DERIVED. Quiz items return metadata with `questions=[]` as the API #87 list projection. API #88 defines local DERIVED `question_type`/`sort_order` candidates, but #87 does not load child rows. Invalid course/page returns local 422 outside the catalog error list. At the API #87 checkpoint, its focused suite had 20 tests and the linked regression had 93; at the API #88 checkpoint, the full Study suite had 1134 tests and OpenAPI exposed 51 paths / 59 operations. Fake DB tests do not verify live schema/deployment or fine-grained AC-35 permission.
+`GET /api/v1/admin/quizzes` is wired in `app/api/v1.py` and `DESIGN_CONTRACT_PATHS`. The route forwards raw `q`, `course`, `status`, `page`, and Authorization values, so the shared `ADMIN` guard runs first. The user-authorized local DERIVED `q` trims surrounding whitespace, omits blank input, caps at 120 characters, and performs a case-insensitive literal substring match against `quizzes.name`; LIKE wildcards are escaped and the same predicate applies to count and page queries. It does not search code because the current model/projection has no code field. The local fallback returns a count-matched `Page<Quiz>` (page 1, size 20, `id ASC`), exact course/status filters, and hides `DELETED`; these choices differ from the direct singleton catalog type and remain DERIVED. Quiz items return metadata with `questions=[]` as the API #87 list projection. API #88 defines local DERIVED `question_type`/`sort_order` candidates, but #87 does not load child rows. Invalid `q`/course/page returns local 422 after ADMIN auth and before DB, outside the catalog error list. Focused fake DB tests verify the query binding/validation, not live PostgreSQL matching, schema, deployment or fine-grained AC-35 permission; direct API DD remains Draft.
 
 ## API #89 Admin quiz update
 
@@ -510,5 +509,34 @@ API #102 and the export worker share a report builder. #103 commits a new
 `COMMUNITY_IMPACT_EXPORT` Operation before returning 202. Run the worker as a
 separate process with `uv run python -m app.service.report_export.worker`.
 API #18 owner-polls it and creates a 300-second signed URL while the artifact
-is within its 24-hour retention. Focused tests use fakes; the supporting local
-bootstrap is unapplied and live DB/storage/deployment behavior is unverified.
+is within its 24-hour retention. Focused tests use fakes; production DB,
+object storage and worker deployment remain unverified. The separate Alembic
+revision `20261214_01` was verified against a disposable PostgreSQL database
+for the course-category change only.
+
+## Admin APIs #112–#117 — current local source (2026-12-14)
+
+- API #112 `GET /api/v1/admin/quizzes/{quiz_id}` returns Admin quiz metadata,
+  ordered questions/choices and answer keys for AD-16. It uses the ADMIN guard
+  and signed-int64 ID validation. Focused fake-session HTTP tests are included
+  in the current suite.
+- API #113 `GET /api/v1/admin/lessons/search` returns a consistent paginated
+  lesson page filtered by course, status, inferred VIDEO/TEXT type and `q`.
+  Its fixed route must remain before `/admin/lessons/{lesson_id}`. The schema
+  has no lesson type column; source infers type from video URL presence.
+- API #114 `POST /api/v1/admin/reports/directory/export` accepts only `users`
+  or `courses` plus an allowlisted filter object and queues a CSV Operation.
+  The owner polls through #18. Worker output caps at 100,000 rows and escapes
+  spreadsheet formulas. Tests use fakes; live worker/storage is not verified.
+- API #115 `GET /api/v1/admin/reports/learning-progress` returns persisted
+  active-learner, lesson-assignment and progress-state counts for AD-01.
+- API #116 `POST /api/v1/admin/courses/{course_id}/lessons` creates a DRAFT
+  lesson after Admin, course, title/content and HTTPS video URL validation.
+- API #117 `GET /api/v1/admin/categories` returns active category projections
+  for Admin course filters/forms. Course category persistence is nullable and
+  does not backfill existing courses.
+
+These local Admin extensions were added for the end-to-end screen task. They
+have local source and fake-session tests; the original design catalog has no
+independent DD for them. See `tests.md`, `database.md`, and the Study Web API
+registry for current verification and contract boundaries.

@@ -29,15 +29,32 @@
             <p class="delete-eyebrow">BÀI KIỂM TRA ĐƯỢC CHỌN</p>
             <h2 id="target-heading">Mã bài kiểm tra <span>{{ quizId() }}</span></h2>
           </div>
-          <span class="status-badge">{{ isQuizIdValid() ? 'Chưa có thông tin xem trước' : 'Mã không hợp lệ' }}</span>
+          <span class="status-badge">
+            @if (detailState().status === 'loading') { Đang tải Quiz… }
+            @else if (detailState().status === 'loaded') { Đã tải thông tin Quiz }
+            @else if (!isQuizIdValid()) { Mã Quiz không hợp lệ }
+            @else { Chưa tải được Quiz }
+          </span>
         </div>
         <dl class="target-grid">
-          <div><dt>Tên bài kiểm tra</dt><dd>Chưa có thông tin xem trước.</dd></div>
+          <div>
+            <dt>Tên bài kiểm tra</dt>
+            <dd>{{ quizPreview()?.title ?? 'Chưa có dữ liệu.' }}</dd>
+          </div>
           <div><dt>Mã bài kiểm tra</dt><dd>{{ quizId() }}</dd></div>
-          <div><dt>Khóa học</dt><dd>Chưa có thông tin xem trước.</dd></div>
+          <div>
+            <dt>Khóa học</dt>
+            <dd>{{ quizPreview()?.courseId ?? 'Chưa có dữ liệu.' }}</dd>
+          </div>
         </dl>
-        @if (!isQuizIdValid()) {
-          <p class="route-validation" role="alert">Mã bài kiểm tra không hợp lệ. Không có thao tác nào được thực hiện.</p>
+        @if (detailState().status === 'loading') {
+          <p class="route-validation" role="status">Đang tải thông tin bài kiểm tra trước khi bật thao tác.</p>
+        } @else if (detailState().status === 'error') {
+          <p class="route-validation" role="alert">{{ detailMessage() }}</p>
+        } @else if (!isQuizIdSafe()) {
+          <p class="route-validation" role="alert">Mã Quiz vượt khả năng biểu diễn an toàn của trình duyệt. Thao tác đã bị khóa.</p>
+        } @else if (quizPreview(); as quiz) {
+          <p class="route-validation">{{ quiz.questionCount }} câu hỏi sẽ thuộc cùng thao tác xóa.</p>
         }
       </section>
 
@@ -45,33 +62,55 @@
         <span class="policy-icon"><study-icon name="shield" /></span>
         <div>
           <h2 id="policy-heading">Chính sách bảo toàn kết quả</h2>
-          <p>Chưa thể xác định lượt làm và câu trả lời liên quan. Thao tác xóa vẫn đang khóa để bảo vệ kết quả học tập.</p>
+          <p>API kiểm tra lượt làm và câu trả lời trong cùng transaction. Nếu có lịch sử, Quiz được chuyển sang trạng thái đã xóa và giữ câu trả lời; nếu chưa có lịch sử, Quiz cùng câu hỏi và lựa chọn được xóa.</p>
         </div>
       </aside>
 
-      <div class="reason-field">
-        <label for="audit-reason">
-          <span>Lý do thao tác</span>
-          <span>Chưa khả dụng</span>
-        </label>
-        <textarea id="audit-reason" disabled aria-describedby="audit-reason-help" placeholder="Chưa thể nhập hoặc gửi lý do từ màn hình này."></textarea>
-        <p id="audit-reason-help">Ghi lý do thao tác hiện chưa khả dụng.</p>
-      </div>
+      @if (quizPreview(); as quiz) {
+        @if (deleteStatus() !== 'deleted') {
+          <label class="delete-confirmation">
+            <input type="checkbox" [checked]="deleteConfirmed()" (change)="setDeleteConfirmation($any($event.target).checked)" [disabled]="deleteStatus() === 'deleting' || deleteStatus() === 'unconfirmed'" />
+            <span>Tôi xác nhận xóa bài kiểm tra “{{ quiz.title }}” và đã đọc chính sách bảo toàn kết quả.</span>
+          </label>
+        }
+      }
 
       <div class="delete-actions">
         <a class="cancel-link" routerLink="/admin/quizzes"><study-icon name="chevron" /> Quay lại an toàn</a>
-        @for (action of definition.actions ?? []; track action.label) {
+        @if (deleteStatus() === 'unconfirmed') {
           <div class="confirm-action">
-            <button type="button" disabled aria-disabled="true" aria-describedby="delete-action-reason">{{ action.label }}</button>
-            <p id="delete-action-reason">{{ action.reason }}</p>
+            <button type="button" class="secondary-action" (click)="reconcileDelete()">Kiểm tra trạng thái Quiz</button>
+            <p>Yêu cầu trước đó có thể đã được tiếp nhận. Không gửi lại trước khi kiểm tra.</p>
+          </div>
+        } @else if (deleteStatus() !== 'deleted') {
+          <div class="confirm-action">
+            <button type="button" (click)="deleteQuiz()" [disabled]="!canDeleteQuiz">{{ deleteStatus() === 'deleting' ? 'Đang xóa…' : 'Xóa bài kiểm tra' }}</button>
+            @if (!deleteConfirmed() && detailState().status === 'loaded') {
+              <p>Đánh dấu xác nhận để bật nút xóa.</p>
+            }
           </div>
         }
       </div>
+
+      @if (actionMessage()) {
+        <p class="delete-result" [class.delete-result--error]="deleteStatus() === 'error' || deleteStatus() === 'unconfirmed'" [attr.role]="deleteStatus() === 'error' ? 'alert' : 'status'">{{ actionMessage() }}</p>
+      }
     </div>
 
     <footer class="source-boundary" role="status">
       <span class="boundary-icon"><study-icon name="info" /></span>
-      <div><strong>Thao tác hiện đang bị khóa</strong><p>Chưa có yêu cầu xóa nào được gửi từ màn hình này.</p></div>
+      <div>
+        @if (deleteStatus() === 'deleted') {
+          <strong>Đã xác nhận xóa</strong><p>{{ actionMessage() }}</p>
+        } @else if (deleteStatus() === 'deleting') {
+          <strong>Đang xử lý</strong><p>Đang chờ kết quả từ Study Server.</p>
+        } @else {
+          <strong>Chỉ xóa sau khi bạn xác nhận</strong><p>API #90 không nhận lý do thao tác; kết quả xóa và chính sách lịch sử được xác định phía máy chủ.</p>
+        }
+      </div>
+      @if (deleteStatus() === 'deleted') {
+        <a class="api-badge" routerLink="/admin/quizzes">Về danh sách bài kiểm tra</a>
+      }
     </footer>
   </article>
 </main>

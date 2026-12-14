@@ -12,13 +12,13 @@ from app.core.responses import ErrorDetail, error_response, success_response
 from app.modules.admin.api_104_admin_courses_create.query import (
     GET_CREATED_ADMIN_COURSE,
     INSERT_ADMIN_COURSE,
+    SELECT_ACTIVE_ADMIN_COURSE_CATEGORY,
     SELECT_ACTIVE_ADMIN_COURSE_MENTOR,
 )
 from app.modules.admin.api_104_admin_courses_create.validate import (
     validate_create_admin_course_request,
 )
-from app.modules.shared.course_catalog.helpers import map_course
-from app.modules.shared.course_catalog.models import Course
+from app.modules.admin.course_models import AdminCourse, map_admin_course
 from app.utils.auth import validate_current_user_request
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
@@ -53,6 +53,24 @@ def _invalid_mentor_response(trace_id: str) -> JSONResponse:
                 field="mentor_id",
                 code="ACTIVE_MENTOR_REQUIRED",
                 message="Chọn một giảng viên hướng dẫn đang hoạt động.",
+            )
+        ],
+    )
+
+
+def _invalid_category_response(trace_id: str) -> JSONResponse:
+    """Reject categories that are missing or no longer active."""
+
+    return error_response(
+        status_code=422,
+        business_code="DESIGN_VALIDATION_ERROR",
+        message="Dữ liệu đầu vào không hợp lệ.",
+        trace_id=trace_id,
+        errors=[
+            ErrorDetail(
+                field="category_id",
+                code="ACTIVE_CATEGORY_REQUIRED",
+                message="Chọn một danh mục đang hoạt động.",
             )
         ],
     )
@@ -118,6 +136,25 @@ def create_admin_course(
         _rollback_safely(db, trace_id=trace_id)
         return _invalid_mentor_response(trace_id)
 
+    if request.category_id is not None:
+        try:
+            category_row = query_one(
+                db,
+                SELECT_ACTIVE_ADMIN_COURSE_CATEGORY,
+                {"category_id": request.category_id},
+            )
+        except SQLAlchemyError:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin course category lookup failed; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+        if (
+            not isinstance(category_row, Mapping)
+            or type(category_row.get("id")) is not int
+            or category_row.get("id") != request.category_id
+        ):
+            _rollback_safely(db, trace_id=trace_id)
+            return _invalid_category_response(trace_id)
+
     try:
         # Lưu các field đã xác thực với trạng thái DRAFT được quyết định cho API #104.
         created_row = query_one(
@@ -129,6 +166,7 @@ def create_admin_course(
                 "description": request.description,
                 "thumbnail_url": request.thumbnail_url,
                 "price": price,
+                "category_id": request.category_id,
             },
         )
     except SQLAlchemyError:
@@ -157,12 +195,12 @@ def create_admin_course(
         return _internal_error(trace_id)
 
     try:
-        course = map_course(dict(course_row))
+        course = map_admin_course(course_row)
     except (TypeError, ValidationError):
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Admin course response mapping raised; trace_id=%s", trace_id)
         return _internal_error(trace_id)
-    if not isinstance(course, Course):
+    if not isinstance(course, AdminCourse):
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Admin course response mapping failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)
@@ -173,6 +211,7 @@ def create_admin_course(
         or course.thumbnail_url != request.thumbnail_url
         or course.status != "DRAFT"
         or course.mentor.id != request.mentor_id
+        or course.category_id != request.category_id
         or Decimal(course.price) != price
     ):
         _rollback_safely(db, trace_id=trace_id)

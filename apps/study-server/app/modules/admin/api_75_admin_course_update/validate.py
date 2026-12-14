@@ -49,7 +49,7 @@ def validate_admin_course_update_request(
     course_data: AdminCourseUpdateRequest,
     *,
     trace_id: str,
-) -> tuple[int, Decimal] | JSONResponse:
+) -> tuple[int, Decimal, bool] | JSONResponse:
     """Yêu cầu ADMIN rồi validate path, title và decimal price trước mutation."""
 
     authentication = validate_current_user_request(
@@ -87,6 +87,16 @@ def validate_admin_course_update_request(
             )
         )
 
+    category_id = course_data.category_id
+    if category_id is not None and (type(category_id) is not int or not 1 <= category_id <= INT64_MAX):
+        errors.append(
+            ErrorDetail(
+                field="category_id",
+                code="INT64_RANGE",
+                message="category_id must be a positive signed 64-bit integer or null.",
+            )
+        )
+
     price = parse_course_price(course_data.price)
     if price is None:
         errors.append(
@@ -106,4 +116,4 @@ def validate_admin_course_update_request(
             errors=errors,
         )
 
-    return course_id, price
+    return course_id, price, "category_id" in course_data.model_fields_set

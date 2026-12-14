@@ -35,11 +35,12 @@ Không có path parameter.
 
 | No | Logical name | Physical name | Type | Required | Min | Max | Format | Valid values | Default | Description | Data Mapping reference |
 |---:|---|---|---|---:|---|---|---|---|---|---|---|
+| 0 | Quiz name search | q | string | No | 0 after trim | 120 after trim (DERIVED) | UTF-8 text | Any text up to 120 trimmed characters | No predicate if omitted/blank | User-authorized DERIVED case-insensitive literal substring match against legacy `quizzes.name`; does not search code because no code field is present in current schema/projection. `!`, `%`, `_` are escaped before binding. | [Step 1](./05_Data_Mapping.md#step-1-validate-query) |
 | 1 | Course filter | course | int64 | No | -9223372036854775808 (DERIVED parser range) | 9223372036854775807 (DERIVED parser range) | Signed 64-bit integer | Any signed-int64 value | Không có predicate nếu vắng mặt | Exact-match filter tới `quizzes.course_id`; không kiểm tra course tồn tại riêng. | [Step 1](./05_Data_Mapping.md#step-1-validate-query) |
 | 2 | Quiz status filter | status | string | No | SOURCE_REQUIRED | SOURCE_REQUIRED | Text | Enum/casing SOURCE_REQUIRED | Không có predicate nếu vắng mặt (DERIVED) | Candidate exact-match filter tới quizzes.status; không tự tạo status whitelist. | [Step 1](./05_Data_Mapping.md#step-1-validate-query) |
 | 3 | Page index | page | int32 | No | 1 | 2147483647 | Positive signed 32-bit integer | page ≥ 1 | 1 | Page 1-based; runtime dùng size nội bộ cố định 20 và không nhận query `size`. Size/pagination response vẫn là DERIVED. | [Step 1](./05_Data_Mapping.md#step-1-validate-query) |
 
-> Catalog không quy định status enum, page default, page size, sort hoặc lỗi parse query. Parser runtime giữ nguyên `status`; range page/course và page defaults là local DERIVED behavior.
+> Catalog không quy định search, status enum, page default, page size, sort hoặc lỗi parse query. `q` là local DERIVED do user cho phép triển khai; parser runtime giữ nguyên `status`; range page/course và page defaults là local DERIVED behavior. Authorization chạy trước độ dài `q` và các query validation khác.
 
 ## Request body
 
@@ -48,7 +49,7 @@ N/A — catalog không khai báo body; GET chỉ nhận các query đã liệt k
 ## Ví dụ Request data
 
 ~~~text
-GET /api/v1/admin/quizzes?course=9001&status=DRAFT&page=1 HTTP/1.1
+GET /api/v1/admin/quizzes?q=biology&course=9001&status=DRAFT&page=1 HTTP/1.1
 Authorization: Bearer <admin-access-token>
 ~~~
 
@@ -56,11 +57,12 @@ Ví dụ minh họa query; `DRAFT` chỉ là giá trị xuất hiện trong lega
 
 ## Quy tắc input đang mở
 
-- Catalog chỉ định course:int64, status:string và page:int32; runtime parse raw query sau auth để giữ auth-first ordering.
+- Catalog trực tiếp chỉ định course:int64, status:string và page:int32; `q:string` là query search DERIVED theo user authorization. Runtime parse raw query sau auth để giữ auth-first ordering.
+- `q` is trimmed, blank is omitted, max 120 characters after trim, and its literal case-insensitive substring predicate targets quiz name only. Search resets the screen to page 1; the server also applies the same predicate to count and rows.
 - Course/status exact-match semantics là local DERIVED behavior; status không trim/case-normalize.
 - Malformed/out-of-range course/page hoặc page < 1 trả HTTP 422 `DESIGN_VALIDATION_ERROR`; đây là discrepancy vì direct catalog chỉ liệt kê 401/403/500.
 - Query page không có `size`; runtime dùng fixed size 20 theo API #07/#78 precedent.
-- Không thêm query size, sort hoặc search text vì catalog không khai báo.
+- Không thêm query size hoặc sort. `q` remains DERIVED and is not presented as owner-approved catalog contract.
 ---
 ## Phụ lục đối chiếu nguồn Excel
 - Workbook nguồn: `DD_API_Template(1).xlsx`

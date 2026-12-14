@@ -45,6 +45,13 @@ AD-02 currently wires keyword/role/status/page query changes, list refresh, pagi
 ## Trace links
 - [UI Elements](01-ui-elements.md) · [API Integration](04-api-integration.md) · [Business Rules](05-business-rules.md) · [Navigation](06-navigation.md) · [Test Cases](07-test-cases.md)
 
+### Current source update — 2026-12-14 (EV-09 user CSV export)
+
+- Export is enabled only when the applied #68 query has loaded with consistent row counts and a valid page. The client sends `resource=users` plus JSON filters for `q`, `role` and `status`; it intentionally excludes `page`.
+- A valid 202 `DESIGN_OPERATION_ACCEPTED` response must contain a queued `ADMIN_DIRECTORY_EXPORT` operation. The client polls only that UUID through #18, verifies the owner-protected operation ID/kind/status, and displays a link only for a live signed CSV URL.
+- The link is removed if its expiry has passed; malformed or non-HTTPS URLs are not exposed on production HTTPS. The action does not export on the user's behalf until clicked.
+- AD-02 test source currently covers filter mapping, authenticated #114/#18 calls, a completed signed-link download and rejection of `javascript:` URLs. Browser and live DB results are not established here.
+
 ### Current-source addendum — 2026-11-21
 
 - EV-01 and pagination now reject a #68 response with a wrong success code, malformed UserProfile/Page projection, mismatched requested-page echo, fixed-size mismatch or inconsistent safe total_pages.

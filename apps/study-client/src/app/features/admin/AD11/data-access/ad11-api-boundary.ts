@@ -6,6 +6,6 @@ export const AD11_API_BOUNDARY: AdminScreenApiBoundary = {
     "#80",
     "#81"
   ],
-  "sourceState": "contract-blocked",
-  "sourceNote": "#79 tải Content hiện có. Metadata tác giả/revision còn thiếu; approve không publish và reason reject hiện cho phép rỗng. Các action đang khóa."
+  "sourceState": "data-backed",
+  "sourceNote": "#79/#80/#81 có route và client caller. Quyết định chỉ chuyển Content hiện tại PENDING_REVIEW sang APPROVED/REJECTED; UI yêu cầu reason khác khoảng trắng cho reject. API không publish/gửi thông báo; tác giả, revision, rubric và PostgreSQL deployment chưa được xác minh."
 };

@@ -11,7 +11,7 @@ status: "Draft — Needs Confirmation"
 
 ## Giải thích
 
-Catalog API #87 khai báo 401, 403 và 500. Runtime cục bộ giữ các lỗi đó, đồng thời có fallback 422 cho query `course`/`page` sai; 422 là discrepancy DERIVED, chưa được thêm vào catalog. Route đã được wire trong middleware allowlist.
+Catalog API #87 khai báo 401, 403 và 500. Runtime cục bộ giữ các lỗi đó, đồng thời có fallback 422 cho query `q` dài hơn 120 ký tự sau trim hoặc `course`/`page` sai; 422 và `q` là discrepancy DERIVED, chưa được thêm vào catalog. The shared ADMIN guard runs before these validations. Route đã được wire trong middleware allowlist.
 
 ## Error cases
 
@@ -29,6 +29,7 @@ Catalog API #87 khai báo 401, 403 và 500. Runtime cục bộ giữ các lỗi 
 |---|---|---:|---|---|
 | course | Query không parse được int64 hoặc ngoài signed-int64 | 422 | DESIGN_VALIDATION_ERROR | Local DERIVED behavior; not in catalog |
 | page | Query không parse được int32, ngoài range hoặc nhỏ hơn 1 | 422 | DESIGN_VALIDATION_ERROR | Local DERIVED behavior; not in catalog |
+| q | Trimmed keyword exceeds 120 characters | 422 | DESIGN_VALIDATION_ERROR | User-authorized DERIVED behavior; validation occurs after authentication and before database access |
 | status | Giá trị ngoài enum nếu enum được bổ sung | Chưa xác định | Catalog không khai báo 422 | SOURCE_REQUIRED |
 
 `status` hiện được so sánh nguyên văn; không có enum validator.

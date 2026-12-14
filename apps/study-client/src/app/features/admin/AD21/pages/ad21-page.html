@@ -14,7 +14,21 @@
     <a class="back-link" routerLink="/admin/notifications"><study-icon name="chevron" /> Danh sách thông báo</a>
   </header>
 
-  @if (viewState().status === 'loading') {
+  @if (actionStatus() === 'deleted') {
+    <section class="detail-state" role="status" aria-live="polite">
+      <span class="state-icon" aria-hidden="true">✓</span>
+      <strong>Thông báo đã được xóa</strong>
+      <span>{{ actionMessage() }}</span>
+      <a routerLink="/admin/notifications">Quay về danh sách thông báo</a>
+    </section>
+  } @else if (actionStatus() === 'missing') {
+    <section class="detail-state detail-state--error" role="alert">
+      <span class="state-icon"><study-icon name="info" /></span>
+      <strong>Không tìm thấy trạng thái thông báo</strong>
+      <span>{{ actionMessage() }}</span>
+      <a routerLink="/admin/notifications">Quay về danh sách thông báo</a>
+    </section>
+  } @else if (viewState().status === 'loading') {
     <section class="detail-state" role="status" aria-live="polite">
       <span class="state-icon"><study-icon name="refresh" /></span>
       <strong>Đang tải trạng thái thông báo…</strong>
@@ -77,13 +91,29 @@
             <h2 id="notification-content-heading">Nội dung bản tin</h2>
           <p>Nội dung hiện có của thông báo</p>
           </div>
-          <span class="mode-badge">Chỉ đọc</span>
+          <span class="mode-badge">{{ isEditing() ? 'Đang chỉnh sửa' : 'Thông tin từ #96' }}</span>
         </div>
 
         <dl class="notification-fields">
           <div class="notification-field">
-            <dt>Tiêu đề thông báo</dt>
-            <dd>{{ valueFor('Tiêu đề') }}</dd>
+            @if (isEditing()) {
+              <label class="notification-edit-field" for="notification-title">
+                <span>Tiêu đề thông báo</span>
+                <input
+                  id="notification-title"
+                  name="notificationTitle"
+                  type="text"
+                  maxlength="200"
+                  autocomplete="off"
+                  [value]="editTitle()"
+                  [disabled]="isEditFormLocked"
+                  (input)="updateEditTitle($event)" />
+                <small>{{ editTitle().length }}/200 ký tự</small>
+              </label>
+            } @else {
+              <dt>Tiêu đề thông báo</dt>
+              <dd>{{ valueFor('Tiêu đề') }}</dd>
+            }
           </div>
           <div class="notification-field">
             <dt>Kênh có delivery</dt>
@@ -94,9 +124,23 @@
             </dd>
           </div>
           <div class="notification-field notification-field--content">
-            <dt>Nội dung chi tiết</dt>
-            <dd>{{ valueFor('Nội dung') }}</dd>
-            <small class="field-note">Nội dung được cung cấp ở chế độ chỉ đọc.</small>
+            @if (isEditing()) {
+              <label class="notification-edit-field" for="notification-content">
+                <span>Nội dung chi tiết</span>
+                <textarea
+                  id="notification-content"
+                  name="notificationContent"
+                  rows="6"
+                  [value]="editContent()"
+                  [disabled]="isEditFormLocked"
+                  (input)="updateEditContent($event)"></textarea>
+                <small>Nội dung được lưu cùng tiêu đề.</small>
+              </label>
+            } @else {
+              <dt>Nội dung chi tiết</dt>
+              <dd>{{ valueFor('Nội dung') }}</dd>
+              <small class="field-note">Nội dung được cung cấp bởi API #96.</small>
+            }
           </div>
           <div class="notification-field">
             <dt>Đối tượng người nhận</dt>
@@ -108,17 +152,39 @@
           </div>
         </dl>
 
-        <div class="notification-action-row">
-          <button
-            class="notification-action notification-action--update"
-            type="button"
-            aria-describedby="notification-update-note"
-            disabled
-          >
-            Chỉnh sửa thông báo
-          </button>
-          <p id="notification-update-note">Chỉnh sửa thông báo hiện chưa khả dụng.</p>
-        </div>
+        @if (isEditing()) {
+          <div class="notification-action-row">
+            <div class="notification-edit-actions">
+              <button class="notification-action notification-action--primary" type="button" (click)="saveEdit()" [disabled]="isEditFormLocked">
+                {{ actionStatus() === 'saving' ? 'Đang lưu…' : 'Lưu thay đổi' }}
+              </button>
+              <button class="notification-action" type="button" (click)="cancelEdit()" [disabled]="isActionLocked">Hủy sửa</button>
+            </div>
+            <p id="notification-update-note">Chỉ tiêu đề và nội dung được gửi tới API #94. Máy chủ kiểm tra lại trạng thái từng kênh trước khi lưu.</p>
+          </div>
+        } @else {
+          <div class="notification-action-row">
+            <button
+              class="notification-action notification-action--update"
+              type="button"
+              aria-describedby="notification-update-note"
+              (click)="beginEdit()"
+              [disabled]="!canStartMutation"
+            >
+              Chỉnh sửa thông báo
+            </button>
+            <p id="notification-update-note">Chỉ có thể chỉnh sửa khi trạng thái tổng hợp là QUEUED; API kiểm tra lại từng delivery trước khi lưu.</p>
+          </div>
+        }
+
+        @if (actionStatus() === 'saving' || actionStatus() === 'success' || actionStatus() === 'error' || actionStatus() === 'unconfirmed') {
+          <div class="notification-action-feedback" [attr.role]="actionStatus() === 'error' || actionStatus() === 'unconfirmed' ? 'alert' : 'status'" aria-live="polite">
+            <p>{{ actionMessage() }}</p>
+            @if (actionStatus() === 'unconfirmed' || requiresStatusRefresh()) {
+              <button class="notification-action" type="button" (click)="reconcileMutation()">Tải lại trạng thái</button>
+            }
+          </div>
+        }
       </article>
 
       <div class="monitoring-column">
@@ -142,10 +208,25 @@
           <p class="unavailable-note">Dữ liệu hiện tại không có số lượng hoặc tiến độ riêng cho từng kênh.</p>
 
           <div class="notification-action-block">
-            <button class="notification-action notification-action--cancel" type="button" disabled>
-              Hủy bỏ phát hành
-            </button>
-            <p>Chưa thể hủy: thao tác này chưa bảo đảm dừng việc gửi đang chạy.</p>
+            @if (deleteConfirmationOpen()) {
+              <div class="notification-confirmation" role="group" aria-labelledby="notification-delete-heading">
+                <strong id="notification-delete-heading">Xác nhận xóa thông báo</strong>
+                <p>API #95 chỉ xóa khi có ít nhất một delivery và tất cả vẫn QUEUED. Xóa bản ghi không phải xác nhận trạng thái của provider bên ngoài.</p>
+                <label class="notification-confirm-check">
+                  <input type="checkbox" [checked]="deleteAcknowledged()" [disabled]="isActionLocked" (change)="acknowledgeDelete($event)" />
+                  Tôi xác nhận xóa thông báo này.
+                </label>
+                <div class="notification-edit-actions">
+                  <button class="notification-action notification-action--danger" type="button" (click)="confirmDelete()" [disabled]="!deleteAcknowledged() || isActionLocked || requiresStatusRefresh()">Xác nhận xóa</button>
+                  <button class="notification-action" type="button" (click)="closeDeleteConfirmation()" [disabled]="isActionLocked">Quay lại</button>
+                </div>
+              </div>
+            } @else {
+              <button class="notification-action notification-action--cancel" type="button" (click)="openDeleteConfirmation()" [disabled]="!canStartMutation">
+                Xóa thông báo
+              </button>
+              <p>Chỉ khả dụng khi trạng thái tổng hợp là QUEUED; API kiểm tra lại tất cả delivery trước khi xóa.</p>
+            }
           </div>
         </article>
 

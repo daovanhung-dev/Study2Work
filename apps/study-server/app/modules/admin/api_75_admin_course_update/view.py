@@ -8,14 +8,17 @@ from typing import Any
 
 from app.core.database import query_one
 from app.core.responses import ErrorDetail, error_response, success_response
+from app.modules.admin.course_models import AdminCourse, AdminCoursePage, map_admin_course
 from app.modules.admin.api_74_admin_course_detail.query import FIND_ADMIN_COURSE_DETAIL
 from app.modules.admin.api_75_admin_course_update.models import AdminCourseUpdateRequest
-from app.modules.admin.api_75_admin_course_update.query import UPDATE_ADMIN_COURSE_METADATA
+from app.modules.admin.api_75_admin_course_update.query import (
+    SELECT_ACTIVE_ADMIN_COURSE_CATEGORY,
+    UPDATE_ADMIN_COURSE_METADATA,
+)
 from app.modules.admin.api_75_admin_course_update.validate import (
     validate_admin_course_update_request,
 )
-from app.modules.shared.course_catalog.helpers import map_course
-from app.modules.shared.course_catalog.models import Course, CoursePage, Pagination
+from app.modules.shared.course_catalog.models import Pagination
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -61,8 +64,8 @@ def _map_updated_course(
     row: Mapping[str, Any],
     *,
     requested_course_id: int,
-) -> Course | None:
-    """Kiểm tra identity của projection rồi dùng Course mapper chung."""
+) -> AdminCourse | None:
+    """Check the projection identity and map the Admin Course fields."""
 
     course_id = row.get("id")
     if (
@@ -74,7 +77,7 @@ def _map_updated_course(
 
     try:
         # Giữ response allowlist và decimal serialization chung với Course catalog.
-        course = map_course(dict(row))
+        course = map_admin_course(row)
     except (TypeError, ValidationError):
         return None
     if isinstance(course, ErrorDetail):
@@ -102,7 +105,38 @@ def update_admin_course(
     )
     if isinstance(validation, JSONResponse):
         return validation
-    course_id, price = validation
+    course_id, price, category_supplied = validation
+
+    if category_supplied and course_data.category_id is not None:
+        try:
+            category_row = query_one(
+                db,
+                SELECT_ACTIVE_ADMIN_COURSE_CATEGORY,
+                {"category_id": course_data.category_id},
+            )
+        except SQLAlchemyError:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin course update category lookup failed; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+        if (
+            not isinstance(category_row, Mapping)
+            or type(category_row.get("id")) is not int
+            or category_row.get("id") != course_data.category_id
+        ):
+            _rollback_safely(db, trace_id=trace_id)
+            return error_response(
+                status_code=422,
+                business_code="DESIGN_VALIDATION_ERROR",
+                message="Dữ liệu đầu vào không hợp lệ.",
+                trace_id=trace_id,
+                errors=[
+                    ErrorDetail(
+                        field="category_id",
+                        code="ACTIVE_CATEGORY_REQUIRED",
+                        message="Chọn một danh mục đang hoạt động.",
+                    )
+                ],
+            )
 
     # Chỉ cập nhật bốn field metadata được chọn cùng timestamp; status và owner giữ nguyên.
     try:
@@ -115,6 +149,8 @@ def update_admin_course(
                 "description": course_data.description,
                 "thumbnail_url": course_data.thumbnail_url,
                 "price": price,
+                "category_supplied": category_supplied,
+                "category_id": course_data.category_id,
             },
         )
     except SQLAlchemyError:
@@ -157,7 +193,7 @@ def update_admin_course(
 
     # Catalog yêu cầu Page<Course>; update detail dùng singleton page theo API #74.
     try:
-        page = CoursePage(
+        page = AdminCoursePage(
             items=[course],
             pagination=Pagination(page=1, size=1, total=1, total_pages=1),
         )

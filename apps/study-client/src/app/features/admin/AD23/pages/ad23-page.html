@@ -22,6 +22,17 @@
     </a>
   </header>
 
+  @if (actionFeedback(); as feedback) {
+    <p class="action-feedback" [class.action-feedback--success]="feedback.kind === 'success'" [class.action-feedback--warning]="feedback.kind === 'warning'" [class.action-feedback--error]="feedback.kind === 'error'" [attr.role]="feedback.kind === 'error' ? 'alert' : 'status'" aria-live="polite">{{ feedback.message }}</p>
+  }
+
+  @if (reconciliationAction()) {
+    <aside class="reconciliation-panel" role="alert">
+      <div><strong>Đang xác minh thao tác kiểm duyệt</strong><p>Không gửi lại cho đến khi đối chiếu với dữ liệu mới nhất.</p></div>
+      <button type="button" (click)="reconcilePendingAction()" [disabled]="actionPending()">{{ actionPending() ? 'Đang tải…' : 'Tải lại để đối soát' }}</button>
+    </aside>
+  }
+
   @if (viewState().status === 'loading') {
     <section class="detail-state" role="status" aria-live="polite">
       <span class="state-icon"><study-icon name="refresh" /></span>
@@ -79,28 +90,60 @@
           <p class="detail-eyebrow">Tác vụ kiểm duyệt</p>
           <h2 id="actions-heading">Tác vụ kiểm duyệt</h2>
         </div>
-        <span class="source-badge">Chưa mở</span>
+        <span class="source-badge">API #99 / #100</span>
       </div>
+      <label class="reason-entry" for="moderation-reason">
+        <span>Lý do kiểm duyệt <strong aria-hidden="true">*</strong></span>
+        <textarea id="moderation-reason" rows="4" [value]="moderationReason()" [disabled]="actionPending() || !!reconciliationAction()" aria-describedby="moderation-reason-help" (input)="setModerationReason($event)"></textarea>
+        <small id="moderation-reason-help">Lý do được ghi cùng người thực hiện và kết quả kiểm duyệt.</small>
+      </label>
+
       <div class="action-list">
         @for (action of moderationActions; track action.action; let index = $index) {
           <div class="action-item">
-            <button type="button" disabled [attr.aria-describedby]="'ad23-action-reason-' + index">
+            <button type="button" [disabled]="actionPending() || !!reconciliationAction() || !moderationReason().trim()" [attr.aria-describedby]="'ad23-action-reason-' + index" (click)="requestModeration(action.action)">
               {{ action.label }}
             </button>
             <p [id]="'ad23-action-reason-' + index">{{ action.description }}</p>
           </div>
         }
       </div>
+
+      @if (selectedModerationAction(); as selectedAction) {
+        <div class="action-confirmation" role="group" aria-label="Xác nhận kiểm duyệt">
+          <strong>Xác nhận thao tác {{ selectedAction }}?</strong>
+          <p>Thảo luận: {{ valueFor('Mã thảo luận') }}. Lý do sẽ được ghi vào nhật ký kiểm duyệt.</p>
+          <div>
+            <button type="button" class="action-cancel" (click)="cancelModeration()" [disabled]="actionPending()">Quay lại</button>
+            <button type="button" class="action-confirm" (click)="confirmModeration()" [disabled]="actionPending() || !moderationReason().trim()">{{ actionPending() ? 'Đang lưu…' : 'Xác nhận kiểm duyệt' }}</button>
+          </div>
+        </div>
+      }
+
+      <section class="delete-action" aria-labelledby="delete-discussion-heading">
+        <div><h3 id="delete-discussion-heading">Xóa khỏi hàng đợi</h3><p>Xóa mềm thảo luận và ghi nhận sự kiện DELETE; nội dung, bình luận và lịch sử vẫn được giữ.</p></div>
+        @if (deleteConfirmationOpen()) {
+          <div class="delete-confirmation" role="group" aria-label="Xác nhận xóa mềm thảo luận">
+            <strong>Bạn có chắc muốn xóa mềm thảo luận này?</strong>
+            <div>
+              <button type="button" class="action-cancel" (click)="cancelDelete()" [disabled]="actionPending()">Giữ thảo luận</button>
+              <button type="button" class="action-danger" (click)="confirmDelete()" [disabled]="actionPending()">{{ actionPending() ? 'Đang xóa…' : 'Xác nhận xóa mềm' }}</button>
+            </div>
+          </div>
+        } @else {
+          <button type="button" class="action-danger" (click)="beginDelete()" [disabled]="actionPending() || !!reconciliationAction()">Xóa mềm thảo luận</button>
+        }
+      </section>
     </section>
   }
 
   <aside class="data-boundary">
     <span class="boundary-icon"><study-icon name="shield" /></span>
     <div>
-      <strong>Thao tác kiểm duyệt chưa khả dụng</strong>
-      <p>Chi tiết báo cáo chưa được cung cấp. Nội dung thảo luận và bình luận hiện chỉ xem được.</p>
+      <strong>Giới hạn dữ liệu báo cáo</strong>
+      <p>API #97/#98 không cung cấp bản ghi liên kết báo cáo. Nội dung, bình luận và thao tác kiểm duyệt được hiển thị riêng theo dữ liệu trả về.</p>
     </div>
-    <span class="source-badge">Chỉ đọc</span>
+    <span class="source-badge">Nguồn API</span>
   </aside>
 
 </main>

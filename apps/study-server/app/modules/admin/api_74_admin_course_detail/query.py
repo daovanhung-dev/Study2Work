@@ -8,6 +8,7 @@ SELECT
     c.thumbnail_url,
     c.price,
     c.status,
+    c.category_id,
     m.id AS mentor_id,
     m.full_name AS mentor_full_name,
     m.avatar_url AS mentor_avatar_url

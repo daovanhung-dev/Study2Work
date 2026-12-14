@@ -1,9 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, type ParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router, type ParamMap } from '@angular/router';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminSessionService } from '../../../../core/auth/admin-session.service';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
@@ -22,7 +22,15 @@ describe('AD23Page', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { paramMap: routeParams.asObservable() } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: routeParams.asObservable(),
+            get snapshot() {
+              return { paramMap: routeParams.value };
+            },
+          },
+        },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -30,7 +38,7 @@ describe('AD23Page', () => {
 
   afterEach(() => http.verify());
 
-  it('renders the #98 discussion and direct comments while keeping moderation actions disabled', async () => {
+  it('renders the #98 discussion and requires a moderation reason before enabling actions', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD23Page);
     fixture.detectChanges();
@@ -67,7 +75,7 @@ describe('AD23Page', () => {
     expect(text).toContain('Tác giả');
     expect(text).toContain('Mã khóa học');
     expect(text).toContain('Trần Bình: Tôi xin bổ sung một chi tiết. (13/11/2026)');
-    expect(text).toContain('Không có report relation');
+    expect(text).toContain('không cung cấp bản ghi liên kết báo cáo');
     expect(root.querySelector('a[href="/admin/discussions/reported"]')).not.toBeNull();
     const actions = root.querySelectorAll<HTMLButtonElement>('.action-item button');
     expect(actions.length).toBe(3);
@@ -81,6 +89,116 @@ describe('AD23Page', () => {
       expect(button.closest('.action-item')?.contains(reason)).toBe(true);
       expect(reason?.textContent?.trim()).not.toBe('');
     }
+
+    const reasonInput = root.querySelector<HTMLTextAreaElement>('#moderation-reason');
+    expect(reasonInput).not.toBeNull();
+    reasonInput!.value = 'Nội dung vi phạm quy định cộng đồng.';
+    reasonInput!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect([...actions].every((button) => !button.disabled)).toBe(true);
+  });
+
+  it('requires explicit confirmation and sends the supported #99 moderation request', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD23Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/discussions/701').flush(
+      successEnvelope(page([discussion(701, 'Nội dung cần kiểm duyệt.', [])], 1, 1, 1)),
+    );
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const reasonInput = root.querySelector<HTMLTextAreaElement>('#moderation-reason')!;
+    reasonInput.value = 'Nội dung vi phạm quy định cộng đồng.';
+    reasonInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.action-item button')!.click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Xác nhận thao tác HIDE?');
+
+    root.querySelector<HTMLButtonElement>('.action-confirm')!.click();
+    const request = http.expectOne('/api/v1/admin/discussions/701/moderate');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({
+      action: 'HIDE',
+      reason: 'Nội dung vi phạm quy định cộng đồng.',
+    });
+    request.flush(
+      successEnvelope(
+        page([discussion(701, 'Nội dung cần kiểm duyệt.', [], 'HIDDEN')], 1, 1, 1),
+        'DESIGN_RESOURCE_UPDATED',
+      ),
+    );
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Đã ẩn thảo luận. Trạng thái mới được cập nhật.');
+    expect(root.textContent).toContain('Đã ẩn');
+  });
+
+  it('sends #100 only after the explicit soft-delete confirmation', async () => {
+    await signIn();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(AD23Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/discussions/701').flush(
+      successEnvelope(page([discussion(701, 'Nội dung cần xóa.', [])], 1, 1, 1)),
+    );
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.delete-action > button')!.click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Bạn có chắc muốn xóa mềm thảo luận này?');
+    root.querySelector<HTMLButtonElement>('.action-danger')!.click();
+
+    const request = http.expectOne('/api/v1/admin/discussions/701');
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.body).toBeNull();
+    request.flush(
+      successEnvelope(
+        { id: 701, status: 'deleted', deleted_at: '2026-12-14T10:00:00Z' },
+        'DESIGN_RESOURCE_DELETED',
+      ),
+    );
+    expect(navigate).toHaveBeenCalledWith('/admin/discussions/reported');
+  });
+
+  it('reconciles an uncertain #99 write before allowing another moderation action', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD23Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/discussions/701').flush(
+      successEnvelope(page([discussion(701, 'Nội dung cần kiểm duyệt.', [])], 1, 1, 1)),
+    );
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const reasonInput = root.querySelector<HTMLTextAreaElement>('#moderation-reason')!;
+    reasonInput.value = 'Nội dung vi phạm quy định cộng đồng.';
+    reasonInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.action-item button')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.action-confirm')!.click();
+    http.expectOne('/api/v1/admin/discussions/701/moderate').flush(
+      { message: 'upstream timeout' },
+      { status: 500, statusText: 'Server Error' },
+    );
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Tải lại để đối soát');
+    expect(root.querySelector<HTMLButtonElement>('.action-item button')!.disabled).toBe(true);
+
+    root.querySelector<HTMLButtonElement>('.reconciliation-panel button')!.click();
+    const reconciliation = http.expectOne('/api/v1/admin/discussions/701');
+    reconciliation.flush(
+      successEnvelope(page([discussion(701, 'Nội dung cần kiểm duyệt.', [], 'HIDDEN')], 1, 1, 1)),
+    );
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Đã xác nhận thảo luận chuyển sang HIDDEN.');
+    expect(root.querySelector('.reconciliation-panel')).toBeNull();
+    expect(root.querySelector<HTMLButtonElement>('.action-item button')!.disabled).toBe(true);
   });
 
   it('preserves the int64 route ID as text and avoids displaying it inaccurately', async () => {
@@ -143,6 +261,7 @@ function discussion(
   id: number,
   content: string,
   comments: readonly AdminDiscussionComment[],
+  status = 'ACTIVE',
 ): AdminDiscussion {
   return {
     id,
@@ -150,7 +269,7 @@ function discussion(
     title: content.slice(0, 120),
     content,
     author: { id: 8, full_name: 'Nguyễn An', avatar_url: null },
-    status: 'ACTIVE',
+    status,
     comments,
   };
 }
@@ -183,10 +302,13 @@ function page(
   };
 }
 
-function successEnvelope<T>(data: T): ApiEnvelope<T> {
+function successEnvelope<T>(
+  data: T,
+  businessCode = 'DESIGN_RESOURCE_RETRIEVED',
+): ApiEnvelope<T> {
   return {
     success: true,
-    businessCode: 'DESIGN_RESOURCE_RETRIEVED',
+    businessCode,
     message: 'ok',
     data,
     meta: {},

@@ -40,6 +40,6 @@ FROM study_operations AS operation
 LEFT JOIN study_export_assets AS asset ON asset.operation_id = operation.id
 WHERE operation.id = :operation_id
   AND operation.owner_id = :owner_id
-  AND operation.kind = 'COMMUNITY_IMPACT_EXPORT'
+  AND operation.kind IN ('COMMUNITY_IMPACT_EXPORT', 'ADMIN_DIRECTORY_EXPORT')
 LIMIT 1
 """

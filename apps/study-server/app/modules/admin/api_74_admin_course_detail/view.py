@@ -8,13 +8,13 @@ from typing import Any
 
 from app.core.database import query_one
 from app.core.responses import ErrorDetail, error_response, success_response
+from app.modules.admin.course_models import AdminCourse, AdminCoursePage, map_admin_course
 from app.modules.admin.api_74_admin_course_detail.query import FIND_ADMIN_COURSE_DETAIL
 from app.modules.admin.api_74_admin_course_detail.validate import (
     parse_admin_course_id,
     validate_admin_request,
 )
-from app.modules.shared.course_catalog.helpers import map_course
-from app.modules.shared.course_catalog.models import Course, CoursePage, Pagination
+from app.modules.shared.course_catalog.models import Pagination
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -60,8 +60,8 @@ def _map_admin_course(
     row: Mapping[str, Any],
     *,
     requested_course_id: int,
-) -> Course | None:
-    """Kiểm tra identity row rồi ánh xạ qua Course mapper dùng chung."""
+) -> AdminCourse | None:
+    """Check identity and map the Admin Course projection including category_id."""
 
     # Bảo đảm query đã trả đúng course và khóa BIGINT hợp lệ trước khi dựng response.
     course_id = row.get("id")
@@ -74,7 +74,7 @@ def _map_admin_course(
 
     try:
         # Dùng allowlist Course chung để giữ mapping và định dạng giá chính xác.
-        course = map_course(dict(row))
+        course = map_admin_course(row)
     except (TypeError, ValidationError):
         return None
     if isinstance(course, ErrorDetail):
@@ -129,7 +129,7 @@ def get_admin_course_detail(
 
     try:
         # Catalog yêu cầu Page<Course>; detail được biểu diễn bằng một item cố định.
-        page = CoursePage(
+        page = AdminCoursePage(
             items=[course],
             pagination=Pagination(page=1, size=1, total=1, total_pages=1),
         )

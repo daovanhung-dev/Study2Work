@@ -16,3 +16,9 @@
 ## 3. Quy tắc chưa xác nhận
 - `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).
+
+## 4. User-authorized implementation defaults — 2026-12-14
+
+- User requested end-to-end implementation with practical inference. AD-15 search therefore uses a DERIVED default: trim surrounding whitespace, ignore an empty value, and match a case-insensitive literal substring of quiz name. The current schema/projection has no quiz-code field, so code search is not claimed.
+- Limit the keyword to 120 characters after trimming; escape `%`, `_` and `!` so user text stays literal; apply the same predicate to total count and page rows; reset pagination when applying search.
+- Keep course and status behavior aligned with existing API #87 source: course is an exact signed-int64 ID filter, and status is an exact raw string with no invented enum. These implementation defaults do not approve the Draft API DD, AC-35 permission policy, or live schema.

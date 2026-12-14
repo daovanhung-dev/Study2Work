@@ -32,16 +32,15 @@
 :host .policy-card h2 { margin: 1px 0 0; color: var(--text-primary); font-size: 14px; }
 :host .policy-card p { margin: 6px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.65; }
 :host .policy-card code { color: var(--danger); font-size: 11px; }
-:host .reason-field { display: grid; gap: 7px; margin: 0; }
-:host .reason-field label { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-primary); font-size: 13px; font-weight: 700; }
-:host .reason-field label span:last-child { color: var(--text-muted); font-size: 11px; font-weight: 400; }
-:host .reason-field textarea { width: 100%; min-height: 98px; resize: vertical; padding: 13px 15px; border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); background: var(--page-background); font: inherit; font-size: 12px; }
-:host .reason-field textarea:disabled { cursor: not-allowed; opacity: 1; }
-:host .reason-field textarea::placeholder { color: var(--text-muted); opacity: 1; }
-:host .reason-field p { margin: 0; color: var(--text-muted); font-size: 11px; }
+:host .delete-confirmation { display: flex; align-items: flex-start; gap: 12px; padding: 15px 17px; border: 1px solid var(--border); border-radius: 11px; color: var(--text-primary); background: var(--page-background); font-size: 13px; line-height: 1.55; }
+:host .delete-confirmation input { width: 20px; height: 20px; flex: 0 0 auto; margin: 0; accent-color: var(--danger); }
+:host .delete-result { margin: 0; padding: 13px 16px; border-radius: 10px; color: var(--ocean-deep); background: var(--ocean-soft); font-size: 13px; line-height: 1.5; }
+:host .delete-result--error { color: var(--danger); background: var(--page-background); }
 :host .delete-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin: 0; }
 :host .confirm-action { display: grid; gap: 6px; max-width: 300px; }
-:host .confirm-action button { min-height: 46px; padding: 10px 18px; border: 1px solid var(--border); border-radius: 9px; color: var(--surface); background: var(--danger); font: inherit; font-size: 12px; font-weight: 750; cursor: not-allowed; opacity: .65; }
+:host .confirm-action button { min-height: 46px; padding: 10px 18px; border: 1px solid var(--danger); border-radius: 9px; color: var(--surface); background: var(--danger); font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
+:host .confirm-action button:disabled { cursor: not-allowed; opacity: .65; }
+:host .confirm-action .secondary-action { border-color: var(--border); color: var(--text-primary); background: var(--surface); }
 :host .confirm-action p { margin: 0; color: var(--danger); font-size: 10px; line-height: 1.45; text-align: right; }
 :host .source-boundary { display: flex; align-items: center; gap: 13px; padding: 17px clamp(20px, 3.5vw, 40px); border-top: 1px solid var(--border); background: var(--ocean-soft); }
 :host .boundary-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 11px; color: var(--ocean-primary); background: var(--ocean-soft); }

@@ -21,7 +21,7 @@
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
-    <span class="locked-badge">Thao tác chưa khả dụng</span>
+    <span class="locked-badge">{{ currentUser()?.status === 'DELETED' ? 'ĐÃ ĐÁNH DẤU XÓA' : 'CẦN XÁC NHẬN' }}</span>
   </header>
 
   @if (state.status === 'loading') {
@@ -33,7 +33,7 @@
   } @else if (state.status === 'error') {
     <section class="user-state user-state--error" role="alert">
       <span class="state-icon"><study-icon name="info" aria-hidden="true" /></span>
-      <strong>Không thể tải tài khoản</strong>
+      <strong>{{ state.invalidRouteId ? 'Mã người dùng trên đường dẫn không hợp lệ' : 'Không thể tải hồ sơ người dùng' }}</strong>
       <span>{{ state.message }}</span>
       @if (state.invalidRouteId) {
         <a routerLink="/admin/users">Quay lại danh sách tài khoản</a>
@@ -42,7 +42,7 @@
       }
     </section>
   } @else {
-    @let user = state.user;
+    @let user = currentUser() ?? state.user;
     <section class="action-panel" aria-labelledby="selected-user-heading">
       <header class="panel-user">
         <span class="avatar-placeholder" aria-hidden="true">{{ user.full_name.slice(0, 1) || '?' }}</span>
@@ -65,34 +65,42 @@
         </div>
         <div class="context-item">
           <dt>Quyền thao tác</dt>
-          <dd>Chưa khả dụng</dd>
+          <dd>{{ canSuspend() || canActivate() || canDelete() ? 'Được phép với xác nhận' : 'Không có thao tác phù hợp' }}</dd>
         </div>
       </dl>
 
       <aside class="impact-note" aria-labelledby="impact-heading">
         <span class="notice-icon"><study-icon name="info" aria-hidden="true" /></span>
         <div>
-          <strong id="impact-heading">Chưa thể thay đổi trạng thái</strong>
-          <p>Thao tác đang bị khóa; trạng thái và dữ liệu tài khoản sẽ được giữ nguyên.</p>
+          <strong id="impact-heading">Ảnh hưởng của thao tác</strong>
+          <p>Tạm khóa sẽ đổi trạng thái tài khoản và thu hồi refresh token còn hiệu lực. Đánh dấu xóa là xóa mềm, không xóa dữ liệu liên quan.</p>
         </div>
       </aside>
+
+      @if (feedback(); as message) {
+        <p class="mutation-feedback" [class.mutation-feedback--success]="message.kind === 'success'" [class.mutation-feedback--warning]="message.kind === 'warning'" [class.mutation-feedback--error]="message.kind === 'error'" [attr.role]="message.kind === 'error' ? 'alert' : 'status'" aria-live="polite">{{ message.message }}</p>
+      }
+
+      @if (uncertainMutation()) {
+        <button class="action-option action-option--retry" type="button" [disabled]="reconciling()" (click)="reconcileUser()">{{ reconciling() ? 'Đang tải lại…' : 'Tải lại dữ liệu để đối soát' }}</button>
+      }
 
       <section class="action-selector" aria-labelledby="action-selector-heading">
         <div class="selector-heading">
           <p class="section-kicker">THAO TÁC TÀI KHOẢN</p>
           <h2 id="action-selector-heading">Chọn thao tác</h2>
-          <p>Các thao tác quản lý tài khoản chưa được hỗ trợ.</p>
+          <p>Chọn thao tác phù hợp với trạng thái hiện tại.</p>
         </div>
         <div class="action-options" aria-describedby="action-policy">
-          <button class="action-option" type="button" disabled aria-describedby="action-policy">
+          <button class="action-option" type="button" [disabled]="!canSuspend()" (click)="requestStatusChange('SUSPENDED')">
             <study-icon name="lock" aria-hidden="true" />
             <span>Khóa tài khoản</span>
           </button>
-          <button class="action-option" type="button" disabled aria-describedby="action-policy">
+          <button class="action-option" type="button" [disabled]="!canActivate()" (click)="requestStatusChange('ACTIVE')">
             <study-icon name="refresh" aria-hidden="true" />
             <span>Mở khóa tài khoản</span>
           </button>
-          <button class="action-option action-option--danger" type="button" disabled aria-describedby="action-policy">
+          <button class="action-option action-option--danger" type="button" [disabled]="!canDelete()" (click)="requestDeleteConfirmation()">
             <study-icon name="person" aria-hidden="true" />
             <span>Đánh dấu xóa</span>
           </button>
@@ -100,25 +108,30 @@
       </section>
 
       <div class="policy-note" id="action-policy">
-        <strong>Chưa thể thực hiện thao tác</strong>
-        <p>Hiện chưa thể khóa, mở khóa hoặc xóa tài khoản từ màn hình này.</p>
+        <strong>Thao tác được xác nhận trước khi gửi</strong>
+        <p>API hiện không nhận lý do thao tác; nội dung không được nhập hoặc lưu ngoài contract.</p>
       </div>
 
-      <div class="reason-field">
-        <div>
-          <label for="action-reason">Lý do thao tác</label>
-          <p id="reason-help">Trường lý do chưa khả dụng.</p>
-        </div>
-        <textarea id="action-reason" rows="3" aria-describedby="reason-help" disabled placeholder="Chưa thể nhập lý do lúc này"></textarea>
-      </div>
+      @if (pendingAction(); as action) {
+        <section class="action-confirmation" [class.action-confirmation--danger]="action.kind === 'delete'" role="group" aria-labelledby="action-confirm-heading">
+          @if (action.kind === 'status') {
+            <strong id="action-confirm-heading">Xác nhận {{ action.status === 'SUSPENDED' ? 'khóa' : 'mở khóa' }} tài khoản</strong>
+            <p>{{ user.full_name }} · {{ user.email }} sẽ chuyển sang trạng thái {{ action.status }}. Khi khóa, refresh token đang hoạt động sẽ bị thu hồi.</p>
+          } @else {
+            <strong id="action-confirm-heading">Xác nhận đánh dấu xóa</strong>
+            <p>{{ user.full_name }} · {{ user.email }} sẽ được đánh dấu DELETED. Dữ liệu liên quan được giữ nguyên.</p>
+          }
+          <div>
+            <button class="secondary-button" type="button" [disabled]="saving()" (click)="cancelConfirmation()">Hủy</button>
+            <button class="confirm-button" type="button" [disabled]="saving()" (click)="confirmAction()">{{ saving() ? 'Đang xử lý…' : 'Xác nhận thao tác' }}</button>
+          </div>
+        </section>
+      }
 
       <footer class="panel-footer">
         <a class="secondary-button" [routerLink]="isUserIdValid() ? ['/admin/users', userId()] : '/admin/users'">
           Quay lại hồ sơ
         </a>
-        <button class="confirm-button" type="button" disabled aria-describedby="action-policy">
-          Xác nhận thao tác
-        </button>
       </footer>
     </section>
   }

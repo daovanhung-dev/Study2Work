@@ -81,7 +81,8 @@ main.course-actions {
 
 a:focus-visible,
 button:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
   outline: 3px solid var(--ocean-primary);
   outline-offset: 3px;
 }

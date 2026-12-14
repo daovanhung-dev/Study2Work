@@ -12,7 +12,9 @@
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
-    <span class="review-lock"><study-icon name="lock" /> Chỉ xem</span>
+    <span class="review-lock" [class.review-lock--approved]="currentContent()?.status === 'APPROVED'" [class.review-lock--rejected]="currentContent()?.status === 'REJECTED'">
+      <study-icon name="shield" /> {{ contentStatusLabel }}
+    </span>
   </header>
 
   @if (viewState().status === 'loading') {
@@ -25,7 +27,7 @@
     <div class="review-main-column">
       <section class="review-panel preview-panel" aria-labelledby="preview-heading">
         <header class="review-panel-heading"><h2 id="preview-heading"><study-icon name="file" /> Xem trước nội dung bài giảng</h2></header>
-        @if (viewState().status === 'loaded') {
+        @if (hasLoadedContent()) {
           <div class="payload-preview">
             <strong>{{ contentTitle }}</strong>
             @if (payloadPreview) {
@@ -45,12 +47,13 @@
 
       <section class="review-panel metadata-panel" aria-labelledby="metadata-heading">
         <header class="review-panel-heading"><h2 id="metadata-heading"><study-icon name="checklist" /> Thông tin nội dung</h2></header>
-        @if (viewState().status === 'loaded') {
+        @if (hasLoadedContent()) {
           <dl class="metadata-grid">
             @for (field of metadataFields; track field.label) {
               <div class="metadata-item"><dt>{{ field.label }}</dt><dd>{{ field.value }}</dd></div>
             }
           </dl>
+          <p class="metadata-unavailable">Tác giả và phiên bản nội dung chưa có trong dữ liệu của màn hình. Quyết định áp dụng cho Content hiện tại trên máy chủ.</p>
         } @else {
           <p class="metadata-unavailable">Thông tin sẽ hiển thị sau khi nội dung được tải.</p>
         }
@@ -60,12 +63,66 @@
     <aside class="review-side-column">
       <section class="review-panel decision-panel" aria-labelledby="decision-heading">
         <header class="review-panel-heading"><h2 id="decision-heading"><study-icon name="shield" /> Quyết định kiểm duyệt</h2><span class="locked-badge">KHÓA</span></header>
-        <label for="decision-reason">Lý do từ chối hoặc nhận xét (nếu có)</label>
-        <textarea id="decision-reason" rows="4" placeholder="Nhập nhận xét chi tiết gửi cho giảng viên nếu từ chối hoặc yêu cầu sửa đổi..." disabled></textarea>
-        <p class="decision-note" role="status">Quyết định kiểm duyệt và gửi nhận xét chưa khả dụng.</p>
-        <button class="decision-button" type="button" disabled><study-icon name="checklist" /> Phê duyệt nội dung (Approve)</button>
-        <button class="decision-button decision-button--danger" type="button" disabled>Từ chối / Yêu cầu chỉnh sửa</button>
-        <p class="policy-note">Không có quyết định nào được gửi từ màn hình này.</p>
+        @if (actionMessage()) {
+          <p class="decision-result" role="status" aria-live="polite">{{ actionMessage() }}</p>
+        }
+        @if (actionError()) {
+          <p class="decision-error" role="alert">{{ actionError() }}</p>
+        }
+        @if (isBusy()) {
+          <p class="decision-note" role="status" aria-live="polite">
+            {{ operation() === 'submitting' ? 'Đang gửi quyết định…' : 'Đang đối soát với trạng thái mới nhất…' }}
+          </p>
+        }
+        @if (hasLoadedContent() && currentContent()?.status === 'PENDING_REVIEW') {
+          <label for="decision-reason">Lý do từ chối <span>(bắt buộc khi từ chối)</span></label>
+          <textarea
+            id="decision-reason"
+            rows="4"
+            [value]="reason()"
+            (input)="updateReason($any($event.target).value)"
+            [disabled]="!canDecide()"
+            [attr.aria-invalid]="actionError() === 'Nhập lý do từ chối trước khi tiếp tục.' ? 'true' : null"
+            aria-describedby="decision-reason-help"
+            placeholder="Ghi rõ nội dung cần khắc phục hoặc lý do từ chối."
+          ></textarea>
+          <p id="decision-reason-help" class="reason-help">Lý do sẽ được lưu trong lịch sử quyết định. Nhập ít nhất một ký tự khác khoảng trắng.</p>
+          <button class="decision-button" type="button" [disabled]="!canDecide()" (click)="requestDecision('approve')">
+            <study-icon name="checklist" /> Phê duyệt nội dung
+          </button>
+          <button class="decision-button decision-button--danger" type="button" [disabled]="!canReject()" (click)="requestDecision('reject')">
+            Từ chối nội dung
+          </button>
+          @if (confirmation()) {
+            <div class="decision-confirmation" role="group" aria-label="Xác nhận quyết định kiểm duyệt">
+              @if (confirmation() === 'approve') {
+                <p>Nội dung sẽ chuyển sang Đã phê duyệt. Thao tác này không xuất bản nội dung.</p>
+                <div class="decision-confirmation-actions">
+                  <button type="button" class="decision-cancel" (click)="cancelDecision()">Quay lại</button>
+                  <button type="button" class="decision-confirm" (click)="confirmDecision()">Xác nhận phê duyệt</button>
+                </div>
+              } @else {
+                <p>Nội dung sẽ chuyển sang Đã từ chối. Luồng này lưu lý do nhưng không gửi thông báo cho giảng viên.</p>
+                <div class="decision-confirmation-actions">
+                  <button type="button" class="decision-cancel" (click)="cancelDecision()">Quay lại sửa lý do</button>
+                  <button type="button" class="decision-confirm decision-confirm--danger" (click)="confirmDecision()">Xác nhận từ chối</button>
+                </div>
+              }
+            </div>
+          }
+        } @else {
+          <p class="decision-note" role="status">
+            @if (hasLoadedContent()) {
+              Chỉ nội dung đang chờ duyệt mới có thể nhận quyết định.
+            } @else {
+              Tải được chi tiết nội dung trước khi mở quyết định kiểm duyệt.
+            }
+          </p>
+        }
+        @if (operation() === 'blocked') {
+          <button class="decision-reload" type="button" (click)="reloadContent()">Tải lại trạng thái nội dung</button>
+        }
+        <p class="policy-note">Lý do và trạng thái được lưu theo API kiểm duyệt hiện có. Rubric, thông báo giảng viên và xuất bản chưa được cung cấp trong luồng này.</p>
       </section>
 
       <section class="review-panel rubric-panel" aria-labelledby="rubric-heading">

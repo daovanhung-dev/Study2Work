@@ -10,6 +10,7 @@ import { renderDiscussionRow } from '../../admin-screen-renderers';
 interface AD22Query {
   reason?: string;
   severity?: string;
+  q?: string;
   page: number;
 }
 
@@ -23,6 +24,7 @@ export class AD22Page {
   private readonly api = inject(AD22ApiService);
   readonly filterReason = signal('');
   readonly filterSeverity = signal('');
+  readonly filterKeyword = signal('');
   readonly query = signal<AD22Query>({ page: 1 });
   readonly viewState = adminQueryState(
     this.query,
@@ -38,6 +40,7 @@ export class AD22Page {
     this.query.set({
       reason: filters['reason'] || undefined,
       severity: filters['severity'] || undefined,
+      q: filters['q']?.trim() || undefined,
       page: 1,
     });
   }
@@ -50,14 +53,23 @@ export class AD22Page {
     this.filterSeverity.set(value);
   }
 
+  setFilterKeyword(value: string): void {
+    this.filterKeyword.set(value);
+  }
+
   submitFilters(event: Event): void {
     event.preventDefault();
-    this.applyFilters({ reason: this.filterReason(), severity: this.filterSeverity() });
+    this.applyFilters({
+      reason: this.filterReason(),
+      severity: this.filterSeverity(),
+      q: this.filterKeyword().trim(),
+    });
   }
 
   clearFilters(): void {
     this.filterReason.set('');
     this.filterSeverity.set('');
+    this.filterKeyword.set('');
     this.query.set({ page: 1 });
   }
 

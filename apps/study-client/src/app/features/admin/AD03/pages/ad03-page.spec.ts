@@ -67,7 +67,7 @@ describe('AD03Page', () => {
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('error');
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'Mã người dùng phải là số nguyên signed 64-bit.',
+      'Mã người dùng không hợp lệ.',
     );
     expect(root.querySelector('.api-state')?.textContent).toContain('Lỗi tải');
     http.expectNone('/api/v1/admin/users/not-an-id');
@@ -114,7 +114,7 @@ describe('AD03Page', () => {
     const root = harness.routeNativeElement!;
     expect(page.viewState().status).toBe('error');
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
-      'Không thể tải dữ liệu lúc này.',
+      'Study Server không thể tải dữ liệu lúc này.',
     );
     expect(root.querySelector('.api-state')?.textContent).toContain('Lỗi tải');
     expect(root.querySelector('.identity-list')?.textContent).toContain('—');

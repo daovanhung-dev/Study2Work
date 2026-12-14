@@ -68,3 +68,9 @@
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).
 - Không chạy app test trong task chuyển đổi tài liệu.
+
+## Current source verification — export submission and download (2026-12-14)
+
+- Client source submits the current filters through #103, validates accepted and polled Operation envelopes, and reveals a link only after a valid completed asset. It can request a fresh signed link; server source covers retention expiry, owner isolation, signing errors, worker retries and artifact metadata.
+- Frontend page tests cover format/segment/filter behavior. Focused API #102/#103/#18/report-worker results and the full suite status are recorded in `docs/reviews/13-12-2026.md` and the task worklog.
+- These checks use Angular HTTP doubles, fake DB sessions and fake storage. They do not establish live PostgreSQL, object storage, authenticated Chrome rendering or deployed download headers.

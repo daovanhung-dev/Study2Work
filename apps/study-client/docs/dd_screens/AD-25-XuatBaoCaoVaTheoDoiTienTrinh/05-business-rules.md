@@ -9,7 +9,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Chọn format/phạm vi/kỳ, theo dõi export và chỉ tải artifact sau khi có kết quả được xác nhận.
-- Current gate/status: **D**; **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** AD-25 route/page and Admin session gate are source-wired; #103 has no local route/worker; current #18 source is notification-only and has no export mapping. T041 approves formats and target Operation/artifact policy, but response mapping, filters, producer, artifact/storage/download and AD-24 handoff remain unresolved.
+- Current gate/status: **D with local DERIVED mappings; DD BLOCKED for remaining policy decisions; RUNTIME NOT VERIFIED:** route/page, #103 producer, owner-bound #18 polling and artifact download are source-wired. Live database/storage, authenticated browser and deployment remain unverified.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: F. Tiêu chí nghiệm thu và quyết định còn mở — historical status snapshot (2026-11-08)
@@ -49,3 +49,11 @@
 ## 3. Quy tắc chưa xác nhận
 - `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).
+
+### Current-source addendum — 2026-12-14
+
+- `DERIVED`: default format is CSV; supported formats are CSV/XLSX/PDF.
+- `DERIVED`: date boundaries are inclusive and use the Study Server report filter contract. `all` omits `segment`; other selections map only to `learning` or `community`.
+- Only a completed owner-bound Operation with the expected format, valid future `expires_at` and a safe signed URL may expose a download. The current signed URL lasts 300 seconds, can be refreshed through #18, and storage keys are not persisted in client state.
+- Source artifact retention is 24 hours. Failed or expired operations do not expose stale links; worker/object-storage configuration and deployed cleanup remain unverified.
+- AD-24 filter transfer, report permission beyond the current ADMIN guard, T041's one-hour versus source five-minute URL lifetime, and other DD policy questions remain open.

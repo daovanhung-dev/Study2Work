@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { finalize } from 'rxjs';
 
@@ -12,13 +13,33 @@ import { StudyIcon } from '../../shared/ui/study-icon';
   styleUrl: './admin-layout.css',
   templateUrl: './admin-layout.html',
 })
-export class AdminLayout {
+export class AdminLayout implements OnInit, OnDestroy {
   readonly session = inject(AdminSessionService);
+  private readonly document = inject(DOCUMENT);
+  private adminStylesheet: HTMLLinkElement | null = null;
   readonly isSigningIn = signal(false);
   readonly isRestoringSession = signal(false);
   readonly signInError = signal<string | null>(null);
 
   constructor(readonly router: Router) {}
+
+  ngOnInit(): void {
+    const existing = this.document.head.querySelector<HTMLLinkElement>(
+      'link[data-study-admin-styles="true"]',
+    );
+    if (existing) return;
+
+    const stylesheet = this.document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = new URL('admin.css', this.document.baseURI).href;
+    stylesheet.dataset['studyAdminStyles'] = 'true';
+    this.document.head.appendChild(stylesheet);
+    this.adminStylesheet = stylesheet;
+  }
+
+  ngOnDestroy(): void {
+    this.adminStylesheet?.remove();
+  }
 
   signIn(event: Event, email: string, password: string): void {
     event.preventDefault();

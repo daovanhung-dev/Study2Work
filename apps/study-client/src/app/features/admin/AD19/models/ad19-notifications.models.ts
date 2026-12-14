@@ -7,7 +7,7 @@ const NOTIFICATION_CHANNELS = new Set(['EMAIL', 'PUSH']);
 
 export function isAD19NotificationsEnvelope(
   value: unknown,
-  query: { status?: string; channel?: string; page?: number },
+  query: { status?: string; channel?: string; q?: string; page?: number },
 ): value is ApiEnvelope<AdminPage<AdminNotification>> {
   if (
     !isRecord(value) ||
@@ -38,7 +38,7 @@ export function hasAD19NotificationsPageCountMismatch(
 function isAD19NotificationsPage(
   value: unknown,
   requestedPage: number,
-  query: { status?: string; channel?: string },
+  query: { status?: string; channel?: string; q?: string },
 ): value is AdminPage<AdminNotification> {
   if (!isRecord(value) || !Array.isArray(value['items']) || !isRecord(value['pagination'])) {
     return false;
@@ -62,6 +62,7 @@ function isAD19NotificationsPage(
   }
 
   const items = value['items'];
+  const keyword = query.q?.trim().toLocaleLowerCase();
   if (items.length > PAGE_SIZE) {
     return false;
   }
@@ -90,7 +91,8 @@ function isAD19NotificationsPage(
       createdAt.length === 0 ||
       !Number.isFinite(Date.parse(createdAt)) ||
       (query.status && status !== query.status) ||
-      (query.channel && !channels.includes(query.channel))
+      (query.channel && !channels.includes(query.channel)) ||
+      (keyword && !`${item['title']} ${item['content']}`.toLocaleLowerCase().includes(keyword))
     ) {
       return false;
     }

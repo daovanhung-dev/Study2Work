@@ -1,5 +1,7 @@
 # AD-18 — Xác nhận xóa bài kiểm tra · Tổng quan
 
+> **Current source update (2026-12-14):** AD-18 now loads the selected quiz and ordered question count from local API #112. After an explicit checkbox confirmation, the screen sends bodyless DELETE #90 and reconciles unknown outcomes by reloading #112. Local behavior is DERIVED from the current Study Server source; API/DD approval, PostgreSQL integration, and browser runtime remain unverified.
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `AD-18` |

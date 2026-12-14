@@ -5,6 +5,6 @@ export const AD04_API_BOUNDARY: AdminScreenApiBoundary = {
     "#69",
     "#70"
   ],
-  "sourceState": "contract-blocked",
-  "sourceNote": "#69 tải UserProfile theo raw route ID. Body full-replacement bốn trường và role allowlist của #70 chỉ là candidate local DERIVED; PII/role/permission policy chưa được duyệt. Trang không gọi PUT hoặc lưu dữ liệu."
+  "sourceState": "data-backed",
+  "sourceNote": "#69 tải UserProfile. #70 cập nhật full_name, phone, avatar_url và role; màn hình chỉ cho sửa ba trường hồ sơ, giữ role/email/status ở chế độ chỉ đọc và gửi role hiện tại theo body full-replacement."
 };

@@ -35,15 +35,25 @@
   }
 
   @if (isEditMode) {
-    <section class="edit-blocker" role="status" aria-live="polite">
+    <section class="edit-blocker" [attr.role]="editLoadStatus() === 'error' ? 'alert' : 'status'" aria-live="polite">
       <span class="notice-icon"><study-icon name="info" /></span>
       <div>
         @if (!isQuizIdValid) {
           <strong>Liên kết bài kiểm tra không hợp lệ</strong>
           <p>Mã bài kiểm tra trên đường dẫn không hợp lệ. Không có dữ liệu nào được gửi.</p>
+        } @else if (!isQuizIdSafe) {
+          <strong>Mã bài kiểm tra vượt giới hạn an toàn</strong>
+          <p>Trình duyệt không thể xác định chính xác mã này. Thao tác chỉnh sửa đã bị khóa.</p>
+        } @else if (editLoadStatus() === 'loading') {
+          <strong>Đang tải bài kiểm tra</strong>
+          <p>Đang lấy cấu hình, câu hỏi và đáp án hiện có trước khi mở biểu mẫu.</p>
+        } @else if (editLoadStatus() === 'error') {
+          <strong>Không thể tải bài kiểm tra</strong>
+          <p>{{ editLoadMessage() }}</p>
+          <button class="inline-action" type="button" (click)="reloadQuiz()">Tải lại dữ liệu</button>
         } @else {
-          <strong>Chức năng chỉnh sửa đang tạm khóa</strong>
-          <p>Chưa thể hiển thị đầy đủ câu hỏi và đáp án hiện có. Biểu mẫu được khóa để tránh ghi đè dữ liệu.</p>
+          <strong>Bài kiểm tra đã được tải</strong>
+          <p>Chỉnh sửa toàn bộ cấu hình, câu hỏi và đáp án. Khóa học hiện tại được giữ nguyên.</p>
         }
       </div>
     </section>
@@ -81,28 +91,32 @@
             <label class="field-label" for="quiz-course">
               <span>Khóa học áp dụng <span class="required-mark" aria-hidden="true">*</span></span>
             </label>
-            <select
-              id="quiz-course"
-              name="course"
-              required
-              [value]="selectedCourse()?.id ?? ''"
-              [disabled]="isDraftLocked || courseState().status !== 'loaded'"
-              (change)="updateCourse($event)">
-              <option value="">Chọn khóa học</option>
-              @if (selectedCourse(); as selected) {
-                @if (!isSelectedCourseOnCurrentPage) {
-                  <option [value]="selected.id">{{ selected.title }}</option>
-                }
-              }
-              @if (courseState(); as courses) {
-                @if (courses.status === 'loaded') {
-                  @for (course of courses.options; track course.id) {
-                    <option [value]="course.id">{{ course.title }}</option>
+            @if (isEditMode) {
+              <input id="quiz-course" name="course" type="text" readonly [value]="'Mã khóa học ' + (selectedCourse()?.id ?? '')" />
+            } @else {
+              <select
+                id="quiz-course"
+                name="course"
+                required
+                [value]="selectedCourse()?.id ?? ''"
+                [disabled]="isDraftLocked || courseState().status !== 'loaded'"
+                (change)="updateCourse($event)">
+                <option value="">Chọn khóa học</option>
+                @if (selectedCourse(); as selected) {
+                  @if (!isSelectedCourseOnCurrentPage) {
+                    <option [value]="selected.id">{{ selected.title }}</option>
                   }
                 }
-              }
-            </select>
-            <span class="field-help">Chọn khóa học áp dụng cho bài kiểm tra.</span>
+                @if (courseState(); as courses) {
+                  @if (courses.status === 'loaded') {
+                    @for (course of courses.options; track course.id) {
+                      <option [value]="course.id">{{ course.title }}</option>
+                    }
+                  }
+                }
+              </select>
+            }
+            <span class="field-help">{{ isEditMode ? 'Khóa học được giữ nguyên khi chỉnh sửa.' : 'Chọn khóa học áp dụng cho bài kiểm tra.' }}</span>
             @if (!isEditMode) {
               <div class="course-list-state">
                 @if (courseState(); as courses) {
@@ -181,8 +195,8 @@
         <div class="draft-note">
             <study-icon name="info" class="draft-mark" />
           <div>
-              <strong>{{ isEditMode ? 'Biểu mẫu đang bị khóa' : 'Thay đổi chưa lưu' }}</strong>
-              <p>{{ isEditMode ? 'Nội dung chưa được nạp và sẽ không bị thay đổi.' : 'Nội dung sẽ được gửi khi bạn chọn “Lưu bài kiểm tra”.' }}</p>
+              <strong>{{ isEditMode ? 'Bản chỉnh sửa chưa lưu' : 'Thay đổi chưa lưu' }}</strong>
+              <p>{{ isEditMode ? 'Các thay đổi sẽ được lưu khi bạn chọn “Lưu thay đổi”.' : 'Nội dung sẽ được gửi khi bạn chọn “Lưu bài kiểm tra”.' }}</p>
           </div>
         </div>
       </section>
@@ -258,12 +272,6 @@
           </button>
         }
 
-        @if (!isEditMode) {
-          <div class="builder-gate">
-            <study-icon name="info" />
-            <p>Chỉnh sửa bài kiểm tra hiện chưa khả dụng. Bạn có thể xem các bài kiểm tra trong danh sách.</p>
-          </div>
-        }
       </section>
     </div>
 
@@ -278,14 +286,17 @@
         } @else if (saveStatus() === 'unconfirmed') {
           <p class="save-feedback--error" role="alert"><study-icon name="info" /> {{ saveMessage() }}</p>
         } @else {
-          <p><study-icon name="info" /> {{ isEditMode ? 'Chế độ chỉnh sửa hiện đang khóa.' : 'Thông tin chỉ được gửi khi bạn chọn “Lưu bài kiểm tra”.' }}</p>
+          <p><study-icon name="info" /> {{ isEditMode ? 'Thông tin sẽ được cập nhật khi bạn chọn “Lưu thay đổi”.' : 'Thông tin chỉ được gửi khi bạn chọn “Lưu bài kiểm tra”.' }}</p>
         }
       </div>
       <div class="action-buttons">
         <a class="button button--quiet" routerLink="/admin/quizzes">Hủy bỏ</a>
+        @if (isEditMode && saveStatus() === 'unconfirmed') {
+          <button class="button button--quiet" type="button" (click)="reconcileQuiz()" [disabled]="editLoadStatus() === 'loading'">Tải lại từ máy chủ</button>
+        }
         <button class="button button--primary" type="submit" [disabled]="!canSaveQuiz">
           @if (saveStatus() === 'saving') { <study-icon name="refresh" /> Đang lưu… }
-          @else { <span aria-hidden="true">▣</span> Lưu bài kiểm tra }
+          @else { <span aria-hidden="true">▣</span> {{ isEditMode ? 'Lưu thay đổi' : 'Lưu bài kiểm tra' }} }
         </button>
       </div>
     </footer>

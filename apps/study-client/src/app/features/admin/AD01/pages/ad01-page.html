@@ -109,8 +109,58 @@
     </div>
 
     <p class="report-scope-note">
-      Lượt hoàn thành theo kỳ là số lượt ghi nhận; tỷ lệ tiến độ theo từng học viên chưa khả dụng.
+      Lượt hoàn thành theo kỳ là số lượt ghi nhận. Phần tiến độ bên dưới là ảnh chụp hiện tại, không phụ thuộc khoảng thời gian đã chọn.
     </p>
+  </section>
+
+  <section class="progress-section" aria-labelledby="progress-title" [attr.aria-busy]="progressState === 'loading' ? 'true' : null">
+    <div class="section-heading">
+      <div>
+        <p class="section-eyebrow">Ảnh chụp hiện tại</p>
+        <h2 id="progress-title">Tiến độ học tập</h2>
+      </div>
+      @if (progressState === 'ready' && learningProgress) {
+        <p class="progress-generated">Cập nhật {{ learningProgress.generated_at | date:'dd/MM/yyyy HH:mm' }}</p>
+      }
+    </div>
+
+    @if (progressState === 'ready' && learningProgress) {
+      <div class="progress-summary">
+        <article class="progress-total">
+          <span>Học viên đang hoạt động</span>
+          <strong>{{ learningProgress.active_learners.toLocaleString('vi-VN') }}</strong>
+        </article>
+        <article class="progress-total">
+          <span>Lượt phân công bài học</span>
+          <strong>{{ learningProgress.lesson_assignments.toLocaleString('vi-VN') }}</strong>
+        </article>
+        <article class="progress-total progress-total--completion">
+          <span>Tỷ lệ hoàn thành</span>
+          <strong>{{ completedProgressLabel }}</strong>
+        </article>
+      </div>
+      <div class="progress-breakdown" aria-label="Phân bổ trạng thái bài học">
+        <div class="progress-row">
+          <div class="progress-row-label"><span>Chưa bắt đầu</span><strong>{{ learningProgress.not_started.toLocaleString('vi-VN') }} · {{ progressPercent('not_started') }}%</strong></div>
+          <progress max="100" [value]="progressPercent('not_started')" aria-label="Tỷ lệ bài học chưa bắt đầu"></progress>
+        </div>
+        <div class="progress-row">
+          <div class="progress-row-label"><span>Đang học</span><strong>{{ learningProgress.in_progress.toLocaleString('vi-VN') }} · {{ progressPercent('in_progress') }}%</strong></div>
+          <progress max="100" [value]="progressPercent('in_progress')" aria-label="Tỷ lệ bài học đang học"></progress>
+        </div>
+        <div class="progress-row">
+          <div class="progress-row-label"><span>Đã hoàn thành</span><strong>{{ learningProgress.completed.toLocaleString('vi-VN') }} · {{ progressPercent('completed') }}%</strong></div>
+          <progress max="100" [value]="progressPercent('completed')" aria-label="Tỷ lệ bài học đã hoàn thành"></progress>
+        </div>
+      </div>
+    } @else if (progressState === 'loading') {
+      <p class="progress-message" role="status">Đang tải ảnh chụp tiến độ học tập.</p>
+    } @else {
+      <div class="progress-message progress-message--error" role="alert">
+        <span>{{ progressError || 'Chưa thể tải tiến độ học tập.' }}</span>
+        <button type="button" (click)="refresh()">Thử lại</button>
+      </div>
+    }
   </section>
 
   <details class="report-details" [open]="status === 'error'">

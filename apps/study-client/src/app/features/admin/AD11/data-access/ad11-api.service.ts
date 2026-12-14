@@ -13,4 +13,17 @@ export class AD11ApiService {
       pathParams: { content_id: contentId },
     });
   }
+
+  approveContent(contentId: string) {
+    return this.api.patch<AdminContent>(STUDY_SERVER_APIS.API_080, {
+      pathParams: { content_id: contentId },
+    });
+  }
+
+  rejectContent(contentId: string, reason: string) {
+    return this.api.patch<AdminContent>(STUDY_SERVER_APIS.API_081, {
+      pathParams: { content_id: contentId },
+      body: { reason },
+    });
+  }
 }

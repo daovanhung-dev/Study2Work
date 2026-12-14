@@ -4,20 +4,20 @@ export const AD05_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "id": "AD05",
   "title": "Kiểm soát trạng thái tài khoản",
   "eyebrow": "Quản trị người dùng",
-  "description": "Xem trạng thái tài khoản và các thao tác đang chờ quy tắc được xác nhận.",
+  "description": "Xem trạng thái, khóa hoặc mở khóa tài khoản và đánh dấu xóa sau khi xác nhận.",
   "mode": "actions",
   "actions": [
     {
       "label": "Khóa tài khoản",
-      "reason": "Chưa được duyệt quy tắc chuyển trạng thái và ảnh hưởng tới phiên đăng nhập."
+      "reason": "Tạm khóa tài khoản và thu hồi refresh token còn hiệu lực; cần xác nhận trước khi gửi."
     },
     {
       "label": "Mở khóa tài khoản",
-      "reason": "Chưa được duyệt quy tắc chuyển trạng thái và ảnh hưởng tới phiên đăng nhập."
+      "reason": "Mở lại tài khoản để tạo phiên đăng nhập mới; cần xác nhận trước khi gửi."
     },
     {
       "label": "Đánh dấu xóa",
-      "reason": "Chưa xác nhận chính sách đánh dấu xóa và ảnh hưởng tới dữ liệu liên quan.",
+      "reason": "Đánh dấu xóa mềm và giữ dữ liệu liên quan.",
       "destructive": true
     }
   ],

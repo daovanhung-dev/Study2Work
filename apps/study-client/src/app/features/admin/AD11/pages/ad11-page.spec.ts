@@ -63,7 +63,7 @@ describe('AD11Page', () => {
     http.expectNone((candidate) => candidate.method !== 'GET');
   });
 
-  it('keeps decisions and the reason field disabled without calling #80 or #81', async () => {
+  it('keeps decisions disabled when the returned content is not pending review', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD11Page);
     fixture.detectChanges();
@@ -74,13 +74,138 @@ describe('AD11Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const reason = root.querySelector<HTMLTextAreaElement>('#decision-reason');
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('.decision-panel button')];
-    expect(reason?.disabled).toBe(true);
-    expect(reason?.placeholder).toContain('gửi cho giảng viên');
-    expect(buttons).toHaveLength(2);
-    expect(buttons.every((button) => button.disabled)).toBe(true);
-    expect(buttons[0]?.textContent).toContain('Phê duyệt nội dung');
-    expect(buttons[0]?.textContent).not.toContain('xuất bản');
-    expect(root.textContent).toContain('trường này đang bị khóa');
+    expect(reason).toBeNull();
+    expect(buttons.filter((button) => button.classList.contains('decision-button'))).toHaveLength(0);
+    expect(root.textContent).toContain('Chỉ nội dung đang chờ duyệt mới có thể nhận quyết định.');
+    http.expectNone((candidate) => candidate.method === 'PATCH');
+  });
+
+  it('approves a pending content item only after explicit confirmation and validates the result', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD11Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/content/77').flush(successEnvelope(content({ status: 'PENDING_REVIEW' })));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.decision-button:not(.decision-button--danger)')?.click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Thao tác này không xuất bản nội dung.');
+    http.expectNone((candidate) => candidate.method === 'PATCH');
+
+    root.querySelector<HTMLButtonElement>('.decision-confirm:not(.decision-confirm--danger)')?.click();
+    fixture.detectChanges();
+    const request = http.expectOne('/api/v1/admin/content/77/approve');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toBeNull();
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
+    request.flush(updatedEnvelope(content({ status: 'APPROVED' })));
+    fixture.detectChanges();
+
+    expect(root.querySelector('.review-lock')?.textContent).toContain('Đã phê duyệt');
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('chưa được xuất bản');
+    expect([...root.querySelectorAll<HTMLButtonElement>('.decision-panel button')].filter((button) => button.classList.contains('decision-button')).every((button) => button.disabled)).toBe(true);
+    http.expectNone((candidate) => candidate.method === 'PATCH');
+  });
+
+  it('requires a nonblank rejection reason, trims it, and stores it only after confirmation', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD11Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/content/77').flush(successEnvelope(content({ status: 'PENDING_REVIEW' })));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const reason = root.querySelector<HTMLTextAreaElement>('#decision-reason');
+    const rejectButton = root.querySelector<HTMLButtonElement>('.decision-button--danger');
+    expect(reason?.disabled).toBe(false);
+    expect(rejectButton?.disabled).toBe(true);
+
+    reason!.value = '   ';
+    reason!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(rejectButton?.disabled).toBe(true);
+
+    reason!.value = '  Thiếu dẫn chứng cho đáp án.  ';
+    reason!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(rejectButton?.disabled).toBe(false);
+    rejectButton?.click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('không gửi thông báo cho giảng viên');
+    http.expectNone((candidate) => candidate.method === 'PATCH');
+
+    root.querySelector<HTMLButtonElement>('.decision-confirm--danger')?.click();
+    fixture.detectChanges();
+    const request = http.expectOne('/api/v1/admin/content/77/reject');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ reason: 'Thiếu dẫn chứng cho đáp án.' });
+    request.flush(updatedEnvelope(content({ status: 'REJECTED' })));
+    fixture.detectChanges();
+
+    expect(root.querySelector('.review-lock')?.textContent).toContain('Đã từ chối');
+    expect(root.textContent).toContain('Lý do đã được lưu');
+    http.expectNone((candidate) => candidate.method === 'PATCH');
+  });
+
+  it('reconciles a conflict through #79 and does not repeat an already completed decision', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD11Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/content/77').flush(successEnvelope(content({ status: 'PENDING_REVIEW' })));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.decision-button:not(.decision-button--danger)')?.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.decision-confirm:not(.decision-confirm--danger)')?.click();
+    fixture.detectChanges();
+    http.expectOne('/api/v1/admin/content/77/approve').flush({
+      success: false,
+      businessCode: 'DESIGN_VALIDATION_ERROR',
+      message: 'Content is not pending review.',
+      data: null,
+      meta: {},
+      traceId: 'conflict-trace',
+    }, { status: 422, statusText: 'Unprocessable Entity' });
+
+    const refreshed = http.expectOne('/api/v1/admin/content/77');
+    expect(refreshed.request.method).toBe('GET');
+    refreshed.flush(successEnvelope(content({ status: 'APPROVED' })));
+    fixture.detectChanges();
+
+    expect(root.querySelector('.review-lock')?.textContent).toContain('Đã phê duyệt');
+    expect(root.textContent).toContain('Trạng thái mới xác nhận nội dung đã được phê duyệt.');
+    expect(root.querySelector('.decision-button')).toBeNull();
+    http.expectNone((candidate) => candidate.method === 'PATCH');
+  });
+
+  it('locks decisions after an uncertain write until #79 confirms the content is still pending', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD11Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/content/77').flush(successEnvelope(content({ status: 'PENDING_REVIEW' })));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.decision-button:not(.decision-button--danger)')?.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.decision-confirm:not(.decision-confirm--danger)')?.click();
+    fixture.detectChanges();
+    http.expectOne('/api/v1/admin/content/77/approve').flush({ message: 'unknown' }, {
+      status: 500,
+      statusText: 'Internal Server Error',
+    });
+
+    http.expectOne('/api/v1/admin/content/77').flush(successEnvelope(content({ status: 'PENDING_REVIEW' })));
+    fixture.detectChanges();
+
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Không xác định được kết quả gửi');
+    expect(root.querySelector<HTMLButtonElement>('.decision-button:not(.decision-button--danger)')?.disabled).toBe(false);
     http.expectNone((candidate) => candidate.method === 'PATCH');
   });
 
@@ -192,5 +317,12 @@ function successEnvelope<T>(data: T): ApiEnvelope<T> {
     data,
     meta: {},
     traceId: 'test-trace',
+  };
+}
+
+function updatedEnvelope<T>(data: T): ApiEnvelope<T> {
+  return {
+    ...successEnvelope(data),
+    businessCode: 'DESIGN_RESOURCE_UPDATED',
   };
 }

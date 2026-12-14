@@ -1,6 +1,12 @@
 # AD-16 — Events (đặc tả xử lý)
 
-## Current Angular implementation snapshot (2026-11-16)
+## Current Angular implementation snapshot (2026-12-14)
+
+- Create mode reads Course options from #73 and saves through #88. Edit mode now loads the Quiz and ordered question/choice set through local Admin API #112, validates the response and route ID, and unlocks the form only after a valid response.
+- Edit submission uses the current #88-shaped outer `{config:string, questions:string}` body through #89. This body and full-replacement behavior remain `DERIVED` because the direct #89 catalog is path-only; #112 also has no direct catalog entry.
+- The client locks an ambiguous #89 result and requires a fresh #112 response before another write. Local success/error feedback is covered by focused specs; authenticated browser, PostgreSQL and deployment behavior remain unverified.
+
+## Historical Angular implementation snapshot (2026-11-16)
 
 - `/admin/quizzes/new` và `/admin/quizzes/:quizId/edit` được đăng ký trong `admin.routes.ts` và cùng render `AD16Page`; `/admin` lazy-load admin routes. `AdminLayout` điều khiển hiển thị shell theo phiên đăng nhập. Runtime navigation chưa được xác minh.
 - Ở create mode, page giữ `title`, `duration` và `passing score` trong component memory qua input handlers. Course select vẫn disabled. Ở edit mode, các input cấu hình bị khóa vì không có nguồn GET detail.
@@ -38,16 +44,16 @@
 ### EV-02 — Khởi tạo mode chỉnh sửa (Load)
 
 - **Element/kích hoạt:** Candidate `/admin/quizzes/:quizId/edit`, truy cập từ action của một Quiz trong AD-15.
-- **Đầu vào:** `quizId` route param. Catalog #89 khai báo `int64!`; format/positive check phía UI chưa được contract hóa.
-- **Quy trình:** (1) Parse route ID theo contract đã chốt; (2) kiểm tra auth/permission; (3) cần GET admin Quiz detail để lấy config, Questions, Choices; (4) endpoint này không tồn tại. #87 list không phải detail và source local trả `questions=[]`; (5) không render dữ liệu giả, không gửi PUT, giữ edit state `blocked` và yêu cầu contract detail + question schema.
-- **API/output:** Không có GET detail. #89 là mutation, không thể dùng làm read. Không tự dùng #87 để prefill.
-- **Ngoại lệ/trạng thái:** Quiz missing/deleted và permission response chỉ có thể xác định sau khi có endpoint/load flow; catalog #89 404 chỉ áp dụng lúc mutation. Current screenshot không có ID/value.
+- **Đầu vào:** `quizId` route param. Client requires a positive signed-int64 value that JavaScript can represent exactly before issuing a request.
+- **Quy trình hiện tại:** (1) Route parameter selects edit mode. (2) GET local Admin API #112 loads the Quiz and ordered Questions/Choices. (3) Client validates envelope, returned ID, course ID, duration, question types and choices before hydrating the form. (4) Inputs remain locked until validation succeeds; edit mode does not fetch #73 or substitute #87 list data.
+- **API/output:** GET #112 is locally wired at `/api/v1/admin/quizzes/{quiz_id}`; it is not listed in the direct catalog. Its projection and use in the edit screen are `DERIVED`.
+- **Ngoại lệ/trạng thái:** Invalid/unsafe IDs issue no request. 401/403/404 and load failures show distinct feedback and keep mutations locked. Authenticated browser behavior remains unverified.
 
 ### EV-03 — Thay đổi cấu hình chung (Input/Change)
 
-- **Element:** #17–#20. Stitch prototype không có listener. Angular create page có input handlers cho title/duration/score và giữ giá trị trong component memory; edit fields bị khóa. Validation/error rendering và submit path chưa có.
+- **Element:** #17–#20. Stitch prototype không có listener. Angular create/edit page has input handlers for title/duration/score; edit also preserves the loaded Course as read-only. Values stay in component memory until save.
 - **Đầu vào:** `title` text; Course được chọn từ #73; duration optional; passing score là chuỗi thập phân. Phía server local #88 fallback nhận `course_id` int64, `title` string tối đa 200 ký tự, `duration_minutes` optional int32/null, `passing_score` decimal string biểu diễn được bằng NUMERIC(5,2). Nested shape vẫn `DERIVED`.
-- **Quy trình:** (1) Nhận giá trị đã nhập. (2) Kiểm tra chính xác các giới hạn hiện có trong #88 validator; không thêm required/minimum hay quy tắc đáp án. (3) Giữ leading/sign semantics số nguyên bằng cách chuẩn hóa embedded integer mà không qua JS Number với course ID. (4) Không tự lưu khi field thay đổi; chỉ POST khi submit.
+- **Quy trình:** (1) Accept user input only after the edit detail is loaded. (2) Validate title, duration and passing-score using the current #88 client rules. (3) Keep course ID as a decimal string until signed-int64 normalization, avoiding JavaScript rounding. (4) Do not autosave; submit explicitly through the create or update path.
 - **Kết quả/ngoại lệ:** Draft config ở bộ nhớ; lỗi validation cục bộ hiển thị trong form. Course ID vượt safe-integer không được đưa vào select để tránh gửi sai giá trị. API DD còn Draft và chưa có owner sign-off cho embedded schema.
 
 ### EV-04 — Thêm câu hỏi (Click)
@@ -68,12 +74,12 @@
 
 ### EV-06 — Cập nhật Quiz hiện hữu (#89)
 
-- **Element/kích hoạt:** #31 Save trong edit mode; disabled và edit mode không hydrate được.
-- **Tiền điều kiện expected:** Edit route có ID đã xác minh, Quiz data/question set đã load, permission hợp lệ, dirty state có thay đổi và #89 body contract được phê duyệt. Hiện thiếu GET detail/body contract.
-- **Đầu vào:** Direct catalog chỉ khai báo `quiz_id:int64!` trong path; không khai báo request body. Không thể xác định cập nhật config/question bằng API trực tiếp này.
-- **Quy trình khi có thể triển khai:** (1) Validate ID/data theo contract đã duyệt. (2) Không gửi PUT cho tới khi body được thêm/chốt trong catalog/DD. (3) Local source fallback hiện parse positive int64 và reuse body #88; đây là `DERIVED`, không phải cách gọi được phê duyệt. (4) Local source lock quiz/child rows, kiểm tra attempt/answer history trước write, xác nhận target course, update Quiz, thay toàn bộ Choices/Questions theo request order, map response rồi commit. (5) Response local 200 mapping trả Quiz admin; giữ `status` và `created_at`. (6) UI/cache/route sau success cần owner quyết định; không tự invalidation/refetch.
-- **Lỗi direct catalog:** 401/403/404/422/500 với business code tương ứng trong API catalog. Local fallback: 404 nếu Quiz không tồn tại/đã `DELETED`; 422 nếu path/body/Course invalid hoặc có attempt/answer history; 500 cho query/mapping/commit lỗi và rollback. History conflict hiện dùng HTTP 422, không phải 409.
-- **Đầu ra hiện tại:** Không có edit data, body hoặc request; không có UI conflict/error state.
+- **Element/kích hoạt:** Save in edit mode is enabled after a valid #112 load, except while saving, after confirmed success, or while an earlier write is unconfirmed.
+- **Tiền điều kiện:** Admin session, safe route ID, valid loaded projection and locally validated fields. The direct #89 catalog still does not declare the body; the user-authorized client request is a `DERIVED` default.
+- **Đầu vào:** Current #88 outer strings `config` and `questions`, sent as a full replacement. Course ID and child IDs are not added to request fields beyond the existing nested proposal; the Quiz's loaded Course remains unchanged in the UI.
+- **Quy trình hiện tại:** (1) Validate config and serialize ordered question/choice values. (2) PUT #89 once. (3) Require HTTP success envelope `DESIGN_RESOURCE_UPDATED` and a returned Quiz with matching ID before showing success. (4) A 422 displays the current server validation/history refusal. (5) A network or 5xx result locks resubmission and offers a fresh #112 read; the loaded server state replaces the uncertain local draft before editing can resume.
+- **Lỗi direct catalog:** 401/403/404/422/500 với business code tương ứng. Local #89 returns 422 for malformed body, invalid course or existing attempt/answer history, and 404 for missing/tombstoned targets. The client never exposes database details.
+- **Đầu ra hiện tại:** Success locks the form and shows a status message. A rejected 4xx keeps the loaded draft available for correction. An ambiguous network/5xx result blocks another write until #112 reload completes. Navigation after success remains unchanged and owner policy is open.
 
 ### EV-07 — Hủy/quay về AD-15 (Click)
 
@@ -95,9 +101,9 @@
 
 ### EV-10 — Validation, auth và API failure states
 
-- **Nguồn:** API catalog #88/#89 và current local handlers. Angular page gọi #88 khi tạo mới, nhưng chưa có caller #89.
+- **Nguồn:** API catalog #88/#89 and current local handlers; Angular calls #73/#88 for create and local #112/#89 for edit.
 - **Quy trình response candidate:** (1) Nhận HTTP status + envelope/businessCode. (2) 401 yêu cầu xử lý phiên; refresh/login/redirect policy chưa được quy định. (3) 403 hiển thị access denied; detail/masking policy chưa có. (4) 422 hiển thị field/business validation theo error payload đã thống nhất; #89 local history refusal cũng là 422. (5) 404 ở #89 biểu thị Quiz không tồn tại theo catalog/local source, local source cũng trả 404 cho tombstone. (6) 500 hiển thị lỗi tổng quát/trace ID nếu contract xác nhận; không lộ SQL/body. (7) Không retry, replay hoặc giữ form/cache nếu policy chưa có.
-- **Current result:** #73 và #88 có loading/error/success feedback trong create mode. Edit conflict/404, #89 errors và fine-grained permission chưa có UI vì edit mutation vẫn gated.
+- **Current result:** Create and edit have loading, success, validation, authorization, missing-target and uncertain-write feedback. The client applies only the shared ADMIN session contract; AC-35 fine-grained quiz permission is unavailable. Focused unit coverage is not live API or browser evidence.
 
 ## Trace links
 - [UI Elements](01-ui-elements.md) · [API Integration](04-api-integration.md) · [Business Rules](05-business-rules.md) · [Navigation](06-navigation.md) · [Test Cases](07-test-cases.md)

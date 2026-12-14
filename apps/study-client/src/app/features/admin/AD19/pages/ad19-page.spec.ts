@@ -59,17 +59,17 @@ describe('AD19Page', () => {
     expect(text).toContain('<img src=x onerror=alert(1)> Dịch vụ sẽ tạm dừng.');
     expect(root.querySelector('tbody img')).toBeNull();
     expect(text).toContain('EMAIL, PUSH');
-    expect(text).toContain('QUEUED');
+    expect(text).toContain('Đang chờ gửi');
     expect(headers).toContain('Nội dung');
     expect(headers).toContain('Ngày tạo');
     expect(headers).not.toContain('Người nhận');
     expect(headers).not.toContain('Số delivery');
     expect(root.querySelector('a[href="/admin/notifications/901"]')).not.toBeNull();
     expect(root.querySelector('a[href="/admin/notifications/new"]')).not.toBeNull();
-    expect(root.querySelector<HTMLInputElement>('#notification-search')?.disabled).toBe(true);
+    expect(root.querySelector<HTMLInputElement>('#notification-search')?.disabled).toBe(false);
   });
 
-  it('sends only the exact source status/channel filters and leaves keyword search disabled', async () => {
+  it('trims title/content search and combines it with exact status/channel filters', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD19Page);
     fixture.detectChanges();
@@ -80,6 +80,9 @@ describe('AD19Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const status = root.querySelector<HTMLSelectElement>('#notification-status')!;
     const channel = root.querySelector<HTMLSelectElement>('#notification-channel')!;
+    const keyword = root.querySelector<HTMLInputElement>('#notification-search')!;
+    keyword.value = '  weekly release  ';
+    keyword.dispatchEvent(new Event('input'));
     status.value = 'FAILED';
     status.dispatchEvent(new Event('change'));
     channel.value = 'PUSH';
@@ -90,11 +93,11 @@ describe('AD19Page', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const request = http.expectOne('/api/v1/admin/notifications?status=FAILED&channel=PUSH&page=1');
-    expect(request.request.params.keys()).toEqual(['status', 'channel', 'page']);
+    const request = http.expectOne('/api/v1/admin/notifications?status=FAILED&channel=PUSH&q=weekly%20release&page=1');
+    expect(request.request.params.keys()).toEqual(['status', 'channel', 'q', 'page']);
     expect(request.request.params.get('status')).toBe('FAILED');
     expect(request.request.params.get('channel')).toBe('PUSH');
-    expect(request.request.params.has('search')).toBe(false);
+    expect(request.request.params.get('q')).toBe('weekly release');
     request.flush(successEnvelope(page([], 1, 0, 0)));
   });
 
@@ -130,6 +133,7 @@ describe('AD19Page', () => {
     const request = http.expectOne('/api/v1/admin/notifications?page=1');
     expect(status.value).toBe('');
     expect(channel.value).toBe('');
+    expect(root.querySelector<HTMLInputElement>('#notification-search')?.value).toBe('');
     expect(request.request.params.keys()).toEqual(['page']);
     request.flush(successEnvelope(page([], 1, 0, 0)));
   });
@@ -195,7 +199,7 @@ describe('AD19Page', () => {
     expect(root.querySelector('[role="alert"]')?.textContent).toContain(
       'Không thể tải danh sách thông báo',
     );
-    expect(root.textContent).toContain('Không thể tải dữ liệu lúc này.');
+    expect(root.textContent).toContain('Study Server không thể tải dữ liệu lúc này.');
     expect(root.textContent).not.toContain('internal database detail');
   });
 

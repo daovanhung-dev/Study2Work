@@ -70,7 +70,7 @@ describe('AD17Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Mã bài kiểm tra Không thể hiển thị chính xác');
+    expect(root.textContent).toContain('Bài kiểm tra Không thể hiển thị chính xác');
     expect(root.textContent).toContain('Lượt làm bàiKhông thể hiển thị chính xác');
     expect(root.textContent).toContain('Lượt đạt—');
     expect(root.textContent).toContain('Tỷ lệ đạt (%)—');
@@ -145,7 +145,7 @@ describe('AD17Page', () => {
     const fixture = TestBed.createComponent(AD17Page);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('signed 64-bit');
+    expect(fixture.nativeElement.textContent).toContain('Mã bài kiểm tra không hợp lệ.');
     http.expectNone('/api/v1/admin/quizzes/9223372036854775808/statistics');
   });
 

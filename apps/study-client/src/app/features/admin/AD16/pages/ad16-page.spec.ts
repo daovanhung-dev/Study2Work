@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AdminSessionService } from '../../../../core/auth/admin-session.service';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
-import type { AdminCourse } from '../../admin-api.models';
+import type { AdminCourse, AdminQuiz } from '../../admin-api.models';
 import { AD16Page } from './ad16-page';
 
 describe('AD16Page', () => {
@@ -231,20 +231,153 @@ describe('AD16Page', () => {
     http.expectNone('/api/v1/admin/quizzes');
   });
 
-  it('preserves the raw edit ID and keeps edit mutations blocked without a detail contract', () => {
+  it('loads #112 edit data and sends the complete replacement body through #89', async () => {
+    await signIn();
+    routeParamMap = convertToParamMap({ quizId: '110' });
+    const fixture = TestBed.createComponent(AD16Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const detail = http.expectOne('/api/v1/admin/quizzes/110');
+    expect(detail.request.method).toBe('GET');
+    detail.flush(successEnvelope(quizDetail()));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector<HTMLInputElement>('input[name="course"]')?.value).toBe('Mã khóa học 42');
+    expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.value).toBe('Biology quiz');
+    expect(root.querySelector<HTMLInputElement>('input[name="duration"]')?.value).toBe('45');
+    expect(root.querySelector<HTMLInputElement>('input[name="passingScore"]')?.value).toBe('72.50');
+    expect(root.querySelector<HTMLInputElement>('.question-editor input[type="text"]')?.value).toBe('What is a cell?');
+    expect(root.querySelectorAll('.choice-row')).toHaveLength(2);
+
+    setInput(root, 'input[name="title"]', 'Biology review');
+    setInput(root, '.question-editor input[type="text"]', 'Updated cell question');
+    const correctness = root.querySelectorAll<HTMLInputElement>('.choice-row input[type="checkbox"]');
+    correctness[0].checked = false;
+    correctness[0].dispatchEvent(new Event('change', { bubbles: true }));
+    correctness[1].checked = true;
+    correctness[1].dispatchEvent(new Event('change', { bubbles: true }));
+    root.querySelector<HTMLFormElement>('form')!.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const update = http.expectOne('/api/v1/admin/quizzes/110');
+    expect(update.request.method).toBe('PUT');
+    expect(update.request.body).toEqual({
+      config: '{"course_id":42,"title":"Biology review","duration_minutes":45,"passing_score":"72.50"}',
+      questions: '[{"text":"Updated cell question","type":"SINGLE_CHOICE","choices":[{"text":"Cell","is_correct":false},{"text":"Organ","is_correct":true}]}]',
+    });
+    update.flush({
+      ...successEnvelope({
+        ...quizDetail(),
+        title: 'Biology review',
+        questions: [{
+          id: 51,
+          text: 'Updated cell question',
+          type: 'SINGLE_CHOICE',
+          choices: [
+            { id: 71, text: 'Cell', is_correct: false },
+            { id: 72, text: 'Organ', is_correct: true },
+          ],
+        }],
+      }),
+      businessCode: 'DESIGN_RESOURCE_UPDATED',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.saveStatus()).toBe('success');
+    expect(root.querySelector('.save-feedback [role="status"]')?.textContent).toContain('Đã lưu thay đổi');
+    expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.disabled).toBe(true);
+    http.expectNone('/api/v1/admin/courses?page=1');
+  });
+
+  it('keeps the loaded draft and explains when #89 rejects a Quiz with history', async () => {
+    await signIn();
+    routeParamMap = convertToParamMap({ quizId: '110' });
+    const fixture = TestBed.createComponent(AD16Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/quizzes/110').flush(successEnvelope(quizDetail()));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLFormElement>('form')!.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+    const update = http.expectOne('/api/v1/admin/quizzes/110');
+    expect(update.request.method).toBe('PUT');
+    update.flush({
+      ...successEnvelope(null),
+      success: false,
+      businessCode: 'DESIGN_VALIDATION_ERROR',
+      message: 'Quiz có attempt o answer đã được lưu.',
+      data: null,
+      meta: { fieldErrors: [{ field: 'quiz_id', code: 'QUIZ_HAS_HISTORY', message: 'Quiz có attempt o answer đã được lưu.' }] },
+    }, { status: 422, statusText: 'Unprocessable Entity' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.saveStatus()).toBe('error');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('bài kiểm tra đã có lịch sử làm bài');
+    expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.disabled).toBe(false);
+    http.expectNone('/api/v1/admin/quizzes/110');
+  });
+
+  it('requires a fresh #112 load after an uncertain update outcome', async () => {
+    await signIn();
+    routeParamMap = convertToParamMap({ quizId: '110' });
+    const fixture = TestBed.createComponent(AD16Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/quizzes/110').flush(successEnvelope(quizDetail()));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    setInput(root, 'input[name="title"]', 'Attempted update');
+    root.querySelector<HTMLFormElement>('form')!.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+    const update = http.expectOne('/api/v1/admin/quizzes/110');
+    update.error(new ProgressEvent('network error'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.saveStatus()).toBe('unconfirmed');
+    expect(root.querySelector<HTMLButtonElement>('.button--primary')?.disabled).toBe(true);
+    root.querySelector<HTMLButtonElement>('.action-buttons button.button--quiet')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    http.expectOne('/api/v1/admin/quizzes/110').flush(successEnvelope({
+      ...quizDetail(),
+      title: 'Server value after reconciliation',
+    }));
+    fixture.detectChanges();
+
+    expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.value)
+      .toBe('Server value after reconciliation');
+    expect(fixture.componentInstance.saveStatus()).toBe('error');
+    expect(root.querySelector('.save-feedback [role="alert"]')?.textContent).toContain('rà soát');
+    expect(root.querySelector<HTMLButtonElement>('.button--primary')?.disabled).toBe(false);
+  });
+
+  it('preserves unsafe edit IDs and keeps edit mutations blocked', () => {
     routeParamMap = convertToParamMap({ quizId: '9007199254740993' });
     const fixture = TestBed.createComponent(AD16Page);
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Quiz ID từ đường dẫn: 9007199254740993');
-    expect(root.textContent).toContain('Chức năng chỉnh sửa đang tạm khóa');
+    expect(root.textContent).toContain('Mã bài kiểm tra: 9007199254740993');
+    expect(root.textContent).toContain('Mã bài kiểm tra vượt giới hạn an toàn');
     expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.disabled).toBe(true);
     expect(root.querySelector<HTMLInputElement>('input[name="duration"]')?.disabled).toBe(true);
     expect(root.querySelector<HTMLInputElement>('input[name="passingScore"]')?.disabled).toBe(true);
     expect(root.querySelector<HTMLButtonElement>('.button--primary')?.disabled).toBe(true);
     http.expectNone('/api/v1/admin/courses?page=1');
     http.expectNone('/api/v1/admin/quizzes');
+    http.expectNone('/api/v1/admin/quizzes/9007199254740993');
   });
 
   async function signIn(): Promise<void> {
@@ -281,6 +414,26 @@ function course(id: number, title: string): AdminCourse {
     price: '0',
     status: 'PUBLISHED',
     mentor: { id: 8, full_name: 'An Nguyen', avatar_url: null },
+    category_id: null,
+  };
+}
+
+function quizDetail(): AdminQuiz {
+  return {
+    id: 110,
+    course_id: 42,
+    title: 'Biology quiz',
+    duration_minutes: 45,
+    passing_score: '72.50',
+    questions: [{
+      id: 51,
+      text: 'What is a cell?',
+      type: 'SINGLE_CHOICE',
+      choices: [
+        { id: 71, text: 'Cell', is_correct: true },
+        { id: 72, text: 'Organ', is_correct: false },
+      ],
+    }],
   };
 }
 

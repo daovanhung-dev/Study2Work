@@ -5,6 +5,6 @@ export const AD08_API_BOUNDARY: AdminScreenApiBoundary = {
     "#74",
     "#75"
   ],
-  "sourceState": "contract-blocked",
-  "sourceNote": "#74 trả Course projection. #75 catalog chưa khai báo body; body local bốn trường là DERIVED. Không có API upload thumbnail hoặc client mutation caller."
+  "sourceState": "data-backed",
+  "sourceNote": "#74 trả Course projection; #75 nhận metadata full-replacement gồm title, description, thumbnail_url, price và category_id tùy chọn. Body là DERIVED theo API server được triển khai theo phạm vi người dùng cho phép. Không có API upload file thumbnail; chỉ cập nhật URL."
 };

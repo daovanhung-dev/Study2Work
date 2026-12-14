@@ -28,7 +28,7 @@
       </label>
       <label for="discussion-search">
         <span>Tìm thảo luận</span>
-        <input id="discussion-search" type="search" placeholder="Chưa khả dụng" disabled aria-describedby="search-note" />
+        <input id="discussion-search" type="search" maxlength="120" placeholder="Mã hoặc nội dung thảo luận" [value]="filterKeyword()" (input)="setFilterKeyword($any($event.target).value)" [disabled]="viewState().status === 'loading'" aria-describedby="search-note" />
       </label>
       <div class="filter-actions">
         <button class="apply-button" type="submit" [disabled]="viewState().status === 'loading'"><study-icon name="search" /> Áp dụng</button>
@@ -36,7 +36,7 @@
         <button class="refresh-button" type="button" (click)="refreshReportedDiscussions()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới</button>
       </div>
     </form>
-    <p class="filter-note" id="search-note"><study-icon name="info" /> Lý do và mức độ lọc theo giá trị chính xác. Tìm kiếm và chi tiết từng báo cáo chưa khả dụng.</p>
+    <p class="filter-note" id="search-note"><study-icon name="info" /> Lý do và mức độ lọc theo giá trị chính xác; tìm kiếm không phân biệt hoa thường theo mã hoặc nội dung. Chi tiết từng báo cáo chưa khả dụng.</p>
   </section>
 
   <section class="queue-table-panel" aria-label="Danh sách thảo luận được báo cáo">

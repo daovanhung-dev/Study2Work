@@ -10,24 +10,29 @@
 ## 2. Contract / source detail
 
 - API refs trong inventory: #87
-- Orchestration/data notes: Angular route/page/service/spec calls local #87 with exact `course`, `status`, `page`; it consumes `Page<Quiz>` and renders only fields in the local projection. Search and unsupported columns remain absent.
+- Orchestration/data notes: Angular route/page/service/spec calls local #87 with `q`, exact `course`/`status`, and `page`; it consumes `Page<Quiz>` and renders only fields in the local projection. `q` is a user-authorized DERIVED substring search over quiz name only; quiz code and unsupported columns remain absent.
 - BE/source status and gate: **R** local #87 route/module/query/model/test source and Angular caller; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** catalog singleton vs local Page, AC-35 permission vs `ADMIN`, legacy BIGINT vs V1-PILOT UUID/live schema remain open; **RUNTIME NOT VERIFIED**.
 
 ### Current client/API source — 2026-11-20
 
-`AD15Page` calls `AD15ApiService.getQuizzes`; the service requests `STUDY_SERVER_APIS.API_087` through `AdminApiService` and `adminQueryParams`. Blank query values are omitted. Local server source validates the Admin role before query/DB, applies exact course/status filters, returns fixed-size Page metadata and only the five fields used by the page. This verifies the checked-out source path, not the direct catalog contract or a live database.
-- Manual refresh repeats this same #87 request with the applied `course/status/page` query; it does not add an API field or close the response/permission/schema discrepancy.
+`AD15Page` calls `AD15ApiService.getQuizzes`; the service requests `STUDY_SERVER_APIS.API_087` through `AdminApiService` and `adminQueryParams`. Blank query values are omitted. Local server source validates the Admin role before query/DB, applies a name search plus exact course/status filters, returns fixed-size Page metadata and only the five fields used by the page. This verifies the checked-out source path, not the direct catalog contract or a live database.
+- Manual refresh repeats this same #87 request with the applied `q/course/status/page` query; search clears pagination back to page 1.
 - Contract sources and discrepancies are preserved in the source excerpts below.
+
+### User-authorized derived search — 2026-12-14
+
+- The user authorized end-to-end implementation with practical inferences. API #87 now accepts optional `q`, trims surrounding whitespace, ignores blank values, and searches `quizzes.name` using a case-insensitive literal substring. `%`, `_`, and the escape character are escaped before binding; the same predicate is used for count and page queries. Search is capped at 120 characters after trimming, with the Admin guard still running first.
+- The prototype says “name or code”, but the checked-out Quiz schema/projection has no code field, so the UI searches only by title/name and says so. This is a local DERIVED implementation choice; the direct catalog and API DD remain Draft and do not gain owner approval from the implementation instruction.
 
 ### Trích từ DD nguồn: API #87 — contract đối chiếu
 
 | Thành phần | Catalog/API DD trực tiếp | Local source #87 | Quyết định cho AD-15 |
 |---|---|---|---|
-| Request | `GET /api/v1/admin/quizzes`; Bearer JWT/Admin; query tùy chọn `course:int64`, `status:string`, `page:int32`; không body. | Route chuyển raw query đến module. Shared `ADMIN` guard chạy trước query validation và truy vấn DB. | Chỉ các query có nguồn và mapping được owner xác nhận mới được gửi. Không tự thêm search/code/size/sort. |
+| Request | `GET /api/v1/admin/quizzes`; Bearer JWT/Admin; query trực tiếp `course:int64`, `status:string`, `page:int32`; không body. | Route chuyển raw `q`, `course`, `status`, `page`; `q` là optional DERIVED substring search trong `quizzes.name`, tối đa 120 ký tự sau trim, sau shared `ADMIN` guard. | Người dùng đã ủy quyền nối search end-to-end; không tìm code vì Quiz không có trường code được cung cấp. Size/sort không thêm. |
 | Response | Catalog khai báo `ApiEnvelope<Quiz>`; API DD #87 còn `Draft — Needs Confirmation`. | Envelope thành công gồm `success`, `businessCode`, `message`, `data`, `meta`, `traceId`; `data` là `Page<Quiz>` với `items` và `pagination`. `businessCode=DESIGN_RESOURCE_RETRIEVED`; message phụ thuộc có item hay rỗng. | Cardinality catalog/AC và source chưa thống nhất; client không được chốt mapping list trước khi có quyết định. |
-| Local query | Không nêu page size/default/order hay status enum trong catalog. | `course` là signed int64; `page` signed int32 >=1, mặc định 1; `status` giữ nguyên chuỗi; count và list dùng cùng exact filters; loại `DELETED`; size cố định 20; `id ASC`; không commit. | Đây là hành vi local source, chưa được coi là API contract đã duyệt. |
+| Local query | Không nêu page size/default/order/status enum hoặc search trong catalog. | `q` trim, bỏ trống thì không lọc, tìm chuỗi con không phân biệt hoa thường trên `quizzes.name`; wildcard `%`, `_`, `!` được escape; count/list dùng predicate chung. `course` là signed int64; `page` signed int32 >=1, mặc định 1; `status` giữ nguyên chuỗi; loại `DELETED`; size 20; `id ASC`; không commit. | `q` là DERIVED theo user authorization, không phải catalog-approved contract. |
 | Local projection | Catalog gọi kiểu `Quiz` nhưng chưa giải quyết yêu cầu page/list. | Mỗi item có `id`, `course_id`, `title`, nullable `duration_minutes`, `passing_score` dạng decimal string, `questions=[]`. | Không có quiz code, course title, question count, status; không suy ra các giá trị này. |
-| Lỗi | Catalog: 401/403/500. | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, lỗi query/projection 500 `DESIGN_INTERNAL_ERROR`; invalid `course`/`page` local trả 422 `DESIGN_VALIDATION_ERROR` trước DB. | 422 là local derived behavior chưa có trong catalog; UI mapping vẫn chờ contract. |
+| Lỗi | Catalog: 401/403/500. | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, lỗi query/projection 500 `DESIGN_INTERNAL_ERROR`; invalid `q` dài hơn 120 ký tự hoặc `course`/`page` sai trả 422 `DESIGN_VALIDATION_ERROR` sau auth, trước DB. | 422 và `q` là local DERIVED behavior chưa có trong catalog; PostgreSQL/live behavior chưa xác minh. |
 | Empty/page | Catalog không quy định chi tiết. | Empty hoặc page vượt tổng trả 200; `total_pages=0` khi total=0; message `No quizzes found.` | Không đồng nhất `0/0` của prototype với trạng thái lỗi hoặc “chưa đồng bộ”. |
 
 ### Trích từ DD nguồn: Nguồn truy vết chính

@@ -1,5 +1,7 @@
 # AD-18 — Business Rules
 
+> **Current source update (2026-12-14):** The user authorized implementing the existing local #90 policy end-to-end. The UI describes, but does not predict, the branch: the server checks attempts and linked answers in one transaction; it tombstones when either exists and hard-deletes questions/choices/quiz only when neither exists. Destructive submission requires the user to acknowledge the selected Quiz. No audit reason is requested because the current API is bodyless. These are local DERIVED rules, not owner-approved policy.
+
 ## 1. Rule index
 | Rule ID (package alias) | Tên / source ID | Áp dụng | Thực thi | Tests |
 |---|---|---|---|---|

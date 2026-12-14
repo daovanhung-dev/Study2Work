@@ -174,6 +174,7 @@ def test_put_admin_course_updates_only_metadata_and_returns_course_page(
             "thumbnail_url": None,
             "price": "199.90",
             "status": "SUSPENDED",
+                "category_id": None,
             "mentor": {
                 "id": 501,
                 "full_name": "Ada Lovelace",
@@ -187,6 +188,8 @@ def test_put_admin_course_updates_only_metadata_and_returns_course_page(
         "description": None,
         "thumbnail_url": None,
         "price": Decimal("199.90"),
+        "category_id": None,
+        "category_supplied": False,
     }
     update_sql = captured[0][0]
     assert "name = :title" in update_sql

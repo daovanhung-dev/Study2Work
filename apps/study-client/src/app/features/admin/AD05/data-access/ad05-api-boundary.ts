@@ -6,6 +6,6 @@ export const AD05_API_BOUNDARY: AdminScreenApiBoundary = {
     "#71",
     "#72"
   ],
-  "sourceState": "contract-blocked",
-  "sourceNote": "#69 tải UserProfile theo raw route ID. Candidate status/session effect của #71 và lifecycle/retention của #72 chưa được duyệt; local #72 chỉ đặt status DELETED. Không gọi mutation hoặc khẳng định audit, anonymization hay immediate access revocation."
+  "sourceState": "data-backed",
+  "sourceNote": "#69 tải UserProfile. #71 chuyển ACTIVE/SUSPENDED; thao tác SUSPENDED thu hồi refresh token còn hiệu lực. #72 đánh dấu DELETED và giữ dữ liệu liên quan. Xác nhận nằm trước mỗi mutation; API hiện không nhận lý do thao tác."
 };

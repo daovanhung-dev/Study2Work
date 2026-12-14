@@ -8,6 +8,7 @@ from typing import Any
 
 from app.core.database import query_many, query_one
 from app.core.responses import ErrorDetail, error_response, success_response
+from app.modules.admin.course_models import AdminCoursePage, map_admin_course
 from app.modules.admin.api_73_admin_courses_list.models import (
     AdminCoursesQuery,
 )
@@ -19,8 +20,8 @@ from app.modules.admin.api_73_admin_courses_list.validate import (
     validate_admin_courses_query,
     validate_admin_request,
 )
-from app.modules.shared.course_catalog.helpers import map_course, normalize_course_count
-from app.modules.shared.course_catalog.models import CoursePage, Pagination
+from app.modules.shared.course_catalog.helpers import normalize_course_count
+from app.modules.shared.course_catalog.models import Pagination
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -54,7 +55,13 @@ def _rollback_safely(db: Session, *, trace_id: str) -> None:
 def _query_parameters(query: AdminCoursesQuery) -> dict[str, Any]:
     """Gom các predicate chung để count và page dùng cùng một tập filter."""
 
-    return {"status": query.status, "mentor": query.mentor}
+    return {
+        "status": query.status,
+        "mentor": query.mentor,
+        "category": query.category,
+        "q": query.q,
+        "q_pattern": f"%{query.q}%" if query.q else None,
+    }
 
 
 def _normalize_count_row(
@@ -93,6 +100,7 @@ def get_admin_courses(
     mentor_value: str | None,
     category_value: str | None,
     page_value: str | None,
+    q_value: str | None,
     db: Session,
     trace_id: str,
 ) -> dict[str, Any] | JSONResponse:
@@ -103,12 +111,13 @@ def get_admin_courses(
     if isinstance(authentication, JSONResponse):
         return authentication
 
-    # Parse ID/page từ raw query; category có giá trị hợp lệ vẫn bị từ chối do thiếu relation.
+    # Parse filters and page from the raw query before running either read.
     validated_query = validate_admin_courses_query(
         status=status,
         mentor_value=mentor_value,
         category_value=category_value,
         page_value=page_value,
+        q_value=q_value,
         trace_id=trace_id,
     )
     if isinstance(validated_query, JSONResponse):
@@ -153,7 +162,7 @@ def get_admin_courses(
             logger.error("Admin courses row projection failed; trace_id=%s", trace_id)
             return _internal_error(trace_id)
         try:
-            item = map_course(dict(row))
+            item = map_admin_course(row)
         except (TypeError, ValueError, ValidationError):
             _rollback_safely(db, trace_id=trace_id)
             logger.error("Admin course mapping raised; trace_id=%s", trace_id)
@@ -167,7 +176,7 @@ def get_admin_courses(
     # Tạo Page metadata; trang ngoài phạm vi vẫn hợp lệ với items rỗng và HTTP 200.
     try:
         total_pages = (total + DEFAULT_PAGE_SIZE - 1) // DEFAULT_PAGE_SIZE if total else 0
-        page = CoursePage(
+        page = AdminCoursePage(
             items=items,
             pagination=Pagination(
                 page=validated_query.page,

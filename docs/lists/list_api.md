@@ -4,6 +4,8 @@
 >
 > **Phạm vi:** Giữ nguyên 102 endpoint AC_UNICA, thêm `GET /api/v1/operations/{operation_id}` cho job tracking, API #104 tạo khóa học và API #105 tạo người dùng quản trị theo phê duyệt của người dùng ngày 2026-11-22. API #104/#105 là phần mở rộng ngoài danh sách AC_UNICA ban đầu.
 >
+> **Current-source note (2026-12-14):** Source hiện có thêm API #107–#111 thuộc scope khác và local Admin extensions #112–#117 theo task triển khai end-to-end AD-01–AD-25. Chúng không nằm trong design inventory dưới đây; route/schema hiện hành được ghi tại [danh mục endpoint source của Study Web](../../apps/study-client/docs/list_endpoint.md), không xem đây là thay đổi ngầm vào AC_UNICA.
+>
 > **DISCREPANCY:** Schema thiếu trong sơ đồ được đặc tả mới ở đây với trạng thái design-only; không khẳng định persistence mapping cho Orders, Categories, Reviews, Content, Support, Achievements và Uploads.
 
 ## Quy ước contract
@@ -236,3 +238,16 @@ status constraint; this does not establish live schema or future transition rule
 ## Tổng số
 
 **105 API thiết kế duy nhất / 115 API-card occurrences**
+
+## Local Admin source extensions — 2026-12-14
+
+Các route dưới đây được thêm để nối thao tác Admin đã được yêu cầu end-to-end. Đây là ghi chú source hiện hành và regression scope, không phải DD độc lập hoặc bổ sung vào số lượng API thiết kế ở trên.
+
+| API | Current source route | Consumer | Tóm tắt |
+|---:|---|---|---|
+| 112 | `GET /api/v1/admin/quizzes/{quiz_id}` | AD-16 | Đọc quiz, câu hỏi/lựa chọn có thứ tự và answer key cho form Admin. |
+| 113 | `GET /api/v1/admin/lessons/search` | AD-12 | Danh sách lesson có phân trang, filter course/status/type và tìm kiếm `q`; type được suy ra từ video URL. |
+| 114 | `POST /api/v1/admin/reports/directory/export` | AD-02, AD-06 | Queue CSV export user/course theo filter; poll/download qua owner-bound #18; tối đa 100.000 dòng. |
+| 115 | `GET /api/v1/admin/reports/learning-progress` | AD-01 | Aggregate active learners, lesson assignments và bucket trạng thái tiến độ. |
+| 116 | `POST /api/v1/admin/courses/{course_id}/lessons` | AD-12 | Tạo lesson draft với title, content tùy chọn và HTTPS video URL tùy chọn. |
+| 117 | `GET /api/v1/admin/categories` | AD-06, AD-08 | Trả danh mục category đang active cho form/filter course. |

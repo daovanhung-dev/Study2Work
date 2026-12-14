@@ -12,9 +12,17 @@ import {
   formatAD24Count,
   parseAD24Report,
   type AD24Filters,
+  type AD24ReportDay,
   type AD24Report,
   type AD24Segment,
 } from '../models/ad24-report.model';
+
+interface AD24ChartLine {
+  readonly key: string;
+  readonly label: string;
+  readonly color: string;
+  readonly points: string;
+}
 
 @Component({
   imports: [DatePipe, FormsModule, RouterLink, StudyIcon],
@@ -40,6 +48,7 @@ export class AD24Page implements OnInit, OnDestroy {
   segment: AD24Segment | '' = '';
   status: 'loading' | 'ready' | 'error' = 'loading';
   report: AD24Report | null = null;
+  visibleMetricKeys = new Set<string>();
   errorMessage = '';
   filterError = '';
   appliedFilters: AD24Filters = { ...this.defaultRange, segment: '' };
@@ -64,6 +73,11 @@ export class AD24Page implements OnInit, OnDestroy {
       this.changeDetector.markForCheck();
       return;
     }
+    if (inclusiveDays(this.fromDate, this.toDate) > 366) {
+      this.filterError = 'Khoảng ngày tối đa là 366 ngày.';
+      this.changeDetector.markForCheck();
+      return;
+    }
 
     this.appliedFilters = { from: this.fromDate, to: this.toDate, segment: this.segment };
     this.loadReport(this.appliedFilters);
@@ -83,6 +97,61 @@ export class AD24Page implements OnInit, OnDestroy {
     this.loadReport(this.appliedFilters);
   }
 
+  toggleMetric(key: string, event: Event): void {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    const next = new Set(this.visibleMetricKeys);
+    if (target.checked) next.add(key);
+    else next.delete(key);
+    this.visibleMetricKeys = next;
+  }
+
+  dailyValue(day: AD24ReportDay, key: string): string {
+    return day.metrics.find((metric) => metric.key === key)?.value ?? '0';
+  }
+
+  get chartMaximum(): string {
+    const values = this.report?.series.flatMap((day) => day.metrics.map((metric) => BigInt(metric.value))) ?? [];
+    const maximum = values.reduce((current, value) => value > current ? value : current, 0n);
+    return formatAD24Count(maximum.toString());
+  }
+
+  get chartLines(): AD24ChartLine[] {
+    const report = this.report;
+    if (!report?.series.length) return [];
+    const colors = ['#2457c5', '#12a88a', '#e47a2e', '#8754c7'];
+    const maximumValue = report.series
+      .flatMap((day) => day.metrics)
+      .reduce((current, metric) => {
+        const value = BigInt(metric.value);
+        return value > current ? value : current;
+      }, 0n) || 1n;
+    return report.metrics
+      .filter((metric) => this.visibleMetricKeys.has(metric.key))
+      .map((metric, metricIndex) => {
+        const points = report.series.map((day, index) => {
+          const x = report.series.length === 1 ? 450 : 48 + (index / (report.series.length - 1)) * 804;
+          const value = BigInt(day.metrics.find((item) => item.key === metric.key)?.value ?? '0');
+          const ratio = Number((value * 1_000_000n) / maximumValue) / 1_000_000;
+          const y = 220 - ratio * 190;
+          return `${x.toFixed(2)},${y.toFixed(2)}`;
+        }).join(' ');
+        return {
+          key: metric.key,
+          label: metric.label,
+          color: colors[metricIndex % colors.length],
+          points,
+        };
+      });
+  }
+
+  get chartDateLabels(): readonly string[] {
+    const days = this.report?.series ?? [];
+    if (!days.length) return [];
+    const middle = days[Math.floor((days.length - 1) / 2)];
+    return [...new Set([days[0].date, middle.date, days[days.length - 1].date])];
+  }
+
   private loadReport(filters: AD24Filters): void {
     this.reportRequest?.unsubscribe();
     this.status = 'loading';
@@ -97,6 +166,7 @@ export class AD24Page implements OnInit, OnDestroy {
           return;
         }
         this.report = report;
+        this.visibleMetricKeys = new Set(report.metrics.map((metric) => metric.key));
         this.status = 'ready';
         this.changeDetector.markForCheck();
       },
@@ -128,4 +198,8 @@ function isISODate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function inclusiveDays(from: string, to: string): number {
+  return Math.floor((Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) / 86_400_000) + 1;
 }

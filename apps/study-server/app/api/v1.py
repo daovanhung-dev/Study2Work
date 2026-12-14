@@ -163,6 +163,18 @@ from app.modules.admin.api_105_admin_users_create.models import CreateAdminUserE
 from app.modules.admin.api_105_admin_users_create.view import create_admin_user
 from app.modules.admin.api_106_admin_activity.models import GetAdminActivityEnvelope
 from app.modules.admin.api_106_admin_activity.view import get_admin_recent_activity
+from app.modules.admin.api_112_admin_quiz_detail.models import GetAdminQuizDetailEnvelope
+from app.modules.admin.api_112_admin_quiz_detail.view import get_admin_quiz_detail
+from app.modules.admin.api_113_admin_lessons_search.models import GetAdminLessonsSearchEnvelope
+from app.modules.admin.api_113_admin_lessons_search.view import get_admin_lessons_search
+from app.modules.admin.api_114_admin_directory_export.models import AdminDirectoryExportEnvelope
+from app.modules.admin.api_114_admin_directory_export.view import request_admin_directory_export
+from app.modules.admin.api_115_admin_learning_progress.models import GetAdminLearningProgressEnvelope
+from app.modules.admin.api_115_admin_learning_progress.view import get_admin_learning_progress
+from app.modules.admin.api_116_admin_lessons_create.models import CreateAdminLessonEnvelope
+from app.modules.admin.api_116_admin_lessons_create.view import create_admin_lesson
+from app.modules.admin.api_117_admin_categories_list.models import GetAdminCategoriesEnvelope
+from app.modules.admin.api_117_admin_categories_list.view import get_admin_categories
 from app.modules.guest.api_01_auth_register.models import RegisterRequest
 from app.modules.guest.api_01_auth_register.view import create_user
 from app.modules.guest.api_02_auth_verify_email_send.models import VerifyEmailSendRequest
@@ -2415,6 +2427,12 @@ def delete_admin_user_endpoint(
                 "schema": {"type": "integer", "format": "int64"},
             },
             {
+                "name": "q",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "string", "maxLength": 120},
+            },
+            {
                 "name": "page",
                 "in": "query",
                 "required": False,
@@ -2447,6 +2465,7 @@ def get_admin_courses_endpoint(
         mentor_value=request.query_params.get("mentor"),
         category_value=request.query_params.get("category"),
         page_value=request.query_params.get("page"),
+        q_value=request.query_params.get("q"),
         db=db,
         trace_id=get_trace_id(request),
     )
@@ -2879,6 +2898,32 @@ def reject_admin_content_endpoint(
     )
 
 
+# API #113 admin_lessons_search
+# Keep this literal path ahead of /admin/lessons/{lesson_id} so the fixed route is reachable.
+@router.get(
+    "/admin/lessons/search",
+    response_model=GetAdminLessonsSearchEnvelope,
+    response_model_exclude_none=True,
+    responses={401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"}, 403: {"description": "DESIGN_ACCESS_DENIED"}, 422: {"description": "DESIGN_VALIDATION_ERROR"}, 500: {"description": "DESIGN_INTERNAL_ERROR"}},
+)
+def admin_lessons_search_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Pass raw lesson filters through the Admin guard and query service."""
+
+    return get_admin_lessons_search(
+        authorization=request.headers.get("Authorization"),
+        course_id_value=request.query_params.get("course_id"),
+        status_value=request.query_params.get("status"),
+        type_value=request.query_params.get("type"),
+        q_value=request.query_params.get("q"),
+        page_value=request.query_params.get("page"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
 # API #82 admin_lessons_list
 @router.get(
     "/admin/lessons",
@@ -3080,6 +3125,16 @@ def delete_admin_lesson_endpoint(
     openapi_extra={
         "parameters": [
             {
+                "name": "q",
+                "in": "query",
+                "required": False,
+                "description": (
+                    "Chuỗi con không phân biệt hoa thường của tên bài kiểm tra; "
+                    "tối đa 120 ký tự."
+                ),
+                "schema": {"type": "string"},
+            },
+            {
                 "name": "course",
                 "in": "query",
                 "required": False,
@@ -3120,6 +3175,7 @@ def get_admin_quizzes_endpoint(
 
     return get_admin_quizzes(
         authorization=request.headers.get("Authorization"),
+        q_value=request.query_params.get("q"),
         course_value=request.query_params.get("course"),
         status_value=request.query_params.get("status"),
         page_value=request.query_params.get("page"),
@@ -3365,6 +3421,13 @@ async def get_admin_quiz_statistics_endpoint(
                 "schema": {"type": "string"},
             },
             {
+                "name": "q",
+                "in": "query",
+                "required": False,
+                "description": "DERIVED: literal case-insensitive substring in notification title or content; max 120 characters after trim.",
+                "schema": {"type": "string", "maxLength": 120},
+            },
+            {
                 "name": "page",
                 "in": "query",
                 "required": False,
@@ -3396,6 +3459,7 @@ def get_admin_notifications_endpoint(
         authorization=request.headers.get("Authorization"),
         status_value=request.query_params.get("status"),
         channel_value=request.query_params.get("channel"),
+        q_value=request.query_params.get("q"),
         page_value=request.query_params.get("page"),
         db=db,
         trace_id=get_trace_id(request),
@@ -3668,7 +3732,7 @@ async def get_admin_notification_status_endpoint(
                 "name": "q",
                 "in": "query",
                 "required": False,
-                "schema": {"type": "string"},
+                "schema": {"type": "string", "maxLength": 120},
                 "description": "Exact discussion ID or case-insensitive content substring.",
             },
             {
@@ -4535,6 +4599,136 @@ def attempt_detail_endpoint(
     return get_attempt_detail(
         authorization=request.headers.get("Authorization"),
         attempt_id_raw=attempt_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #112 admin_quiz_detail
+@router.get(
+    "/admin/quizzes/{quiz_id}",
+    response_model=GetAdminQuizDetailEnvelope,
+    response_model_exclude_none=True,
+    responses={401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"}, 403: {"description": "DESIGN_ACCESS_DENIED"}, 404: {"description": "DESIGN_RESOURCE_NOT_FOUND"}, 422: {"description": "DESIGN_VALIDATION_ERROR"}, 500: {"description": "DESIGN_INTERNAL_ERROR"}},
+)
+async def admin_quiz_detail_endpoint(
+    quiz_id: str,
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Read Admin quiz metadata, ordered questions and answer keys."""
+
+    return await run_in_threadpool(
+        get_admin_quiz_detail,
+        authorization=request.headers.get("Authorization"),
+        quiz_id_value=quiz_id,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #116 admin_lessons_create
+@router.post(
+    "/admin/courses/{course_id}/lessons",
+    status_code=status.HTTP_201_CREATED,
+    response_model=CreateAdminLessonEnvelope,
+    response_model_exclude_none=True,
+    responses={401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"}, 403: {"description": "DESIGN_ACCESS_DENIED"}, 404: {"description": "DESIGN_RESOURCE_NOT_FOUND"}, 422: {"description": "DESIGN_VALIDATION_ERROR"}, 500: {"description": "DESIGN_INTERNAL_ERROR"}},
+)
+async def admin_lessons_create_endpoint(
+    course_id: str,
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Create one lesson draft from a raw body after the Admin guard runs."""
+
+    raw_body = await request.body()
+    return await run_in_threadpool(
+        create_admin_lesson,
+        authorization=request.headers.get("Authorization"),
+        course_id_value=course_id,
+        raw_body=raw_body,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #117 admin_categories_list
+@router.get(
+    "/admin/categories",
+    response_model=GetAdminCategoriesEnvelope,
+    response_model_exclude_none=True,
+    responses={401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"}, 403: {"description": "DESIGN_ACCESS_DENIED"}, 500: {"description": "DESIGN_INTERNAL_ERROR"}},
+)
+def admin_categories_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Return active categories for Admin forms and filters."""
+
+    return get_admin_categories(
+        authorization=request.headers.get("Authorization"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #114 admin_directory_export
+@router.post(
+    "/admin/reports/directory/export",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=AdminDirectoryExportEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        503: {"description": "DESIGN_DEPENDENCY_UNAVAILABLE"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {"name": "resource", "in": "query", "required": True, "schema": {"type": "string", "enum": ["users", "courses"]}},
+            {"name": "filters", "in": "query", "required": False, "schema": {"type": "string", "description": "URL-encoded JSON object of the visible filter values."}},
+            {"name": "Authorization", "in": "header", "required": True, "schema": {"type": "string"}},
+        ]
+    },
+)
+async def admin_directory_export_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> JSONResponse:
+    """Queue an owner-bound CSV export and return its durable Operation ID."""
+
+    return await run_in_threadpool(
+        request_admin_directory_export,
+        authorization=request.headers.get("Authorization"),
+        resource_value=request.query_params.get("resource"),
+        filters_value=request.query_params.get("filters"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #115 admin_learning_progress
+@router.get(
+    "/admin/reports/learning-progress",
+    response_model=GetAdminLearningProgressEnvelope,
+    response_model_exclude_none=True,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+)
+def admin_learning_progress_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Return persisted progress-state counts for the Admin dashboard."""
+
+    return get_admin_learning_progress(
+        authorization=request.headers.get("Authorization"),
         db=db,
         trace_id=get_trace_id(request),
     )

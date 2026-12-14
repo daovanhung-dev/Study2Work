@@ -4,16 +4,15 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from app.core.database import query_one
+from app.core.database import query_many, query_one
 from app.core.responses import error_response, success_response
-from app.modules.admin.api_101_admin_reports_summary.models import (
-    AdminReportMetric,
-    AdminReportSummary,
-)
+from app.modules.admin.api_101_admin_reports_summary.models import AdminReportMetric
 from app.modules.admin.api_102_admin_reports_community_impact.models import (
+    AdminCommunityImpactDay,
+    AdminCommunityImpactReport,
     CommunityImpactQuery,
     GetCommunityImpactEnvelope,
 )
@@ -22,6 +21,7 @@ from app.modules.admin.api_102_admin_reports_community_impact.query import (
     COUNT_COMMUNITY_IMPACT_LEARNERS,
     COUNT_COMMUNITY_IMPACT_REPLIES,
     COUNT_COMMUNITY_IMPACT_TOPICS,
+    GET_COMMUNITY_IMPACT_DAILY_SERIES,
 )
 from app.modules.admin.api_102_admin_reports_community_impact.validate import (
     validate_community_impact_request,
@@ -78,8 +78,8 @@ def build_community_impact_report(
     *,
     query: CommunityImpactQuery,
     trace_id: str,
-) -> AdminReportSummary | JSONResponse:
-    """Đọc bốn count cùng date range rồi trả một Report có metric subset theo segment."""
+) -> AdminCommunityImpactReport | JSONResponse:
+    """Read aggregate totals and a complete daily series for the bounded report period."""
 
     # Dùng date bounds đã chuẩn hóa để các aggregate inclusive cùng một kỳ.
     params = {
@@ -95,6 +95,7 @@ def build_community_impact_report(
     try:
         # Thực hiện bốn aggregate riêng để tránh nhân bản row giữa enrollments/discussions.
         rows = [query_one(db, statement, params) for statement in metric_queries]
+        daily_rows = query_many(db, GET_COMMUNITY_IMPACT_DAILY_SERIES, params)
     except SQLAlchemyError:
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Community impact aggregate query failed; trace_id=%s", trace_id)
@@ -102,7 +103,12 @@ def build_community_impact_report(
 
     # Từ chối projection lỗi thay vì phát report thiếu hoặc sai kiểu.
     totals = [_count_value(row, trace_id=trace_id) for row in rows]
-    if any(value is None for value in totals):
+    expected_days = (query.period.to_date - query.period.from_date).days + 1
+    if (
+        any(value is None for value in totals)
+        or not isinstance(daily_rows, list)
+        or len(daily_rows) != expected_days
+    ):
         _rollback_safely(db, trace_id=trace_id)
         return _internal_error(trace_id)
 
@@ -112,13 +118,31 @@ def build_community_impact_report(
         if query.segment is None or query.segment == metric_segment
     ]
     try:
+        series: list[AdminCommunityImpactDay] = []
+        for offset, row in enumerate(daily_rows):
+            expected_date = query.period.from_date + timedelta(days=offset)
+            if not isinstance(row, Mapping) or row.get("report_date") != expected_date:
+                raise ValueError("Daily report rows are incomplete or out of order.")
+            daily_metrics: list[AdminReportMetric] = []
+            for index, (key, label, metric_segment) in enumerate(METRIC_DEFINITIONS):
+                if query.segment is not None and query.segment != metric_segment:
+                    continue
+                value = row.get(key)
+                if type(value) is not int or not 0 <= value <= MAX_INT64:
+                    raise ValueError("Invalid daily count.")
+                daily_metrics.append(
+                    AdminReportMetric(key=key, label=label, value=str(value))
+                )
+            series.append(AdminCommunityImpactDay(date=expected_date, metrics=daily_metrics))
+
         # Giữ key/formula stable và dùng UTC assembly time trong Report response.
-        return AdminReportSummary(
+        return AdminCommunityImpactReport(
             period=query.period,
             metrics=selected_metrics,
+            series=series,
             generated_at=datetime.now(UTC),
         )
-    except (TypeError, ValidationError):
+    except (TypeError, ValueError, ValidationError):
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Community impact report mapping failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)

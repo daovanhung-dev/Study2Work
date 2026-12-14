@@ -15,6 +15,7 @@ export const AD15_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   ],
   "links": [],
   "filters": [
+    { "key": "q", "label": "Tên bài kiểm tra", "type": "text", "placeholder": "Nhập tên bài kiểm tra" },
     { "key": "course", "label": "ID khóa học", "type": "text", "placeholder": "Nhập ID khóa học" },
     { "key": "status", "label": "Trạng thái", "type": "text", "placeholder": "Nhập trạng thái" }
   ]

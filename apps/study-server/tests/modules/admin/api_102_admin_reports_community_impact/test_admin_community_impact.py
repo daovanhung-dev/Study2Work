@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import app.modules.admin.api_101_admin_reports_summary.validate as period_validate
@@ -13,6 +13,7 @@ from app.modules.admin.api_102_admin_reports_community_impact.query import (
     COUNT_COMMUNITY_IMPACT_LEARNERS,
     COUNT_COMMUNITY_IMPACT_REPLIES,
     COUNT_COMMUNITY_IMPACT_TOPICS,
+    GET_COMMUNITY_IMPACT_DAILY_SERIES,
 )
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import SQLAlchemyError
@@ -83,7 +84,23 @@ def install_impact_queries(
             raise SQLAlchemyError("private query detail")
         return {"total": totals[queries.index(query)]}
 
+    def query_many(_db: Any, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        captured.append((query, dict(params)))
+        assert query == GET_COMMUNITY_IMPACT_DAILY_SERIES
+        day_count = (params["to_date"] - params["from_date"]).days + 1
+        return [
+            {
+                "report_date": params["from_date"] + timedelta(days=offset),
+                "unique_enrolled_learners": 1,
+                "course_completions": 2,
+                "discussion_topics_created": 3,
+                "discussion_replies_created": 4,
+            }
+            for offset in range(day_count)
+        ]
+
     monkeypatch.setattr(report_view, "query_one", query_one)
+    monkeypatch.setattr(report_view, "query_many", query_many)
     return captured
 
 
@@ -126,10 +143,22 @@ def test_learning_segment_returns_two_metrics_for_inclusive_dates(
         {"key": "unique_enrolled_learners", "value": "8", "label": "Học viên ghi danh"},
         {"key": "course_completions", "value": "5", "label": "Lượt hoàn thành khóa học"},
     ]
-    assert len(captured) == 4
+    assert len(captured) == 5
+    assert len(data["series"]) == 7
+    assert data["series"][0] == {
+        "date": "2026-11-01",
+        "metrics": [
+            {"key": "unique_enrolled_learners", "label": "Học viên ghi danh", "value": "1"},
+            {"key": "course_completions", "label": "Lượt hoàn thành khóa học", "value": "2"},
+        ],
+    }
     assert all(
         params == {"from_date": date(2026, 11, 1), "to_date": date(2026, 11, 7)}
         for _query, params in captured
+    )
+    assert captured[4] == (
+        GET_COMMUNITY_IMPACT_DAILY_SERIES,
+        {"from_date": date(2026, 11, 1), "to_date": date(2026, 11, 7)},
     )
     assert "COUNT(DISTINCT user_id)" in captured[0][0]
     assert "completed_at IS NOT NULL" in captured[1][0]
@@ -156,6 +185,10 @@ def test_community_segment_uses_root_and_reply_metrics(
     ]
     assert "parent_id IS NULL" in captured[2][0]
     assert "parent_id IS NOT NULL" in captured[3][0]
+    assert [metric["key"] for metric in response.json()["data"]["series"][0]["metrics"]] == [
+        "discussion_topics_created",
+        "discussion_replies_created",
+    ]
     assert session.commit_count == 0
 
 
@@ -200,6 +233,27 @@ def test_report_checks_admin_and_invalid_input_before_aggregate(
     assert invalid_segment.status_code == 422
     assert invalid_date.json()["businessCode"] == "DESIGN_VALIDATION_ERROR"
     assert invalid_segment.json()["meta"]["fieldErrors"][0]["field"] == "segment"
+    assert captured == []
+
+
+def test_report_rejects_daily_series_longer_than_one_year(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Bound the number of generated calendar points before database access."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin(monkeypatch)
+    captured = install_impact_queries(monkeypatch)
+
+    response = report_request(
+        client,
+        params={"from": "2025-01-01", "to": "2026-01-02"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["meta"]["fieldErrors"][0]["field"] == "to"
     assert captured == []
 
 

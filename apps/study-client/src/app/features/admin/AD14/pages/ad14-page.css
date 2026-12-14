@@ -287,7 +287,8 @@ study-ad14-page .field-group {
 }
 
 study-ad14-page input,
-study-ad14-page textarea {
+study-ad14-page textarea,
+study-ad14-page select {
   width: 100%;
   min-width: 0;
   padding: 10px 12px;
@@ -311,7 +312,8 @@ study-ad14-page textarea {
 }
 
 study-ad14-page input:disabled,
-study-ad14-page textarea:disabled {
+study-ad14-page textarea:disabled,
+study-ad14-page select:disabled {
   color: #3f596a;
   background: #f2f6f8;
   cursor: not-allowed;
@@ -321,6 +323,7 @@ study-ad14-page textarea:disabled {
 
 study-ad14-page input:focus-visible,
 study-ad14-page textarea:focus-visible,
+study-ad14-page select:focus-visible,
 study-ad14-page a:focus-visible,
 study-ad14-page button:focus-visible {
   outline: 3px solid var(--sky-accent);
@@ -401,6 +404,48 @@ study-ad14-page .button--action:disabled {
   background: #e8f0f4;
   cursor: not-allowed;
   opacity: 1;
+}
+
+study-ad14-page .mutation-feedback {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--surface);
+  line-height: 1.55;
+}
+
+study-ad14-page .mutation-feedback--success { border-color: var(--success); color: var(--success); }
+study-ad14-page .mutation-feedback--warning { border-color: var(--warning); color: var(--warning); }
+study-ad14-page .mutation-feedback--error { border-color: var(--danger); color: var(--danger); }
+
+study-ad14-page .confirmation-panel {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--ocean-primary);
+  border-radius: 12px;
+  background: var(--ocean-soft);
+}
+
+study-ad14-page .confirmation-panel--danger {
+  border-color: var(--danger);
+  background: #fff8f7;
+}
+
+study-ad14-page .confirmation-panel p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+study-ad14-page .confirmation-panel > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 study-ad14-page .standards-note {

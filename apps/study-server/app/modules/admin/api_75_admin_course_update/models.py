@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.modules.shared.course_catalog.models import CoursePage
+from app.modules.admin.course_models import AdminCoursePage
 from pydantic import BaseModel, ConfigDict
 
 
@@ -15,6 +15,7 @@ class AdminCourseUpdateRequest(BaseModel):
     description: str | None
     thumbnail_url: str | None
     price: str
+    category_id: int | None = None
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -25,7 +26,7 @@ class UpdateAdminCourseEnvelope(BaseModel):
     success: bool
     businessCode: str
     message: str
-    data: CoursePage
+    data: AdminCoursePage
     meta: dict[str, Any]
     traceId: str
 

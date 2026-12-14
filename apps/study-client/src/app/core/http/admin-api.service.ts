@@ -30,6 +30,14 @@ export class AdminApiService {
     return this.withAdminAuthorization<T>(api, options);
   }
 
+  put<T>(api: StudyApiDescriptor, options: StudyApiRequestOptions = {}): Observable<ApiEnvelope<T>> {
+    if (api.method !== 'PUT' || api.status !== 'WIRED' || !api.path.startsWith('/admin/')) {
+      throw new Error(`Admin write requires a WIRED PUT descriptor (API #${api.id}).`);
+    }
+
+    return this.withAdminAuthorization<T>(api, options);
+  }
+
   patch<T>(api: StudyApiDescriptor, options: StudyApiRequestOptions = {}): Observable<ApiEnvelope<T>> {
     if (api.method !== 'PATCH' || api.status !== 'WIRED' || !api.path.startsWith('/admin/')) {
       throw new Error(`Admin write requires a WIRED PATCH descriptor (API #${api.id}).`);

@@ -1,7 +1,12 @@
 import type {
   AdminContent,
+  AdminCategory,
   AdminCourse,
+  AdminDeletedResource,
   AdminLesson,
+  AdminLessonDeleteResult,
+  AdminLessonSearchRow,
+  AdminOperation,
   AdminPage,
   AdminQuiz,
   AdminUserProfile,
@@ -40,11 +45,48 @@ export function isAdminCourse(value: unknown): value is AdminCourse {
     && (value['thumbnail_url'] === null || typeof value['thumbnail_url'] === 'string')
     && typeof value['price'] === 'string'
     && typeof value['status'] === 'string'
+    && (value['category_id'] === null || Number.isSafeInteger(value['category_id']))
     && Number.isInteger(mentor['id'])
     && typeof mentor['full_name'] === 'string'
     && (mentor['avatar_url'] === undefined
       || mentor['avatar_url'] === null
       || typeof mentor['avatar_url'] === 'string');
+}
+
+export function isAdminCategoryList(value: unknown): value is { readonly items: readonly AdminCategory[] } {
+  return isRecord(value)
+    && Array.isArray(value['items'])
+    && value['items'].every((item) => isRecord(item)
+      && Number.isSafeInteger(item['id']) && (item['id'] as number) > 0
+      && typeof item['name'] === 'string'
+      && typeof item['slug'] === 'string'
+      && (item['description'] === undefined || item['description'] === null || typeof item['description'] === 'string')
+      && (item['locale'] === undefined || item['locale'] === null || typeof item['locale'] === 'string')
+      && item['status'] === 'ACTIVE');
+}
+
+export function isAdminOperation(value: unknown): value is AdminOperation {
+  if (!isRecord(value)) return false;
+  const statuses = ['QUEUED', 'RUNNING', 'COMPLETED', 'FAILED', 'SENT'];
+  return typeof value['id'] === 'string'
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value['id'])
+    && typeof value['kind'] === 'string'
+    && statuses.includes(String(value['status']))
+    && Number.isSafeInteger(value['owner_id']) && Number(value['owner_id']) > 0
+    && typeof value['submitted_at'] === 'string' && Number.isFinite(Date.parse(value['submitted_at']))
+    && typeof value['updated_at'] === 'string' && Number.isFinite(Date.parse(value['updated_at']))
+    && (value['completed_at'] === undefined || value['completed_at'] === null
+      || (typeof value['completed_at'] === 'string' && Number.isFinite(Date.parse(value['completed_at']))))
+    && (value['result'] === undefined || value['result'] === null || isRecord(value['result']));
+}
+
+export function isAdminDeletedResource(value: unknown): value is AdminDeletedResource {
+  return isRecord(value)
+    && Number.isSafeInteger(value['id'])
+    && Number(value['id']) > 0
+    && value['status'] === 'deleted'
+    && typeof value['deleted_at'] === 'string'
+    && Number.isFinite(Date.parse(value['deleted_at']));
 }
 
 export function isAdminUserPage(value: unknown, requestedPage: number): value is AdminPage<AdminUserProfile> {
@@ -105,6 +147,10 @@ export function isAdminLessonList(value: unknown): value is readonly AdminLesson
   return Array.isArray(value) && value.every(isAdminLesson);
 }
 
+export function isAdminLessonSearchPage(value: unknown, requestedPage: number): value is AdminPage<AdminLessonSearchRow> {
+  return isFixedAdminPage(value, requestedPage, isAdminLessonSearchRow);
+}
+
 function isAdminContent(value: unknown): value is AdminContent {
   return isRecord(value)
     && Number.isInteger(value['id'])
@@ -115,6 +161,26 @@ function isAdminContent(value: unknown): value is AdminContent {
     && value['status'] === 'PENDING_REVIEW'
     && (value['parent_id'] === undefined || value['parent_id'] === null || Number.isInteger(value['parent_id']))
     && Number.isInteger(value['order']);
+}
+
+export function isAdminLessonSearchRow(value: unknown): value is AdminLessonSearchRow {
+  return isRecord(value)
+    && Number.isInteger(value['id'])
+    && Number.isInteger(value['course_id'])
+    && typeof value['title'] === 'string'
+    && (value['content'] === null || typeof value['content'] === 'string')
+    && (value['video_url'] === null || typeof value['video_url'] === 'string')
+    && (value['order'] === null || Number.isInteger(value['order']))
+    && typeof value['status'] === 'string'
+    && (value['type'] === 'TEXT' || value['type'] === 'VIDEO');
+}
+
+export function isAdminLessonDeleteResult(value: unknown): value is AdminLessonDeleteResult {
+  return isRecord(value)
+    && Number.isInteger(value['id'])
+    && value['status'] === 'deleted'
+    && typeof value['deleted_at'] === 'string'
+    && !Number.isNaN(Date.parse(value['deleted_at']));
 }
 
 function isAdminQuiz(value: unknown): value is AdminQuiz {

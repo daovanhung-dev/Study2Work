@@ -24,13 +24,38 @@
     <p>{{ definition.description }}</p>
   </header>
 
-  <aside class="source-policy-note" aria-labelledby="source-policy-heading">
-    <span class="note-icon" aria-hidden="true"><study-icon name="info" /></span>
-    <div>
-      <strong id="source-policy-heading">Thông tin đang ở chế độ chỉ đọc</strong>
-      <p>API chưa hỗ trợ cập nhật hoặc đổi trạng thái. Thao tác xóa đang khóa vì chưa có bản xem trước dữ liệu liên quan.</p>
-    </div>
-  </aside>
+  @if (mutationFeedback(); as feedback) {
+    <p class="mutation-feedback" [class.mutation-feedback--success]="feedback.kind === 'success'" [class.mutation-feedback--warning]="feedback.kind === 'warning'" [class.mutation-feedback--error]="feedback.kind === 'error'" [attr.role]="feedback.kind === 'error' ? 'alert' : 'status'" aria-live="polite">{{ feedback.message }}</p>
+  }
+
+  @if (pendingMutation()) {
+    <aside class="source-policy-note" role="alert">
+      <span class="note-icon" aria-hidden="true"><study-icon name="info" /></span>
+      <div>
+        <strong>Đang xác minh kết quả thay đổi</strong>
+        <p>Không gửi lại thao tác cho đến khi tải dữ liệu mới nhất và đối chiếu kết quả.</p>
+        <button class="button button--quiet" type="button" (click)="reconcileMutation()" [disabled]="isBusy()">
+          {{ isReconciling() ? 'Đang đối soát…' : 'Tải lại để đối soát' }}
+        </button>
+      </div>
+    </aside>
+  } @else if (state.status === 'loaded' && !isEditable()) {
+    <aside class="source-policy-note" role="note">
+      <span class="note-icon" aria-hidden="true"><study-icon name="info" /></span>
+      <div>
+        <strong>Chỉ đọc do mã bài học vượt độ chính xác an toàn</strong>
+        <p>Máy chủ trả ID dạng số có thể làm tròn mã int64. Các thao tác ghi đang khóa để tránh sửa nhầm bài học.</p>
+      </div>
+    </aside>
+  } @else if (state.status === 'loaded') {
+    <aside class="source-policy-note" aria-labelledby="source-policy-heading">
+      <span class="note-icon" aria-hidden="true"><study-icon name="info" /></span>
+      <div>
+        <strong id="source-policy-heading">Quy tắc cập nhật bài học</strong>
+        <p>API #84 thay thế tiêu đề, nội dung, URL video và thứ tự; API #85 ghi nhận người đổi trạng thái; API #86 chỉ xóa mềm khi không còn tiến độ hoặc tài nguyên liên kết.</p>
+      </div>
+    </aside>
+  }
 
   @if (state.status === 'loading') {
     <section class="editor-state" role="status" aria-live="polite">
@@ -43,59 +68,120 @@
       <span class="state-icon" aria-hidden="true"><study-icon name="info" /></span>
       <strong>Không thể tải bài học</strong>
       <span>{{ state.message }}</span>
+      <button type="button" class="button button--quiet" (click)="reloadLesson()" [disabled]="isBusy()">Thử tải lại</button>
       <a routerLink="/admin/lessons">Quay lại danh sách bài học</a>
+    </section>
+  } @else if (isDeleted()) {
+    <section class="editor-state" role="status" aria-live="polite">
+      <span class="state-icon" aria-hidden="true"><study-icon name="info" /></span>
+      <strong>Bài học đã được xóa mềm</strong>
+      <span>{{ mutationFeedback()?.message }}</span>
+      <a routerLink="/admin/lessons">Trở lại danh sách bài học</a>
     </section>
   } @else {
     @let lesson = state.lesson;
-    <div class="editor-grid editor-grid--single">
-      <div class="editor-main-column">
-        <section class="editor-card lesson-fields" aria-labelledby="lesson-fields-heading">
-          <header class="section-heading">
-            <div class="section-title-group">
-              <span class="section-icon" aria-hidden="true">≡</span>
-              <div>
-                <h2 id="lesson-fields-heading">Thuộc tính bài giảng</h2>
-                <p>Thông tin hiện tại của bài học</p>
+    @if (lessonDraft(); as draft) {
+      <div class="editor-grid editor-grid--single">
+        <div class="editor-main-column">
+          <form class="editor-card lesson-fields" aria-labelledby="lesson-fields-heading" (submit)="saveLesson($event)">
+            <header class="section-heading">
+              <div class="section-title-group">
+                <span class="section-icon" aria-hidden="true">≡</span>
+                <div>
+                  <h2 id="lesson-fields-heading">Thuộc tính bài giảng</h2>
+                  <p>Thông tin hiện tại của bài học</p>
+                </div>
               </div>
+              <span class="load-badge"><span aria-hidden="true">●</span> Đã tải dữ liệu bài học</span>
+            </header>
+
+            <label class="field-group" for="lesson-title">
+              <span>Tiêu đề bài học</span>
+              <input id="lesson-title" name="title" type="text" autocomplete="off" maxlength="200" required [value]="draft.title" [disabled]="!isEditable() || isBusy() || !!pendingMutation()" (input)="updateDraft('title', $event)" />
+              <small>Tối đa 200 ký tự.</small>
+            </label>
+
+            <div class="field-grid">
+              <label class="field-group" for="lesson-course">
+                <span>Khóa học trực thuộc</span>
+                <input id="lesson-course" type="text" [value]="displayCourseId(lesson.course_id)" disabled />
+                <small>API #84 không cho phép chuyển bài học sang khóa học khác.</small>
+              </label>
+              <label class="field-group" for="lesson-order">
+                <span>Thứ tự hiển thị trong chương</span>
+                <input id="lesson-order" name="order" type="number" min="0" max="2147483647" step="1" inputmode="numeric" [value]="draft.order" [disabled]="!isEditable() || isBusy() || !!pendingMutation()" (input)="updateDraft('order', $event)" />
+              </label>
             </div>
-            <span class="load-badge"><span aria-hidden="true">●</span> Đã tải dữ liệu bài học</span>
-          </header>
 
-          <label class="field-group" for="lesson-title">
-            <span>Tiêu đề bài học</span>
-            <input id="lesson-title" name="title" type="text" autocomplete="off" [value]="lesson.title" readonly aria-readonly="true" />
-          </label>
-
-          <div class="field-grid">
-            <label class="field-group" for="lesson-course">
-              <span>Khóa học trực thuộc</span>
-              <input id="lesson-course" type="text" [value]="displayCourseId(lesson.course_id)" readonly aria-readonly="true" />
-              <small>Tên khóa học chưa được cung cấp.</small>
-            </label>
-          </div>
-
-          <div class="field-grid">
-            <label class="field-group" for="lesson-order">
-              <span>Thứ tự hiển thị trong chương</span>
-              <input id="lesson-order" name="order" type="number" step="1" inputmode="numeric" [value]="lesson.order" readonly aria-readonly="true" />
-            </label>
             <div class="field-group">
               <span>Trạng thái hiện tại</span>
               <output class="status-value" tabindex="0">{{ lesson.status }}</output>
+              <small>Đổi trạng thái bằng API #85 ở phần thao tác bên dưới.</small>
             </div>
-          </div>
 
-          <div class="field-group field-group--content">
-            <span>Nội dung bài học</span>
-            @if (lesson.content?.trim()) {
-              <textarea id="lesson-content" name="content" rows="6" [value]="lesson.content" aria-label="Nội dung bài học" readonly aria-readonly="true"></textarea>
-            } @else {
-              <p class="field-value-empty" role="status">Chưa có nội dung bài học.</p>
+            <label class="field-group field-group--content" for="lesson-content">
+              <span>Nội dung bài học</span>
+              <textarea id="lesson-content" name="content" rows="6" maxlength="200000" [value]="draft.content" [disabled]="!isEditable() || isBusy() || !!pendingMutation()" (input)="updateDraft('content', $event)"></textarea>
+              <small>Tối đa 200.000 ký tự. Để trống nếu bài học chỉ có video.</small>
+            </label>
+
+            <label class="field-group" for="lesson-video-url">
+              <span>URL video HTTPS</span>
+              <input id="lesson-video-url" name="video_url" type="url" maxlength="2048" autocomplete="url" placeholder="https://…" [value]="draft.videoUrl" [disabled]="!isEditable() || isBusy() || !!pendingMutation()" (input)="updateDraft('videoUrl', $event)" />
+              <small>Để trống để gỡ liên kết video. URL phải dùng HTTPS và không chứa thông tin đăng nhập.</small>
+            </label>
+
+            <footer class="form-actions">
+              <button class="button button--quiet" type="button" (click)="resetDraft()" [disabled]="!isEditable() || isBusy() || !!pendingMutation()">Hoàn tác thay đổi</button>
+              <button class="button button--primary" type="submit" [disabled]="!canSave()">{{ isSaving() ? 'Đang lưu…' : 'Lưu bài học' }}</button>
+            </footer>
+          </form>
+
+          <section class="editor-card" aria-labelledby="lesson-status-heading">
+            <header class="section-heading section-heading--actions">
+              <span class="danger-icon" aria-hidden="true"><study-icon name="info" /></span>
+              <div><h2 id="lesson-status-heading">Trạng thái bài học</h2><p>Thay đổi được ghi vào nhật ký trạng thái của bài học.</p></div>
+            </header>
+            <label class="field-group" for="lesson-status-target">
+              <span>Trạng thái mới</span>
+              <select id="lesson-status-target" [value]="statusTarget()" [disabled]="!isEditable() || isBusy() || !!pendingMutation()" (change)="selectStatus($event)">
+                @if (!statusTarget()) { <option value="">Trạng thái hiện tại: {{ lesson.status }}</option> }
+                <option value="DRAFT">Bản nháp</option>
+                <option value="PUBLISHED">Đã xuất bản</option>
+                <option value="SUSPENDED">Tạm ngưng</option>
+              </select>
+            </label>
+            @if (needsStatusConfirmation()) {
+              <div class="confirmation-panel" role="group" aria-label="Xác nhận đổi trạng thái">
+                <strong>Xác nhận chuyển sang {{ statusTarget() }}?</strong>
+                <p>Máy chủ sẽ ghi lại trạng thái trước/sau và tài khoản Admin thực hiện.</p>
+                <div>
+                  <button class="button button--quiet" type="button" (click)="cancelStatusChange()" [disabled]="isBusy()">Hủy</button>
+                  <button class="button button--primary" type="button" (click)="confirmStatusChange()" [disabled]="isBusy()">{{ isChangingStatus() ? 'Đang cập nhật…' : 'Xác nhận đổi trạng thái' }}</button>
+                </div>
+              </div>
             }
-          </div>
-        </section>
+          </section>
+
+          <section class="editor-card action-card action-card--danger" aria-labelledby="lesson-delete-heading">
+            <header class="action-card-heading"><h3 id="lesson-delete-heading">Xóa bài học</h3><span>Xóa mềm</span></header>
+            <p>Bài học chỉ được xóa khi chưa có tiến độ học, tài nguyên hoặc tệp tải lên liên kết.</p>
+            @if (isDeleteConfirmOpen()) {
+              <div class="confirmation-panel confirmation-panel--danger" role="group" aria-label="Xác nhận xóa bài học">
+                <strong>Bạn có chắc muốn xóa bài học này?</strong>
+                <p>Đây là xóa mềm. Study Server sẽ kiểm tra các quan hệ trước khi ghi trạng thái DELETED.</p>
+                <div>
+                  <button class="button button--quiet" type="button" (click)="cancelDelete()" [disabled]="isBusy()">Giữ bài học</button>
+                  <button class="button button--action" type="button" (click)="confirmDelete()" [disabled]="!canDelete()">{{ isDeleting() ? 'Đang xóa…' : 'Xác nhận xóa mềm' }}</button>
+                </div>
+              </div>
+            } @else {
+              <button class="button button--action" type="button" (click)="openDeleteConfirmation()" [disabled]="!canDelete()">Xóa mềm bài học</button>
+            }
+          </section>
+        </div>
       </div>
-    </div>
+    }
   }
 
   <footer class="editor-footer">

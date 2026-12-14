@@ -2,13 +2,34 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime
 from typing import Any, Literal
 
 from app.modules.admin.api_101_admin_reports_summary.models import (
+    AdminReportMetric,
     AdminReportPeriod,
-    AdminReportSummary,
 )
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class AdminCommunityImpactDay(BaseModel):
+    """One calendar day of persisted counts for the selected report segment."""
+
+    date: date
+    metrics: list[AdminReportMetric]
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class AdminCommunityImpactReport(BaseModel):
+    """Aggregate and daily series returned by API #102."""
+
+    period: AdminReportPeriod
+    metrics: list[AdminReportMetric]
+    series: list[AdminCommunityImpactDay] = Field(default_factory=list)
+    generated_at: datetime
+
+    model_config = ConfigDict(extra="forbid")
 
 
 class CommunityImpactQuery(BaseModel):
@@ -26,7 +47,7 @@ class GetCommunityImpactEnvelope(BaseModel):
     success: bool
     businessCode: str
     message: str
-    data: AdminReportSummary
+    data: AdminCommunityImpactReport
     meta: dict[str, Any]
     traceId: str
 

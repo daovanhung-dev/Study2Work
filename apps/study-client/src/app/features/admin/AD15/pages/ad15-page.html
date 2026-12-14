@@ -21,7 +21,7 @@
     <form class="filter-grid" aria-label="Bộ lọc bài kiểm tra" (submit)="submitFilters($event)">
       <label class="search-field" for="quiz-search">
         <span>Tìm kiếm</span>
-        <input id="quiz-search" type="search" placeholder="Chưa khả dụng" disabled aria-describedby="filter-note" />
+        <input id="quiz-search" type="search" placeholder="Nhập tên bài kiểm tra" [value]="filterKeyword()" (input)="setFilterKeyword($any($event.target).value)" [disabled]="viewState().status === 'loading'" aria-describedby="filter-note" />
       </label>
       <label for="quiz-course">
         <span>ID khóa học</span>
@@ -37,7 +37,7 @@
         <button class="refresh-button" type="button" (click)="refreshQuizzes()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới</button>
       </div>
     </form>
-    <p class="filter-note" id="filter-note">Tìm kiếm theo từ khóa hiện chưa khả dụng. Lọc trạng thái theo đúng giá trị đã nhập.</p>
+    <p class="filter-note" id="filter-note">Tìm theo tên bài kiểm tra, không tìm mã vì API chưa có trường mã. Trạng thái được lọc theo đúng giá trị đã nhập.</p>
   </section>
 
   <section class="quiz-table-panel" aria-label="Danh sách bài kiểm tra">
@@ -94,7 +94,7 @@
         </p>
         <nav class="pagination-controls" aria-label="Phân trang bài kiểm tra">
           <button type="button" aria-label="Trang trước" (click)="changePage(pagination.page - 1)" [disabled]="pagination.totalPages === 0 || pagination.page <= 1"><study-icon name="chevron" /></button>
-          <span>{{ pagination.totalPages === 0 ? '0 / 0' : pagination.page + ' / ' + pagination.totalPages }}</span>
+          <span>{{ pagination.totalPages === 0 ? 'Trang 0 / 0' : 'Trang ' + pagination.page + ' / ' + pagination.totalPages }}</span>
           <button type="button" aria-label="Trang sau" (click)="changePage(pagination.page + 1)" [disabled]="pagination.totalPages === 0 || pagination.page >= pagination.totalPages"><study-icon name="chevron" /></button>
         </nav>
         }

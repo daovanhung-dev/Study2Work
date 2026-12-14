@@ -18,10 +18,11 @@ NotificationStatus = Literal["FAILED", "QUEUED", "SENT"]
 
 
 class AdminNotificationsQuery(BaseModel):
-    """Lưu status/channel nguyên văn và page đã kiểm tra của danh sách Admin."""
+    """Lưu filters đã kiểm tra của danh sách thông báo Admin."""
 
     status: str | None = None
     channel: str | None = None
+    q: str | None = None
     page: int = 1
 
     model_config = ConfigDict(extra="forbid", strict=True)

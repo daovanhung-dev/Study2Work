@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Literal, cast
 
 from app.core.responses import ErrorDetail, error_response
@@ -48,6 +49,20 @@ def normalize_community_impact_filters(
     )
     if isinstance(period, JSONResponse):
         return period
+    if (period.to_date - period.from_date) > timedelta(days=365):
+        return error_response(
+            status_code=422,
+            business_code="DESIGN_VALIDATION_ERROR",
+            message="Dữ liệu đầu vào không hợp lệ.",
+            trace_id=trace_id,
+            errors=[
+                ErrorDetail(
+                    field="to",
+                    code="DATE_RANGE",
+                    message="Report range cannot exceed 366 inclusive days.",
+                )
+            ],
+        )
     segment = cast(Literal["learning", "community"] | None, segment_value)
     return CommunityImpactQuery(period=period, segment=segment)
 

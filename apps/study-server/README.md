@@ -69,6 +69,24 @@ Bootstrap hiện tạo trong `public`; giữ `DB_SCHEMA=public` để app nhìn 
 bảng được tạo. File SQL là bootstrap cho database rỗng, không phải migration
 nâng cấp schema có dữ liệu.
 
+### Schema upgrades
+
+After bootstrapping a new local database, or when deploying an existing Study
+schema, run the versioned upgrade from this directory with the same runtime
+`DB_*` configuration as the API:
+
+```bash
+uv run alembic -c alembic.ini upgrade head
+```
+
+The runner validates that `DB_SCHEMA` already exists and has compatible
+`users`, `courses`, and `categories` BIGINT identity columns. It stores
+`alembic_version` inside that schema. The current upgrade adds nullable
+`courses.category_id`, its foreign key, and index; existing courses remain
+unassigned. It is forward-only to preserve assignments. Review and apply this
+command as a separate deployment step before releasing code that filters or
+edits categories. No production schema is migrated by the application startup.
+
 ## Core conventions
 
 - Tạo app bằng `create_app(Settings(...))` trong test hoặc môi trường cần

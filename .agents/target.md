@@ -1,5 +1,5 @@
 | STT | Tên target                                                                           | Tiến độ hoàn thiện |
-| --: | ------------------------------------------------------------------------------------- | ----------------------: |
+| ---: | ------------------------------------------------------------------------------------- | ----------------------: |
 |   1 | Tạo UTC chính thức cho AD-02 — DanhSachNguoiDung                                  |                     90% |
 |   2 | Rà soát hai commit đang chờ push                                                  |                      0% |
 |   3 | Push commit Study lên origin/main                                                    |                      0% |
@@ -265,3 +265,77 @@
 | 305 | Kiểm tra keyboard, focus và tương phản trong UI Admin | 55% |
 | 306 | Build Study Web sau thiết kế lại Admin | 0% |
 | 307 | Xác minh context registry sau thay đổi tài liệu thiết kế | 0% |
+| 314 | Rà soát AD-01 trên Chrome | 0% |
+| 315 | Rà soát AD-02 trên Chrome | 0% |
+| 316 | Rà soát AD-03 trên Chrome | 0% |
+| 317 | Rà soát AD-04 trên Chrome | 0% |
+| 318 | Rà soát AD-05 trên Chrome | 0% |
+| 319 | Rà soát AD-06 trên Chrome | 0% |
+| 320 | Rà soát AD-07 trên Chrome | 0% |
+| 321 | Rà soát AD-08 trên Chrome | 0% |
+| 322 | Rà soát AD-09 trên Chrome | 0% |
+| 323 | Rà soát AD-10 trên Chrome | 0% |
+| 324 | Rà soát AD-11 trên Chrome | 0% |
+| 325 | Rà soát AD-12 trên Chrome | 0% |
+| 326 | Rà soát AD-13 trên Chrome | 0% |
+| 327 | Rà soát AD-14 trên Chrome | 0% |
+| 328 | Rà soát AD-15 trên Chrome | 0% |
+| 329 | Rà soát AD-16 trên Chrome | 0% |
+| 330 | Rà soát AD-17 trên Chrome | 0% |
+| 331 | Rà soát AD-18 trên Chrome | 0% |
+| 332 | Rà soát AD-19 trên Chrome | 0% |
+| 333 | Rà soát AD-20 trên Chrome | 0% |
+| 334 | Rà soát AD-21 trên Chrome | 0% |
+| 335 | Rà soát AD-22 trên Chrome | 0% |
+| 336 | Rà soát AD-23 trên Chrome | 0% |
+| 337 | Rà soát AD-24 trên Chrome | 0% |
+| 338 | Rà soát AD-25 trên Chrome | 0% |
+| 340 | Bật stylesheet Admin theo route lazy | 90% |
+| 342 | Thêm Alembic environment dùng DB_SCHEMA runtime | 100% |
+| 343 | Thêm migration nullable courses.category_id | 100% |
+| 344 | Đăng ký API #117 danh sách category Admin | 90% |
+| 345 | Mở rộng API #73 tìm kiếm và lọc category | 85% |
+| 346 | Thêm category_id tùy chọn cho API #104 tạo course | 85% |
+| 347 | Thêm category_id tùy chọn cho API #75 cập nhật course | 85% |
+| 348 | Thêm API #112 đọc chi tiết quiz cho Admin | 90% |
+| 349 | Thêm API #113 danh sách lesson phân trang | 90% |
+| 350 | Thêm API #114 yêu cầu xuất users/courses CSV | 90% |
+| 351 | Mở rộng worker xuất users/courses CSV an toàn | 85% |
+| 352 | Thêm API #115 tổng hợp tiến độ học thật | 90% |
+| 353 | Thêm API #116 tạo lesson | 90% |
+| 354 | Mở rộng API #102 trả chuỗi thời gian cộng đồng | 90% |
+| 355 | Đồng bộ registry và endpoint catalog API #112–#117 | 100% |
+| 356 | Nối sửa hồ sơ AD-04 với API #70 | 85% |
+| 357 | Nối đổi trạng thái user AD-05 với API #71 | 85% |
+| 358 | Nối xóa mềm user AD-05 với API #72 | 85% |
+| 359 | Nối tìm/lọc course AD-06 với API #73/#117 | 85% |
+| 360 | Nối xuất course AD-06 với API #114/#18 | 85% |
+| 361 | Nối lưu course AD-08 với API #75 | 85% |
+| 362 | Nối đổi trạng thái course AD-09 với API #76 | 85% |
+| 363 | Nối xóa mềm course AD-09 với API #77 | 85% |
+| 364 | Nối duyệt content AD-11 với API #80 | 85% |
+| 365 | Nối từ chối content AD-11 với API #81 | 85% |
+| 366 | Nối lọc/phân trang lesson AD-12 với API #113 | 85% |
+| 367 | Nối tạo lesson AD-12 với API #116 | 85% |
+| 368 | Nối cập nhật lesson AD-14 với API #84 | 85% |
+| 369 | Nối đổi trạng thái lesson AD-14 với API #85 | 85% |
+| 370 | Nối xóa lesson AD-14 với API #86 | 85% |
+| 371 | Nối tìm quiz AD-15 với API #87 | 85% |
+| 372 | Nối edit quiz AD-16 với API #112/#89 | 85% |
+| 373 | Nối xóa quiz AD-18 với API #90 | 85% |
+| 374 | Nối tìm notification AD-19 với API #92 | 85% |
+| 375 | Nối sửa notification AD-21 với API #94 | 85% |
+| 376 | Nối xóa notification AD-21 với API #95 | 85% |
+| 377 | Hiển thị delivery status AD-21 từ API #96 | 85% |
+| 378 | Nối tìm reported discussions AD-22 với API #97 | 85% |
+| 379 | Nối moderation AD-23 với API #99 | 85% |
+| 380 | Nối soft-delete discussion AD-23 với API #100 | 85% |
+| 381 | Nối chart tiến độ AD-01 với API #115 | 85% |
+| 382 | Nối chart chuỗi thời gian AD-24 với API #102 | 85% |
+| 383 | Bật tải file AD-25 khi export hoàn tất | 85% |
+| 384 | Sửa test Admin frontend theo behavior hiện hành | 100% |
+| 385 | Chạy test full Study Server sau thay đổi Admin | 100% |
+| 386 | Chạy migration/API integration trên PostgreSQL tạm | 50% |
+| 387 | Build web image deployable | 100% |
+| 388 | Smoke-test web container and deep Admin routes | 100% |
+| 389 | Nối export user AD-02 với API #114/#18 | 85% |

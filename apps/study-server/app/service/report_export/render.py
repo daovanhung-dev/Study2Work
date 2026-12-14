@@ -5,7 +5,10 @@ from __future__ import annotations
 import csv
 from io import BytesIO, StringIO
 from pathlib import Path
-from typing import Literal
+from collections.abc import Mapping, Sequence
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any, Literal
 
 import xlsxwriter
 from reportlab.lib import colors
@@ -52,6 +55,55 @@ def _render_csv(report: AdminReportSummary) -> bytes:
     for metric in report.metrics:
         writer.writerow([metric.key, metric.label, metric.value])
     return ("\ufeff" + output.getvalue()).encode("utf-8")
+
+
+def render_admin_directory_csv(
+    resource: Literal["users", "courses"],
+    rows: Sequence[Mapping[str, Any]],
+) -> tuple[bytes, str]:
+    """Render an allowlisted users or courses CSV and neutralize spreadsheet formulas."""
+
+    if resource == "users":
+        columns = ("id", "full_name", "email", "phone", "role", "status", "created_at")
+        labels = ("id", "full_name", "email", "phone", "role", "status", "created_at")
+    elif resource == "courses":
+        columns = (
+            "id",
+            "title",
+            "mentor_name",
+            "price",
+            "status",
+            "category_name",
+            "created_at",
+        )
+        labels = columns
+    else:
+        raise ValueError("Unsupported directory export.")
+
+    output = StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(labels)
+    for row in rows:
+        if not isinstance(row, Mapping):
+            raise ValueError("Invalid export row.")
+        writer.writerow([_safe_directory_cell(row.get(column)) for column in columns])
+    return ("\ufeff" + output.getvalue()).encode("utf-8"), "text/csv; charset=utf-8"
+
+
+def _safe_directory_cell(value: Any) -> str | int | float | bool:
+    """Serialize database values and prefix formula-like text with an apostrophe."""
+
+    if value is None:
+        return ""
+    if isinstance(value, datetime | date):
+        return value.isoformat()
+    if isinstance(value, Decimal | int | float | bool):
+        return value
+    text_value = str(value)
+    first = text_value.lstrip(" \t\r\n")[:1]
+    if first in {"=", "+", "-", "@", "\t", "\r", "\n"}:
+        return "'" + text_value
+    return text_value
 
 
 def _render_xlsx(report: AdminReportSummary) -> bytes:

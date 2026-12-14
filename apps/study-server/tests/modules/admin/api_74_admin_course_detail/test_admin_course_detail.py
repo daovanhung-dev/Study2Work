@@ -135,6 +135,7 @@ def test_get_admin_course_returns_singleton_page_and_preserves_projection(
             "thumbnail_url": None,
             "price": "125.50",
             "status": "SUSPENDED",
+                "category_id": None,
             "mentor": {
                 "id": 501,
                 "full_name": "Ada Lovelace",
@@ -142,13 +143,13 @@ def test_get_admin_course_returns_singleton_page_and_preserves_projection(
             },
         }
     ]
-    assert "category" not in payload["data"]["items"][0]
+    assert payload["data"]["items"][0]["category_id"] is None
     assert "counters" not in payload["data"]
     assert payload["meta"] == {}
     assert captured[0][1] == {"course_id": 11}
     assert "WHERE c.id = :course_id" in captured[0][0]
     assert "AND c.status" not in captured[0][0]
-    assert "category" not in captured[0][0].lower()
+    assert "c.category_id" in captured[0][0].lower()
     assert "enrollments" not in captured[0][0].lower()
     assert response.headers["X-Trace-Id"] == payload["traceId"]
     assert session.commit_count == 0

@@ -54,7 +54,15 @@ def _rollback_safely(db: Session, *, trace_id: str) -> None:
 def _query_parameters(query: AdminQuizzesQuery) -> dict[str, Any]:
     """Build the shared exact-filter bindings used by both count and page SQL."""
 
-    return {"course_id": query.course_id, "status": query.status}
+    search_pattern = None
+    if query.q is not None:
+        escaped_search = query.q.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        search_pattern = f"%{escaped_search}%"
+    return {
+        "q_pattern": search_pattern,
+        "course_id": query.course_id,
+        "status": query.status,
+    }
 
 
 def _normalize_count_row(count_row: Any, *, trace_id: str) -> int | None:
@@ -160,6 +168,7 @@ def _map_quiz_page(
 def get_admin_quizzes(
     *,
     authorization: str | None,
+    q_value: str | None,
     course_value: str | None,
     status_value: str | None,
     page_value: str | None,
@@ -171,6 +180,7 @@ def get_admin_quizzes(
     # Xác thực role ADMIN trước khi parse filter hoặc truy cập database.
     validated_query = validate_admin_quizzes_request(
         authorization,
+        q_value=q_value,
         course_value=course_value,
         status_value=status_value,
         page_value=page_value,

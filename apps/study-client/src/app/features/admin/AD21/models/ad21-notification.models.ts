@@ -1,5 +1,5 @@
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
-import type { AdminNotification } from '../../admin-api.models';
+import type { AdminDeletedResource, AdminNotification } from '../../admin-api.models';
 
 const MAX_INT64 = 9_223_372_036_854_775_807n;
 const NOTIFICATION_STATUSES = new Set(['FAILED', 'QUEUED', 'SENT']);
@@ -8,11 +8,12 @@ const NOTIFICATION_CHANNELS = new Set(['EMAIL', 'PUSH']);
 export function isAD21NotificationEnvelope(
   value: unknown,
   requestedId: string,
+  successCode = 'DESIGN_RESOURCE_RETRIEVED',
 ): value is ApiEnvelope<AdminNotification> {
   if (
     !isRecord(value) ||
     value['success'] !== true ||
-    value['businessCode'] !== 'DESIGN_RESOURCE_RETRIEVED' ||
+    value['businessCode'] !== successCode ||
     typeof value['message'] !== 'string' ||
     !isRecord(value['meta']) ||
     typeof value['traceId'] !== 'string'
@@ -22,6 +23,34 @@ export function isAD21NotificationEnvelope(
 
   const expectedId = parsePositiveInt64(requestedId);
   return expectedId !== null && isAD21Notification(value['data'], expectedId);
+}
+
+export function isAD21DeleteEnvelope(
+  value: unknown,
+  requestedId: string,
+): value is ApiEnvelope<AdminDeletedResource> {
+  if (
+    !isRecord(value) ||
+    value['success'] !== true ||
+    value['businessCode'] !== 'DESIGN_RESOURCE_DELETED' ||
+    typeof value['message'] !== 'string' ||
+    !isRecord(value['meta']) ||
+    typeof value['traceId'] !== 'string' ||
+    !isRecord(value['data'])
+  ) {
+    return false;
+  }
+
+  const expectedId = parsePositiveInt64(requestedId);
+  const data = value['data'];
+  return expectedId !== null &&
+    typeof data['id'] === 'number' &&
+    Number.isSafeInteger(data['id']) &&
+    BigInt(data['id']) === expectedId &&
+    data['status'] === 'deleted' &&
+    typeof data['deleted_at'] === 'string' &&
+    data['deleted_at'].length > 0 &&
+    Number.isFinite(Date.parse(data['deleted_at']));
 }
 
 function isAD21Notification(value: unknown, expectedId: bigint): value is AdminNotification {

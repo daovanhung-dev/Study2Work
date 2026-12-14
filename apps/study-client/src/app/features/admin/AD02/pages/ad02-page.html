@@ -19,10 +19,11 @@
       <button
         class="page-action page-action--secondary"
         type="button"
-        disabled
+        [disabled]="!canExportUsers()"
         aria-describedby="user-export-unavailable"
+        (click)="exportUsers()"
       >
-        Xuất báo cáo
+        @if (exportBusy()) { Đang tạo CSV… } @else { Xuất danh sách CSV }
       </button>
       <button
         #addUserButton
@@ -33,13 +34,38 @@
         Thêm người dùng
       </button>
       <p class="page-actions-note" id="user-export-unavailable">
-        Xuất danh sách hiện chưa khả dụng.
+        Xuất toàn bộ tài khoản khớp bộ lọc, không chỉ trang hiện tại.
       </p>
     </div>
   </header>
 
   @if (createSuccess()) {
     <p class="create-success" role="status" aria-live="polite">{{ createSuccess() }}</p>
+  }
+
+  @if (exportState() !== 'idle') {
+    <section class="user-export-status" aria-label="Trạng thái xuất danh sách người dùng">
+      <p [attr.role]="exportState() === 'failed' || exportState() === 'expired' ? 'alert' : 'status'" aria-live="polite">
+        {{ exportMessage() }}
+      </p>
+      <div class="user-export-actions">
+        @if (exportState() === 'ready' && exportDownloadUrl()) {
+          <a
+            class="page-action page-action--secondary"
+            [href]="exportDownloadUrl()"
+            download="danh-sach-nguoi-dung.csv"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="handleUserExportDownload($event)"
+          >Tải CSV</a>
+        }
+        @if (exportOperationId() && (exportState() === 'queued' || exportState() === 'running' || exportState() === 'failed' || exportState() === 'expired')) {
+          <button class="page-action page-action--secondary" type="button" (click)="checkUserExportStatus()">
+            Kiểm tra trạng thái
+          </button>
+        }
+      </div>
+    </section>
   }
 
   <section class="filter-panel" aria-label="Bộ lọc danh sách người dùng">

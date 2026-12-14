@@ -21,7 +21,7 @@
     <form class="filter-grid" aria-label="Bộ lọc thông báo" (submit)="submitFilters($event)">
       <label for="notification-search">
         <span>Tìm thông báo</span>
-        <span class="search-wrap"><study-icon name="search" /><input id="notification-search" type="search" placeholder="Chưa khả dụng" disabled aria-describedby="search-note" /></span>
+        <span class="search-wrap"><study-icon name="search" /><input id="notification-search" type="search" maxlength="120" placeholder="Tiêu đề hoặc nội dung" [value]="filterKeyword()" (input)="setFilterKeyword($any($event.target).value)" [disabled]="viewState().status === 'loading'" aria-describedby="search-note" /></span>
       </label>
       <label for="notification-status">
         <span>Trạng thái</span>
@@ -40,7 +40,7 @@
         <button class="clear-button" type="button" (click)="clearFilters()" [disabled]="viewState().status === 'loading'">Xóa lọc</button>
       </div>
     </form>
-    <p class="filter-note" id="search-note"><study-icon name="info" /> Tìm kiếm theo nội dung chưa khả dụng. Trạng thái là tổng hợp từ các kênh gửi.</p>
+    <p class="filter-note" id="search-note"><study-icon name="info" /> Tìm kiếm không phân biệt hoa thường theo tiêu đề hoặc nội dung. Trạng thái là tổng hợp từ các kênh gửi.</p>
   </section>
 
   <section class="notification-table-panel" aria-label="Danh sách thông báo">

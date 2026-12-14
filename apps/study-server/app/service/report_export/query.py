@@ -4,7 +4,7 @@ CLAIM_NEXT_COMMUNITY_EXPORT = """
 WITH candidate AS (
     SELECT id
     FROM study_operations
-    WHERE kind = 'COMMUNITY_IMPACT_EXPORT'
+    WHERE kind IN ('COMMUNITY_IMPACT_EXPORT', 'ADMIN_DIRECTORY_EXPORT')
       AND (
           (status = 'QUEUED' AND COALESCE((request_data->>'attempt')::INTEGER, 0) < :max_attempts)
           OR (
@@ -28,7 +28,7 @@ SET status = 'RUNNING',
     )
 FROM candidate
 WHERE operation.id = candidate.id
-RETURNING operation.id, operation.owner_id, operation.request_data
+RETURNING operation.id, operation.kind, operation.owner_id, operation.request_data
 """
 
 FAIL_EXHAUSTED_COMMUNITY_EXPORTS = """
@@ -37,7 +37,7 @@ SET status = 'FAILED',
     updated_at = CURRENT_TIMESTAMP,
     completed_at = CURRENT_TIMESTAMP,
     result = '{"reason":"EXPORT_FAILED","message":"Export could not be generated."}'::JSONB
-WHERE kind = 'COMMUNITY_IMPACT_EXPORT'
+WHERE kind IN ('COMMUNITY_IMPACT_EXPORT', 'ADMIN_DIRECTORY_EXPORT')
   AND status = 'RUNNING'
   AND updated_at < CURRENT_TIMESTAMP - INTERVAL '10 minutes'
   AND COALESCE((request_data->>'attempt')::INTEGER, 0) >= :max_attempts

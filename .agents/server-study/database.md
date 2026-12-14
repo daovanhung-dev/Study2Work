@@ -3,7 +3,9 @@
 ```text
 SCHEMA_ARTIFACT_STATUS: LOCAL_BOOTSTRAP_SOURCE_BACKED (infra/postgres/study-server/study.sql; not applied)
 LIVE_STATUS: LOCAL_POSTGRES_CONNECTED (Study API DB probe and categories return HTTP 200 on 2026-12-09)
-MIGRATION_DIRECTORY_STATUS: USER_DELETED_FROM_WORKTREE (historical artifacts were read from HEAD and consolidated in study.sql)
+MIGRATION_DIRECTORY_STATUS: PRESENT (apps/study-server/alembic/)
+MIGRATION_RUNNER_STATUS: VERIFIED_DISPOSABLE_POSTGRES_2026_12_14 (revision 20261214_01 only)
+PRODUCTION_MIGRATION_STATUS: NOT_APPLIED_OR_VERIFIED
 RUNTIME_DB_HELPER: VERIFIED
 ```
 
@@ -77,7 +79,26 @@ as proof that every described table is available to the current runtime.
 Current runtime details:
 - runtime config assembles a local PostgreSQL URL from DB components, uses
   `postgresql+psycopg`, and does not configure cloud-specific connection options;
-- `alembic.ini` references migration setup/directory that is absent and is not sufficient schema evidence.
+- `alembic.ini` and the checked-in `alembic/` environment provide a schema-aware
+  migration runner; this is separate from the bootstrap SQL and does not prove
+  production schema or migration state.
+
+### Alembic course-category revision (2026-12-14)
+
+Revision `20261214_01` adds nullable `study.courses.category_id`, an index and
+a foreign key to `study.categories.id`; it performs no backfill. The Alembic
+environment reads runtime `DB_SCHEMA`, places its version table in that schema,
+and commits the session `search_path` before beginning the Alembic transaction
+so the migration commit is retained.
+
+Verification used disposable Docker PostgreSQL 16 at loopback port 55432 with
+database `s2w_admin_qa_20261214`, schema `study`, minimal `users`, `categories`
+and `courses` tables, and an existing course row. Upgrade to head persisted
+version `20261214_01`, preserved the old course with `category_id = NULL`, and
+created the FK/index. A second upgrade was a no-op. The disposable container
+was stopped afterward. This verifies the runner/revision against that minimal
+fixture only; it does not verify historical API migrations, a complete
+bootstrap, production credentials/schema/permissions or production rollout.
 
 `/api/v1/test/db` only declares `SELECT NOW()`; health readiness only reports configuration label and does not probe the DB.
 
@@ -110,18 +131,18 @@ is absent.
 
 ### Historical migration coverage for the 2026-12-08 schema gaps
 
-The source artifacts provide only candidate coverage; they do not prove which
-statements ran or define the deployment migration command. Migrations
-`003`–`014` use unqualified relations and therefore require the intended
-schema in the migration session's `search_path`. Migrations `015`, `016`,
-`017`, `018`, and `020` name `nguyen_anh_duc` directly for the relevant
-objects. The configured Alembic directory is absent, so the migration
-execution path remains unidentified.
+The historical source artifacts provide candidate coverage; they do not prove
+which statements ran or were deployed. Migrations `003`–`014` use unqualified
+relations and require the intended schema in the migration session's
+`search_path`; migrations `015`, `016`, `017`, `018`, and `020` name
+`nguyen_anh_duc` directly for relevant objects. The new versioned runner was
+verified for revision `20261214_01`; it does not replay these historical
+migrations or establish their deployment state.
 
 | Candidate live schema | Missing object coverage in historical SQL read from HEAD | Remaining migration gap |
 |---|---|---|
-| `dao_van_hung` | With the migration session pointed at DAO, `003`–`014` contain candidate DDL for 13 of the 16 absent relations: categories, uploads, lesson uploads, contents, content versions, the three support relations, notification deliveries, the three audit tables, and discussion reports. Migrations `009` and `013` also contain candidate DDL for `notifications.operation_id`, `quiz_questions.question_type`, and `quiz_choices.sort_order`. | No DAO-targeted source migration covers `orders`, `notification_recipients`, or `user_achievements`, or `discussions.title` and `resources.visibility`/`storage_key`; existing related migrations `015`, `016`, `018`, and `020` target Nguyen. Migration `013` leaves `question_type` nullable and does not carry migration `017`'s Nguyen-only backfill/default/NOT NULL policy. |
-| `nguyen_anh_duc` | With the migration session pointed at Nguyen, unqualified migrations `010`, `011`, `012`, and `014` contain candidate DDL for its four absent audit/report relations; `013` contains candidate DDL for missing `quiz_choices.sort_order`. Its `question_type` column is present and NOT NULL in live metadata, consistent with migration `017`'s explicit Nguyen target. | The source artifacts cover the observed missing relation/column names, subject to exact live column/constraint compatibility checks and the unknown migration execution path. |
+| `dao_van_hung` | At the historical 2026-12-08 check, with the migration session pointed at DAO, `003`–`014` contained candidate DDL for 13 of 16 absent relations; `009` and `013` also contained candidate DDL for several columns. | No reviewed DAO-targeted source migration covers `orders`, `notification_recipients`, `user_achievements`, `discussions.title` or `resources.visibility`/`storage_key`. Migration `013` leaves `question_type` nullable and does not carry migration `017`'s Nguyen-only backfill/default/NOT NULL policy. |
+| `nguyen_anh_duc` | At the historical 2026-12-08 check, unqualified migrations `010`, `011`, `012`, and `014` contained candidate DDL for its four absent audit/report relations; `013` covered `quiz_choices.sort_order`. | The source artifacts cover observed missing relation/column names, subject to exact live column/constraint compatibility checks and the unknown migration execution state. |
 
 These are table/selected-column coverage comparisons, not approved migration
 plans. Before any write, verify the deployed `DB_SCHEMA`, inspect every target

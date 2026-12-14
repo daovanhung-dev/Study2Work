@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 
@@ -19,11 +20,12 @@ import {
 import { AD01ReportService } from '../data-access/ad01-report.service';
 import { AD01ActivityService } from '../data-access/ad01-activity.service';
 import { AD01InsightsService } from '../data-access/ad01-insights.service';
+import type { AdminLearningProgress } from '../../admin-api.models';
 import { hasAdminPageCountMismatch, isAdminCoursePage, isAdminUserPage } from '../../admin-api-guards';
 import { formatAD24Count, parseAD24Report } from '../../AD24/models/ad24-report.model';
 
 @Component({
-  imports: [AD01Icon, AD01Metrics, AD01Overview, AD01Shortcuts],
+  imports: [DatePipe, AD01Icon, AD01Metrics, AD01Overview, AD01Shortcuts],
   selector: 'study-ad01-page',
   styleUrl: './ad01-page.css',
   templateUrl: './ad01-page.html',
@@ -38,6 +40,7 @@ export class AD01Page implements OnInit, OnDestroy {
   private learnerCountRequest: Subscription | null = null;
   private courseCountRequest: Subscription | null = null;
   private completionRequest: Subscription | null = null;
+  private progressRequest: Subscription | null = null;
 
   readonly screenModel = AD01_SCREEN_MODEL;
   readonly periods = [
@@ -63,6 +66,9 @@ export class AD01Page implements OnInit, OnDestroy {
   completionCount = '—';
   completionState: 'loading' | 'ready' | 'error' | 'unsupported' = 'loading';
   completionNote = 'Đang tải lượt hoàn thành trong kỳ.';
+  learningProgress: AdminLearningProgress | null = null;
+  progressState: 'loading' | 'ready' | 'error' = 'loading';
+  progressError = '';
 
   ngOnInit(): void {
     this.loadReport();
@@ -76,6 +82,7 @@ export class AD01Page implements OnInit, OnDestroy {
     this.learnerCountRequest?.unsubscribe();
     this.courseCountRequest?.unsubscribe();
     this.completionRequest?.unsubscribe();
+    this.progressRequest?.unsubscribe();
   }
 
   selectPeriod(period: AD01PeriodKey): void {
@@ -142,6 +149,45 @@ export class AD01Page implements OnInit, OnDestroy {
   private loadCatalogSummary(): void {
     this.loadLearnerCount();
     this.loadCourseCount();
+    this.loadLearningProgress();
+  }
+
+  private loadLearningProgress(): void {
+    this.progressRequest?.unsubscribe();
+    this.learningProgress = null;
+    this.progressState = 'loading';
+    this.progressError = '';
+    this.progressRequest = this.insightsService.getLearningProgress().subscribe({
+      next: (envelope) => {
+        const progress = envelope.data;
+        if (envelope.success !== true || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED'
+          || !isAdminLearningProgress(progress)) {
+          this.progressState = 'error';
+          this.progressError = 'Dữ liệu tiến độ học chưa đúng định dạng.';
+          this.changeDetector.markForCheck();
+          return;
+        }
+        this.learningProgress = progress;
+        this.progressState = 'ready';
+        this.changeDetector.markForCheck();
+      },
+      error: (error: unknown) => {
+        this.progressState = 'error';
+        this.progressError = countErrorMessage(error, 'tiến độ học');
+        this.changeDetector.markForCheck();
+      },
+    });
+  }
+
+  progressPercent(status: 'not_started' | 'in_progress' | 'completed'): number {
+    const progress = this.learningProgress;
+    return !progress || progress.lesson_assignments === 0
+      ? 0
+      : Math.round((progress[status] / progress.lesson_assignments) * 1000) / 10;
+  }
+
+  get completedProgressLabel(): string {
+    return `${this.progressPercent('completed').toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
   }
 
   private loadLearnerCount(): void {
@@ -287,4 +333,14 @@ function countErrorMessage(error: unknown, subject: string): string {
     return 'Phiên Admin không có quyền xem dữ liệu này.';
   }
   return `Không thể tải ${subject}. Hãy thử làm mới số liệu.`;
+}
+
+function isAdminLearningProgress(value: unknown): value is AdminLearningProgress {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  const countKeys = ['active_learners', 'lesson_assignments', 'not_started', 'in_progress', 'completed'] as const;
+  if (!countKeys.every((key) => Number.isSafeInteger(record[key]) && Number(record[key]) >= 0)) return false;
+  if (typeof record['generated_at'] !== 'string' || Number.isNaN(Date.parse(record['generated_at']))) return false;
+  const statusTotal = Number(record['not_started']) + Number(record['in_progress']) + Number(record['completed']);
+  return Number.isSafeInteger(statusTotal) && statusTotal === Number(record['lesson_assignments']);
 }

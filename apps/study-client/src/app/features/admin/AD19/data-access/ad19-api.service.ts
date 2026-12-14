@@ -11,7 +11,7 @@ import { isAD19NotificationsEnvelope } from '../models/ad19-notifications.models
 export class AD19ApiService {
   private readonly api = inject(AdminApiService);
 
-  getNotifications(query: { status?: string; channel?: string; page?: number } = {}) {
+  getNotifications(query: { status?: string; channel?: string; q?: string; page?: number } = {}) {
     return this.api
       .get<AdminPage<AdminNotification>>(STUDY_SERVER_APIS.API_092, {
         params: adminQueryParams(query),

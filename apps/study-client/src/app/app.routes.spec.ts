@@ -331,11 +331,33 @@ describe('Study app routes', () => {
       status: 503,
       statusText: 'Unavailable',
     });
+    http.expectOne((request) => request.url === '/api/v1/admin/reports/community-impact').flush({
+      message: 'community report service unavailable',
+    }, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
+    http.expectOne('/api/v1/admin/activity').flush({ message: 'activity service unavailable' }, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
+    http.expectOne('/api/v1/admin/users?role=STUDENT&page=1').flush({ message: 'users service unavailable' }, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
+    http.expectOne('/api/v1/admin/courses?page=1').flush({ message: 'courses service unavailable' }, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
+    http.expectOne('/api/v1/admin/reports/learning-progress').flush({ message: 'progress service unavailable' }, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
     const routedText = harness.routeNativeElement?.textContent ?? '';
-    expect(routedText).toContain('Bảng điều khiển quản trị hệ thống');
+    expect(routedText).toContain('Tổng quan quản trị');
     expect(routedText).not.toContain('Khung ứng dụng đã sẵn sàng');
   });
 
@@ -393,12 +415,12 @@ describe('Study app routes', () => {
     await clickLink(harness, '/admin/users/77');
     await flushUserProfile(harness);
     const profileScreen = screen(harness, 'AD03');
-    expect(profileScreen.textContent).toContain('Hồ sơ chi tiết tài khoản');
+    expect(profileScreen.textContent).toContain('Chi tiết người dùng');
     expect(profileScreen.textContent).toContain('Mã định danh người dùng');
     const editAction = [...profileScreen.querySelectorAll<HTMLButtonElement>('button')]
       .find((button) => button.textContent?.includes('Chỉnh sửa thông tin'));
     const statusAction = [...profileScreen.querySelectorAll<HTMLButtonElement>('button')]
-      .find((button) => button.textContent?.includes('Khóa hoặc thay đổi trạng thái'));
+      .find((button) => button.textContent?.includes('Quản lý trạng thái người dùng'));
     expect(editAction?.disabled).toBe(true);
     expect(statusAction?.disabled).toBe(true);
     expectNoUserMutations();

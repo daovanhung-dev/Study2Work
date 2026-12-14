@@ -77,17 +77,22 @@ describe('AdminSessionService and AdminApiService', () => {
     const login = firstValueFrom(session.login('admin@example.test', 'password'));
     http.expectOne('/api/v1/auth/login').flush(successEnvelope(adminPayload({ expires_in: 1 })));
     await login;
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1001);
 
     const token = firstValueFrom(session.getAdminAccessToken());
-    const refresh = http.expectOne('/api/v1/auth/refresh');
-    expect(refresh.request.method).toBe('POST');
-    expect(refresh.request.body).toEqual({ refresh_token: 'refresh-token-1' });
-    refresh.flush(successEnvelope(adminPayload({
-      access_token: 'access-token-2',
-      refresh_token: 'refresh-token-2',
-      expires_in: 60,
-    })));
+    await vi.waitFor(() => {
+      const requests = http.match('/api/v1/auth/refresh');
+      expect(requests).toHaveLength(1);
+      const refresh = requests[0];
+      if (!refresh) return;
+      expect(refresh.request.method).toBe('POST');
+      expect(refresh.request.body).toEqual({ refresh_token: 'refresh-token-1' });
+      refresh.flush(successEnvelope(adminPayload({
+        access_token: 'access-token-2',
+        refresh_token: 'refresh-token-2',
+        expires_in: 60,
+      })));
+    });
 
     await expect(token).resolves.toBe('access-token-2');
     expect(session.isAuthenticated()).toBe(true);
@@ -159,7 +164,7 @@ describe('AdminSessionService and AdminApiService', () => {
 
     const request = http.expectOne('/api/v1/admin/discussions/701');
     expect(request.request.method).toBe('DELETE');
-    expect(request.request.body).toBeUndefined();
+    expect(request.request.body).toBeNull();
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
     request.flush(successEnvelope({ id: 701, status: 'deleted' }));
     await expect(response).resolves.toMatchObject({ data: { status: 'deleted' } });

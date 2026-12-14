@@ -21,7 +21,7 @@ describe('AD24Page', () => {
     }).compileComponents();
   });
 
-  it('loads only the four API #102 metrics and displays their values', () => {
+  it('loads the four API #102 metrics and draws the returned daily series', () => {
     const fixture = TestBed.createComponent(AD24Page);
     fixture.detectChanges();
 
@@ -38,8 +38,9 @@ describe('AD24Page', () => {
       '116',
       '31',
     ]);
-    expect(root.querySelectorAll('.planned-card')).toHaveLength(0);
-    expect(root.textContent).toContain('Báo cáo theo chuỗi thời gian chưa được API hỗ trợ');
+    expect(root.querySelectorAll('.timeline-chart polyline')).toHaveLength(4);
+    expect(root.querySelectorAll('.series-table-scroll tbody tr')).toHaveLength(30);
+    expect(root.textContent).toContain('Diễn biến từng ngày');
   });
 
   it('sends date and community filters and renders the returned subset', () => {
@@ -63,6 +64,7 @@ describe('AD24Page', () => {
     expect(root.textContent).toContain('Chủ đề thảo luận được tạo');
     expect(root.textContent).toContain('Phản hồi thảo luận được tạo');
     expect(root.textContent).not.toContain('Học viên ghi danh');
+    expect(root.querySelectorAll('.timeline-chart polyline')).toHaveLength(2);
   });
 
   it('rejects invalid or reversed date filters before sending a request', () => {
@@ -77,6 +79,18 @@ describe('AD24Page', () => {
     expect(getReport).not.toHaveBeenCalled();
     expect(fixture.componentInstance.filterError).toBe('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.');
     expect(fixture.nativeElement.querySelector('.filter-error')?.textContent).toContain('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.');
+  });
+
+  it('rejects date ranges over 366 inclusive days before sending a request', () => {
+    const fixture = TestBed.createComponent(AD24Page);
+    fixture.detectChanges();
+    getReport.mockClear();
+    fixture.componentInstance.fromDate = '2025-01-01';
+    fixture.componentInstance.toDate = '2026-01-02';
+    fixture.componentInstance.applyFilters();
+
+    expect(getReport).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.filterError).toBe('Khoảng ngày tối đa là 366 ngày.');
   });
 
   it('shows a retryable notice when the report API is unavailable', () => {
@@ -135,9 +149,26 @@ function reportEnvelope(filters: AD24Filters): ApiEnvelope<unknown> {
     data: {
       period: { from: filters.from, to: filters.to },
       metrics,
+      series: createSeries(filters, metrics),
       generated_at: '2026-12-12T08:00:00Z',
     },
     meta: {},
     traceId: 'trace-ad24',
   };
+}
+
+function createSeries(
+  filters: AD24Filters,
+  metrics: readonly { key: string; value: string; label: string }[],
+): readonly { date: string; metrics: readonly { key: string; value: string; label: string }[] }[] {
+  const from = Date.parse(`${filters.from}T00:00:00.000Z`);
+  const to = Date.parse(`${filters.to}T00:00:00.000Z`);
+  const points = [];
+  for (let timestamp = from; timestamp <= to; timestamp += 86_400_000) {
+    points.push({
+      date: new Date(timestamp).toISOString().slice(0, 10),
+      metrics: metrics.map((metric) => ({ ...metric, value: '1' })),
+    });
+  }
+  return points;
 }

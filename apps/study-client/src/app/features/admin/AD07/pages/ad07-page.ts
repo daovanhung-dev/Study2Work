@@ -18,13 +18,28 @@ export class AD07Page {
   private readonly route = inject(ActivatedRoute);
   readonly courseCreated = inject(Router).getCurrentNavigation()?.extras.state?.['courseCreated'] === true;
   private readonly api = inject(AD07ApiService);
+  private responseCourseId: number | null = null;
   readonly viewState = adminRouteState(
     this.route,
     'courseId',
     (courseId) => this.api.getCourse(courseId),
-    (page) => isAdminCourseDetailPage(page)
-      ? loadedFields(renderCourseFields(page.items[0]))
-      : { status: 'error', message: 'Không tìm thấy khóa học theo mã đã chọn.' },
+    (page) => {
+      if (!isAdminCourseDetailPage(page)) {
+        this.responseCourseId = null;
+        return { status: 'error', message: 'Không tìm thấy khóa học theo mã đã chọn.' };
+      }
+
+      const course = page.items[0];
+      const rawCourseId = this.route.snapshot.paramMap.get('courseId');
+      this.responseCourseId = null;
+      if (rawCourseId && isSignedInt64RouteId(rawCourseId) && Number.isSafeInteger(Number(rawCourseId))) {
+        if (!Number.isSafeInteger(course.id) || BigInt(course.id) !== BigInt(rawCourseId)) {
+          return { status: 'error', message: 'Mã khóa học trong phản hồi không khớp với đường dẫn.' };
+        }
+        this.responseCourseId = course.id;
+      }
+      return loadedFields(renderCourseFields(course));
+    },
     isSignedInt64RouteId,
     'Mã khóa học không hợp lệ.',
     'DESIGN_RESOURCE_RETRIEVED',
@@ -44,5 +59,20 @@ export class AD07Page {
 
   get description(): string {
     return this.viewState().fields?.find((field) => field.label === 'Mô tả')?.value ?? '—';
+  }
+
+  get courseActionId(): string | null {
+    const rawCourseId = this.route.snapshot.paramMap.get('courseId');
+    if (
+      this.viewState().status !== 'loaded'
+      || !rawCourseId
+      || !isSignedInt64RouteId(rawCourseId)
+      || !Number.isSafeInteger(Number(rawCourseId))
+      || this.responseCourseId === null
+      || BigInt(this.responseCourseId) !== BigInt(rawCourseId)
+    ) {
+      return null;
+    }
+    return rawCourseId;
   }
 }

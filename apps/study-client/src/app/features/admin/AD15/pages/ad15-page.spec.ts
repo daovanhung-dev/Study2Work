@@ -53,10 +53,11 @@ describe('AD15Page', () => {
     expect(text).not.toContain('0 câu hỏi');
     expect(root.querySelector('a[href="/admin/quizzes/88/statistics"]')).not.toBeNull();
     expect(root.querySelector('a[href="/admin/quizzes/88/delete"]')).toBeNull();
-    expect(root.querySelector('a[href="/admin/quizzes/new"]')).toBeNull();
-    expect(root.querySelector<HTMLButtonElement>('.create-button')?.disabled).toBe(true);
-    expect(root.querySelector<HTMLInputElement>('#quiz-search')?.disabled).toBe(true);
-    expect(request.request.params.keys()).not.toContain('search');
+    expect(root.querySelector<HTMLAnchorElement>('.create-button')?.getAttribute('href'))
+      .toBe('/admin/quizzes/new');
+    expect(root.querySelector<HTMLInputElement>('#quiz-search')?.disabled).toBe(false);
+    expect(root.querySelector<HTMLInputElement>('#quiz-search')?.placeholder).toBe('Nhập tên bài kiểm tra');
+    expect(request.request.params.keys()).not.toContain('q');
   });
 
   it('sends the exact course/status keys and preserves the signed-int64 course text', async () => {
@@ -68,8 +69,11 @@ describe('AD15Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
+    const keywordInput = root.querySelector<HTMLInputElement>('#quiz-search')!;
     const courseInput = root.querySelector<HTMLInputElement>('#quiz-course')!;
     const statusInput = root.querySelector<HTMLInputElement>('#quiz-status')!;
+    keywordInput.value = '  Biology  ';
+    keywordInput.dispatchEvent(new Event('input'));
     courseInput.value = '9223372036854775807';
     courseInput.dispatchEvent(new Event('input'));
     statusInput.value = 'ARCHIVED';
@@ -78,8 +82,9 @@ describe('AD15Page', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const request = http.expectOne('/api/v1/admin/quizzes?course=9223372036854775807&status=ARCHIVED&page=1');
-    expect(request.request.params.keys()).toEqual(['course', 'status', 'page']);
+    const request = http.expectOne('/api/v1/admin/quizzes?q=Biology&course=9223372036854775807&status=ARCHIVED&page=1');
+    expect(request.request.params.keys()).toEqual(['q', 'course', 'status', 'page']);
+    expect(request.request.params.get('q')).toBe('Biology');
     expect(request.request.params.get('course')).toBe('9223372036854775807');
     expect(request.request.params.get('status')).toBe('ARCHIVED');
     request.flush(successEnvelope(page([], 1, 0, 0)));

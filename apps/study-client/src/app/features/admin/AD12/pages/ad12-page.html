@@ -10,36 +10,64 @@
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
+    <button class="add-lesson-button" type="button" (click)="openCreateForm()" [disabled]="isCreateOpen()">Tạo bài học</button>
   </header>
-  <p class="control-note" id="lesson-add-note"><study-icon name="info" /> Tạo bài học mới hiện chưa khả dụng.</p>
+
+  @if (createFeedback(); as message) {
+    <p class="mutation-feedback" [class.mutation-feedback--success]="message.kind === 'success'" [class.mutation-feedback--warning]="message.kind === 'warning'" [class.mutation-feedback--error]="message.kind === 'error'" [attr.role]="message.kind === 'error' ? 'alert' : 'status'" aria-live="polite">{{ message.message }}</p>
+  }
+
+  @if (isCreateOpen()) {
+    @let draft = createDraft();
+    <section class="create-lesson-panel" aria-labelledby="lesson-create-heading">
+      <header><div><p class="section-kicker">BÀI HỌC MỚI</p><h2 id="lesson-create-heading">Tạo bản nháp bài học</h2></div><span class="draft-badge">TRẠNG THÁI DRAFT</span></header>
+      <form class="create-lesson-form" (submit)="createLesson($event)">
+        <label for="new-course-id"><span>Mã khóa học</span><input id="new-course-id" name="course_id" type="text" inputmode="numeric" autocomplete="off" required maxlength="19" [value]="draft.courseId" [disabled]="isCreating() || uncertainCreate()" (input)="updateCreateDraft('courseId', $event)" /><small>Mã khóa học phải còn hoạt động.</small></label>
+        <label for="new-lesson-title"><span>Tiêu đề bài học</span><input id="new-lesson-title" name="title" type="text" maxlength="200" required [value]="draft.title" [disabled]="isCreating() || uncertainCreate()" (input)="updateCreateDraft('title', $event)" /><small>Tối đa 200 ký tự.</small></label>
+        <label for="new-lesson-type"><span>Loại bài học</span><select id="new-lesson-type" name="type" [value]="draft.type" [disabled]="isCreating() || uncertainCreate()" (change)="updateCreateDraft('type', $event)"><option value="TEXT">Văn bản</option><option value="VIDEO">Video</option></select><small>Loại được suy ra từ URL video sau khi lưu.</small></label>
+        @if (draft.type === 'VIDEO') {
+          <label for="new-lesson-video"><span>URL video HTTPS</span><input id="new-lesson-video" name="video_url" type="url" autocomplete="url" required maxlength="2048" [value]="draft.videoUrl" [disabled]="isCreating() || uncertainCreate()" (input)="updateCreateDraft('videoUrl', $event)" /><small>Chỉ chấp nhận URL HTTPS không chứa thông tin đăng nhập.</small></label>
+        }
+        <label class="create-lesson-form__full" for="new-lesson-content"><span>Nội dung bài học</span><textarea id="new-lesson-content" name="content" rows="5" maxlength="200000" [value]="draft.content" [disabled]="isCreating() || uncertainCreate()" (input)="updateCreateDraft('content', $event)"></textarea><small>Tối đa 200.000 ký tự; để trống nếu bài học chỉ có video.</small></label>
+        <footer class="create-lesson-actions create-lesson-form__full">
+          @if (uncertainCreate()) {
+            <button type="button" (click)="reconcileCreate()">Tải lại danh sách để đối soát</button>
+          }
+          <button class="secondary-button" type="button" [disabled]="isCreating()" (click)="closeCreateForm()">Đóng biểu mẫu</button>
+          <button class="primary-button" type="submit" [disabled]="!canCreate()">{{ isCreating() ? 'Đang tạo…' : 'Tạo bản nháp' }}</button>
+        </footer>
+      </form>
+    </section>
+  }
 
   <section class="filter-panel" aria-labelledby="filter-heading">
     <div class="filter-panel-heading"><h2 id="filter-heading"><study-icon name="filter" /> Bộ lọc bài học</h2></div>
     <form class="filter-grid" (submit)="applyFilters($event)">
-      <label for="lesson-search"><span>Tìm kiếm</span><span class="input-wrap"><study-icon name="search" /><input id="lesson-search" type="search" placeholder="Chưa khả dụng" disabled /></span></label>
-      <label for="lesson-course"><span>Mã khóa học</span><input id="lesson-course" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập mã khóa học" [value]="filterCourse()" (input)="setFilterCourse($any($event.target).value)" [disabled]="viewState().status === 'loading'" aria-describedby="course-filter-note" /></label>
-      <label for="lesson-type"><span>Loại bài học</span><select id="lesson-type" disabled><option>Chưa khả dụng</option></select></label>
-      <label for="lesson-status"><span>Trạng thái</span><input id="lesson-status" type="text" placeholder="Chưa khả dụng" disabled /></label>
+      <label for="lesson-search"><span>Tìm kiếm</span><span class="input-wrap"><study-icon name="search" /><input id="lesson-search" type="search" maxlength="120" placeholder="Tiêu đề hoặc nội dung" [value]="filterSearch()" (input)="setFilterSearch($any($event.target).value)" /></span></label>
+      <label for="lesson-course"><span>Mã khóa học</span><input id="lesson-course" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="Nhập mã khóa học" [value]="filterCourse()" (input)="setFilterCourse($any($event.target).value)" /></label>
+      <label for="lesson-type"><span>Loại bài học</span><select id="lesson-type" [value]="filterType()" (change)="setFilterType($any($event.target).value)"><option value="">Tất cả loại</option><option value="TEXT">Văn bản</option><option value="VIDEO">Video</option></select></label>
+      <label for="lesson-status"><span>Trạng thái</span><input id="lesson-status" type="text" maxlength="40" placeholder="Ví dụ: DRAFT" [value]="filterStatus()" (input)="setFilterStatus($any($event.target).value)" /></label>
       <div class="filter-actions">
         <button type="submit" [disabled]="viewState().status === 'loading'"><study-icon name="filter" /> Áp dụng</button>
         <button type="button" (click)="refreshLessons()" [disabled]="viewState().status === 'loading'"><study-icon name="refresh" /> Làm mới</button>
       </div>
     </form>
-    <div class="filter-notice" role="note"><study-icon name="info" /><span id="course-filter-note">Có thể lọc theo mã khóa học. Tìm kiếm, loại bài học và trạng thái chưa khả dụng.</span><button type="button" (click)="clearFilters()" [disabled]="viewState().status === 'loading'">Đặt lại bộ lọc</button></div>
+    @if (filterError()) { <p class="filter-error" role="alert">{{ filterError() }}</p> }
+    <div class="filter-notice" role="note"><study-icon name="info" /><span>Lọc theo từ khóa, mã khóa học, loại, trạng thái và số trang. Loại được suy ra từ URL video.</span><button type="button" (click)="clearFilters()" [disabled]="viewState().status === 'loading'">Đặt lại bộ lọc</button></div>
   </section>
 
   <section class="lesson-table-panel" aria-label="Danh sách bài học">
     <div class="table-scroll">
       <table>
         <caption class="visually-hidden">Danh sách bài học</caption>
-        <thead><tr><th scope="col">Mã định danh</th><th scope="col">Tiêu đề bài học</th><th scope="col">ID khóa học</th><th scope="col">Thứ tự</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+        <thead><tr><th scope="col">Mã định danh</th><th scope="col">Tiêu đề bài học</th><th scope="col">ID khóa học</th><th scope="col">Loại</th><th scope="col">Thứ tự</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
         <tbody>
           @if (viewState().status === 'loading') {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải danh sách bài học…</strong><span>Vui lòng chờ trong giây lát.</span></td></tr>
+            <tr><td class="table-state" colspan="7" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải danh sách bài học…</strong><span>Vui lòng chờ trong giây lát.</span></td></tr>
           } @else if (viewState().status === 'error') {
-            <tr><td class="table-state table-state--error" colspan="6" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải danh sách bài học</strong><span>{{ viewState().message }}</span></td></tr>
-          } @else if (isEmpty) {
-            <tr><td class="table-state" colspan="6"><span class="state-mark"><study-icon name="book" /></span><strong>Chưa có bài học</strong><span>Danh sách bài học hiện chưa có mục nào.</span><button type="button" (click)="refreshLessons()"><study-icon name="refresh" /> Làm mới danh sách</button></td></tr>
+            <tr><td class="table-state table-state--error" colspan="7" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải danh sách bài học</strong><span>{{ viewState().message }}</span><button type="button" (click)="refreshLessons()">Thử lại</button></td></tr>
+          } @else if (isEmpty()) {
+            <tr><td class="table-state" colspan="7"><span class="state-mark"><study-icon name="book" /></span><strong>Chưa có bài học phù hợp</strong><span>Điều chỉnh bộ lọc hoặc tạo một bản nháp mới.</span></td></tr>
           } @else {
             @for (row of viewState().rows ?? []; track $index) {
               <tr>
@@ -47,7 +75,8 @@
                 <td class="lesson-title"><strong>{{ row.values[1] }}</strong></td>
                 <td>{{ row.values[2] }}</td>
                 <td>{{ row.values[3] }}</td>
-                <td><span class="status-badge">{{ row.values[4] }}</span></td>
+                <td>{{ row.values[4] }}</td>
+                <td><span class="status-badge">{{ row.values[5] }}</span></td>
                 <td>
                   @if (row.route) {
                     <a class="row-action" [routerLink]="row.route" [attr.aria-label]="'Mở chi tiết bài học ' + row.values[0]"><span>Chi tiết</span><study-icon name="chevron" /></a>
@@ -62,16 +91,14 @@
       </table>
     </div>
     <div class="table-footer">
-      <p>
-        @if (viewState().status === 'loaded') {
-          <strong>{{ lessonCount }}</strong> bài học trong danh sách.
-        } @else {
-          Số bài học sẽ hiển thị sau khi tải thành công.
-        }
-      </p>
-      <span class="pagination-note"><study-icon name="info" /> Phân trang chưa khả dụng cho danh sách này.</span>
+      <p><strong>{{ lessonCount() }}</strong> bài học phù hợp với bộ lọc.</p>
+      <nav class="pagination-controls" aria-label="Phân trang bài học">
+        <button type="button" (click)="goToPreviousPage()" [disabled]="!canGoPrevious()">Trang trước</button>
+        <span>Trang {{ currentPage() }} / {{ totalPages() || 0 }}</span>
+        <button type="button" (click)="goToNextPage()" [disabled]="!canGoNext()">Trang sau</button>
+      </nav>
     </div>
   </section>
 
-  <aside class="data-boundary"><span class="boundary-icon"><study-icon name="info" /></span><div><strong>Thông tin hiện có</strong><p>Danh sách gồm tiêu đề, mã khóa học, thứ tự và trạng thái. Nội dung bài học và tài nguyên liên kết xem ở trang chi tiết.</p></div></aside>
+  <aside class="data-boundary"><span class="boundary-icon"><study-icon name="info" /></span><div><strong>Thông tin hiện có</strong><p>Danh sách hiển thị metadata bài học. API #116 tạo bản nháp và tự xếp thứ tự tiếp theo trong khóa học.</p></div></aside>
 </main>

@@ -234,6 +234,12 @@ export const STUDY_SERVER_APIS = {
   API_109: { id: 109, method: 'GET', path: '/orders/{order_id}', status: 'WIRED' },
   API_110: { id: 110, method: 'GET', path: '/quizzes/{quiz_id}/attempts', status: 'WIRED' },
   API_111: { id: 111, method: 'GET', path: '/attempts/{attempt_id}', status: 'WIRED' },
+  API_112: { id: 112, method: 'GET', path: '/admin/quizzes/{quiz_id}', status: 'WIRED' },
+  API_113: { id: 113, method: 'GET', path: '/admin/lessons/search', status: 'WIRED' },
+  API_114: { id: 114, method: 'POST', path: '/admin/reports/directory/export', status: 'WIRED' },
+  API_115: { id: 115, method: 'GET', path: '/admin/reports/learning-progress', status: 'WIRED' },
+  API_116: { id: 116, method: 'POST', path: '/admin/courses/{course_id}/lessons', status: 'WIRED' },
+  API_117: { id: 117, method: 'GET', path: '/admin/categories', status: 'WIRED' },
   API_003_REFRESH: {
     id: 'R-X01',
     relatedApiId: 3,

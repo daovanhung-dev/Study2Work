@@ -43,6 +43,7 @@ describe('Admin detail pages', () => {
     request.flush(successEnvelope({
       items: [{
         id: 42,
+        category_id: null,
         title: 'Biology Foundations',
         description: 'A source-backed course description.',
         thumbnail_url: 'https://media.example.test/biology.png',
@@ -56,10 +57,7 @@ describe('Admin detail pages', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
-    const courseIdField = Array.from(root.querySelectorAll<HTMLElement>('.field-card')).find(
-      (field) => field.querySelector('dt')?.textContent?.trim() === 'ID khóa học',
-    );
-    expect(courseIdField?.querySelector('dd')?.textContent?.trim()).toBe('42');
+    expect(text).toContain('ID khóa học42');
     expect(text).not.toContain('Mã khóa học');
     expect(text).toContain('Biology Foundations');
     expect(text).toContain('A source-backed course description.');
@@ -67,10 +65,39 @@ describe('Admin detail pages', () => {
     expect(text).toContain('250000');
     expect(text).toContain('PUBLISHED');
     expect(text).toContain('https://media.example.test/biology.png');
-    expect(text).toContain('Chưa có dữ liệu chương và bài giảng');
+    expect(text).toContain('Danh sách chương và bài giảng chưa được hỗ trợ ở màn hình này.');
     expect(text).not.toContain('ISO-29990');
-    expect(root.querySelectorAll<HTMLButtonElement>('.action-list button').length).toBe(3);
-    expect(Array.from(root.querySelectorAll<HTMLButtonElement>('.action-list button')).every((button) => button.disabled)).toBe(true);
+    expect(root.querySelector('a[href="/admin/courses/42/edit"]')?.textContent).toContain('Chỉnh sửa thông tin khóa học');
+    expect(root.querySelector('a[href="/admin/courses/42/actions"]')?.textContent).toContain('Quản lý trạng thái và xóa');
+    expect(root.querySelector('a[href="/admin/lessons"]')).not.toBeNull();
+    expect(text).not.toContain('API hiện chưa hỗ trợ các thao tác này.');
+  });
+
+  it('does not offer course actions when API #74 returns another course ID', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD07Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    http.expectOne('/api/v1/admin/courses/42').flush(successEnvelope({
+      items: [{
+        id: 43,
+        category_id: null,
+        title: 'Different course',
+        description: null,
+        thumbnail_url: null,
+        price: '0',
+        status: 'DRAFT',
+        mentor: { id: 8, full_name: 'An Nguyen', avatar_url: null },
+      }],
+      pagination: { page: 1, size: 1, total: 1, total_pages: 1 },
+    }));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('không khớp với đường dẫn');
+    expect(root.querySelector('a[href="/admin/courses/42/edit"]')).toBeNull();
+    expect(root.querySelector('a[href="/admin/courses/42/actions"]')).toBeNull();
   });
 
   it('renders API #83 lesson fields as text and does not fabricate resource counts or embed media', async () => {
@@ -94,15 +121,12 @@ describe('Admin detail pages', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
-    const courseIdField = Array.from(root.querySelectorAll<HTMLElement>('.field-card')).find(
-      (field) => field.querySelector('dt')?.textContent?.trim() === 'ID khóa học',
-    );
-    expect(courseIdField?.querySelector('dd')?.textContent?.trim()).toBe('42');
+    expect(text).toContain('ID khóa học42');
     expect(text).not.toContain('Mã khóa học');
     expect(text).toContain('Cell Structure');
     expect(text).toContain('<script>alert(1)</script>Read the lesson notes.');
     expect(text).toContain('https://media.example.test/cell.mp4');
-    expect(text).toContain('Không có kết quả truy vấn tài nguyên');
+    expect(text).toContain('Tài nguyên liên kết chưa khả dụng');
     expect(text).not.toContain('0 mục');
     expect(text).not.toContain('0 tệp tin');
     expect(root.querySelector('script')).toBeNull();

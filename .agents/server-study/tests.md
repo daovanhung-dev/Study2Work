@@ -1,5 +1,14 @@
 # Study tests status
 
+Current full-suite verification (2026-12-14): `./.venv/bin/pytest -q` from
+`apps/study-server/` — **1,674 passed, 0 failed**, with one upstream
+Starlette/httpx TestClient deprecation warning. The suite includes the current
+Admin API/export source and Student progress query-contract regressions. Two
+stale Student progress test expectations were aligned with the current
+aggregate/profile branches. Most API database paths use fakes; see
+`database.md` for the separate disposable PostgreSQL migration check and its
+limits.
+
 Current focused note (2026-12-12): API #106 recent Admin status activity has
 7 passing route tests. Coverage includes ADMIN guard order, three audit sources,
 rolling 24-hour/top-10 SQL contract, safe response projection, empty results,
@@ -17,7 +26,7 @@ flows or TLS.
 
 ```text
 TEST_SUITE_PRESENT: YES
-TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_09 (1617 passed, 0 failed, 1 upstream warning; fake DB/provider behavior)
+TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_14 (1674 passed, 0 failed, 1 upstream warning; most API DB/provider behavior is fake-backed)
 ```
 
 ## Full quality-gate verification — 2026-12-09
@@ -254,9 +263,9 @@ For a fix task:
 
 ## API #87 Admin quiz list
 
-- Tests cover shared ADMIN auth before query/DB access, signed-int64 course and signed-int32 page parsing, raw exact status filtering, default/page-2 pagination, matching count/page filters, DELETED exclusion, empty pages, required Quiz metadata/decimal mapping, malformed count/rows, safe rollback/no-commit, trace/envelope and OpenAPI.
-- At the API #87 checkpoint, its focused suite had 20 passed and linked #07/#78/#82/#86/#87 regression had 93 passed; the full suite then had 1113 tests. At the API #88 checkpoint: 1134 full Study tests, Ruff passed, and OpenAPI had 51 `/api/v1` path templates / 59 operations.
-- Fake DB tests verify application mapping and error handling only; they do not verify live PostgreSQL schema/query behavior, migration state, deployment or AC-35 fine-grained quiz-management permission. Page cardinality, tombstone behavior, 422 and empty `questions` remain DERIVED; DD stays Draft.
+- Tests cover shared ADMIN auth before query/DB access, signed-int64 course and signed-int32 page parsing, trimmed/blank/escaped `q` title search, 120-character search validation, raw exact status filtering, default/page-2 pagination, matching count/page filters, DELETED exclusion, empty pages, required Quiz metadata/decimal mapping, malformed count/rows, safe rollback/no-commit, trace/envelope and OpenAPI.
+- Current focused API #87 suite: 22 passed. The earlier linked #07/#78/#82/#86/#87 regression had 93 passed; the full Study suite then had 1113 tests. At the API #88 checkpoint: 1134 full Study tests, Ruff passed, and OpenAPI had 51 `/api/v1` path templates / 59 operations.
+- Fake DB tests verify query binding, application mapping and error handling only; they do not verify live PostgreSQL matching/performance/schema behavior, migration state, deployment or AC-35 fine-grained quiz-management permission. Name-only `q`, page cardinality, tombstone behavior, 422 and empty `questions` remain DERIVED; DD stays Draft.
 
 ## API #88 Admin quiz create
 

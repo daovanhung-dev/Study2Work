@@ -67,7 +67,7 @@ def test_user_progress_success(
     )
 
     response = client.get(
-        "/api/v1/users/me/progress",
+        "/api/v1/users/me/progress?aggregate=false",
         headers={
             "Authorization": "Bearer valid-token",
             "X-Trace-Id": "00000000-0000-0000-0000-000000000001",
@@ -85,7 +85,7 @@ def test_user_progress_success(
 def test_user_progress_missing_auth(client: TestClient) -> None:
     """Kiểm tra khi thiếu header Authorization trả về HTTP 401."""
     response = client.get(
-        "/api/v1/users/me/progress",
+        "/api/v1/users/me/progress?aggregate=false",
         headers={"X-Trace-Id": "00000000-0000-0000-0000-000000000002"},
     )
     assert response.status_code == 401
@@ -108,7 +108,7 @@ def test_user_progress_forbidden_role(
     )
 
     response = client.get(
-        "/api/v1/users/me/progress",
+        "/api/v1/users/me/progress?aggregate=false",
         headers={"Authorization": "Bearer mentor-token"},
     )
     assert response.status_code == 403
@@ -132,7 +132,7 @@ def test_user_progress_user_not_found(
     )
 
     response = client.get(
-        "/api/v1/users/me/progress",
+        "/api/v1/users/me/progress?aggregate=false",
         headers={"Authorization": "Bearer valid-token"},
     )
     assert response.status_code == 401
@@ -156,7 +156,7 @@ def test_user_progress_db_failure(
     monkeypatch.setattr(view_module, "find_current_user", raise_error)
 
     response = client.get(
-        "/api/v1/users/me/progress",
+        "/api/v1/users/me/progress?aggregate=false",
         headers={"Authorization": "Bearer valid-token"},
     )
     assert response.status_code == 500

@@ -23,4 +23,17 @@ export class AD16ApiService {
   createQuiz(body: CreateAdminQuizBody) {
     return this.api.postWithResponse<AdminQuiz>(STUDY_SERVER_APIS.API_088, { body });
   }
+
+  getQuiz(quizId: string) {
+    return this.api.get<AdminQuiz>(STUDY_SERVER_APIS.API_112, {
+      pathParams: { quiz_id: quizId },
+    });
+  }
+
+  updateQuiz(quizId: string, body: CreateAdminQuizBody) {
+    return this.api.put<AdminQuiz>(STUDY_SERVER_APIS.API_089, {
+      pathParams: { quiz_id: quizId },
+      body,
+    });
+  }
 }

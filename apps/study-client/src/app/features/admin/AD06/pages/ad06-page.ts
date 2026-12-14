@@ -1,36 +1,78 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { take } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import type { ParamMap } from '@angular/router';
+import { Subscription, take } from 'rxjs';
 
 import { AD06ApiService } from '../data-access/ad06-api.service';
 import { StudyIcon } from '../../../../shared/ui/study-icon';
 import { AD06_SCREEN } from '../models/ad06-screen.model';
 import { adminQueryState, loadedRows } from '../../admin-screen-state';
-import { hasAdminPageCountMismatch, isAdminCourse, isAdminCoursePage, isAdminUserPage } from '../../admin-api-guards';
+import {
+  hasAdminPageCountMismatch,
+  isAdminCategoryList,
+  isAdminCourse,
+  isAdminCoursePage,
+  isAdminOperation,
+  isAdminUserPage,
+} from '../../admin-api-guards';
 import { renderCourseRow } from '../../admin-screen-renderers';
-import type { AdminCourseCreateRequest, AdminUserProfile } from '../../admin-api.models';
+import type {
+  AdminCategory,
+  AdminCourseCreateRequest,
+  AdminOperation,
+  AdminUserProfile,
+} from '../../admin-api.models';
 
 interface AD06Query {
   page: number;
+  q?: string;
+  status?: string;
+  mentor?: string;
+  category?: string;
 }
+
+interface AD06Filters {
+  q: string;
+  status: string;
+  mentor: string;
+  category: string;
+}
+
+const COURSE_STATUS_OPTIONS = ['DRAFT', 'PUBLISHED', 'SUSPENDED', 'DELETED'] as const;
 
 @Component({
   imports: [FormsModule, RouterLink, StudyIcon],
   selector: 'study-ad06-page',
   templateUrl: './ad06-page.html',
 })
-export class AD06Page {
+export class AD06Page implements OnInit, OnDestroy {
   readonly definition = AD06_SCREEN;
   private readonly api = inject(AD06ApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private routeRequest: Subscription | null = null;
+  private categoriesRequest: Subscription | null = null;
+  private exportRequest: Subscription | null = null;
+  private exportPollRequest: Subscription | null = null;
+  private exportPollTimer: ReturnType<typeof setTimeout> | null = null;
   @ViewChild('createDialog') private createDialog?: ElementRef<HTMLDialogElement>;
   @ViewChild('createCourseFormElement') private createCourseFormElement?: ElementRef<HTMLFormElement>;
   @ViewChild('createTitle') private createTitle?: ElementRef<HTMLInputElement>;
   @ViewChild('addCourseButton') private addCourseButton?: ElementRef<HTMLButtonElement>;
-  readonly query = signal<AD06Query>({ page: 1 });
+  readonly query = signal<AD06Query>(parseAD06Query(this.route.snapshot.queryParamMap));
+  filters: AD06Filters = filtersFromQuery(this.query());
+  readonly statusOptions = [
+    { value: 'DRAFT', label: 'Nháp' },
+    { value: 'PUBLISHED', label: 'Đã xuất bản' },
+    { value: 'SUSPENDED', label: 'Tạm ngưng' },
+    { value: 'DELETED', label: 'Đã xóa mềm' },
+  ] as const;
   readonly snapshotMismatch = signal(false);
+  readonly categories = signal<readonly AdminCategory[]>([]);
+  readonly categoriesState = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly categoriesError = signal('');
   readonly mentors = signal<readonly AdminUserProfile[]>([]);
   readonly mentorsLoading = signal(false);
   readonly mentorsError = signal('');
@@ -39,6 +81,12 @@ export class AD06Page {
   readonly createPending = signal(false);
   readonly createError = signal('');
   readonly createSuccess = signal('');
+  readonly filterError = signal('');
+  readonly exportState = signal<'idle' | 'submitting' | 'queued' | 'running' | 'ready' | 'failed' | 'expired'>('idle');
+  readonly exportMessage = signal('');
+  readonly exportOperationId = signal('');
+  readonly exportDownloadUrl = signal('');
+  readonly exportExpiresAt = signal('');
   createForm = emptyCreateForm();
   readonly viewState = adminQueryState(
     this.query,
@@ -59,6 +107,23 @@ export class AD06Page {
     },
     'DESIGN_RESOURCE_RETRIEVED',
   );
+
+  ngOnInit(): void {
+    this.routeRequest = this.route.queryParamMap.subscribe((params) => {
+      const query = parseAD06Query(params);
+      if (!sameAD06Query(this.query(), query)) this.query.set(query);
+      this.filters = filtersFromQuery(query);
+    });
+    this.loadCategories();
+  }
+
+  ngOnDestroy(): void {
+    this.routeRequest?.unsubscribe();
+    this.categoriesRequest?.unsubscribe();
+    this.exportRequest?.unsubscribe();
+    this.exportPollRequest?.unsubscribe();
+    if (this.exportPollTimer !== null) clearTimeout(this.exportPollTimer);
+  }
 
   get totalCount(): string {
     if (this.snapshotMismatch() || this.isOutOfRange) return '—';
@@ -89,6 +154,28 @@ export class AD06Page {
     return this.viewState().status === 'loaded'
       ? String(this.viewState().rows?.length ?? 0)
       : '—';
+  }
+
+  get activeFilterSummary(): string {
+    const query = this.query();
+    const summary: string[] = [];
+    if (query.q) summary.push(`Từ khóa: “${query.q}”`);
+    if (query.status) summary.push(`Trạng thái: ${statusLabel(query.status)}`);
+    if (query.mentor) summary.push(`ID giảng viên: ${query.mentor}`);
+    if (query.category) {
+      const category = this.categories().find((item) => String(item.id) === query.category);
+      summary.push(`Danh mục: ${category?.name ?? `ID ${query.category}`}`);
+    }
+    return summary.length > 0 ? summary.join(' · ') : 'Không có bộ lọc tùy chỉnh.';
+  }
+
+  get hasActiveFilters(): boolean {
+    const query = this.query();
+    return Boolean(query.q || query.status || query.mentor || query.category);
+  }
+
+  get exportBusy(): boolean {
+    return this.exportState() === 'submitting' || this.exportState() === 'queued' || this.exportState() === 'running';
   }
 
   get pageSize(): string {
@@ -141,7 +228,7 @@ export class AD06Page {
       return;
     }
     this.snapshotMismatch.set(false);
-    this.query.set({ page });
+    this.replaceQuery({ ...this.query(), page });
   }
 
   refreshCourses(): void {
@@ -152,7 +239,193 @@ export class AD06Page {
   returnToFirstPage(): void {
     if (!this.isOutOfRange) return;
     this.snapshotMismatch.set(false);
-    this.query.set({ page: 1 });
+    this.replaceQuery({ ...this.query(), page: 1 });
+  }
+
+  applyFilters(): void {
+    const q = this.filters.q.trim();
+    const status = this.filters.status.trim();
+    const mentor = this.filters.mentor.trim();
+    const category = this.filters.category.trim();
+    if (q.length > 120) {
+      this.filterError.set('Từ khóa tìm kiếm tối đa 120 ký tự.');
+      return;
+    }
+    if (status && !this.statusOptions.some((option) => option.value === status)) {
+      this.filterError.set('Trạng thái khóa học không hợp lệ.');
+      return;
+    }
+    if (mentor && !isPositiveInt64(mentor)) {
+      this.filterError.set('ID giảng viên phải là số nguyên dương trong giới hạn 64-bit.');
+      return;
+    }
+    if (category && !isPositiveInt64(category)) {
+      this.filterError.set('Danh mục đã chọn không hợp lệ.');
+      return;
+    }
+    this.filterError.set('');
+    this.snapshotMismatch.set(false);
+    this.replaceQuery({
+      page: 1,
+      ...(q ? { q } : {}),
+      ...(status ? { status } : {}),
+      ...(mentor ? { mentor } : {}),
+      ...(category ? { category } : {}),
+    });
+  }
+
+  resetFilters(): void {
+    this.filters = { q: '', status: '', mentor: '', category: '' };
+    this.filterError.set('');
+    this.snapshotMismatch.set(false);
+    this.replaceQuery({ page: 1 });
+  }
+
+  private replaceQuery(query: AD06Query): void {
+    if (!sameAD06Query(this.query(), query)) this.query.set(query);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        q: query.q ?? null,
+        status: query.status ?? null,
+        mentor: query.mentor ?? null,
+        category: query.category ?? null,
+        page: query.page > 1 ? query.page : null,
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  private loadCategories(): void {
+    this.categoriesRequest?.unsubscribe();
+    this.categoriesState.set('loading');
+    this.categoriesError.set('');
+    this.categoriesRequest = this.api.getCategories().pipe(take(1)).subscribe({
+      next: (envelope) => {
+        if (envelope.success !== true || envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED'
+          || !isAdminCategoryList(envelope.data)) {
+          this.categoriesState.set('error');
+          this.categoriesError.set('Danh mục khóa học chưa đúng định dạng.');
+          return;
+        }
+        this.categories.set(envelope.data.items);
+        this.categoriesState.set('ready');
+      },
+      error: (error: unknown) => {
+        this.categoriesState.set('error');
+        this.categoriesError.set(this.safeApiError(error, 'danh mục khóa học'));
+      },
+    });
+  }
+
+  exportCourses(): void {
+    if (this.exportBusy) return;
+    const query = this.query();
+    const filters: Record<string, string> = {};
+    if (query.q) filters['q'] = query.q;
+    if (query.status) filters['status'] = query.status;
+    if (query.mentor) filters['mentor'] = query.mentor;
+    if (query.category) filters['category'] = query.category;
+    this.exportState.set('submitting');
+    this.exportMessage.set('Đang yêu cầu tệp CSV theo bộ lọc hiện tại.');
+    this.exportDownloadUrl.set('');
+    this.exportExpiresAt.set('');
+    this.exportRequest?.unsubscribe();
+    this.exportRequest = this.api.requestCourseExport(filters).pipe(take(1)).subscribe({
+      next: (envelope) => {
+        const operation = envelope.data;
+        if (envelope.success !== true || envelope.businessCode !== 'DESIGN_OPERATION_ACCEPTED'
+          || !isAdminOperation(operation) || operation.kind !== 'ADMIN_DIRECTORY_EXPORT'
+          || operation.status !== 'QUEUED') {
+          this.exportState.set('failed');
+          this.exportMessage.set('Phản hồi xuất báo cáo chưa hợp lệ. Hãy tải lại trạng thái rồi thử lại.');
+          return;
+        }
+        this.exportOperationId.set(operation.id);
+        this.exportState.set('queued');
+        this.exportMessage.set('Đã xếp hàng tạo tệp CSV.');
+        this.pollExportOperation(operation.id, 1);
+      },
+      error: (error: unknown) => {
+        this.exportState.set('failed');
+        this.exportMessage.set(this.safeApiError(error, 'tác vụ xuất báo cáo'));
+      },
+    });
+  }
+
+  checkExportStatus(): void {
+    const operationId = this.exportOperationId();
+    if (!operationId || this.exportState() === 'submitting') return;
+    if (this.exportPollTimer !== null) clearTimeout(this.exportPollTimer);
+    this.exportPollTimer = null;
+    this.exportState.set('running');
+    this.exportMessage.set('Đang kiểm tra trạng thái tệp CSV.');
+    this.pollExportOperation(operationId, 1);
+  }
+
+  handleExportDownload(event: MouseEvent): void {
+    const expiry = Date.parse(this.exportExpiresAt());
+    if (!this.exportDownloadUrl() || !Number.isFinite(expiry) || expiry <= Date.now()) {
+      event.preventDefault();
+      this.exportDownloadUrl.set('');
+      this.exportState.set('expired');
+      this.exportMessage.set('Liên kết tải tệp đã hết hạn. Hãy xuất báo cáo mới.');
+    }
+  }
+
+  private pollExportOperation(operationId: string, attempt: number): void {
+    this.exportPollTimer = null;
+    this.exportPollRequest?.unsubscribe();
+    this.exportPollRequest = this.api.getOperation(operationId).pipe(take(1)).subscribe({
+      next: (envelope) => {
+        const operation = envelope.data;
+        if (envelope.success !== true || envelope.businessCode !== 'DESIGN_OPERATION_RETRIEVED'
+          || !isAdminOperation(operation) || operation.id !== operationId
+          || operation.kind !== 'ADMIN_DIRECTORY_EXPORT') {
+          this.exportState.set('failed');
+          this.exportMessage.set('Không thể xác nhận trạng thái tệp CSV. Hãy thử kiểm tra lại.');
+          return;
+        }
+        if (operation.status === 'QUEUED' || operation.status === 'RUNNING') {
+          this.exportState.set(operation.status.toLowerCase() as 'queued' | 'running');
+          this.exportMessage.set(operation.status === 'QUEUED'
+            ? 'Tệp CSV đang chờ xử lý.'
+            : 'Tệp CSV đang được tạo.');
+          if (attempt < 60) {
+            this.exportPollTimer = setTimeout(() => this.pollExportOperation(operationId, attempt + 1), 3000);
+          } else {
+            this.exportMessage.set('Tác vụ vẫn đang xử lý. Dùng nút kiểm tra trạng thái để tiếp tục.');
+          }
+          return;
+        }
+        if (operation.status === 'FAILED') {
+          this.exportState.set('failed');
+          this.exportMessage.set('Không thể tạo tệp CSV. Hãy thử xuất lại sau.');
+          return;
+        }
+        const asset = parseExportAsset(operation.result);
+        if (!asset || Date.parse(asset.expires_at) <= Date.now()) {
+          this.exportState.set('expired');
+          this.exportMessage.set('Tệp CSV không còn khả dụng. Hãy xuất báo cáo mới.');
+          return;
+        }
+        const safeUrl = safeExportUrl(asset.download_url);
+        if (!safeUrl) {
+          this.exportState.set('failed');
+          this.exportMessage.set('Đường dẫn tải tệp không an toàn hoặc không hợp lệ.');
+          return;
+        }
+        this.exportDownloadUrl.set(safeUrl);
+        this.exportExpiresAt.set(asset.expires_at);
+        this.exportState.set('ready');
+        this.exportMessage.set('Tệp CSV đã sẵn sàng tải xuống. Liên kết có thời hạn ngắn.');
+      },
+      error: (error: unknown) => {
+        this.exportState.set('failed');
+        this.exportMessage.set(this.safeApiError(error, 'trạng thái tệp CSV'));
+      },
+    });
   }
 
   openCreateDialog(): void {
@@ -206,9 +479,12 @@ export class AD06Page {
     const title = this.createForm.title.trim();
     const price = this.createForm.price.trim();
     const mentorId = Number(this.createForm.mentorId);
+    const categoryId = this.createForm.categoryId ? Number(this.createForm.categoryId) : null;
     if (!title || !price || !Number.isSafeInteger(mentorId) || mentorId <= 0
-      || !this.mentors().some((mentor) => mentor.id === mentorId)) {
-      this.createError.set('Nhập tên, học phí và chọn một giảng viên đang hoạt động.');
+      || !this.mentors().some((mentor) => mentor.id === mentorId)
+      || (categoryId !== null && (!Number.isSafeInteger(categoryId) || categoryId <= 0
+        || !this.categories().some((category) => category.id === categoryId)))) {
+      this.createError.set('Kiểm tra tên, học phí, giảng viên và danh mục đã chọn.');
       return;
     }
 
@@ -218,6 +494,7 @@ export class AD06Page {
       thumbnail_url: this.createForm.thumbnailUrl.trim() || null,
       price,
       mentor_id: mentorId,
+      category_id: categoryId,
     };
     this.createError.set('');
     this.createPending.set(true);
@@ -232,7 +509,8 @@ export class AD06Page {
         const course = envelope.data;
         if (envelope.success !== true || envelope.businessCode !== 'DESIGN_RESOURCE_CREATED'
           || !isAdminCourse(course) || course.status !== 'DRAFT'
-          || course.title !== request.title || course.mentor.id !== request.mentor_id) {
+          || course.title !== request.title || course.mentor.id !== request.mentor_id
+          || course.category_id !== request.category_id) {
           this.createPending.set(false);
           this.createError.set('Dữ liệu khóa học chưa hợp lệ. Hãy tải lại danh sách trước khi thử lại.');
           return;
@@ -297,8 +575,94 @@ export class AD06Page {
       ? 'Không thể tạo khóa học lúc này. Thông tin bạn đã nhập vẫn được giữ lại.'
       : 'Không thể tải danh sách giảng viên. Hãy thử tải lại.';
   }
+
+  private safeApiError(error: unknown, subject: string): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 401) return 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.';
+      if (error.status === 403) return 'Tài khoản không được phép thực hiện yêu cầu này.';
+      if (error.status === 0) return `Không thể kết nối để tải ${subject}. Hãy thử lại.`;
+    }
+    return `Chưa thể tải ${subject}. Hãy thử lại.`;
+  }
 }
 
-function emptyCreateForm(): { title: string; description: string; thumbnailUrl: string; price: string; mentorId: string } {
-  return { title: '', description: '', thumbnailUrl: '', price: '', mentorId: '' };
+function emptyCreateForm(): {
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  price: string;
+  mentorId: string;
+  categoryId: string;
+} {
+  return { title: '', description: '', thumbnailUrl: '', price: '', mentorId: '', categoryId: '' };
+}
+
+function parseAD06Query(params: ParamMap): AD06Query {
+  const pageValue = Number(params.get('page'));
+  const page = Number.isSafeInteger(pageValue) && pageValue > 0 && pageValue <= 2_147_483_647
+    ? pageValue
+    : 1;
+  const q = params.get('q')?.trim() ?? '';
+  const status = params.get('status') ?? '';
+  const mentor = params.get('mentor')?.trim() ?? '';
+  const category = params.get('category')?.trim() ?? '';
+  return {
+    page,
+    ...(q && q.length <= 120 ? { q } : {}),
+    ...(COURSE_STATUS_OPTIONS.includes(status as (typeof COURSE_STATUS_OPTIONS)[number]) ? { status } : {}),
+    ...(isPositiveInt64(mentor) ? { mentor } : {}),
+    ...(isPositiveInt64(category) ? { category } : {}),
+  };
+}
+
+function filtersFromQuery(query: AD06Query): AD06Filters {
+  return {
+    q: query.q ?? '',
+    status: query.status ?? '',
+    mentor: query.mentor ?? '',
+    category: query.category ?? '',
+  };
+}
+
+function sameAD06Query(left: AD06Query, right: AD06Query): boolean {
+  return left.page === right.page && left.q === right.q && left.status === right.status
+    && left.mentor === right.mentor && left.category === right.category;
+}
+
+function isPositiveInt64(value: string): boolean {
+  if (!/^[1-9][0-9]*$/.test(value) || value.length > 19) return false;
+  return value.length < 19 || value <= '9223372036854775807';
+}
+
+function statusLabel(status: string): string {
+  switch (status) {
+    case 'DRAFT': return 'Nháp';
+    case 'PUBLISHED': return 'Đã xuất bản';
+    case 'SUSPENDED': return 'Tạm ngưng';
+    case 'DELETED': return 'Đã xóa mềm';
+    default: return status;
+  }
+}
+
+function parseExportAsset(value: Readonly<Record<string, unknown>> | null | undefined): {
+  download_url: string;
+  expires_at: string;
+} | null {
+  if (!value || value['format'] !== 'CSV'
+    || typeof value['download_url'] !== 'string'
+    || typeof value['expires_at'] !== 'string'
+    || !Number.isFinite(Date.parse(value['expires_at']))) return null;
+  return { download_url: value['download_url'], expires_at: value['expires_at'] };
+}
+
+function safeExportUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    const httpAllowed = typeof window !== 'undefined' && window.location.protocol === 'http:';
+    if (!url.hostname || url.username || url.password
+      || (url.protocol !== 'https:' && !(httpAllowed && url.protocol === 'http:'))) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
 }

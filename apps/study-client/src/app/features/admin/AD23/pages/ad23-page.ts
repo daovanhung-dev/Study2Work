@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ViewEncapsulation, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { take } from 'rxjs';
 
 import { AD23ApiService } from '../data-access/ad23-api.service';
 import type { AD23ModerationAction } from '../data-access/ad23-api.service';
@@ -24,6 +26,8 @@ const MODERATION_ACTIONS: readonly {
   },
 ];
 
+type PendingAD23Action = AD23ModerationAction | 'DELETE';
+
 @Component({
   encapsulation: ViewEncapsulation.None,
   imports: [RouterLink, StudyIcon],
@@ -40,15 +44,19 @@ export class AD23Page {
   readonly moderationActions = MODERATION_ACTIONS;
   readonly moderationReason = signal('');
   readonly actionPending = signal(false);
+  readonly selectedModerationAction = signal<AD23ModerationAction | null>(null);
   readonly deleteConfirmationOpen = signal(false);
-  readonly actionFeedback = signal<{ readonly kind: 'success' | 'error'; readonly message: string } | null>(null);
+  readonly reconciliationAction = signal<PendingAD23Action | null>(null);
+  readonly actionFeedback = signal<{ readonly kind: 'success' | 'warning' | 'error'; readonly message: string } | null>(null);
   readonly viewState = adminRouteState(
     this.route,
     'discussionId',
     (discussionId) => {
       this.currentDiscussion.set(null);
       this.moderationReason.set('');
+      this.selectedModerationAction.set(null);
       this.deleteConfirmationOpen.set(false);
+      this.reconciliationAction.set(null);
       this.actionFeedback.set(null);
       return this.api.getDiscussion(discussionId);
     },
@@ -80,19 +88,38 @@ export class AD23Page {
   }
 
   setModerationReason(event: Event): void {
-    this.moderationReason.set((event.target as HTMLTextAreaElement).value);
+    const target = event.target;
+    if (!(target instanceof HTMLTextAreaElement)) return;
+    this.moderationReason.set(target.value);
     this.actionFeedback.set(null);
   }
 
-  submitModeration(action: AD23ModerationAction): void {
+  requestModeration(action: AD23ModerationAction): void {
+    if (this.actionPending() || this.reconciliationAction()) return;
+    if (!this.moderationReason().trim()) {
+      this.actionFeedback.set({ kind: 'error', message: 'Nhập lý do kiểm duyệt trước khi chọn thao tác.' });
+      return;
+    }
+    this.deleteConfirmationOpen.set(false);
+    this.selectedModerationAction.set(action);
+    this.actionFeedback.set(null);
+  }
+
+  cancelModeration(): void {
+    if (this.actionPending()) return;
+    this.selectedModerationAction.set(null);
+  }
+
+  confirmModeration(): void {
+    const action = this.selectedModerationAction();
     const discussionId = this.route.snapshot.paramMap.get('discussionId');
     const reason = this.moderationReason().trim();
-    if (!discussionId || !reason || this.actionPending()) return;
+    if (!discussionId || !action || !reason || this.actionPending() || this.reconciliationAction()) return;
 
     this.actionPending.set(true);
-    this.deleteConfirmationOpen.set(false);
+    this.selectedModerationAction.set(null);
     this.actionFeedback.set(null);
-    this.api.moderateDiscussion(discussionId, action, reason).subscribe({
+    this.api.moderateDiscussion(discussionId, action, reason).pipe(take(1)).subscribe({
       next: (discussion) => {
         this.currentDiscussion.set(discussion);
         this.moderationReason.set('');
@@ -106,27 +133,41 @@ export class AD23Page {
       },
       error: (error: unknown) => {
         this.actionPending.set(false);
-        this.actionFeedback.set({ kind: 'error', message: adminDataError(error).message ?? 'Không thể hoàn tất tác vụ.' });
+        if (isAmbiguousFailure(error)) {
+          this.reconciliationAction.set(action);
+          this.actionFeedback.set({
+            kind: 'warning',
+            message: action === 'WARN'
+              ? 'Chưa thể xác minh cảnh cáo vì API chi tiết không trả nhật ký kiểm duyệt. Thao tác bị khóa để tránh ghi audit trùng.'
+              : 'Chưa xác định được trạng thái kiểm duyệt đã đổi hay chưa. Tải lại để đối soát trước khi gửi lại.',
+          });
+          return;
+        }
+        this.actionFeedback.set({ kind: 'error', message: moderationErrorMessage(error) });
       },
     });
   }
 
   beginDelete(): void {
+    if (this.actionPending() || this.reconciliationAction()) return;
+    this.selectedModerationAction.set(null);
     this.deleteConfirmationOpen.set(true);
     this.actionFeedback.set(null);
   }
 
   cancelDelete(): void {
+    if (this.actionPending()) return;
     this.deleteConfirmationOpen.set(false);
   }
 
   confirmDelete(): void {
     const discussionId = this.route.snapshot.paramMap.get('discussionId');
-    if (!discussionId || this.actionPending()) return;
+    if (!discussionId || !this.deleteConfirmationOpen() || this.actionPending() || this.reconciliationAction()) return;
 
     this.actionPending.set(true);
+    this.deleteConfirmationOpen.set(false);
     this.actionFeedback.set(null);
-    this.api.deleteDiscussion(discussionId).subscribe({
+    this.api.deleteDiscussion(discussionId).pipe(take(1)).subscribe({
       next: () => {
         this.actionPending.set(false);
         this.deleteConfirmationOpen.set(false);
@@ -134,7 +175,64 @@ export class AD23Page {
       },
       error: (error: unknown) => {
         this.actionPending.set(false);
-        this.actionFeedback.set({ kind: 'error', message: adminDataError(error).message ?? 'Không thể xóa thảo luận.' });
+        if (isAmbiguousFailure(error)) {
+          this.reconciliationAction.set('DELETE');
+          this.actionFeedback.set({
+            kind: 'warning',
+            message: 'Chưa xác định được thảo luận đã xóa hay chưa. Tải lại để đối soát trước khi thử lại.',
+          });
+          return;
+        }
+        this.actionFeedback.set({ kind: 'error', message: deleteErrorMessage(error) });
+      },
+    });
+  }
+
+  reconcilePendingAction(): void {
+    const pending = this.reconciliationAction();
+    const discussionId = this.route.snapshot.paramMap.get('discussionId');
+    if (!pending || !discussionId || this.actionPending()) return;
+    this.actionPending.set(true);
+    this.actionFeedback.set(null);
+    this.api.getDiscussion(discussionId).pipe(take(1)).subscribe({
+      next: (envelope) => {
+        this.actionPending.set(false);
+        const discussion = envelope.data.items[0];
+        if (!discussion) {
+          this.actionFeedback.set({ kind: 'error', message: 'Không thể xác minh trạng thái thảo luận mới nhất.' });
+          return;
+        }
+        this.currentDiscussion.set(discussion);
+        if (pending === 'DELETE') {
+          this.reconciliationAction.set(null);
+          this.actionFeedback.set({
+            kind: 'warning',
+            message: 'Thảo luận vẫn tồn tại trên máy chủ. Hãy xem lại nội dung rồi xác nhận xóa nếu vẫn cần.',
+          });
+          return;
+        }
+        if (pending === 'WARN') {
+          this.actionFeedback.set({
+            kind: 'warning',
+            message: 'Đã tải trạng thái thảo luận, nhưng API không cung cấp nhật ký cảnh cáo để xác minh. Thao tác vẫn bị khóa nhằm tránh audit trùng.',
+          });
+          return;
+        }
+        const expectedStatus = pending === 'HIDE' ? 'HIDDEN' : 'LOCKED';
+        this.reconciliationAction.set(null);
+        this.moderationReason.set('');
+        this.actionFeedback.set(discussion.status === expectedStatus
+          ? { kind: 'success', message: 'Đã xác nhận thảo luận chuyển sang ' + expectedStatus + '.' }
+          : { kind: 'warning', message: 'Trạng thái chưa đổi theo yêu cầu. Đã tải dữ liệu mới nhất; nhập lại lý do nếu cần thử lại.' });
+      },
+      error: (error: unknown) => {
+        this.actionPending.set(false);
+        if (pending === 'DELETE' && error instanceof HttpErrorResponse && error.status === 404) {
+          this.reconciliationAction.set(null);
+          void this.router.navigateByUrl('/admin/discussions/reported');
+          return;
+        }
+        this.actionFeedback.set({ kind: 'error', message: 'Không thể đối soát với Study Server. Thao tác vẫn bị khóa.' });
       },
     });
   }
@@ -146,4 +244,22 @@ export class AD23Page {
       LOCKED: 'Đã khóa',
     } as Readonly<Record<string, string>>)[status] ?? status;
   }
+}
+
+function isAmbiguousFailure(error: unknown): boolean {
+  return !(error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500);
+}
+
+function moderationErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.status === 422) {
+    return 'Study Server từ chối lý do hoặc trạng thái hiện tại của thảo luận. Lý do vẫn được giữ.';
+  }
+  return adminDataError(error).message ?? 'Không thể hoàn tất tác vụ.';
+}
+
+function deleteErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.status === 404) {
+    return 'Thảo luận không còn tồn tại hoặc đã bị xóa.';
+  }
+  return adminDataError(error).message ?? 'Không thể xóa thảo luận.';
 }
