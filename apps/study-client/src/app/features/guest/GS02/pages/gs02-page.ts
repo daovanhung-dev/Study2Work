@@ -99,6 +99,30 @@ export class GS02Page {
     this.selectedCategoryId.set((event.currentTarget as HTMLSelectElement).value);
   }
 
+  hasFilters(): boolean {
+    return (
+      this.queryInput().trim().length > 0 ||
+      this.selectedCategoryId().length > 0 ||
+      this.state().status === 'invalid-filter'
+    );
+  }
+
+  clearFilters(): void {
+    this.queryInput.set('');
+    this.selectedCategoryId.set('');
+    this.activeQuery = '';
+    this.activeCategoryId = null;
+    this.cancelActiveSearchRequest();
+    this.requestSequence += 1;
+    this.snapshotMismatch.set(false);
+    this.state.set({ status: 'prompt' });
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: null, category: null },
+    });
+  }
+
   submitSearch(event: Event): void {
     event.preventDefault();
     const query = normalizeGS02Query(this.queryInput());

@@ -1,6 +1,6 @@
 # Study2Work Admin design system
 
-This document is the visual authority for Admin sign-in, the authenticated Admin shell, and screens AD-01 through AD-25. It replaces earlier Admin presentation rules. The shared Study Web guidance at `.agents/web-study/design.md` continues to govern Student, Mentor, and Guest journeys.
+This document is the visual authority for Admin sign-in, the authenticated Admin shell, and screens AD-01 through AD-25. Guest course discovery also uses the Admin visual language through its own scoped stylesheet, while keeping the public site shell. The shared Study Web guidance at `.agents/web-study/design.md` continues to govern Student, Mentor, and other shared-role journeys.
 
 ## Direction
 
@@ -61,3 +61,7 @@ Render API-returned records as received, including records whose status is `DRAF
 On AD-01, show existing work shortcuts before the overview metrics. Label the learner total as learner accounts, the course total as courses, and the selected-period completion measure as course-completion events. The current Admin sources do not provide per-learner completion rates or a course-popularity ranking; state those limits plainly. Keep the existing record-creation metrics as secondary information and do not relabel them as totals or learner progress.
 
 When an API capability is unsupported, explain that in plain Vietnamese and keep the related action unavailable. Never present a mock count, draft item, ranking, or completion percentage as live data.
+
+## Guest public discovery extension
+
+Guest routes GS-01 through GS-07 reuse the Admin canvas, surfaces, navy text, borders, cobalt actions, focus treatment, and control sizing through `apps/study-client/src/guest-design-system.css`. The public header, course/search navigation, account actions, and footer remain in place; Guest does not receive the Admin sidebar. Catalog and search use a three-column desktop grid, two columns at tablet widths, and one column on narrow phones. Course details remain a focused 1120px reading surface. Cards show only existing public course fields; do not add prices, ratings, ranking, or other unsupported comparisons.

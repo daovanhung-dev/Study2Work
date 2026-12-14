@@ -8,9 +8,8 @@ SCOPE: STUDY_WEB_ONLY
 
 ## Scope and authority
 
-- Apply this guide to Study Web Guest, Student, Mentor and shared-role journeys.
-  It remains their canonical visual target for UI, UX, graphic design, layout,
-  styling and frontend implementation.
+- Apply this guide to Study Web Student, Mentor and shared-role journeys. Guest
+  follows the approved visual override documented below.
 - This guide does not govern `/admin` sign-in, the Admin shell or AD-01–AD-25.
   Read the repository-root `DESIGN.md` for Admin visual decisions.
 - Read this page before planning or changing a non-Admin Study Web visual or
@@ -34,14 +33,18 @@ SCOPE: STUDY_WEB_ONLY
   relevant contract for each feature.
 - `.agents/project/design.md` remains the design source for Work Web and Work
   Mobile. This guide defines the existing Study Web ocean-blue visual identity
-  for Guest, Student, Mentor and shared-role flows; it must not be applied to
-  Admin or Work apps by default.
+  for Student, Mentor and shared-role flows; it must not be applied to Admin or
+  Work apps by default.
 - Design decisions do not authorize new routes, features, API fields, data
   flows, persistence or backend behavior.
 
 ## Approved ST01–ST13 exception — 2026-12-13
 
-The user explicitly approved aligning only ST01–ST13 with the existing Admin visual system: white surfaces, navy text, blue #2149c7 actions, a248px sidebar and68px header. `studentWorkspace: true` is set on those thirteen routes only. `apps/study-client/src/student-workspace.css` is gated by `#student-learning-workspace`, which StudentLayout renders only for an authenticated matching route. ST14–ST26, Shared, Guest, Mentor and Admin keep their existing appearance. Admin files remain a read-only reference for this task. Existing API contracts, forms, payment LOCAL_TEST gating and lesson/quiz persistence are unchanged. The task worklog records runtime/screenshots and remaining prior DD limits; this exception does not certify every DD requirement.
+The user explicitly approved aligning only ST01–ST13 with the existing Admin visual system: white surfaces, navy text, blue #2149c7 actions, a 248px sidebar and 68px header. `studentWorkspace: true` is set on those thirteen routes only. `apps/study-client/src/student-workspace.css` is gated by `#student-learning-workspace`, which StudentLayout renders only for an authenticated matching route. At the time of that decision, ST14–ST26, Shared, Guest, Mentor and Admin retained their existing appearance. The Guest direction has since been replaced by the separately approved override below. Existing API contracts, forms, payment LOCAL_TEST gating and lesson/quiz persistence are unchanged. The task worklog records runtime/screenshots and remaining prior DD limits; this exception does not certify every DD requirement.
+
+## Approved Guest visual override — 2026-12-14
+
+The user approved redesigning all Guest views GS-01 through GS-07 to help visitors discover and evaluate courses. Guest adopts the Admin palette, typography, surfaces, borders, controls, and buttons from `apps/study-client/src/admin-design-system.css`, implemented under the Guest-only scope in `apps/study-client/src/guest-design-system.css`. Keep the public header, navigation, account actions, and footer. GS-01 and GS-02 use a balanced course-card grid with three columns on desktop, two on tablet, and one on narrow phones. GS-03 keeps the overview, curriculum, public reviews, and public resources tabs; GS-07 keeps the existing access states and safe-link behavior. Use only API-backed fields and preserve current routes, requests, and permission states. This override replaces the prior Guest Ocean visual direction; Student, Mentor, and shared-role guidance is unchanged.
 ## Design direction
 
 Study Web should feel calm, polished and welcoming. Keep the learning content

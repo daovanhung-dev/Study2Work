@@ -10,7 +10,7 @@ web
 
 Primary: Study Web administrators using the Admin workspace to manage accounts, courses, learning content, quizzes, moderation, notifications, discussions, and reports.
 
-Study Web also contains Student, Mentor, and Guest journeys. This redesign changes the Admin visual system only.
+Study Web also contains Student, Mentor, and Guest journeys. Guest course discovery uses the Admin visual language within its existing public shell; Guest pages do not receive the Admin workspace navigation.
 
 ## Product Purpose
 
@@ -29,7 +29,7 @@ Administrators work in the `/admin` area of the Study Web Angular application. T
 - Keep the existing routes, API contracts, server-enforced permissions, and supported actions.
 - Display API-returned records as returned, including records whose names appear test-like or whose state is `DRAFT`.
 - Remove only mock or placeholder content created by the UI. Keep a clear notice where an API capability is unsupported.
-- Admin redesign scope includes the `/admin` sign-in state, shared shell, and screens AD-01 through AD-25. Keep the existing visual guidance for Student, Mentor, and Guest.
+- Admin redesign scope includes the `/admin` sign-in state, shared shell, and screens AD-01 through AD-25. Guest discovery scope covers GS-01 through GS-07 and uses the Admin palette, typography, surfaces, and controls within the public shell. Student, Mentor, and shared-role visual guidance stays separate.
 - The agreed content widths are about 1120px for detail/forms and up to 1440px for dashboard, lists, and reports.
 - Dashboard priorities are learner count, course volume, learner completion progress, and most popular courses. Show a signal only when an existing Admin API provides that exact meaning; otherwise clearly state that its API is unsupported.
 - For Study Web sessions, persist only the server-issued refresh token in localStorage, keep access JWTs in memory, and restore through the existing `/auth/refresh` contract.

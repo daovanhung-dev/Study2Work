@@ -43,14 +43,17 @@
         <p class="review-content">{{ review.content }}</p>
 
         @if (review.replies.length > 0) {
-          <section class="reply-list" role="list" aria-label="Phản hồi">
-            @for (reply of review.replies; track $index) {
-              <article class="reply-card" role="listitem">
-                <h4>{{ reply.authorName }}</h4>
-                <p>{{ reply.content }}</p>
-              </article>
-            }
-          </section>
+          <div class="reply-section">
+            <h4 class="reply-heading">Phản hồi</h4>
+            <div class="reply-list" role="list" aria-label="Phản hồi">
+              @for (reply of review.replies; track $index) {
+                <article class="reply-card" role="listitem">
+                  <h4>{{ reply.authorName }}</h4>
+                  <p>{{ reply.content }}</p>
+                </article>
+              }
+            </div>
+          </div>
         }
       </article>
     }

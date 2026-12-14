@@ -90,6 +90,27 @@ describe('GS02Page', () => {
     );
   });
 
+  it('clears query and category filters together and cancels the active request', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/courses/search?q=react&category=3', GS02Page);
+    const pending = http.expectOne((candidate) => candidate.url === '/api/v1/courses/search');
+    const root = harness.routeNativeElement as HTMLElement;
+    const clearButton = root.querySelector<HTMLButtonElement>('.clear-filters-button');
+
+    expect(clearButton).not.toBeNull();
+    clearButton!.click();
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(pending.cancelled).toBe(true);
+    expect(page.state()).toEqual({ status: 'prompt' });
+    expect(page.queryInput()).toBe('');
+    expect(page.selectedCategoryId()).toBe('');
+    const query = new URL(TestBed.inject(Location).path(), 'http://localhost').searchParams;
+    expect(query.has('q')).toBe(false);
+    expect(query.has('category')).toBe(false);
+  });
+
   it('shows a prompt and makes no request when the URL has no nonblank q', async () => {
     const harness = await RouterTestingHarness.create();
 

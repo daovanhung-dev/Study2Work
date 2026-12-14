@@ -37,9 +37,8 @@ describe('GS07Page', () => {
     harness.fixture.detectChanges();
 
     const root = harness.routeNativeElement as HTMLElement;
-    expect(root.querySelector('.resource-header__eyebrow')?.textContent?.trim()).toBe(
-      'Tài nguyên khóa học',
-    );
+    expect(root.querySelector('.resource-header h1')?.textContent?.trim()).toBe('Xem tài liệu');
+    expect(root.querySelector('.resource-header__eyebrow')).toBeNull();
     expect(root.textContent).not.toContain('GS-07');
     expect(root.textContent).toContain('Bài đọc công khai');
     expect(root.textContent).toContain('DOCUMENT');

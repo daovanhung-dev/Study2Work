@@ -32,7 +32,6 @@
       </section>
     } @else if (detail.status === 'ready') {
       <header class="detail-heading">
-        <p class="eyebrow">Chi tiết khóa học</p>
         <h1>{{ detail.course.title }}</h1>
         @if (detail.course.category; as category) {
           <span class="course-category">{{ category.name }}</span>

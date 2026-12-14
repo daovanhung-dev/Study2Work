@@ -2,14 +2,13 @@
 <main class="search-page" data-screen-id="GS02">
   @let categoryOptions = categoryState();
   <header class="page-heading">
-    <p class="eyebrow">Khóa học</p>
     <h1>Tìm kiếm khóa học</h1>
     <p class="page-intro">Tìm theo tên khóa học, danh mục IT hoặc kết hợp cả hai điều kiện.</p>
   </header>
 
   <form class="search-form" role="search" (submit)="submitSearch($event)">
-    <label for="gs02-query">Từ khóa khóa học</label>
-    <div class="search-controls">
+    <div class="query-field">
+      <label for="gs02-query">Từ khóa khóa học</label>
       <div class="query-control">
         <study-icon name="search" />
         <input
@@ -22,7 +21,6 @@
           aria-describedby="gs02-query-help"
         />
       </div>
-      <button class="search-button" type="submit">Tìm khóa học</button>
     </div>
     <label class="category-filter" for="gs02-category">
       <span>Danh mục IT</span>
@@ -41,6 +39,14 @@
         }
       </select>
     </label>
+    <div class="search-actions">
+      <button class="search-button" type="submit">Tìm khóa học</button>
+      @if (hasFilters()) {
+        <button class="clear-filters-button" type="button" (click)="clearFilters()">
+          Xóa bộ lọc
+        </button>
+      }
+    </div>
     @if (categoryOptions.status === 'loading') {
       <p class="query-help" role="status">Đang tải danh mục IT…</p>
     } @else if (categoryOptions.status === 'error') {
@@ -55,7 +61,6 @@
   @let viewState = state();
   @if (viewState.status === 'prompt') {
     <section class="state-panel" aria-live="polite">
-      <span class="state-icon" aria-hidden="true"><study-icon name="search" /></span>
       <h2>Nhập từ khóa để xem kết quả</h2>
       <p>Kết quả tìm kiếm chỉ hiển thị các khóa học đã xuất bản.</p>
     </section>
@@ -75,7 +80,6 @@
     </section>
   } @else if (viewState.status === 'no-results') {
     <section class="state-panel" aria-live="polite">
-      <span class="state-icon" aria-hidden="true"><study-icon name="search" /></span>
       <h2>Không tìm thấy khóa học phù hợp</h2>
       <p>
         Không có khóa học đã xuất bản khớp với
