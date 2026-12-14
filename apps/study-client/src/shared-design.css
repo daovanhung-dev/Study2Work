@@ -1,0 +1,28 @@
+.public-site--shared {
+  --admin-canvas: #f5f7fb;
+  --admin-surface: #fff;
+  --admin-ink: #142744;
+  --admin-secondary: #344763;
+  --admin-muted: #596b83;
+  --admin-border: #d6deea;
+  --admin-border-soft: #e8edf4;
+  --admin-blue-strong: #2149c7;
+  --admin-blue-soft: #edf2ff;
+  --admin-focus: #2149c7;
+  --page-background: var(--admin-canvas);
+  --surface: var(--admin-surface);
+  --text-primary: var(--admin-ink);
+  --text-muted: var(--admin-muted);
+  --border: var(--admin-border);
+  --ocean-primary: var(--admin-blue-strong);
+  --ocean-hover: #173baf;
+  --ocean-deep: var(--admin-ink);
+  --ocean-soft: var(--admin-blue-soft);
+  min-height: 100vh;
+  color: var(--admin-ink);
+  color-scheme: light;
+  background: var(--admin-canvas);
+  accent-color: var(--admin-blue-strong);
+  caret-color: var(--admin-ink);
+  scrollbar-color: #aebbd0 #f5f7fb;
+}

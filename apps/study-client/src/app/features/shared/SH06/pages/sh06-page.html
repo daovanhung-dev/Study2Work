@@ -1,29 +1,28 @@
-<study-public-site-layout>
-<main class="not-found" data-screen-id="SH-06">
+<study-public-site-layout variant="shared">
+  <main class="not-found" data-screen-id="SH-06">
+    <section class="not-found__layout" aria-labelledby="not-found-title">
+      <div class="not-found__code-pane" aria-hidden="true">
+        <span class="not-found__code-label">HTTP</span>
+        <span class="not-found__code">404</span>
+      </div>
 
-  <section class="not-found__content" aria-labelledby="not-found-title">
-    <p class="not-found__status">
-      <span class="not-found__status-dot" aria-hidden="true"></span>
-      <span>HTTP 404 · Không tìm thấy</span>
-    </p>
+      <div class="not-found__content">
+        <p class="not-found__status">HTTP 404 · Không tìm thấy</p>
+        <h1 id="not-found-title">Không tìm thấy trang hoặc tài nguyên yêu cầu</h1>
+        <p class="not-found__description">
+          Trang hoặc tài nguyên này hiện không khả dụng. Hãy kiểm tra lại đường dẫn hoặc quay lại danh
+          sách khóa học công khai.
+        </p>
 
-    <h1 class="not-found__code">404</h1>
-    <span class="not-found__divider" aria-hidden="true"></span>
-
-    <h2 id="not-found-title">Không tìm thấy trang hoặc tài nguyên yêu cầu</h2>
-    <p class="not-found__description">
-      Trang hoặc tài nguyên này hiện không khả dụng. Hãy kiểm tra lại đường dẫn hoặc quay lại danh
-      sách khóa học công khai.
-    </p>
-
-    <nav class="not-found__actions" aria-label="Điều hướng từ trang không tìm thấy">
-      <a class="not-found__action not-found__action--primary" routerLink="/courses">
-        Danh sách khóa học
-      </a>
-      <a class="not-found__action not-found__action--secondary" routerLink="/">
-        Về trang chủ
-      </a>
-    </nav>
-  </section>
-</main>
+        <nav class="not-found__actions" aria-label="Điều hướng từ trang không tìm thấy">
+          <a class="not-found__action not-found__action--primary" routerLink="/courses">
+            Danh sách khóa học
+          </a>
+          <a class="not-found__action not-found__action--secondary" routerLink="/">
+            Về trang chủ
+          </a>
+        </nav>
+      </div>
+    </section>
+  </main>
 </study-public-site-layout>

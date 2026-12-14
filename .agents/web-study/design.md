@@ -8,40 +8,39 @@ SCOPE: STUDY_WEB_ONLY
 
 ## Scope and authority
 
-- Apply this guide to Study Web Guest, Student, Mentor and shared-role journeys.
-  It remains their canonical visual target for UI, UX, graphic design, layout,
-  styling and frontend implementation.
+- Apply this guide to Study Web Guest, Student and Mentor journeys, except for
+  explicitly scoped visual authorities listed below. It remains their
+  canonical visual target for UI, UX, graphic design, layout, styling and
+  frontend implementation.
+- Shared SH-01–SH-07 use the Admin palette with a public, task-focused layout.
+  Read `.agents/web-work/study/shared-design.md` for that visual authority.
 - This guide does not govern `/admin` sign-in, the Admin shell or AD-01–AD-25.
-  Read the repository-root `DESIGN.md` for Admin visual decisions.
-- Read this page before planning or changing a non-Admin Study Web visual or
-  frontend feature. Follow its tokens and interaction rules unless the user
-  approves a specific exception.
-- This page defines intended design, not current runtime behavior. The current
-  checkout has an Angular SPA with SH-01 at `/` using #05/#06, SH-02
-  presentation at `/login`, SH-03 at `/register` using #01, and SH-04 at
-  `/register/verification` as a static information gate without a #02 caller.
-  SH-03 offers a user-controlled link to SH-04 after a validated 201; no ID or
-  email is passed to that route. Guest GS-01–GS-03 routes use #05–#08, and
-  GS04 curriculum/#09, GS05 reviews/#10 and a GS06 contract-blocked resources
-  panel owned by the GS03 `?tab=` view. Student
-  ST-11–ST-26 routes, and Admin AD-01–AD-25 routes. Selected Admin GET callers
-  use the source-backed Admin API wrapper; other Guest/Mentor routes,
-  Shared/Student session flows, production routing and deployment remain
-  absent or unverified. SH-01 desktop/mobile local route rendering is verified,
-  but its dev API proxy returned 502; live API/DB and GS-02 runtime remain
-  unverified. A route or API descriptor does not
-  establish behavior for another screen. Recheck current source and the
-  relevant contract for each feature.
+  Read the repository-root `DESIGN.md` for Admin and Shared visual decisions.
+- Read this page before planning or changing a Guest, Student or Mentor Study
+  Web visual feature. Follow its tokens and interaction rules within those
+  role boundaries.
+- This page defines intended design, not current runtime behavior. Recheck
+  current source and the relevant contract for route, data and interaction
+  behavior; a route or API descriptor does not establish behavior for another
+  screen.
 - `.agents/project/design.md` remains the design source for Work Web and Work
-  Mobile. This guide defines the existing Study Web ocean-blue visual identity
-  for Guest, Student, Mentor and shared-role flows; it must not be applied to
-  Admin or Work apps by default.
+  Mobile. This guide keeps the role-specific Study Web ocean-blue identity for
+  Guest, Student and Mentor screens, except routes explicitly scoped to the
+  Admin palette. Do not apply it to Admin or Work apps by default.
 - Design decisions do not authorize new routes, features, API fields, data
   flows, persistence or backend behavior.
 
 ## Approved ST01–ST13 exception — 2026-12-13
 
-The user explicitly approved aligning only ST01–ST13 with the existing Admin visual system: white surfaces, navy text, blue #2149c7 actions, a248px sidebar and68px header. `studentWorkspace: true` is set on those thirteen routes only. `apps/study-client/src/student-workspace.css` is gated by `#student-learning-workspace`, which StudentLayout renders only for an authenticated matching route. ST14–ST26, Shared, Guest, Mentor and Admin keep their existing appearance. Admin files remain a read-only reference for this task. Existing API contracts, forms, payment LOCAL_TEST gating and lesson/quiz persistence are unchanged. The task worklog records runtime/screenshots and remaining prior DD limits; this exception does not certify every DD requirement.
+ST01–ST13 use the Admin visual system: white surfaces, navy text, blue
+#2149c7 actions, a 248px sidebar and 68px header. `studentWorkspace: true` is
+set on those thirteen routes only. `apps/study-client/src/student-workspace.css`
+is gated by `#student-learning-workspace`, which StudentLayout renders only for
+an authenticated matching route. Shared SH-01–SH-07 now use the same palette
+inside a separate public shell. ST14–ST26, Guest and Mentor retain their
+role-specific appearance. Existing API contracts, forms, payment LOCAL_TEST
+gating and lesson/quiz persistence are unchanged. This visual exception does
+not certify every DD requirement.
 ## Design direction
 
 Study Web should feel calm, polished and welcoming. Keep the learning content

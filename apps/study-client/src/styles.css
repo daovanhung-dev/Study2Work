@@ -1,3 +1,5 @@
+@import './shared-design.css';
+
 :root {
   color-scheme: light;
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

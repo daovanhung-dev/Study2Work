@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T17:10:41.000Z",
+  "title": "Design System: Study2Work Study Web",
+  "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Cool Canvas", "canonical": "#f5f7fb", "tonalRamp": ["#0b0b0c", "#212223", "#393a3d", "#535559", "#707275", "#8d8f93", "#bcbec0", "#eeeeef"] },
+      "surface": { "role": "neutral", "displayName": "White Surface", "canonical": "#ffffff", "tonalRamp": ["#0b0b0b", "#222222", "#3a3a3a", "#555555", "#717171", "#8f8f8f", "#bebebe", "#eeeeee"] },
+      "ink": { "role": "neutral", "displayName": "Navy Ink", "canonical": "#142744", "tonalRamp": ["#070b12", "#162235", "#283b58", "#3e567a", "#5a7399", "#7991b4", "#adbfda", "#e8effa"] },
+      "secondary": { "role": "neutral", "displayName": "Slate Text", "canonical": "#344763", "tonalRamp": ["#070b12", "#172233", "#2a3b55", "#405677", "#5c7395", "#7b91b0", "#afbfd7", "#e8eff9"] },
+      "muted": { "role": "neutral", "displayName": "Muted Slate", "canonical": "#596b83", "tonalRamp": ["#080b10", "#182230", "#2c3b50", "#435771", "#5f738e", "#7e91aa", "#b1bfd3", "#e9eff7"] },
+      "border": { "role": "neutral", "displayName": "Quiet Border", "canonical": "#d6deea", "tonalRamp": ["#0a0b0d", "#1e2228", "#353b44", "#4e5661", "#6a727e", "#88909b", "#b8bec7", "#eceff2"] },
+      "border-soft": { "role": "neutral", "displayName": "Soft Divider", "canonical": "#e8edf4", "tonalRamp": ["#0a0b0c", "#1f2225", "#373b40", "#51565c", "#6d7279", "#8b9096", "#babec3", "#edeef0"] },
+      "primary": { "role": "primary", "displayName": "Study Blue", "canonical": "#2149c7", "tonalRamp": ["#020822", "#041361", "#0a249b", "#173ecf", "#3060f2", "#5787ff", "#9fbdff", "#e7efff"] },
+      "primary-soft": { "role": "primary", "displayName": "Pale Blue", "canonical": "#edf2ff", "tonalRamp": ["#0a0b0d", "#1f2128", "#373a44", "#505561", "#6d717e", "#8a8f9b", "#babec7", "#edeef2"] },
+      "danger": { "role": "danger", "displayName": "Study Danger", "canonical": "#b42318", "tonalRamp": ["#1c0201", "#470100", "#730200", "#a30300", "#ce261a", "#ea5847", "#ffa192", "#ffe9e5"] },
+      "danger-soft": { "role": "danger", "displayName": "Danger Surface", "canonical": "#fff4f2", "tonalRamp": ["#0d0b0a", "#25201f", "#403837", "#5d5351", "#796f6d", "#978d8b", "#c3bcba", "#f1eeed"] },
+      "danger-border": { "role": "danger", "displayName": "Danger Border", "canonical": "#e8b7b2", "tonalRamp": ["#110908", "#321a18", "#542f2c", "#754743", "#94635e", "#b0827d", "#d8b4b0", "#f9ebe9"] },
+      "warning": { "role": "warning", "displayName": "Study Warning", "canonical": "#7a4b0b", "tonalRamp": ["#130902", "#331b00", "#553100", "#794800", "#9b641f", "#b7834b", "#ddb68e", "#fbecdc"] },
+      "success": { "role": "success", "displayName": "Study Success", "canonical": "#176b4b", "tonalRamp": ["#020f08", "#00291a", "#00462e", "#006645", "#26845f", "#54a17e", "#96ccb1", "#e0f4e9"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles and the main task heading." },
+      "title": { "displayName": "Title", "purpose": "Task-surface headings." },
+      "body": { "displayName": "Body", "purpose": "Instructions, records and states." },
+      "label": { "displayName": "Label", "purpose": "Controls, navigation and metadata." }
+    },
+    "shadows": [
+      { "name": "surface-low", "value": "0 2px 8px rgb(20 39 68 / 4%)", "purpose": "Quiet separation beneath task surfaces." },
+      { "name": "admin-access-panel", "value": "0 12px 34px rgb(17 35 68 / 8%)", "purpose": "Centered Admin sign-in panels." },
+      { "name": "shared-access-panel", "value": "0 8px 26px rgb(20 39 68 / 6%)", "purpose": "Shared sign-in and registration panels; 14px corners." }
+    ],
+    "motion": [
+      { "name": "control-feedback", "value": "140ms ease", "purpose": "Hover, focus and pressed feedback." },
+      { "name": "surface-state", "value": "200ms ease", "purpose": "Short control and state transitions." }
+    ],
+    "breakpoints": [
+      { "name": "representative-small-screen", "value": "560px", "purpose": "One of several scoped Shared media-query widths; views define their own reflow thresholds." },
+      { "name": "representative-mid-screen", "value": "900px", "purpose": "One of several scoped Shared media-query widths; views define their own reflow thresholds." }
+    ],
+    "contentWidths": [
+      { "name": "wide-content-max", "value": "1440px", "purpose": "Maximum content width where a view uses it; not a CSS breakpoint." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The clearest action on a task surface.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Continue</button>",
+      "css": ".ds-button-primary{min-height:44px;padding:0 16px;border:1px solid #2149c7;border-radius:8px;color:#fff;background:#2149c7;font:650 13px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,transform 140ms ease}.ds-button-primary:hover:not(:disabled){border-color:#173baf;background:#173baf}.ds-button-primary:focus-visible{outline:3px solid #2149c7;outline-offset:2px}.ds-button-primary:active:not(:disabled){transform:translateY(1px)}.ds-button-primary:disabled{border-color:#d6deea;color:#344763;background:#e8edf4;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A safe alternate or recovery action.",
+      "html": "<button class=\"ds-button-secondary\" type=\"button\">Go back</button>",
+      "css": ".ds-button-secondary{min-height:44px;padding:0 15px;border:1px solid #d6deea;border-radius:8px;color:#142744;background:#fff;font:650 13px Inter,system-ui,sans-serif;cursor:pointer;transition:border-color 140ms ease,background-color 140ms ease}.ds-button-secondary:hover{border-color:#9eacc0;background:#f8faff}.ds-button-secondary:focus-visible{outline:3px solid #2149c7;outline-offset:2px}.ds-button-secondary:active{background:#edf2ff}"
+    },
+    {
+      "name": "Admin Labeled Input",
+      "kind": "input",
+      "refersTo": "admin-input",
+      "description": "A visible label and full-width Admin form field.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Email address</span><input class=\"ds-input\" type=\"email\" placeholder=\"name@example.com\"></label>",
+      "css": ".ds-field{display:grid;gap:8px;color:#344763;font:650 13px Inter,system-ui,sans-serif}.ds-input{width:100%;min-height:44px;padding:9px 12px;border:1px solid #74859e;border-radius:8px;color:#142744;background:#fff;font:400 14px/1.55 Inter,system-ui,sans-serif;transition:border-color 140ms ease,box-shadow 140ms ease}.ds-input:hover{border-color:#344763}.ds-input:focus-visible{outline:3px solid #2149c7;outline-offset:2px}.ds-input:active{border-color:#2149c7}"
+    },
+    {
+      "name": "Shared Labeled Input",
+      "kind": "input",
+      "refersTo": "shared-input",
+      "description": "A visible label and full-width Shared sign-in or registration field.",
+      "html": "<label class=\"ds-shared-field\"><span>Email</span><input class=\"ds-shared-input\" type=\"email\" placeholder=\"name@example.com\"></label>",
+      "css": ".ds-shared-field{display:grid;gap:7px;color:#344763;font:650 13px Inter,system-ui,sans-serif}.ds-shared-input{width:100%;min-height:46px;padding:9px 12px;border:1px solid #9ca9ba;border-radius:8px;color:#142744;background:#fff;font:400 14px/1.55 Inter,system-ui,sans-serif;transition:border-color 140ms ease,box-shadow 140ms ease}.ds-shared-input:focus-visible{border-color:#315efb;outline:none;box-shadow:0 0 0 3px rgb(49 94 251 / 16%)}"
+    },
+    {
+      "name": "Public Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Short public routes with a calm current-page state.",
+      "html": "<nav class=\"ds-public-nav\" aria-label=\"Main navigation\"><a class=\"ds-nav-link\" aria-current=\"page\" href=\"/\">Home</a><a class=\"ds-nav-link\" href=\"/courses\">Courses</a></nav>",
+      "css": ".ds-public-nav{display:flex;gap:8px;align-items:center}.ds-nav-link{min-height:40px;padding:0 12px;border-radius:8px;color:#344763;font:650 13px/40px Inter,system-ui,sans-serif;text-decoration:none;transition:color 140ms ease,background-color 140ms ease}.ds-nav-link:hover{color:#142744;background:#f5f7fb}.ds-nav-link:focus-visible{outline:3px solid #2149c7;outline-offset:2px}.ds-nav-link:active{background:#edf2ff}.ds-nav-link[aria-current=page]{color:#2149c7;background:#edf2ff}"
+    },
+    {
+      "name": "Error Status Chip",
+      "kind": "chip",
+      "refersTo": "status-error",
+      "description": "A compact text label for a real error state.",
+      "html": "<span class=\"ds-status-chip\" role=\"status\">Request unavailable</span>",
+      "css": ".ds-status-chip{display:inline-flex;min-height:28px;align-items:center;padding:4px 9px;border:1px solid #e8b7b2;border-radius:7px;color:#b42318;background:#fff4f2;font:650 12px/1.3 Inter,system-ui,sans-serif}"
+    },
+    {
+      "name": "Task Surface",
+      "kind": "card",
+      "refersTo": "surface-card",
+      "description": "One white surface for one task or related data region.",
+      "html": "<section class=\"ds-task-card\"><h2>Published courses</h2><p>Course information and instructors.</p></section>",
+      "css": ".ds-task-card{padding:24px;border:1px solid #d6deea;border-radius:12px;color:#142744;background:#fff;box-shadow:0 2px 8px rgb(20 39 68 / 4%);transition:border-color 140ms ease,box-shadow 140ms ease}.ds-task-card:hover{border-color:#c1ccdb;box-shadow:0 4px 12px rgb(20 39 68 / 6%)}.ds-task-card:focus-visible{outline:3px solid #2149c7;outline-offset:2px}.ds-task-card:active{border-color:#9eacc0}.ds-task-card h2{margin:0;font:700 18px/1.3 Inter,system-ui,sans-serif}.ds-task-card p{margin:8px 0 0;color:#596b83;font:400 14px/1.55 Inter,system-ui,sans-serif}"
+    },
+    {
+      "name": "SH-01 Course Card",
+      "kind": "custom",
+      "refersTo": "shared-course-card",
+      "description": "A non-clickable course card with an optional thumbnail, returned course facts and mentor identity.",
+      "html": "<article class=\"ds-course-card\"><div class=\"ds-course-thumbnail\" aria-hidden=\"true\">C</div><div class=\"ds-course-content\"><h3>Course title</h3><span>Category</span><p>Course description</p></div><footer class=\"ds-course-mentor\"><span class=\"ds-mentor-avatar\" aria-hidden=\"true\"></span><div class=\"ds-mentor-details\"><span>Người hướng dẫn</span><strong>Instructor name</strong></div></footer></article>",
+      "css": ".ds-course-card{display:grid;grid-template-columns:112px minmax(0,1fr) minmax(150px,190px);align-items:center;gap:18px;padding:16px 20px;color:#142744;background:#fff}.ds-course-thumbnail{display:grid;width:112px;aspect-ratio:4/3;place-items:center;border:1px solid #d6deea;border-radius:8px;color:#2149c7;background:#f5f7fb;font:720 32px Inter,system-ui,sans-serif}.ds-course-content{min-width:0}.ds-course-content h3{margin:0;color:#142744;font:700 16px/1.35 Inter,system-ui,sans-serif}.ds-course-content p{margin:7px 0 0;color:#596b83;font:400 13px/1.5 Inter,system-ui,sans-serif}.ds-course-mentor{display:flex;min-width:0;align-items:center;gap:10px;padding-left:18px;border-left:1px solid #e8edf4}.ds-mentor-avatar{width:34px;height:34px;flex:0 0 auto;border:1px solid #d6deea;border-radius:50%;background:#f5f7fb}.ds-mentor-details{display:grid;min-width:0;gap:3px;color:#344763;font:650 12px/1.4 Inter,system-ui,sans-serif}"
+    },
+    {
+      "name": "Course Search",
+      "kind": "custom",
+      "refersTo": "course-search",
+      "description": "A labeled search field paired with its primary action.",
+      "html": "<form class=\"ds-search\" role=\"search\"><label class=\"ds-visually-hidden\" for=\"ds-course-query\">Search courses</label><input class=\"ds-search-input\" id=\"ds-course-query\" type=\"search\" placeholder=\"Find a course\"><button class=\"ds-search-button\" type=\"submit\">Search</button></form>",
+      "css": ".ds-search{display:flex;gap:8px;padding:6px;border:1px solid #d6deea;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgb(20 39 68 / 4%)}.ds-search-input{width:100%;min-width:0;min-height:44px;padding:9px 12px;border:0;border-radius:6px;color:#142744;background:transparent;font:400 14px/1.55 Inter,system-ui,sans-serif}.ds-search-input:focus-visible{outline:2px solid #2149c7;outline-offset:-2px}.ds-search-button{min-height:44px;padding:0 16px;border:1px solid #2149c7;border-radius:7px;color:#fff;background:#2149c7;font:650 13px Inter,system-ui,sans-serif;cursor:pointer}.ds-search-button:hover{background:#173baf}.ds-search-button:focus-visible{outline:3px solid #2149c7;outline-offset:2px}.ds-search-button:active{transform:translateY(1px)}.ds-visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Study Workbench",
+    "overview": "Study Web should feel like a composed work surface: people can orient quickly, act with confidence and read a system state without visual noise. The Admin workspace arranges operational work in a side navigation and compact data surfaces. Shared routes carry the same navy, white and blue foundation into a short public header and focused task panels.\n\nThe Shared visual direction replaces its previous ocean-blue presentation. Admin and Shared share the palette and component tone; each keeps navigation that fits its own job. This guide describes visual intent only. Routes, access rules, API behavior and available content remain defined by current source and contracts. Student, Mentor and Guest retain their role-specific design guide, including the scoped Student workspace exception.",
+    "keyCharacteristics": [
+      "Quiet cool-gray canvas with white task surfaces.",
+      "Navy hierarchy and one clear blue action color.",
+      "Compact, task-first layouts with readable state messages.",
+      "Shared public navigation stays distinct from the Admin workspace navigation."
+    ],
+    "rules": [
+      { "name": "The One Blue Rule", "body": "Use Study Blue for the next action and current destination; keep secondary actions white with a quiet border.", "section": "colors" },
+      { "name": "The State Truth Rule", "body": "Use semantic colors only when the current state is an actual success, warning or error. Keep unavailable data distinct from empty data.", "section": "colors" }
+    ],
+    "dos": [
+      "Do keep the first action and current state easy to identify.",
+      "Do preserve existing route, API, session and permission behavior.",
+      "Do keep touch controls at least 44px high and keyboard focus visible.",
+      "Do use the same palette for Admin and Shared, with a role-appropriate layout.",
+      "Do let data and state messages come from source-backed behavior."
+    ],
+    "donts": [
+      "Don't add counts, course rankings, delivery claims or service health without source data.",
+      "Don't reuse Admin-only navigation labels in Shared.",
+      "Don't use color alone to explain success, warning, error or selection.",
+      "Don't add decorative gradients, unrelated accents or nested card grids.",
+      "Don't leak the Shared shell styling into Guest, Student or Mentor routes."
+    ]
+  }
+}
