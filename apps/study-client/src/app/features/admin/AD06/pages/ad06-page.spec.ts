@@ -53,6 +53,9 @@ describe('AD06Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
+    expect(root.querySelector('h1')?.textContent?.trim()).toBe('Danh sách khóa học');
+    expect(text).toContain('Tìm kiếm và lọc khóa học theo từ khóa, trạng thái, giảng viên và danh mục.');
+    expect(text).not.toContain('vẫn khóa');
     expect(text).toContain('Biology Foundations');
     expect(text).toContain('A course description.');
     expect(text).toContain('An Nguyen');

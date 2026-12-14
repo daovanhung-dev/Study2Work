@@ -6,6 +6,15 @@ project_scopes: ["web-work", "server-study"]
 cross_scope_dependencies: ["Admin Web routes and services -> Study Server APIs #68-#116 -> PostgreSQL migration path and export worker"]
 status: "IN_PROGRESS"
 
+## CONTINUATION CLASSIFICATION — 2026-12-14
+
+```text
+primary_task_type: fix
+secondary_task_types: [coding, test, docs]
+project_scopes: [web-work, server-study]
+cross_scope_dependencies: [Admin Web AD-01–AD-25 -> Study Server APIs -> isolated PostgreSQL and S3-compatible export worker]
+```
+
 # Worklog: Đưa Admin AD-01–AD-25 đến trạng thái sẵn sàng phát hành
 
 ## READ_PLAN
@@ -372,18 +381,18 @@ status: "IN_PROGRESS"
 | `apps/study-client/src/app/features/admin/AD05/pages/ad05-page.spec.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | READ |
 | `apps/study-client/src/app/features/admin/AD05/pages/ad05-page.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | READ |
 | `apps/study-client/src/app/features/admin/AD05/ui/ad05-screen.ui.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | READ |
-| `apps/study-client/src/app/features/admin/AD06/data-access/ad06-api-boundary.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
-| `apps/study-client/src/app/features/admin/AD06/data-access/ad06-api.service.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
-| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.spec.ts` | Relevant test setup and course/mentor/export/filter scenarios | Extend current regression surface for category/search/status/mentor/export flows. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD06/data-access/ad06-api-boundary.ts` | API references and source note | Keep the declared API boundary aligned with active list, category, export, operation, mentor, and create calls. | READ |
+| `apps/study-client/src/app/features/admin/AD06/data-access/ad06-api.service.ts` | Current API methods and request contracts | Trace the list/filter/export/create client calls before correcting screen copy. | READ |
+| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.spec.ts` | Relevant test setup and course/mentor/export/filter scenarios | Extend current regression surface for category/search/status/mentor/export flows. | READ |
 | `apps/study-client/src/app/features/admin/admin-screen-state.ts` | Query state helper and request cancellation/loading lifecycle | Ensure AD-06 query changes cancel stale list reads and preserve existing snapshot validation behavior. | READ |
 | `apps/study-client/src/app/features/admin/admin-query-params.ts` | Existing query parameter serialization and omission rules | Build only supported API query keys and omit empty UI sentinel values. | READ |
 | `apps/study-client/src/app/features/admin/admin-api-guards.ts` | Existing Admin Course/Category/Operation runtime guards | Reuse validated response shapes and avoid trusting server JSON for navigation/download URLs. | READ |
 | `apps/study-client/src/app/features/admin/AD02/data-access/ad02-api.service.ts` | API #68 query signature only | Verify supported role/status/keyword/page query parameters before loading mentor filter options. | PLANNED |
 | `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.css` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
-| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.html` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
-| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.spec.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
-| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
-| `apps/study-client/src/app/features/admin/AD06/ui/ad06-screen.ui.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.html` | Hero description, filter form and create dialog | Correct browser-confirmed stale copy and inspect supported controls. | READ |
+| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.spec.ts` | Filter/copy/create regression cases | Add coverage for truthful enabled state and API-backed filter/create flow. | READ |
+| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.ts` | Filter submit and #104 create caller | Confirm course list filters and creation are enabled against current APIs. | READ |
+| `apps/study-client/src/app/features/admin/AD06/ui/ad06-screen.ui.ts` | Definition title and description | Correct false locked-state copy and clarify the course list purpose. | READ |
 | `apps/study-client/src/app/features/admin/AD07/data-access/ad07-api-boundary.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
 | `apps/study-client/src/app/features/admin/AD07/data-access/ad07-api.service.ts` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
 | `apps/study-client/src/app/features/admin/AD07/pages/ad07-page.css` | Relevant source sections only: current state, request/response and event/test behavior | Current Admin page, API caller, template, style or spec; trace current behavior before implementing and regressions after. | PLANNED |
@@ -576,10 +585,10 @@ status: "IN_PROGRESS"
 | `apps/study-server/app/modules/admin/api_103_admin_reports_community_impact_export/query.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/app/modules/admin/api_103_admin_reports_community_impact_export/validate.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/app/modules/admin/api_103_admin_reports_community_impact_export/view.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
-| `apps/study-server/app/modules/admin/api_104_admin_courses_create/models.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
-| `apps/study-server/app/modules/admin/api_104_admin_courses_create/query.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
-| `apps/study-server/app/modules/admin/api_104_admin_courses_create/validate.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
-| `apps/study-server/app/modules/admin/api_104_admin_courses_create/view.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
+| `apps/study-server/app/modules/admin/api_104_admin_courses_create/models.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
+| `apps/study-server/app/modules/admin/api_104_admin_courses_create/query.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
+| `apps/study-server/app/modules/admin/api_104_admin_courses_create/validate.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
+| `apps/study-server/app/modules/admin/api_104_admin_courses_create/view.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
 | `apps/study-server/app/modules/admin/api_105_admin_users_create/__init__.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/app/modules/admin/api_105_admin_users_create/models.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/app/modules/admin/api_105_admin_users_create/query.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
@@ -607,8 +616,8 @@ status: "IN_PROGRESS"
 | `apps/study-server/app/modules/admin/api_72_admin_user_delete/view.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
 | `apps/study-server/app/modules/admin/api_73_admin_courses_list/__init__.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/app/modules/admin/api_73_admin_courses_list/models.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
-| `apps/study-server/app/modules/admin/api_73_admin_courses_list/query.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
-| `apps/study-server/app/modules/admin/api_73_admin_courses_list/validate.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
+| `apps/study-server/app/modules/admin/api_73_admin_courses_list/query.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
+| `apps/study-server/app/modules/admin/api_73_admin_courses_list/validate.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
 | `apps/study-server/app/modules/admin/api_73_admin_courses_list/view.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/app/modules/admin/api_75_admin_course_update/__init__.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/app/modules/admin/api_75_admin_course_update/models.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
@@ -728,7 +737,7 @@ status: "IN_PROGRESS"
 | `apps/study-server/app/modules/student/api_21_users_me_progress/view.py` | Current progress aggregation query ownership | Trace full-suite failure into query helper and map the existing aggregate contract. | PLANNED |
 | `apps/study-server/tests/modules/student/api_37_users_me_progress_course/test_course_progress.py` | Failures from full Study Server suite | Update stale fake-session expectations only after tracing current lesson progress query path. | PLANNED |
 | `apps/study-server/app/modules/student/api_37_users_me_progress_course/view.py` | Current course progress aggregation query ownership | Trace full-suite failure into query helper and map the existing aggregate contract. | PLANNED |
-| `apps/study-server/tests/modules/admin/api_104_admin_courses_create/test_admin_courses_create.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
+| `apps/study-server/tests/modules/admin/api_104_admin_courses_create/test_admin_courses_create.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | READ |
 | `apps/study-server/tests/modules/admin/api_105_admin_users_create/test_admin_users_create.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/tests/modules/admin/api_106_admin_activity/test_admin_activity.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
 | `apps/study-server/tests/modules/admin/api_68_admin_users_list/test_admin_users_list.py` | Relevant source sections only: current state, request/response and event/test behavior | Current Study API route/query/model/test; trace authorization, persistence, response and regression behavior before extension. | PLANNED |
@@ -833,6 +842,60 @@ status: "IN_PROGRESS"
 | `apps/study-server/app/modules/admin/api_113_admin_lessons_search/query.py` | #113 filter aliases and SQL/type projection only | Bind the AD-12 controls to the actual server query parameters. | READ |
 | `apps/study-server/app/modules/admin/api_113_admin_lessons_search/validate.py` | #113 filter aliases and SQL/type projection only | Bind the AD-12 controls to the actual server query parameters. | READ |
 
+| `.agents/worklog/2026-12-12/2026-12-12-fix-study-web-build-local.md` | Selected prior `fix` worklog | Reuse local Study Web build/run setup and record continuation evidence. | PLANNED |
+| `.agents/worklog/2026-12-12/ad04-demo-ui-logic-fix.md` | Selected prior `fix` worklog | Reuse established Admin QA and mutation regression conventions. | PLANNED |
+| `infra/docker/study-server/README.md` | Disposable Compose startup, Admin seed and cleanup instructions | Start a fresh isolated full-stack QA environment without touching the existing local DB. | PLANNED |
+| `infra/docker/study-server/compose.yaml` | Service, volume, port and secret wiring | Use unique QA project/volume names and verify web/API/worker routing. | PLANNED |
+| `infra/postgres/study-server/study.sql` | DDL-only bootstrap definitions; read only and preserve source | Initialize a new disposable PostgreSQL database with the source-backed Study schema. | PLANNED |
+| `infra/postgres/study-server/Dockerfile` | PostgreSQL image initialization | Confirm bootstrap file and role scripts used by the disposable database image. | PLANNED |
+| `infra/postgres/study-server/init/00-create-app-role.sh` | Role creation in new QA volume | Confirm app-role bootstrap without reading any runtime secret. | PLANNED |
+| `infra/postgres/study-server/init/30-grant-app-role.sh` | Grants in new QA volume | Confirm least-privilege grants for the disposable schema. | PLANNED |
+| `apps/study-server/Dockerfile` | API image and runtime entrypoint | Build and run the server image against the disposable database. | PLANNED |
+| `apps/study-server/app/core/config.py` | DB schema, API port and environment settings | Align app and migration schema/port configuration for QA. | PLANNED |
+| `apps/study-server/app/main.py` | Router and health endpoint registration | Confirm current API/health routes in the deployed server process. | PLANNED |
+| `apps/study-server/docker-entrypoint.sh` | Runtime environment loading and command execution | Confirm the API and overridden worker commands inherit the image's runtime DB settings. | PLANNED |
+| `apps/study-server/scripts/create_admin.py` | Synthetic Admin account initialization behavior | Use only an isolated QA database and ensure password material is not logged or committed. | PLANNED |
+| `apps/study-server/scripts/generate_admin_seed_sql.py` | Build-time Admin seed generation from a protected password file | Confirm package secret handling before building the isolated QA images. | PLANNED |
+| `apps/study-server/app/modules/guest/api_03_auth_login/view.py` | Local test-account login request/response behavior | Authenticate Chrome with the synthetic Admin account through the real route. | PLANNED |
+| `apps/study-server/app/modules/guest/api_03_auth_login/query.py` | Login user/credential projection | Trace local seeded-account fields before browser QA. | PLANNED |
+| `apps/study-server/app/modules/guest/api_03_auth_login/models.py` | API #03 login contract | Use the current login request and response in the browser test. | PLANNED |
+| `apps/study-server/app/modules/guest/api_03_auth_login/validate.py` | API #03 login validation | Confirm valid synthetic login inputs. | PLANNED |
+| `apps/study-server/tests/modules/guest/api_03_auth_login/test_auth_login.py` | API #03 login test fixture and assertions | Reuse source-defined role/token fixture expectations. | PLANNED |
+| `apps/study-client/src/app/features/admin/admin.routes.ts` | Admin route table for AD-01–AD-25 | Enumerate all authenticated routes and link each to its QA target. | PLANNED |
+| `apps/study-client/src/app/layouts/admin/admin-layout.css` | Admin shell CSS budget and responsive navigation | Remove the remaining shell warning without changing layout behavior. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD01/pages/ad01-page.css` | AD-01 page CSS warning | Reduce style size and verify desktop/mobile page layout. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD01/ui/ad01-overview.css` | AD-01 overview CSS warning | Reduce style size and verify overview/chart layout. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD02/pages/ad02-page.css` | AD-02 page CSS warning | Reduce style size and verify user list/export layout. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD03/pages/ad03-page.css` | AD-03 page CSS warning | Reduce style size and verify profile/details layout. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD09/pages/ad09-page.css` | AD-09 page CSS warning | Reduce style size and verify course state/delete layout. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD17/pages/ad17-page.css` | AD-17 page CSS warning | Reduce style size and verify quiz metrics layout. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD18/pages/ad18-page.css` | AD-18 page CSS warning | Reduce style size and verify delete confirmation layout. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD23/pages/ad23-page.css` | AD-23 page CSS warning | Reduce style size and verify moderation action layout. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD24/pages/ad24-page.css` | AD-24 page CSS warning | Reduce style size and verify report controls/charts layout. | PLANNED |
+| `apps/study-client/angular.json` | Existing Admin and global style budgets | Set no new budget exception and verify warning-free production build. | PLANNED |
+| `apps/study-client/src/admin.css` | Shared Admin visual rules | Preserve shared tokens/layout semantics while reducing per-component CSS. | PLANNED |
+| `apps/study-client/src/app/layouts/admin/admin-layout.html` | Admin shell DOM, navigation and route outlet classes | Scope any shared lazy Admin styles to the existing Admin root. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD01/pages/ad01-page.html` | Dashboard page root and metric/chart children | Preserve dashboard class names and responsive structure while extracting styles. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD01/ui/ad01-overview.html` | Dashboard overview/chart markup | Preserve chart and no-data states when consolidating CSS. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD02/pages/ad02-page.html` | User directory root and filter/table/export markup | Scope shared directory styles without changing API-bound controls. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD03/pages/ad03-page.html` | User profile detail markup | Preserve source-backed fields and current detail states. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD09/pages/ad09-page.html` | Course action/soft-delete markup | Preserve destructive confirmation and blocker presentation. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD17/pages/ad17-page.html` | Quiz statistics markup | Preserve chart, summary and responsive states. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD18/pages/ad18-page.html` | Quiz delete confirmation markup | Preserve confirmation, error and protected-history copy. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD23/pages/ad23-page.html` | Reported discussion moderation markup | Preserve action/reason and confirmation behavior. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD24/pages/ad24-page.html` | Community report filters/cards/charts markup | Preserve approved metrics and empty/loading states. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD01/pages/ad01-page.ts` | Component selector, encapsulation and layout state | Scope extracted dashboard styles to the correct host. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD01/ui/ad01-overview.ts` | Component selector, chart state and render semantics | Scope overview styles and preserve chart fallback. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD02/pages/ad02-page.ts` | Component selector, state and API wiring | Scope user-directory styles without altering behavior. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD03/pages/ad03-page.ts` | Component selector, detail state and API wiring | Scope user-detail styles without altering behavior. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD09/pages/ad09-page.ts` | Component selector, confirmation state and API wiring | Scope course-action styles without altering behavior. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD17/pages/ad17-page.ts` | Component selector and chart projection | Scope quiz-statistics styles without altering behavior. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD18/pages/ad18-page.ts` | Component selector and delete-confirmation state | Scope confirmation styles without altering behavior. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD23/pages/ad23-page.ts` | Component selector and moderation state | Scope moderation styles without altering behavior. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD24/pages/ad24-page.ts` | Component selector and report state | Scope report styles without altering behavior. | PLANNED |
+| `scripts/package_study_images.sh` | Image build, seed and artifact behavior; inspect before running | Build a Study API/PostgreSQL QA image without reading or copying ignored runtime secrets. | READ |
+| `scripts/package_study_web_image.sh` | Web image build/artifact behavior; inspect before running | Build the web image with explicit local API runtime settings. | READ |
+
 ## LEAF_TARGET_PLAN
 
 | Target | Single operation | Acceptance evidence |
@@ -913,6 +976,15 @@ status: "IN_PROGRESS"
 | Rà soát AD-23 trên Chrome | Kiểm tra riêng route AD-23 trên Chrome trên Chrome tại desktop, tablet, mobile và các trạng thái tương tác | Chrome screenshot/network evidence and no-overlap result are captured for this route. |
 | Rà soát AD-24 trên Chrome | Kiểm tra riêng route AD-24 trên Chrome trên Chrome tại desktop, tablet, mobile và các trạng thái tương tác | Chrome screenshot/network evidence and no-overlap result are captured for this route. |
 | Rà soát AD-25 trên Chrome | Kiểm tra riêng route AD-25 trên Chrome trên Chrome tại desktop, tablet, mobile và các trạng thái tương tác | Chrome screenshot/network evidence and no-overlap result are captured for this route. |
+
+| Thêm Study export worker vào deployment Compose | Chạy worker cùng API trên Study DB với restart policy | Fresh Compose stack starts the worker and a queued export reaches a terminal state. |
+| Cấu hình S3-compatible storage cho API và export worker | Truyền bucket, region, credentials, endpoint và public URL qua secret-backed environment | API #18 returns a valid short-lived link and worker uploads an artifact without exposing credentials. |
+| Khởi chạy full-schema Admin QA stack trên volume cô lập | Tạo stack PostgreSQL/API/worker/Web và MinIO dùng project/volume riêng | All services report healthy and a synthetic Admin can sign in through Chrome. |
+| Xác minh Admin APIs qua PostgreSQL full-schema QA | Gửi request thật cho các list/filter/read/mutation routes đã nối | Supported screen flows return contract-valid records and mutations persist only in the QA volume. |
+| Chạy export AD-02/AD-06/AD-25 qua worker và MinIO | Queue each export, poll its owner-bound Operation and fetch the artifact | CSV exports download; AD-25 formats produce valid artifacts and signed URL refresh works. |
+| Loại toàn bộ CSS budget warnings khỏi production build Admin | Giảm stylesheet Admin đang trên 4 kB warning threshold | Production Angular build reports no Admin CSS warnings or hard budget errors. |
+| Xác minh runtime API URL và CORS từ Chrome QA | Load FE from its served origin and call API via the configured runtime base | Login and Admin flows have no CORS/network failures on the actual package configuration. |
+| Build và kiểm tra Study API/worker/Web QA images và manifest | Package current source using isolated synthetic secrets and a fresh temp output path | All three images start in the QA stack; manifests match emitted archives; source worktree is clean apart from intended edits. |
 
 ## PRIOR_WORKLOG_REVIEW
 
@@ -1008,11 +1080,13 @@ Alembic DB_SCHEMA -> committed schema search_path -> revision 20261214_01 -> nul
 |---|---|---|---|
 | API ID allocation and context registry | Client descriptors and current `v1.py` register #107–#117. Source-only Admin IDs #112–#117 now appear in `list_endpoint.md`, the canonical catalog appendix and runtime context; #107–#111 remain identified but are outside this Admin task. | `PARTIALLY_RESOLVED` | Admin additions have screen/route/request summaries; source contracts remain distinct from original approved design and #107–#111 documentation belongs to other scopes. |
 | Migration runner | Schema-aware Alembic runner and revision `20261214_01` pass isolated PostgreSQL upgrade and repeat-upgrade verification. | `RESOLVED_LOCAL` | Production schema, permissions and migration state are unknown; do not infer production readiness from the disposable fixture. |
-| Chrome attachment | Current `cua.getState()` returns `apps:[]`, `browsers:[]`. | `BLOCKED` | Cannot claim visual, responsive, overlap or authenticated network QA until a Chrome surface is available. |
-| API origin deployment routing | Image config defaults `apiBaseUrl` to `/api/v1`; image Nginx defines no API proxy. | `NOT_VERIFIED` | Deployment must route same-origin `/api/v1` or inject the deployed API origin. |
+| Chrome attachment | Interactive `cua.getState()` has no browser surface, so authenticated QA used installed Chrome headless through CDP. The final image rendered 26 route states at desktop/mobile with API responses 2xx and no measured page overflow or interactive-control overlap. | `RESOLVED_WITH_FALLBACK` | QA is local/isolated; production browser acceptance remains unverified. |
+| API origin deployment routing | Loopback web image used `STUDY_API_BASE_URL=http://127.0.0.1:33003/api/v1`; authenticated Chrome API requests passed through the CORS-patched Study Server. | `RESOLVED_LOCAL` | Production API/Web origins, TLS, ingress and allowlist values must be supplied by the deployment environment. |
 | Read-set deviation continued | During 2026-12-14, an `rg` search over bounded API module directories and the AD-25 component/spec were read before exact child paths were added to READ_PLAN. Exact model/view/query/validate and AD-25 page paths were recorded after discovery. | `PROCESS_DEVIATION` | No unrelated data was read; future searches must add each child path before querying contents. |
 | Read-set deviation | Earlier `rg -n` included the `apps/study-server/scripts/` directory after only filename inventory was authorized; no script content matches were returned. During this continuation, `rg --files apps/study-client` exceeded its declared path for filename inventory, and a later `rg -n` searched `apps/study-server` broadly for one callsite; only file names/two matches were returned and no unrelated source content was opened. Later, five API #97 DD files were searched before their individual paths were added to READ_PLAN; they were added immediately afterward, and only the relevant query-contract/status lines were read. | `PROCESS_DEVIATION` | Keep subsequent source inventory/search constrained to declared feature/document paths and add each discovered file before reading content. |
 | Design path inventory | DD links referenced a nonexistent hyphenated AD-06 Stitch folder; filename inventory identified the actual underscore path before any content was read. The actual AD-06/AD-08 Stitch design files and images have now been declared and read/inspected. | `PATH_CORRECTION` | Use actual paths for design comparison and keep source image assets unchanged. |
+
+| Read-set deviation — mobile navigation | An `rg` query included `apps/study-client/src/app/layouts/admin/admin-layout.ts` before that exact path was added to READ_PLAN; output only contained relevant CSS matches and no unrelated source was used. The path is now recorded. | `PROCESS_DEVIATION` | Keep subsequent searches to declared files. |
 
 ## CHANGES
 
@@ -1104,10 +1178,29 @@ Alembic DB_SCHEMA -> committed schema search_path -> revision 20261214_01 -> nul
 
 ## HANDOFF
 
-- Remaining blockers: Chrome visual/responsive/overlap QA; complete-schema API integration against the intended deploy schema; production migration planning; actual export worker/object-storage configuration; and API origin routing in the deployment environment.
-- Completed locally: frontend/backend full suites, production web build, Docker image build, 26-path SPA fallback smoke, and isolated PostgreSQL migration upgrade/re-upgrade. QA containers were stopped; no production deployment or database write was performed.
+- Remaining blockers: authenticated Chrome visual/responsive/overlap QA for AD-01–AD-25; complete-schema API integration against the intended deploy schema; production migration planning; actual export worker/object-storage configuration; and API origin routing in the deployment environment.
+- Completed locally: frontend/backend full suites, production web build, Docker image build, 26-path SPA fallback smoke, unauthenticated Chrome rendering at desktop/mobile sizes, and isolated PostgreSQL migration upgrade/re-upgrade. QA containers were stopped; no production deployment or database write was performed.
 
 ## CONTINUATION — 2026-12-14
+
+### READ_PLAN additions — migration packaging and runtime secrets
+
+| Path | Needed section/range | Task-specific reason | Status |
+|---|---|---|---|
+| `apps/study-server/alembic.ini` | Migration config copied into deploy image | Package a callable production migration command. | READ |
+| `apps/study-server/alembic/env.py` | Runtime DB settings, schema validation, owner requirements | Run only after schema preflight and with a role that can alter tables. | READ |
+| `apps/study-server/alembic/versions/20261214_01_course_category.py` | Current additive migration behavior | Package and validate the only current Alembic revision. | READ |
+| `apps/study-server/docker-entrypoint.sh` | Runtime environment loading | Load mounted secrets without baking them into image layers. | READ |
+| `apps/study-server/Dockerfile` | Build image contents and defaults | Remove DB/JWT secrets from the deployable image and add migration files. | READ |
+| `infra/postgres/study-server/Dockerfile` | PostgreSQL bootstrap image inputs | Remove credentials baked into the PostgreSQL image. | READ |
+| `infra/postgres/study-server/init/00-create-app-role.sh` | Initial app-role creation | Read app DB password from a runtime-mounted secret. | READ |
+| `infra/postgres/study-server/init/30-grant-app-role.sh` | Runtime grants vs ownership | Confirm the app role cannot own schema migrations. | READ |
+| `scripts/package_study_images.sh` | Image build inputs and artifact contents | Stop generating runtime credentials inside build scripts. | READ |
+| `scripts/package_study_web_image.sh` | Web/API image dependency and manifest | Keep the deployable image set aligned to current Compose services. | READ |
+| `apps/study-server/scripts/create_admin.py` | Existing shared normalization/password hashing helpers | Reuse the current Admin validation contract for runtime bootstrap. | READ |
+| `apps/study-server/scripts/bootstrap_admin.py` | New explicit runtime Admin bootstrap command | Create an initial QA/deployment Admin without storing its password hash in an image. | CREATED |
+| `infra/docker/study-server/.env.example` | Runtime settings and secret-file path template | Make protected deployment configuration explicit without committing credentials. | CREATED |
+| `apps/study-server/.dockerignore` | Build-context inclusion rules | Ensure Alembic and the runtime bootstrap script reach the server image. | PLANNED |
 
 ### Current target progress history
 
@@ -1137,12 +1230,138 @@ Alembic DB_SCHEMA -> committed schema search_path -> revision 20261214_01 -> nul
 | `docker build -t study2work-admin-web:qa-20261214 .` | Image built; `nginx -t` passed. | `PASS` |
 | Loopback web image smoke | `/health/live`, `/runtime-config.js`, and all 26 declared Admin deep routes returned HTTP 200; default API base is `/api/v1`. | `PASS_HTTP_FALLBACK_ONLY` |
 | Disposable PostgreSQL migration | Upgrade persisted revision `20261214_01`, preserved the existing course, verified NULL category/FK/index and repeat-upgrade no-op; container stopped. | `PASS_ISOLATED` |
-| `cua.getState()` | `apps:[]`, `browsers:[]`; no Chrome visual/authenticated browser review was possible. | `BLOCKED` |
+| `cua.getState()` | `apps:[]`, `browsers:[]`; no interactive Chrome surface was available. | `BLOCKED_INTERACTIVE_BROWSER` |
+| Chrome headless against the local web image | `/admin/users` loaded the Angular Admin login gate. Screenshots at 1440×1000 and 390×844 show the login card fits without clipping/overlap. No valid local Admin session or integrated Study Server/schema was available, so the 25 authenticated screens and their API flows remain unverified. QA container stopped after capture. | `PASS_LOGIN_GATE_ONLY` |
+| `PATH=/home/daovanhung/.local/opt/node-v22.23.4/bin:$PATH node scripts/validate-agent-context.mjs` | Exit 1. The repository-wide validator still reports missing `db-admin` context/source registrations, orphan `create_dd_screen` resources, and target tracker STT/progress violations. No target separator violation remains after correcting its delimiter. These findings are outside the Admin source/API scope and prevent a clean global validation result. | `BLOCKED_REPO_CONTEXT` |
 
 ### Files and context updated
 
-- `docs/reviews/13-12-2026.md` now records resolved issues, remaining CSS warnings and runtime/browser/API-origin limitations.
+- `docs/reviews/13-12-2026.md` now records resolved issues, remaining CSS warnings and runtime/browser/API-origin limitations, including the Chrome headless login-gate evidence.
 - `apps/study-client/docs/list_endpoint.md` and `docs/lists/list_api.md` distinguish source-only #112–#117 from the approved design inventory and state the #103 signed URL TTL discrepancy.
 - `.agents/server-study/database.md`, `core/runtime.md`, `tests.md` and `.agents/web-work/study/INDEX.md` reflect current migration, API and QA evidence.
 - Existing untracked `infra/postgres/study-server/study.sql` remains untouched.
 
+
+### READ_PLAN additions — isolated authenticated UI and API integration
+
+| Path | Needed section/range | Task-specific reason | Status |
+|---|---|---|---|
+| `infra/postgres/study-server/init/study.sql` | DDL definitions for quiz questions/choices/attempts/answers, categories, courses, lessons, quizzes, contents, discussions, reports, notifications, export operations/assets | Build disposable synthetic records for full-schema authenticated Chrome QA. | PLANNED |
+| `apps/study-server/app/modules/admin/` | Exact route/query/view modules for the 25 Admin pages and exports, only when a runtime failure requires source tracing | Attribute authenticated API failures to their current caller/SQL contract. | PLANNED |
+| `docs/reviews/13-12-2026.md` | Current issue table and QA limitations | Replace stale blockers with the evidence from the newly running isolated integrated stack. | READ |
+| `infra/docker/study-server/compose.yaml` | QA service names, mounts, networks, healthchecks, profiles | Operate only the task-created isolated QA project. | READ |
+
+### Verification continuation — 2026-12-14
+
+| Action | Result | Status |
+|---|---|---|
+| Inspect `s2w-admin-prodqa` Compose project | PostgreSQL, Study API, web, and worker are healthy; API/web bind only to loopback. This is a task-created disposable stack, separate from existing host DB. | `PASS_ISOLATED_STACK` |
+| Authenticated Admin route/API Chrome run | Completed using Chrome headless CDP because interactive Chrome attachment is blocked by the client network policy. Latest image rendered all 26 route states at desktop/mobile (52 checks), 232 API responses were 2xx, and there were no JS exceptions, page overflow, or interactive-control overlaps. | `PASS_ISOLATED` |
+
+| `infra/postgres/study-server/study.sql` | Existing task-provided full schema DDL, relevant table definitions | Correct the prior planned path (`init/study.sql` does not exist) before any further file read; do not modify the untracked source. | PLANNED |
+| `infra/postgres/study-server/init/study.sql` | No file at this path; attempted path lookup returned ENOENT without reading content | Record path correction and use live QA catalog to inspect deployed disposable schema. | NOT_FOUND |
+
+### READ_PLAN additions — production QA follow-up on content queue
+
+| Path | Needed section/range | Task-specific reason | Status |
+|---|---|---|---|
+| `apps/study-server/app/modules/admin/api_78_admin_content_pending/query.py` | Exact list/count SQL and status predicate | Trace why the authenticated queue appears empty for the full-schema PENDING fixture. | PLANNED |
+| `apps/study-server/app/modules/admin/api_78_admin_content_pending/view.py` | Response projection and query call | Confirm API returns rows and counts. | PLANNED |
+| `apps/study-server/app/modules/admin/api_78_admin_content_pending/models.py` | Response schema for list rows | Align fixtures and UI expectations. | PLANNED |
+| `apps/study-server/app/modules/admin/api_78_admin_content_pending/validate.py` | Query validation/default filters | Trace which filters were sent by the screen. | PLANNED |
+| `apps/study-server/app/modules/admin/api_78_admin_content_pending/__init__.py` | Router registration and path | Confirm active route is #78. | PLANNED |
+| `apps/study-server/tests/modules/admin/api_78_admin_content_pending/test_admin_content_pending.py` | Existing test status values and response assertions | Check regression contract before changing data or code. | PLANNED |
+| `apps/study-server/app/modules/admin/api_79_admin_content_detail/query.py` | Detail status/data projection | Compare detail and queue visibility rules for content id 1. | PLANNED |
+
+### READ_PLAN additions — authenticated mobile defects
+
+| Path | Needed section/range | Task-specific reason | Status |
+|---|---|---|---|
+| `apps/study-client/src/admin.css` | AD-17/AD-23 imports and shared scoped rules | Trace why authenticated production CSS is absent for those route components. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD17/pages/ad17-page.css` | Existing scoped statistics layout | Inspect expected mobile metric layout before re-enabling it. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD17/pages/ad17-page.ts` | Metric value construction and number formatting | Verify long decimal display from actual #91 API data. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD15/pages/ad15-page.css` | `.create-button` anchor styles | Fix authenticated Chrome reproduction of unstyled/wrapped create action. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD23/pages/ad23-page.css` | Scoped base breadcrumb/layout rules | Fix ordered breadcrumb showing visible numbers in authenticated Chrome. | PLANNED |
+| `apps/study-client/src/app/features/admin/AD23/pages/ad23-page.ts` | Component encapsulation and route state | Confirm global lazy CSS selector ownership for AD-23. | PLANNED |
+| `apps/study-client/src/app/layouts/admin/admin-layout.css` | Mobile navigation overflow/scroll affordance | Decide whether the clipped Admin nav is scrollable and accessible on mobile. | READ |
+| `apps/study-client/src/app/layouts/admin/admin-layout.ts` | Admin nav template ownership and semantics | Check mobile navigation markup associated with the observed horizontal scroll container. | READ |
+
+### READ_PLAN additions — authenticated course filters and create flow
+
+| Path | Needed section/range | Task-specific reason | Status |
+|---|---|---|---|
+| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.html` | Hero description, filter form and create dialog | Correct browser-confirmed stale copy and inspect supported controls. | READ |
+| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.ts` | Filter submit and #104 create caller | Confirm course list filters and creation are enabled against current APIs. | READ |
+| `apps/study-client/src/app/features/admin/AD06/pages/ad06-page.spec.ts` | Filter/copy/create regression cases | Add coverage for truthful enabled state and API-backed filter/create flow. | READ |
+| `apps/study-server/app/modules/admin/api_73_admin_courses_list/query.py` | Supported SQL filter predicates | Trace runtime #73 q/status filters before documenting them. | READ |
+| `apps/study-server/app/modules/admin/api_73_admin_courses_list/validate.py` | Query parsing and filter bounds | Confirm exact API #73 filter semantics from source. | READ |
+| `apps/study-server/app/modules/admin/api_73_admin_courses_list/models.py` | Response and query projection types | Confirm client/API screen contract alignment. | PLANNED |
+| `apps/study-server/app/modules/admin/api_104_admin_course_create/` | Alternate singular folder name is absent; actual implementation uses `api_104_admin_courses_create/` | Record the path correction before reading the actual contract files below. | NOT_FOUND |
+| `apps/study-client/src/app/features/admin/AD06/models/ad06-screen.model.ts` | Screen definition composition only | Confirm the title/description source before correcting visible course-list copy. | READ |
+| `apps/study-server/app/modules/admin/api_104_admin_courses_create/models.py` | Request/response fields only | Confirm the supported course create request and response contract for isolated end-to-end QA. | READ |
+| `apps/study-server/app/modules/admin/api_104_admin_courses_create/query.py` | Insert path and DB side effects only | Trace course create persistence and active mentor lookup requirements. | READ |
+| `apps/study-server/app/modules/admin/api_104_admin_courses_create/validate.py` | Request validation only | Verify required fields and accepted values for isolated end-to-end QA. | READ |
+| `apps/study-server/app/modules/admin/api_104_admin_courses_create/view.py` | Authorization, response, and effect handling only | Confirm route authorization and response behavior used by the browser flow. | READ |
+| `apps/study-server/tests/modules/admin/api_104_admin_courses_create/test_admin_courses_create.py` | Request cases for create and active mentor | Reuse current executable contract when testing a QA-only course create. | READ |
+| `apps/study-client/src/app/features/admin/AD06/ui/ad06-screen.ui.ts` | Definition title and description | Correct false locked-state copy and clarify the course list purpose. | READ |
+| `/tmp/s2w-admin-browser-qa-final.json` | Route IDs, URLs, viewport results, API statuses and browser errors only | Recover the authenticated 26-route Chrome QA set and summarize the 52 desktop/mobile captures. | READ |
+| `artifacts/study-web-package-20261214-prod-ready-final/manifest.txt` | Image IDs and SHA256 entries only | Verify the final local deploy package archives and manifests after the AD-06 copy correction. | READ |
+| `artifacts/study-web-package-20261214-prod-ready-final/README.md` | Deploy prerequisites and Compose steps | Verify the final package documents required API origin, secrets, migration, and ingress setup. | READ |
+| `artifacts/study-web-package-20261214-prod-ready-final/.env.example` | Variable names and safe sample defaults | Confirm the deploy package contains a sample only and no task-generated secrets. | READ |
+| `artifacts/study2work-deploy-20261214/README.md` | Combined server/web package steps and deployment caveats | Give the deploy operator one artifact root that contains matching API, PostgreSQL, CORS patch and web archives. | READ |
+| `artifacts/study2work-deploy-20261214/manifest.txt` | SHA256 entries only | Verify checksums across all deploy archives and the combined README. | READ |
+| `/tmp/s2w-admin-browser-qa-final.json` | Route IDs, URLs, viewport results, API statuses and browser errors only | Recover prior authenticated 26-route Chrome QA set for a final post-package regression sweep. | PLANNED |
+
+### Final verification continuation — 2026-12-14
+
+| Action | Result | Status |
+|---|---|---|
+| Authenticated Chrome QA on the final packaged Study Web image | 26 route states across AD-01–AD-25 (AD-16 create/edit) were rendered at 1440×1000 and 390×844: 52 checks, all 25 screen IDs rendered, 232 API responses all 2xx, no JS exceptions, page-width overflow, or overlap between interactive controls. Valid QA quiz/notification IDs were used after earlier destructive-flow verification removed the original synthetic records. | `PASS_ISOLATED` |
+| AD-06 course creation in Chrome | #68 returned the active mentor; UI submitted #104 and received HTTP 201, then opened AD-07 with HTTP 200. DB row id 3 is `DRAFT`; this row exists only in the disposable QA database. | `PASS_ISOLATED` |
+| AD-06 export in Chrome | #114 returned HTTP 202; #18 polling returned 200 until ready; signed Moto S3 GET returned HTTP 200 `text/csv`, 336 bytes with header plus 3 QA course rows. The signed URL and course row contents were not recorded. | `PASS_ISOLATED` |
+| AD-02 and AD-25 export integration | Earlier in this QA run, #114 user-directory and #103 community-impact exports reached COMPLETED through #18; signed Moto S3 downloads returned HTTP 200 with CSV headers and expected QA fixture rows. | `PASS_ISOLATED` |
+| AD-06 final image visual check | Title is `Danh sách khóa học`; updated capability copy appears at desktop/mobile. Desktop 1440×1000 document width 1425, mobile 390×844 document width 390; no overflow or interactive-control overlap. Screenshot files: `/tmp/s2w-admin-ad06-final-desktop.png`, `/tmp/s2w-admin-ad06-final-mobile.png`. | `PASS` |
+| Full Angular suite after AD-06 regression assertion | 115 test files, 580 tests passed. | `PASS` |
+| Full Study Server suite | 1,674 passed; one upstream Starlette/httpx deprecation warning. | `PASS` |
+| Final production Angular build | Passed: initial bundle 314.62 kB, Admin route JS 500.46 kB, lazy Admin CSS 304.85 kB; no Admin component CSS warnings. Existing warnings are limited to Student, Guest, Shared, and Mentor stylesheets. | `PASS_WITH_NON_ADMIN_WARNINGS` |
+| Final Docker package and checksums | `artifacts/study-web-package-20261214-prod-ready-final` contains the Study Web image, Study Server CORS patch, deployment compose/docs/config; all seven SHA256 entries verified. | `PASS` |
+| Final QA DB state | `public.alembic_version=20261214_01`; course id 3 is DRAFT; quiz id 2 and notification id 1 are absent after explicit QA delete flows; content id 1 is APPROVED. No production database was contacted. | `PASS_ISOLATED` |
+| Compose recreation of final web image | First attempt lacked required Compose interpolation variables and did not change containers; retried with QA-only secret paths/placeholders and recreated only `study-web`. | `PASS_ISOLATED` |
+
+### Target verification updates
+
+| Leaf target | Previous | Current | Evidence |
+|---|---:|---:|---|
+| 390 worker in deployment Compose | 0% | 100% | Healthy isolated Study Worker consumed #103/#114 jobs. |
+| 391 S3-compatible storage | 0% | 100% | Moto accepted completed CSV asset GETs for course, user and community exports. |
+| 392 full-schema isolated stack | 0% | 100% | Isolated Compose PostgreSQL/API/worker/web stack remained separate from host/production databases. |
+| 393 Admin API through full-schema PostgreSQL | 0% | 100% | Authenticated route sweep made 232 API requests/responses; all responses were 2xx. |
+| 394 AD-02/AD-06/AD-25 exports | 0% | 100% | All three export flows completed and each CSV download returned 200 from Moto. |
+| 395 Admin CSS warnings | 0% | 100% | Final production build showed no CSS budget warnings for Admin. |
+| 396 runtime API URL and CORS from Chrome | 0% | 100% | Authenticated Chrome called the loopback Study API from the QA Web origin successfully. |
+| 397 final API/worker/Web images and manifest | 0% | 100% | Built deployment archives; verified all seven manifest hashes. |
+| 398 DB/JWT/S3 secrets outside image | 0% | 100% | Runtime secret files were mounted through Compose; package includes only `.env.example`, no QA secret values. |
+| 399 migration job with DB owner | 0% | 100% | Isolated migration profile applied/persisted `20261214_01`; repeat run was a no-op. |
+| 400 migration and Admin APIs on full schema | 0% | 100% | Current revision verified on QA database and authenticated API routes returned 2xx. |
+| 401 Admin bootstrap idempotence | 0% | 100% | Repeated QA seed reported account already exists and did not change it. |
+
+### Complete release bundle follow-up — 2026-12-14
+
+| Action | Result | Status |
+|---|---|---|
+| Build the matching server package | `scripts/package_study_images.sh` built current `study-server:local` and `study-postgres:17-local` archives under `artifacts/study2work-deploy-20261214/server`. | `PASS` |
+| Build the matching web delta | `scripts/package_study_web_image.sh` built the CORS patch on that server image and the final Study Web image under `artifacts/study2work-deploy-20261214/web`. | `PASS` |
+| Assemble and verify deployment bundle | Added root deployment/load-order guidance; root manifest contains 13 files and `sha256sum -c manifest.txt` returned OK for every image archive/config/document. `.env.example` contains placeholders and runtime file paths only. | `PASS` |
+| Confirm final release boundary | Package README describes the production HTTPS/API origin, CORS, DB migration, bootstrap, storage, and reverse-proxy requirements. No production configuration or credentials were inferred or deployed. | `READY_FOR_OPERATOR_CONFIGURATION` |
+
+The earlier AD-06 note that browser/worker/storage were unverified and the initial Chrome login-gate-only summary are superseded by the authenticated isolated QA results above. The production database and ingress remain unverified and untouched.
+
+### Final repository and environment checks
+
+| Action | Result | Status |
+|---|---|---|
+| `git diff --check` | No whitespace errors. | `PASS` |
+| `node scripts/validate-agent-context.mjs` | Exit 1: repository validator reports 26 missing `db-admin` context/source entries and 388 target-tracker diagnostics (existing duplicate/non-sequential IDs and stale progress); no Study Admin source/API issue was identified by the reported categories. | `BLOCKED_REPO_CONTEXT` |
+| Restore local Docker image tags | `study-server:local`, `study-server:cors-local`, `study-postgres:17`, `study-postgres:17-local`, and `study-web:local` match their pre-QA backup IDs. | `PASS` |
+| Remove isolated QA runtime | Compose containers, QA Postgres volume/network, Moto S3, headless Chrome profile, synthetic secrets and temporary screenshots/build outputs were removed after evidence capture. | `PASS_CLEANUP` |
+| Confirm deployment output remains | `artifacts/study2work-deploy-20261214` is retained with four image archives and a 13-file verified manifest. | `PASS` |

@@ -32,7 +32,6 @@ type PendingAD23Action = AD23ModerationAction | 'DELETE';
   encapsulation: ViewEncapsulation.None,
   imports: [RouterLink, StudyIcon],
   selector: 'study-ad23-page',
-  styleUrl: './ad23-page.css',
   templateUrl: './ad23-page.html',
 })
 export class AD23Page {

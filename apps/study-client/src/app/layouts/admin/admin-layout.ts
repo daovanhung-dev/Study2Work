@@ -10,7 +10,6 @@ import { StudyIcon } from '../../shared/ui/study-icon';
 @Component({
   imports: [RouterLink, RouterOutlet, StudyIcon],
   selector: 'study-admin-layout',
-  styleUrl: './admin-layout.css',
   templateUrl: './admin-layout.html',
 })
 export class AdminLayout implements OnInit, OnDestroy {

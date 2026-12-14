@@ -9,7 +9,7 @@ study-ad15-page .catalog-eyebrow { margin: 0 0 8px; color: var(--ocean-primary);
 study-ad15-page button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--text-primary); background: var(--surface); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
 study-ad15-page button:disabled { cursor: not-allowed; opacity: .62; }
 study-ad15-page button:focus-visible, study-ad15-page a:focus-visible, study-ad15-page input:focus-visible, study-ad15-page .table-scroll:focus-visible { outline: 3px solid var(--ocean-primary); outline-offset: 3px; }
-study-ad15-page .create-button { min-height: 48px; flex: 0 0 auto; border-color: var(--ocean-primary); color: #fff; background: var(--ocean-primary); }
+study-ad15-page .create-button { display: inline-flex; min-height: 48px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 9px; padding: 10px 16px; border: 1px solid var(--ocean-primary); border-radius: 9px; color: #fff; background: var(--ocean-primary); font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; }
 study-ad15-page .plus-mark { display: grid; width: 20px; height: 20px; place-items: center; border: 1px solid rgb(255 255 255 / 65%); border-radius: 6px; font-size: 18px; line-height: 1; }
 study-ad15-page .filter-panel, study-ad15-page .quiz-table-panel { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 2px 8px rgb(7 59 87 / 5%); }
 study-ad15-page .filter-panel-heading { padding: 20px 20px 0; }

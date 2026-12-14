@@ -10,7 +10,6 @@ import {
 @Component({
   imports: [AD01Icon],
   selector: 'study-ad01-overview',
-  styleUrl: './ad01-overview.css',
   templateUrl: './ad01-overview.html',
 })
 export class AD01Overview {

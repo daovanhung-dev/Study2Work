@@ -44,13 +44,34 @@ describe('AD17Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
     expect(text).toContain('Bài kiểm tra 44');
-    expect(text).toContain('82.7500');
-    expect(text).toContain('75.000');
+    expect(text).toContain('82,75');
+    expect(text).toContain('75');
     expect(text).toContain('Tổng hợp từ lượt làm bài');
     expect(root.querySelectorAll('.metric-card')).toHaveLength(6);
     expect(root.querySelector('.contract-note')).toBeNull();
     expect(text).not.toContain('Phổ điểm');
     expect(text).not.toContain('Kiểm tra kết nối dữ liệu');
+  });
+
+  it('rounds aggregate decimal metrics for readable display without changing count values', async () => {
+    await signIn();
+    const fixture = TestBed.createComponent(AD17Page);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    http.expectOne('/api/v1/admin/quizzes/44/statistics').flush(successEnvelope(statistics({
+      attempt_count: 1234,
+      average_score: '100.0000000000000000',
+      pass_rate_percent: '75.5550000000000000',
+    })));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const values = [...root.querySelectorAll('.metric-card strong')].map((element) => element.textContent?.trim());
+    expect(values).toContain('1234');
+    expect(values).toContain('100');
+    expect(values).toContain('75,56');
+    expect(values).not.toContain('100.0000000000000000');
   });
 
   it('preserves the int64 route as text and never rounds unsafe count fields for display', async () => {

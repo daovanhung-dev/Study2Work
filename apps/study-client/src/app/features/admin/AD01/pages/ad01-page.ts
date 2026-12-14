@@ -27,7 +27,6 @@ import { formatAD24Count, parseAD24Report } from '../../AD24/models/ad24-report.
 @Component({
   imports: [DatePipe, AD01Icon, AD01Metrics, AD01Overview, AD01Shortcuts],
   selector: 'study-ad01-page',
-  styleUrl: './ad01-page.css',
   templateUrl: './ad01-page.html',
 })
 export class AD01Page implements OnInit, OnDestroy {

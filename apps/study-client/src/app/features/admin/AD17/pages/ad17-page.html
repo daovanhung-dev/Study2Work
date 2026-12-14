@@ -54,7 +54,7 @@
         @for (metric of metricCards; track metric.label) {
           <article class="metric-card">
             <span class="metric-label">{{ metric.label }}</span>
-            <strong>{{ metric.value }}</strong>
+            <strong>{{ formatMetricValue(metric) }}</strong>
             <small>{{ metricHint(metric.label) }}</small>
           </article>
         }

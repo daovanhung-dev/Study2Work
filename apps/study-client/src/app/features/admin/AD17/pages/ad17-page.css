@@ -48,3 +48,19 @@ study-ad17-page .state-icon { display: grid; width: 48px; height: 48px; margin-b
   study-ad17-page .metric-grid { grid-template-columns: minmax(0, 1fr); }
   study-ad17-page .projection-badge { white-space: normal; }
 }
+
+study-admin-layout main[data-screen-id="AD17"] .metric-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 767px) {
+  study-admin-layout main[data-screen-id="AD17"] .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  study-admin-layout main[data-screen-id="AD17"] .metric-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

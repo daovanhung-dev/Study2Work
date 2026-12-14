@@ -50,6 +50,7 @@ docker save --output "$OUTPUT_DIR/study-server-cors.tar" "$API_IMAGE"
 docker save --output "$OUTPUT_DIR/study-web.tar" "$WEB_IMAGE"
 cp "$ROOT_DIR/infra/docker/study-server/compose.yaml" "$OUTPUT_DIR/compose.yaml"
 cp "$ROOT_DIR/infra/docker/study-server/README.md" "$OUTPUT_DIR/README.md"
+cp "$ROOT_DIR/infra/docker/study-server/.env.example" "$OUTPUT_DIR/.env.example"
 cp "$ROOT_DIR/infra/docker/study-server/nginx-study-web.conf" "$OUTPUT_DIR/nginx-study-web.conf"
 cp "$ROOT_DIR/infra/docker/study-server/Dockerfile.cors-patch" "$OUTPUT_DIR/Dockerfile.cors-patch"
 
@@ -62,7 +63,7 @@ cp "$ROOT_DIR/infra/docker/study-server/Dockerfile.cors-patch" "$OUTPUT_DIR/Dock
     (
         cd "$OUTPUT_DIR"
         sha256sum study-server-cors.tar study-web.tar compose.yaml README.md \
-            nginx-study-web.conf Dockerfile.cors-patch
+            .env.example nginx-study-web.conf Dockerfile.cors-patch
     )
 } > "$OUTPUT_DIR/manifest.txt"
 

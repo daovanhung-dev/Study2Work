@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-app_password="$(cat /run/study/app-db-password)"
+app_password="$(cat /run/secrets/study_db_password)"
 psql \
     --username "$POSTGRES_USER" \
     --dbname "$POSTGRES_DB" \

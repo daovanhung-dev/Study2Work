@@ -23,7 +23,7 @@ const COURSE_STATUSES: readonly AdminCourseStatusValue[] = ['DRAFT', 'PUBLISHED'
 @Component({
   imports: [RouterLink, StudyIcon],
   selector: 'study-ad09-page',
-  styleUrl: './ad09-page.css',
+  styles: [':host { display: block; } :host main.course-actions { gap: 24px; }'],
   templateUrl: './ad09-page.html',
 })
 export class AD09Page {

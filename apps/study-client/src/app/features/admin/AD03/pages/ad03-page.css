@@ -1,41 +1,41 @@
-:host { display: block; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
-.user-detail-page { display: flex; flex-direction: column; gap: 20px; padding-block: 20px 40px; }
-.detail-toolbar, .detail-toolbar ol, .back-link, .panel-heading, .identity-row { display: flex; align-items: center; }
-.detail-toolbar { justify-content: space-between; gap: 12px; color: var(--text-muted); font-size: 13px; }
-.detail-toolbar ol { flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.detail-toolbar li:last-child { color: var(--text-primary); font-weight: 650; }
-.api-state, .screen-id, .sync-badge { padding: 6px 10px; border-radius: 999px; color: var(--text-muted); background: var(--page-background); font-size: 11px; font-weight: 650; white-space: nowrap; }
-.back-link { width: fit-content; min-height: 48px; gap: 8px; padding: 0 16px; border-radius: 10px; color: var(--ocean-primary); background: var(--surface); text-decoration: none; box-shadow: 0 1px 4px color-mix(in srgb, var(--text-primary) 6%, transparent); }
-.back-link study-icon { transform: rotate(180deg); }
-.detail-hero { display: flex; align-items: center; gap: 18px; padding: 26px 30px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
-.hero-icon, .activity-icon { display: grid; flex: 0 0 auto; width: 56px; height: 56px; place-items: center; border-radius: 14px; color: var(--ocean-primary); background: var(--ocean-soft); }
-.detail-hero h1 { margin: 0; color: var(--ocean-deep); font-size: clamp(26px, 3vw, 34px); line-height: 1.2; }
-.detail-hero p { margin: 5px 0 0; color: var(--text-muted); }
-.screen-id { margin-left: auto; border-radius: 6px; color: var(--ocean-deep); background: var(--ocean-soft); text-transform: uppercase; }
-.detail-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .95fr); gap: 20px; align-items: start; }
-.detail-side-column { display: grid; gap: 20px; }
-.panel { overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 1px 3px color-mix(in srgb, var(--text-primary) 4%, transparent); }
-.panel-heading { justify-content: space-between; gap: 12px; padding: 22px 24px; }
-.panel-heading h2 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--ocean-deep); font-size: 19px; }
-.panel-heading study-icon { color: var(--ocean-primary); }
-.identity-list { margin: 0; padding: 0 24px 16px; }
-.identity-row { min-height: 58px; justify-content: space-between; gap: 16px; padding: 12px 14px; border-radius: 10px; }
-.identity-row:nth-child(even) { background: var(--page-background); }
-.identity-row dt { color: var(--text-primary); font-size: 14px; }
-.identity-row dd { margin: 0; color: var(--text-muted); font-size: 14px; text-align: right; overflow-wrap: anywhere; }
-.identity-list--unavailable dd { color: var(--text-muted); }
-.state-notice { margin: 0 24px 12px; padding: 14px 16px; border-radius: 10px; color: var(--text-primary); background: var(--ocean-soft); }
-.source-note { margin: 0; padding: 0 24px 22px; color: var(--text-muted); font-size: 12px; }
-.admin-actions .panel-heading, .activity-panel .panel-heading { padding-bottom: 12px; }
-.action-link { display: grid; min-height: 50px; place-items: center; margin: 0 20px 10px; padding: 10px 14px; border: 0; border-radius: 10px; color: var(--surface); background: var(--ocean-primary); font: inherit; text-decoration: none; }
-.action-link--muted { color: var(--danger); background: var(--page-background); }
-.action-link:disabled { cursor: not-allowed; opacity: .55; }
-.action-link:focus-visible { outline: 3px solid var(--ocean-primary); outline-offset: 2px; }
-.action-note { margin: 8px 20px 22px; padding: 13px 14px; border-radius: 10px; color: var(--text-muted); background: var(--ocean-soft); font-size: 13px; }
-.activity-empty { display: flex; min-height: 190px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 0 20px 20px; padding: 20px; border-radius: 12px; background: var(--page-background); text-align: center; }
-.activity-icon { width: 44px; height: 44px; border-radius: 50%; }
-.activity-empty strong { color: var(--ocean-deep); }
-.activity-empty p { max-width: 340px; margin: 0; color: var(--text-muted); font-size: 13px; }
-@media (max-width: 820px) { .detail-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 600px) { .detail-toolbar { align-items: flex-start; flex-direction: column; } .detail-hero { align-items: flex-start; flex-wrap: wrap; padding: 22px; } .screen-id { margin-left: 0; } .identity-row { align-items: flex-start; flex-direction: column; gap: 4px; } .identity-row dd { text-align: left; } }
+study-ad03-page { display: block; }
+study-ad03-page .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
+study-ad03-page .user-detail-page { display: flex; flex-direction: column; gap: 20px; padding-block: 20px 40px; }
+study-ad03-page .detail-toolbar, study-ad03-page .detail-toolbar ol, study-ad03-page .back-link, study-ad03-page .panel-heading, study-ad03-page .identity-row { display: flex; align-items: center; }
+study-ad03-page .detail-toolbar { justify-content: space-between; gap: 12px; color: var(--text-muted); font-size: 13px; }
+study-ad03-page .detail-toolbar ol { flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+study-ad03-page .detail-toolbar li:last-child { color: var(--text-primary); font-weight: 650; }
+study-ad03-page .api-state, study-ad03-page .screen-id, study-ad03-page .sync-badge { padding: 6px 10px; border-radius: 999px; color: var(--text-muted); background: var(--page-background); font-size: 11px; font-weight: 650; white-space: nowrap; }
+study-ad03-page .back-link { width: fit-content; min-height: 48px; gap: 8px; padding: 0 16px; border-radius: 10px; color: var(--ocean-primary); background: var(--surface); text-decoration: none; box-shadow: 0 1px 4px color-mix(in srgb, var(--text-primary) 6%, transparent); }
+study-ad03-page .back-link study-icon { transform: rotate(180deg); }
+study-ad03-page .detail-hero { display: flex; align-items: center; gap: 18px; padding: 26px 30px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+study-ad03-page .hero-icon, study-ad03-page .activity-icon { display: grid; flex: 0 0 auto; width: 56px; height: 56px; place-items: center; border-radius: 14px; color: var(--ocean-primary); background: var(--ocean-soft); }
+study-ad03-page .detail-hero h1 { margin: 0; color: var(--ocean-deep); font-size: clamp(26px, 3vw, 34px); line-height: 1.2; }
+study-ad03-page .detail-hero p { margin: 5px 0 0; color: var(--text-muted); }
+study-ad03-page .screen-id { margin-left: auto; border-radius: 6px; color: var(--ocean-deep); background: var(--ocean-soft); text-transform: uppercase; }
+study-ad03-page .detail-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .95fr); gap: 20px; align-items: start; }
+study-ad03-page .detail-side-column { display: grid; gap: 20px; }
+study-ad03-page .panel { overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 1px 3px color-mix(in srgb, var(--text-primary) 4%, transparent); }
+study-ad03-page .panel-heading { justify-content: space-between; gap: 12px; padding: 22px 24px; }
+study-ad03-page .panel-heading h2 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--ocean-deep); font-size: 19px; }
+study-ad03-page .panel-heading study-icon { color: var(--ocean-primary); }
+study-ad03-page .identity-list { margin: 0; padding: 0 24px 16px; }
+study-ad03-page .identity-row { min-height: 58px; justify-content: space-between; gap: 16px; padding: 12px 14px; border-radius: 10px; }
+study-ad03-page .identity-row:nth-child(even) { background: var(--page-background); }
+study-ad03-page .identity-row dt { color: var(--text-primary); font-size: 14px; }
+study-ad03-page .identity-row dd { margin: 0; color: var(--text-muted); font-size: 14px; text-align: right; overflow-wrap: anywhere; }
+study-ad03-page .identity-list--unavailable dd { color: var(--text-muted); }
+study-ad03-page .state-notice { margin: 0 24px 12px; padding: 14px 16px; border-radius: 10px; color: var(--text-primary); background: var(--ocean-soft); }
+study-ad03-page .source-note { margin: 0; padding: 0 24px 22px; color: var(--text-muted); font-size: 12px; }
+study-ad03-page .admin-actions .panel-heading, study-ad03-page .activity-panel .panel-heading { padding-bottom: 12px; }
+study-ad03-page .action-link { display: grid; min-height: 50px; place-items: center; margin: 0 20px 10px; padding: 10px 14px; border: 0; border-radius: 10px; color: var(--surface); background: var(--ocean-primary); font: inherit; text-decoration: none; }
+study-ad03-page .action-link--muted { color: var(--danger); background: var(--page-background); }
+study-ad03-page .action-link:disabled { cursor: not-allowed; opacity: .55; }
+study-ad03-page .action-link:focus-visible { outline: 3px solid var(--ocean-primary); outline-offset: 2px; }
+study-ad03-page .action-note { margin: 8px 20px 22px; padding: 13px 14px; border-radius: 10px; color: var(--text-muted); background: var(--ocean-soft); font-size: 13px; }
+study-ad03-page .activity-empty { display: flex; min-height: 190px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 0 20px 20px; padding: 20px; border-radius: 12px; background: var(--page-background); text-align: center; }
+study-ad03-page .activity-icon { width: 44px; height: 44px; border-radius: 50%; }
+study-ad03-page .activity-empty strong { color: var(--ocean-deep); }
+study-ad03-page .activity-empty p { max-width: 340px; margin: 0; color: var(--text-muted); font-size: 13px; }
+@media (max-width: 820px) { study-ad03-page .detail-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { study-ad03-page .detail-toolbar { align-items: flex-start; flex-direction: column; } study-ad03-page .detail-hero { align-items: flex-start; flex-wrap: wrap; padding: 22px; } study-ad03-page .screen-id { margin-left: 0; } study-ad03-page .identity-row { align-items: flex-start; flex-direction: column; gap: 4px; } study-ad03-page .identity-row dd { text-align: left; } }

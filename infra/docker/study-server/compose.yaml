@@ -1,9 +1,24 @@
+x-object-storage-environment: &object-storage-environment
+  OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:?Set OBJECT_STORAGE_BUCKET for Study exports}
+  OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:?Set OBJECT_STORAGE_REGION for Study exports}
+  OBJECT_STORAGE_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID:?Set OBJECT_STORAGE_ACCESS_KEY_ID for Study exports}
+  OBJECT_STORAGE_SECRET_ACCESS_KEY_FILE: /run/secrets/object_storage_secret_access_key
+  OBJECT_STORAGE_PUBLIC_BASE_URL: ${OBJECT_STORAGE_PUBLIC_BASE_URL:?Set OBJECT_STORAGE_PUBLIC_BASE_URL for Study exports}
+  OBJECT_STORAGE_ENDPOINT_URL: ${OBJECT_STORAGE_ENDPOINT_URL:-}
+
 services:
   postgres:
     image: study-postgres:17-local
     restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: study2work
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_superuser_password
     volumes:
       - study_postgres_data:/var/lib/postgresql/data
+    secrets:
+      - postgres_superuser_password
+      - study_db_password
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d study2work"]
       interval: 10s
@@ -18,11 +33,15 @@ services:
     restart: unless-stopped
     environment:
       CORS_ORIGINS: ${STUDY_CORS_ORIGINS:-http://study.s2w.click}
+      DB_PASSWORD_FILE: /run/secrets/study_db_password
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
+      REFRESH_TOKEN_PEPPER_FILE: /run/secrets/refresh_token_pepper
+      <<: *object-storage-environment
     depends_on:
       postgres:
         condition: service_healthy
     ports:
-      - "${STUDY_API_PORT:-3003}:3003"
+      - "127.0.0.1:${STUDY_API_PORT:-3003}:3003"
     healthcheck:
       test:
         - CMD
@@ -35,6 +54,97 @@ services:
       start_period: 15s
     networks:
       - study-network
+    secrets: &study-runtime-secrets
+      - study_db_password
+      - jwt_secret_key
+      - refresh_token_pepper
+      - object_storage_secret_access_key
+
+  study-worker:
+    image: study-server:local
+    restart: unless-stopped
+    command:
+      - /app/.venv/bin/python
+      - -m
+      - app.service.report_export.worker
+      - --poll-seconds
+      - "2"
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/study_db_password
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
+      REFRESH_TOKEN_PEPPER_FILE: /run/secrets/refresh_token_pepper
+      <<: *object-storage-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - /app/.venv/bin/python
+        - -c
+        - import pathlib, sys; sys.exit(0 if b"app.service.report_export.worker" in pathlib.Path("/proc/1/cmdline").read_bytes() else 1)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - study-network
+    secrets: *study-runtime-secrets
+
+  study-migrate:
+    image: study-server:local
+    profiles: [migration]
+    restart: "no"
+    environment:
+      DB_USER: postgres
+      DB_PASSWORD_FILE: /run/secrets/postgres_superuser_password
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
+      REFRESH_TOKEN_PEPPER_FILE: /run/secrets/refresh_token_pepper
+    command:
+      - /app/.venv/bin/alembic
+      - -c
+      - /app/alembic.ini
+      - upgrade
+      - head
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - study-network
+    secrets:
+      - postgres_superuser_password
+      - jwt_secret_key
+      - refresh_token_pepper
+
+  study-admin-seed:
+    image: study-server:local
+    profiles: [bootstrap]
+    restart: "no"
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/study_db_password
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
+      REFRESH_TOKEN_PEPPER_FILE: /run/secrets/refresh_token_pepper
+    command:
+      - /app/.venv/bin/python
+      - -m
+      - scripts.bootstrap_admin
+      - --full-name
+      - ${STUDY_ADMIN_FULL_NAME:?Set STUDY_ADMIN_FULL_NAME for first-time bootstrap}
+      - --email
+      - ${STUDY_ADMIN_EMAIL:?Set STUDY_ADMIN_EMAIL for first-time bootstrap}
+      - --password-file
+      - /run/secrets/study_admin_password
+      - --allow-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - study-network
+    secrets:
+      - study_db_password
+      - jwt_secret_key
+      - refresh_token_pepper
+      - study_admin_password
 
   study-web:
     image: study-web:local
@@ -59,3 +169,17 @@ networks:
 
 volumes:
   study_postgres_data:
+
+secrets:
+  study_db_password:
+    file: ${STUDY_DB_PASSWORD_FILE:?Set STUDY_DB_PASSWORD_FILE}
+  postgres_superuser_password:
+    file: ${POSTGRES_SUPERUSER_PASSWORD_FILE:?Set POSTGRES_SUPERUSER_PASSWORD_FILE}
+  jwt_secret_key:
+    file: ${JWT_SECRET_KEY_FILE:?Set JWT_SECRET_KEY_FILE}
+  refresh_token_pepper:
+    file: ${REFRESH_TOKEN_PEPPER_FILE:?Set REFRESH_TOKEN_PEPPER_FILE}
+  object_storage_secret_access_key:
+    file: ${OBJECT_STORAGE_SECRET_ACCESS_KEY_FILE:?Set OBJECT_STORAGE_SECRET_ACCESS_KEY_FILE}
+  study_admin_password:
+    file: ${STUDY_ADMIN_PASSWORD_FILE:?Set STUDY_ADMIN_PASSWORD_FILE}

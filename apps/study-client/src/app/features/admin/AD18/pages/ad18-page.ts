@@ -20,7 +20,6 @@ type DeleteStatus = 'idle' | 'deleting' | 'deleted' | 'error' | 'unconfirmed';
 @Component({
   imports: [RouterLink, StudyIcon],
   selector: 'study-ad18-page',
-  styleUrl: './ad18-page.css',
   templateUrl: './ad18-page.html',
 })
 export class AD18Page {

@@ -11,7 +11,6 @@ import { renderQuizStatistics } from '../../admin-screen-renderers';
   encapsulation: ViewEncapsulation.None,
   imports: [RouterLink, StudyIcon],
   selector: 'study-ad17-page',
-  styleUrl: './ad17-page.css',
   templateUrl: './ad17-page.html',
 })
 export class AD17Page {
@@ -32,6 +31,25 @@ export class AD17Page {
 
   get metricCards() {
     return this.viewState().metrics?.filter((metric) => metric.label !== 'Mã Quiz') ?? [];
+  }
+
+  formatMetricValue(metric: { readonly label: string; readonly value: string }): string {
+    if (metric.label !== 'Điểm trung bình' && metric.label !== 'Tỷ lệ đạt (%)') {
+      return metric.value;
+    }
+
+    const decimal = /^(-?)(\d+)(?:\.(\d+))?$/.exec(metric.value);
+    if (!decimal) return metric.value;
+
+    const [, sign, integerPart, fraction = ''] = decimal;
+    const hundredths = BigInt(`${fraction.slice(0, 2).padEnd(2, '0') || '0'}`);
+    const rounded = BigInt(integerPart) * 100n + hundredths + (Number(fraction[2] ?? '0') >= 5 ? 1n : 0n);
+    const whole = rounded / 100n;
+    const fractionText = String(rounded % 100n).padStart(2, '0').replace(/0+$/, '');
+    const formattedSign = sign && rounded > 0n ? sign : '';
+    const formattedWhole = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(whole);
+
+    return `${formattedSign}${formattedWhole}${fractionText ? `,${fractionText}` : ''}`;
   }
 
   get dataStatusMessage(): string | undefined {

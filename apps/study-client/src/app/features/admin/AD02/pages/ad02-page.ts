@@ -28,7 +28,6 @@ const MAX_EXPORT_POLLS = 60;
 @Component({
   imports: [AD02CreateUserDialog, RouterLink, StudyIcon],
   selector: 'study-ad02-page',
-  styleUrl: './ad02-page.css',
   templateUrl: './ad02-page.html',
 })
 export class AD02Page {

@@ -3,9 +3,13 @@
 !docker-entrypoint.sh
 !pyproject.toml
 !uv.lock
+!alembic.ini
+!alembic/
+!alembic/**
 !app/
 !app/**
 !scripts/
 !scripts/__init__.py
+!scripts/bootstrap_admin.py
 !scripts/create_admin.py
 !scripts/generate_admin_seed_sql.py

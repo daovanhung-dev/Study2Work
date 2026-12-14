@@ -11,7 +11,6 @@ import type { AdminScreenField } from '../../../../shared/ui/admin-screen.model'
 @Component({
   imports: [RouterLink, StudyIcon],
   selector: 'study-ad03-page',
-  styleUrl: './ad03-page.css',
   templateUrl: './ad03-page.html',
 })
 export class AD03Page {

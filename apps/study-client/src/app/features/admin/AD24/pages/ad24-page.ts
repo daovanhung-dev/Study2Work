@@ -27,7 +27,6 @@ interface AD24ChartLine {
 @Component({
   imports: [DatePipe, FormsModule, RouterLink, StudyIcon],
   selector: 'study-ad24-page',
-  styleUrl: './ad24-page.css',
   templateUrl: './ad24-page.html',
 })
 export class AD24Page implements OnInit, OnDestroy {

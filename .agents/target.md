@@ -339,3 +339,15 @@
 | 387 | Build web image deployable | 100% |
 | 388 | Smoke-test web container and deep Admin routes | 100% |
 | 389 | Nối export user AD-02 với API #114/#18 | 85% |
+| 390 | Thêm Study export worker vào deployment Compose | 100% |
+| 391 | Cấu hình S3-compatible storage cho API và export worker | 100% |
+| 392 | Khởi chạy full-schema Admin QA stack trên volume cô lập | 100% |
+| 393 | Xác minh Admin APIs qua PostgreSQL full-schema QA | 100% |
+| 394 | Chạy export AD-02/AD-06/AD-25 qua worker và MinIO | 100% |
+| 395 | Loại toàn bộ CSS budget warnings khỏi production build Admin | 100% |
+| 396 | Xác minh runtime API URL và CORS từ Chrome QA | 100% |
+| 397 | Build và kiểm tra Study API/worker/Web QA images và manifest | 100% |
+| 398 | Chuyển DB/JWT/S3 secrets khỏi Docker image | 100% |
+| 399 | Đóng gói migration job chạy bằng DB owner | 100% |
+| 400 | Xác minh migration và Admin APIs trên bootstrap schema đầy đủ | 100% |
+| 401 | Bootstrap Admin từ secret runtime mà không ghi đè account | 100% |
