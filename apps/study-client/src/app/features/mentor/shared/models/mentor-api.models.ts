@@ -12,7 +12,14 @@ export interface MentorCourse {
   thumbnail_url?: string | null;
   price: string;
   status: string;
+  category?: MentorCourseCategorySummary | null;
   mentor: { id: MentorApiId; full_name: string; avatar_url?: string | null };
+}
+
+export interface MentorCourseCategorySummary {
+  id: number;
+  name: string;
+  slug: string;
 }
 
 export interface MentorUploadAsset {

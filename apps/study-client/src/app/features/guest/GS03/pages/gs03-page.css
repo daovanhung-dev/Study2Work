@@ -50,6 +50,16 @@ p {
   font-size: clamp(28px, 4vw, 40px);
   line-height: 1.2;
 }
+.detail-heading .course-category {
+  display: inline-flex;
+  margin-top: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: var(--ocean-primary);
+  background: var(--ocean-soft);
+  font-size: 13px;
+  font-weight: 650;
+}
 .detail-tabs {
   display: flex;
   overflow-x: auto;

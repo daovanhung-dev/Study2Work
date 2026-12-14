@@ -1,5 +1,9 @@
 # GS-02 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+GS-02 loads the active TopCV IT options through #5 and sends `category` with optional `q` to #7. Category-only and combined text/category searches are supported; count and list share the same predicates. A non-positive category is 422; an unknown, non-IT, or inactive ID returns an empty page. Course projections carry nullable `category:{id,name,slug}`. Older category-rejection statements below are superseded.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

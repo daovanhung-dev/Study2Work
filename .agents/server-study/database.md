@@ -84,10 +84,14 @@ Current runtime details:
   migration runner; this is separate from the bootstrap SQL and does not prove
   production schema or migration state.
 
-### Alembic course-category revision (2026-12-14)
+### Alembic course-category revisions (2026-12-14)
 
 Revision `20261214_01` adds nullable `study.courses.category_id`, an index and
-a foreign key to `study.categories.id`; it performs no backfill. The Alembic
+a foreign key to `study.categories.id`; it performs no backfill. Revision
+`20261214_02` seeds the 14 active `vi-VN` TopCV IT categories by stable slug,
+updating canonical rows in place and leaving all existing course assignments
+untouched. The Alembic environment preflight no longer requires the categories
+table to exist, so revision #01 can ensure it on a minimal legacy schema. The Alembic
 environment reads runtime `DB_SCHEMA`, places its version table in that schema,
 and commits the session `search_path` before beginning the Alembic transaction
 so the migration commit is retained.
@@ -110,6 +114,29 @@ role had the needed schema/table ownership. `alembic upgrade head` applied
 `categories.id` FK with `ON DELETE SET NULL`, its index, and the revision.
 The existing two course rows remained. This is evidence for that local database
 only; it does not establish production schema or migration state.
+
+Additional isolated verification (2026-12-14) used PostgreSQL 16 at loopback
+port 55433 and two disposable schemas: one without `categories`, and one with a
+legacy category row plus an existing course assignment. Both schemas upgraded
+through `20261214_02`; both contained exactly the 14 canonical active categories,
+the existing course link remained unchanged, and a repeated upgrade was a no-op.
+The live local application DB was still at `20261214_01` at the time of this
+check; revision #02 is not applied or verified in production. This fixture test
+does not establish a production rollout.
+
+After the isolated-schema checks, revision `20261214_02` was applied only to
+the verified local `study2work` database at `127.0.0.1:5432/public`. A
+read-only follow-up confirmed the current revision, all 14 active `vi-VN`
+canonical categories, and three existing courses with no automatic category
+assignment. Local HTTP smoke checks returned the 14 options from #5 and
+exercised #6 category-filter validation. Production remains
+NOT_APPLIED_OR_VERIFIED.
+
+Release ordering: the Study Server Compose file exposes migrations through the
+explicit `study-migrate` profile; the normal server entrypoint does not
+autoupgrade Alembic. Run the migration profile before deploying/serving the
+category-aware API and client. This release sequence is documented here but was
+not executed against production.
 
 `/api/v1/test/db` only declares `SELECT NOW()`; health readiness only reports configuration label and does not probe the DB.
 
@@ -167,17 +194,21 @@ client during login/rotation and is never persisted. Rotation revokes the old
 row and inserts the new row in the caller-owned transaction.
 
 `categories` stores the public API #5 fields `id`, `name`, `slug`,
-`description`, `locale` and `status`. API #5 reads rows where `status = 'ACTIVE'`
-and `locale` exactly matches the requested locale; missing locale resolves to
-`vi-VN`. The migration adds no seed data and has not been applied to live DB.
+`description`, `locale` and `status`. API #5 reads the allowlisted canonical IT
+slugs with `status = 'ACTIVE'` and exact locale; missing locale resolves to
+`vi-VN`, and results follow the fixed TopCV taxonomy order. Revision #02 seeds
+these options; legacy category rows remain stored but are excluded from public
+and Admin pickers.
 
 API #6 reads the source-backed `courses` columns `id`, `mentor_id`, `name`,
-`description`, `thumbnail_url`, `price` and `status`, joined to the public mentor
-projection in `users`. It filters `status = 'PUBLISHED'`, performs a separate
-count/integrity read, and does not add a migration. The checked-in schema permits
-nullable `mentor_id`; runtime treats any published course without a valid mentor
-as an internal integrity failure. Course-category relation is not source-backed,
-so the API rejects the `category` query rather than inventing a join.
+`description`, `thumbnail_url`, `price`, `status` and nullable `category_id`,
+joined to the public mentor and active canonical IT category projections. An
+optional category filter is applied to both count and list. Unknown, inactive,
+or non-IT category IDs yield an empty page; malformed/non-positive IDs fail
+validation. A missing/legacy category maps to `category: null`. It filters
+`status = 'PUBLISHED'` and performs a separate count/integrity read. The checked-in
+schema permits nullable `mentor_id`; runtime treats any published course without
+a valid mentor as an internal integrity failure.
 
 API #34 reads `courses.mentor_id` for Mentor LECTURE uploads and `enrollments`
 for Student SUBMISSION uploads with a course. It writes legacy BIGINT
@@ -346,16 +377,36 @@ API #72 updates `status='DELETED'` and `updated_at=CURRENT_TIMESTAMP` on the che
 
 ## API #73 Admin course list
 
-API #73 reads candidate legacy BIGINT `courses` and `users`. Count and page queries use the same optional exact status and mentor predicates; count also detects courses whose required mentor cannot be joined. The page projection selects course ID/name/description/thumbnail/price/status plus mentor ID/full name/avatar, ordered by course ID ascending with bound limit 20 and offset. No category relation or join is added; a valid category query is rejected before DB access with a DERIVED 422 fallback. No migration/write occurs. The source and fake-session tests do not verify the live schema or query plan.
+API #73 reads candidate legacy BIGINT `courses`, `users` and `categories`.
+Count and page queries use the same optional exact status, mentor and active IT
+category predicates; count also detects courses whose required mentor cannot be
+joined. The page projection returns the stored `category_id` and nullable
+`category:{id,name,slug}` summary, ordered by course ID ascending with bound
+limit 20 and offset. Category selection is restricted to the canonical active
+IT taxonomy. Source and fake-session tests do not verify a production schema or
+query plan.
 
 
 ## API #74 Admin course detail
 
-The read query uses the checked-in legacy BIGINT candidate `courses LEFT JOIN users` by `courses.id`, with no status filter and no category/counter relation. It performs no mutation or commit. V1-PILOT UUID/versioned course DDL is not interchangeable with this API int64 projection. Local fake-session tests and checked-in DDL do not verify live schema, grants, or deployment.
+The read query uses the checked-in legacy BIGINT candidate `courses LEFT JOIN
+users` and the active IT category relation by `courses.category_id`, with no
+status filter or counters. It returns `category_id` and nullable
+`category:{id,name,slug}`; legacy/unassigned IDs are preserved while their
+display summary is null. It performs no mutation or commit. V1-PILOT
+UUID/versioned course DDL is not interchangeable with this API int64
+projection. Local fake-session tests and checked-in DDL do not verify
+production schema, grants, or deployment.
 
 ## API #75 Admin course update
 
-API #75 targets the checked-in legacy BIGINT `courses` candidate, updating `name`, `description`, `thumbnail_url`, `price` and `updated_at` by ID, then reading the same Course/mentor projection used by API #74. It adds no table, migration or DDL change; V1-PILOT UUID/versioned courses remain separate. `NUMERIC(12,2)` and `VARCHAR(200)` constraints are local validation fallbacks, not live metadata evidence. Fake-session tests do not verify schema, grants, migration state or deployment.
+API #75 targets the checked-in legacy BIGINT `courses` candidate and updates
+metadata plus optional `category_id`. Omitted category preserves the existing
+assignment; explicit null clears it; a new ID must resolve to an active
+canonical IT category. It then reads the API #74 category-aware projection.
+V1-PILOT UUID/versioned courses remain separate. Local validation fallbacks and
+fake-session tests do not verify production schema, grants, migration state or
+deployment.
 
 ## API #76 Admin course status
 

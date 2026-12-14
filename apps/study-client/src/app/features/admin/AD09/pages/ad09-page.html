@@ -54,6 +54,7 @@
         <div><span>Mã khóa học</span><strong>{{ courseId() }}</strong></div>
         <div><span>Giảng viên</span><strong>{{ course.mentor?.full_name ?? 'Chưa phân công giảng viên' }}</strong></div>
         <div><span>Học phí (VND)</span><strong>{{ course.price }}</strong></div>
+        <div><span>Danh mục</span><strong>{{ course.category?.name ?? (course.category_id === null ? 'Chưa phân loại' : 'Danh mục cũ') }}</strong></div>
       </div>
     </section>
 

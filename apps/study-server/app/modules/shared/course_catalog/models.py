@@ -14,6 +14,16 @@ class MentorSummary(BaseModel):
     avatar_url: str | None = None
 
 
+class CourseCategorySummary(BaseModel):
+    """Mô tả danh mục IT đang hoạt động được gắn với khóa học."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: int
+    name: str
+    slug: str
+
+
 class Course(BaseModel):
     """Định nghĩa các trường công khai của một khóa học đã xuất bản, bao gồm giá dạng chuỗi và phần
     tóm tắt mentor."""
@@ -27,6 +37,7 @@ class Course(BaseModel):
     price: str
     status: str
     mentor: MentorSummary
+    category: CourseCategorySummary | None = None
 
 
 class Pagination(BaseModel):

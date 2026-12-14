@@ -1,5 +1,9 @@
 # AD-06 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+Current source: #73 filters and returns course category summaries, #104 accepts optional `category_id` during draft creation, #114 exports the category name, and #117 supplies the 14 active TopCV IT options. Invalid non-positive IDs are rejected; unknown/non-IT/inactive IDs do not match. Existing unassigned courses remain unassigned. Earlier category-unsupported statements below are superseded.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

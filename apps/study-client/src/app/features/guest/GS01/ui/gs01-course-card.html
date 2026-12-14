@@ -21,6 +21,9 @@
 
     <span class="course-copy">
       <span class="course-title">{{ course.title }}</span>
+      @if (course.category; as category) {
+        <span class="course-category">{{ category.name }}</span>
+      }
       @if (course.description) {
         <span class="course-description">{{ course.description }}</span>
       }

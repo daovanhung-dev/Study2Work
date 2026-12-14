@@ -1,9 +1,10 @@
 <study-guest-site-layout [showSearch]="false">
 <main class="search-page" data-screen-id="GS02">
+  @let categoryOptions = categoryState();
   <header class="page-heading">
     <p class="eyebrow">Khóa học</p>
     <h1>Tìm kiếm khóa học</h1>
-    <p class="page-intro">Nhập từ khóa để tìm các khóa học đã xuất bản.</p>
+    <p class="page-intro">Tìm theo tên khóa học, danh mục IT hoặc kết hợp cả hai điều kiện.</p>
   </header>
 
   <form class="search-form" role="search" (submit)="submitSearch($event)">
@@ -23,7 +24,32 @@
       </div>
       <button class="search-button" type="submit">Tìm khóa học</button>
     </div>
-    <p id="gs02-query-help" class="query-help">Tìm kiếm theo tên khóa học.</p>
+    <label class="category-filter" for="gs02-category">
+      <span>Danh mục IT</span>
+      <select
+        id="gs02-category"
+        name="category"
+        [value]="selectedCategoryId()"
+        [disabled]="categoryOptions.status !== 'ready'"
+        (change)="onCategoryChange($event)"
+      >
+        <option value="">Tất cả danh mục</option>
+        @if (categoryOptions.status === 'ready') {
+          @for (category of categoryOptions.items; track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        }
+      </select>
+    </label>
+    @if (categoryOptions.status === 'loading') {
+      <p class="query-help" role="status">Đang tải danh mục IT…</p>
+    } @else if (categoryOptions.status === 'error') {
+      <p class="query-help query-help--error" role="status">
+        Chưa tải được danh mục. Bạn vẫn có thể tìm theo từ khóa.
+        <button type="button" (click)="retryCategories()">Tải lại</button>
+      </p>
+    }
+    <p id="gs02-query-help" class="query-help">Để trống từ khóa nếu chỉ muốn lọc theo danh mục.</p>
   </form>
 
   @let viewState = state();
@@ -32,6 +58,11 @@
       <span class="state-icon" aria-hidden="true"><study-icon name="search" /></span>
       <h2>Nhập từ khóa để xem kết quả</h2>
       <p>Kết quả tìm kiếm chỉ hiển thị các khóa học đã xuất bản.</p>
+    </section>
+  } @else if (viewState.status === 'invalid-filter') {
+    <section class="state-panel state-panel--error" role="alert">
+      <h2>Danh mục trong đường dẫn không hợp lệ</h2>
+      <p>Chọn một danh mục IT hợp lệ rồi tìm lại.</p>
     </section>
   } @else if (viewState.status === 'loading') {
     <p class="state-message" role="status" aria-live="polite">Đang tìm khóa học…</p>
@@ -46,7 +77,12 @@
     <section class="state-panel" aria-live="polite">
       <span class="state-icon" aria-hidden="true"><study-icon name="search" /></span>
       <h2>Không tìm thấy khóa học phù hợp</h2>
-      <p>Không có khóa học đã xuất bản khớp với “{{ viewState.query }}”.</p>
+      <p>
+        Không có khóa học đã xuất bản khớp với
+        @if (viewState.query) { từ khóa “{{ viewState.query }}” }
+        @if (viewState.categoryId !== null) { {{ categoryName(viewState.categoryId) }} }
+        trong bộ lọc hiện tại.
+      </p>
     </section>
   } @else if (viewState.status === 'out-of-range') {
     <section class="state-message" role="status" aria-live="polite">
@@ -71,7 +107,10 @@
       }
       <div class="results-heading">
         <div>
-          <h2 id="gs02-results-heading">Kết quả cho “{{ viewState.query }}”</h2>
+          <h2 id="gs02-results-heading">
+            @if (viewState.query) { Kết quả cho “{{ viewState.query }}” }
+            @else { Khóa học thuộc {{ categoryName(viewState.categoryId) }} }
+          </h2>
           @if (!snapshotMismatch()) {
             <p>{{ viewState.result.pagination.total }} khóa học</p>
           }

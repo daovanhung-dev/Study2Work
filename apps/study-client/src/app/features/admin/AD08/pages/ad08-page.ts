@@ -103,6 +103,16 @@ export class AD08Page {
     const currentState = this.pageState();
     return this.savedCourse() ?? (currentState.status === 'loaded' ? currentState.course : null);
   });
+  readonly selectedCategoryName = computed(() => {
+    const draft = this.draft();
+    const course = this.currentCourse();
+    if (!draft || !draft.categoryId) return 'Chưa phân loại';
+    const categoryId = Number(draft.categoryId);
+    const category = this.categories().find((item) => item.id === categoryId);
+    if (category) return category.name;
+    if (course?.category_id === categoryId && course.category) return course.category.name;
+    return `Danh mục cũ (#${draft.categoryId})`;
+  });
   readonly isLoading = computed(() => this.pageState().status === 'loading');
   readonly errorMessage = computed(() => {
     const state = this.pageState();
@@ -178,7 +188,8 @@ export class AD08Page {
   }
 
   isCategoryUnavailable(course: AdminCourse): boolean {
-    return course.category_id !== null
+    return this.categoryLoadState() === 'loaded'
+      && course.category_id !== null
       && !this.categories().some((category) => category.id === course.category_id);
   }
 

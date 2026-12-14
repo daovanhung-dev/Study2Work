@@ -78,8 +78,8 @@ study-ad09-page .actions-hero, study-ad09-page .source-notice, study-ad09-page .
 }
 
 study-ad09-page .actions-hero, study-ad09-page .source-notice, study-ad09-page .course-state, study-ad09-page .course-summary, study-ad09-page .action-grid, study-ad09-page .reason-card, study-ad09-page .actions-footer {
-  width: min(100%, 866px);
-  margin-inline: auto;
+  width: 100%;
+  margin-inline: 0;
 }
 
 study-ad09-page .actions-hero {
@@ -322,16 +322,16 @@ study-ad09-page .summary-meta strong {
 
 study-ad09-page .action-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 14px;
+  gap: 24px;
 }
 
 study-ad09-page .action-card {
   display: grid;
   grid-template-rows: auto auto auto auto;
   align-content: start;
-  gap: 18px;
+  gap: 16px;
 }
 
 study-ad09-page .action-card--danger {
@@ -485,6 +485,11 @@ study-ad09-page .footer-link {
     flex-direction: column;
     gap: 16px;
     padding: 20px;
+  }
+
+  study-ad09-page .action-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
   study-ad09-page .course-summary, study-ad09-page .action-card, study-ad09-page .reason-card {

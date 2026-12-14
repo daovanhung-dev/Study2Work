@@ -1,5 +1,9 @@
 # AD-09 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+API #74 now returns optional nullable `category:{id,name,slug}` for the AD-09 course summary. The screen displays the server-provided category; status and soft-delete operations continue to follow their existing API contracts.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

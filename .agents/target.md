@@ -357,3 +357,10 @@
 | 409 | API #74 trả chi tiết khóa học chưa có giảng viên | 0% |
 | 410 | AD06 hiển thị rõ khóa học chưa phân công giảng viên | 0% |
 | 411 | Build Study Web với trường mentor Admin có thể null | 0% |
+| 412 | Seed 14 danh mục khóa học IT của TopCV bằng migration an toàn | 99% |
+| 413 | Giới hạn API danh mục và ghi khóa học vào taxonomy IT | 99% |
+| 414 | Bật lọc danh mục cho API danh sách/tìm kiếm khóa học public | 99% |
+| 415 | Trả category summary từ API khóa học Guest/Student/Mentor/Admin | 99% |
+| 416 | Hoàn thiện category filter/create/edit trong AD-06 và AD-08 | 99% |
+| 417 | Hiển thị category trên màn khóa học Guest/Student/Mentor/Admin | 99% |
+| 418 | Đồng bộ endpoint catalog và DD với course category contract | 99% |

@@ -135,7 +135,8 @@ def test_get_admin_course_returns_singleton_page_and_preserves_projection(
             "thumbnail_url": None,
             "price": "125.50",
             "status": "SUSPENDED",
-                "category_id": None,
+            "category_id": None,
+            "category": None,
             "mentor": {
                 "id": 501,
                 "full_name": "Ada Lovelace",

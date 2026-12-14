@@ -55,6 +55,9 @@
           <path d="m11 16 3.4 3.4L21.5 12" />
         </svg>
       </div>
+      @if (course()?.category; as category) {
+        <p class="course-category-label">Danh mục: {{ category.name }}</p>
+      }
       @if (state() === 'loading') {
         <h1 id="enrollment-title">Kiểm tra ghi danh</h1>
         <p aria-live="polite">Đang kiểm tra thông tin khóa học…</p>

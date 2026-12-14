@@ -11,8 +11,14 @@ import type { GS02CourseSearchPage } from '../models/gs02-search.models';
 export class GS02SearchService {
   private readonly api = inject(StudyApiService);
 
-  search(query: string, page: number): Observable<ApiEnvelope<GS02CourseSearchPage>> {
-    const params = new HttpParams().set('q', query).set('page', page);
+  search(
+    query: string,
+    categoryId: number | null,
+    page: number,
+  ): Observable<ApiEnvelope<GS02CourseSearchPage>> {
+    let params = new HttpParams().set('page', page);
+    if (query) params = params.set('q', query);
+    if (categoryId !== null) params = params.set('category', categoryId);
     return this.api.request<GS02CourseSearchPage>(STUDY_SERVER_APIS.API_007, { params });
   }
 }

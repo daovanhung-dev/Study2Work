@@ -36,7 +36,6 @@ def _validate_schema(engine: Engine, schema: str) -> None:
         required_columns = {
             "users": {"id"},
             "courses": {"id", "mentor_id"},
-            "categories": {"id"},
         }
         for table, columns in required_columns.items():
             if not inspector.has_table(table, schema=schema):

@@ -17,6 +17,7 @@ import {
   isGuestResourceSuccessEnvelope,
 } from '../../shared/models/guest-course.models';
 import { GuestSiteLayout } from '../../shared/ui/guest-site-layout';
+import { GuestCategoryService } from '../../shared/data-access/guest-category.service';
 import { GS01CatalogService } from '../data-access/gs01-catalog.service';
 import { GS01_SORT_OPTIONS, type GS01Sort } from '../models/gs01-catalog.models';
 import { GS01Hero } from '../ui/gs01-hero';
@@ -41,6 +42,7 @@ type CatalogState =
 export class GS01Page {
   private readonly destroyRef = inject(DestroyRef);
   private readonly catalogService = inject(GS01CatalogService);
+  private readonly categoryService = inject(GuestCategoryService);
 
   readonly categoryState = signal<CategoryState>({ status: 'loading' });
   readonly catalogState = signal<CatalogState>({ status: 'loading' });
@@ -95,7 +97,7 @@ export class GS01Page {
     this.catalogState.set({ status: 'loading' });
     this.catalogSnapshotMismatch.set(false);
 
-    this.activeCatalogRequest = this.catalogService
+    this.activeCatalogRequest = this.categoryService
       .getCategories()
       .pipe(
         catchError(() => {

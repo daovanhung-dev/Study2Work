@@ -108,6 +108,9 @@
                 }}</span>
               </div>
               <h2>{{ course.name }}</h2>
+              @if (course.category; as category) {
+                <p class="course-category-label">{{ category.name }}</p>
+              }
               @if (course.description) {
                 <p class="my-courses__description">{{ course.description }}</p>
               }

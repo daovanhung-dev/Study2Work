@@ -18,7 +18,7 @@ def validate_course_query(
     *,
     trace_id: str,
 ) -> CourseQuery | JSONResponse:
-    """Kiểm tra giới hạn trang, sort allowlist và category chưa được hỗ trợ."""
+    """Kiểm tra giới hạn trang, category ID và sort allowlist."""
 
     errors: list[ErrorDetail] = []
     if course_query.page < 1:
@@ -71,12 +71,13 @@ def validate_course_query(
             trace_id=trace_id,
             errors=errors,
         )
-    if course_query.category is not None:
+    if course_query.category is not None and course_query.category <= 0:
         return error_response(
             status_code=422,
             business_code="DESIGN_VALIDATION_ERROR",
-            message="Bộ lọc category chưa được hỗ trợ.",
+            message="Dữ liệu đầu vào không hợp lệ.",
             trace_id=trace_id,
+            errors=[ErrorDetail(field="category", code="GREATER_THAN", message="Category ID must be positive.")],
         )
 
     return course_query.model_copy(update={"sort": normalized_sort})

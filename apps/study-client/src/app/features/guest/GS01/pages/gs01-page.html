@@ -19,9 +19,13 @@
           <button type="button" (click)="retryAll()">Thử lại</button>
         </div>
       } @else if (categories.items.length > 0) {
-        <ul class="category-list" aria-label="Danh mục tham khảo">
+        <ul class="category-list" aria-label="Danh mục khóa học công nghệ thông tin">
           @for (category of categories.items; track category.id) {
-            <li>{{ category.name }}</li>
+            <li>
+              <a [routerLink]="['/courses/search']" [queryParams]="{ category: category.id }">
+                {{ category.name }}
+              </a>
+            </li>
           }
         </ul>
       } @else {

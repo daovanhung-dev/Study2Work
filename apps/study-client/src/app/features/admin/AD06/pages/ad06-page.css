@@ -539,14 +539,8 @@ button:disabled {
   align-items: center;
 }
 
-.input-wrap study-icon {
-  position: absolute;
-  left: 12px;
-  color: var(--text-muted);
-}
-
 .input-wrap input {
-  padding-left: 40px;
+  padding-left: 16px;
 }
 
 .locked-category {
@@ -655,6 +649,18 @@ tbody tr:hover {
 .course-title strong,
 .course-title span {
   display: block;
+}
+
+.course-title .course-category-label {
+  display: block;
+  width: fit-content;
+  margin-top: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--ocean-primary);
+  background: var(--ocean-soft);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .course-title strong {

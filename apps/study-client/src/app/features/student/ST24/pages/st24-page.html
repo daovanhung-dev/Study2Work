@@ -106,7 +106,9 @@
         >
           <option value="">Chọn khóa học</option>
           @for (course of courses(); track course.course_id) {
-          <option [value]="course.course_id">{{ course.name }}</option>
+          <option [value]="course.course_id">
+            {{ course.name }}{{ course.category ? ' · ' + course.category.name : ' · Chưa phân loại' }}
+          </option>
           }
         </select></label
       >

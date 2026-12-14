@@ -1,5 +1,9 @@
 # GS-03 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+#8 now includes the nullable `category:{id,name,slug}` course projection and GS-03 renders the returned category. A null category remains valid for legacy or unclassified courses; the UI does not infer a category from the title. Earlier category-absent statements below are superseded.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

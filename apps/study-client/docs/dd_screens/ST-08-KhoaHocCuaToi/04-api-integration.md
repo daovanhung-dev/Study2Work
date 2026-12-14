@@ -1,5 +1,9 @@
 # ST-08 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+API #20 course summaries now include optional nullable `category:{id,name,slug}`; ST-08 displays the server-provided category and accepts null/omitted values for legacy courses.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## Current caller status — 2026-11-17

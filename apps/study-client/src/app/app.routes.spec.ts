@@ -185,6 +185,10 @@ describe('Study app routes', () => {
     expect(route.pathname).toBe('/courses/search');
     expect(route.searchParams.get('q')).toBe('React / TypeScript');
 
+    http.expectOne('/api/v1/categories').flush(successEnvelope({
+      items: [],
+      pagination: { page: 1, size: 0, total: 0, total_pages: 1 },
+    }));
     const searchRequest = http.expectOne((request) =>
       request.url === '/api/v1/courses/search'
       && request.params.get('q') === 'react / typescript'
@@ -208,6 +212,10 @@ describe('Study app routes', () => {
 
     await harness.navigateByUrl('/courses/search?q=react', GuestLayout);
 
+    http.expectOne('/api/v1/categories').flush(successEnvelope({
+      items: [],
+      pagination: { page: 1, size: 0, total: 0, total_pages: 1 },
+    }));
     const request = http.expectOne((candidate) =>
       candidate.url === '/api/v1/courses/search'
       && candidate.params.get('q') === 'react'

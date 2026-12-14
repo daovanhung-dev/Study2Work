@@ -15,6 +15,9 @@
       <h1>Tổng quan khóa đang học</h1>
       @if (course()) {
         <p>{{ course()?.name }}</p>
+        @if (course()?.category; as category) {
+          <small class="course-category-label">{{ category.name }}</small>
+        }
       } @else {
         <p>Tiến độ và nội dung khóa học.</p>
       }

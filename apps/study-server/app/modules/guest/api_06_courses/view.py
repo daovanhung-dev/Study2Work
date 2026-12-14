@@ -32,6 +32,7 @@ def find_published_courses(
     page: int,
     size: int,
     sort: str | None,
+    category: int | None,
 ) -> list[dict[str, Any]] | ErrorDetail:
     """Tính offset từ page và size, dựng ORDER BY bằng helper allowlist rồi truy vấn một trang khóa
     học PUBLISHED cùng mentor projection. Hàm bind status, limit và offset; không commit
@@ -47,20 +48,21 @@ def find_published_courses(
         query,
         {
             "status": "PUBLISHED",
+            "category": category,
             "limit": size,
             "offset": offset,
         },
     )
 
 
-def count_published_courses(db: Session) -> dict[str, Any]:
+def count_published_courses(db: Session, *, category: int | None) -> dict[str, Any]:
     """Đếm tổng khóa học PUBLISHED và số hàng thiếu mentor bằng truy vấn count. Nếu truy vấn không
     trả hàng, cung cấp mặc định total=0 và missing_mentor_count=0."""
 
     return query_one(
         db,
         COUNT_PUBLISHED_COURSES,
-        {"status": "PUBLISHED"},
+        {"status": "PUBLISHED", "category": category},
     ) or {"total": 0, "missing_mentor_count": 0}
 
 
@@ -71,8 +73,7 @@ def get_courses(
     db: Session,
     trace_id: str,
 ) -> dict[str, Any] | JSONResponse:
-    """Từ chối bộ lọc category chưa có quan hệ dữ liệu được xác nhận, sau đó đếm và lấy trang khóa
-    học PUBLISHED. Hàm kiểm tra tính toàn vẹn mentor, ánh xạ model và phân trang, rollback lỗi
+    """Đếm và lấy trang khóa học PUBLISHED theo bộ lọc danh mục IT tùy chọn. Hàm kiểm tra tính toàn vẹn mentor, ánh xạ model và phân trang, rollback lỗi
     truy vấn và trả envelope thành công an toàn."""
 
     validated_query = validate_course_query(course_query, trace_id=trace_id)
@@ -81,7 +82,7 @@ def get_courses(
     course_query = validated_query
 
     try:
-        count_row = count_published_courses(db)
+        count_row = count_published_courses(db, category=course_query.category)
         missing_mentor_count = normalize_course_count(count_row.get("missing_mentor_count"))
         if isinstance(missing_mentor_count, ErrorDetail):
             db.rollback()
@@ -95,6 +96,7 @@ def get_courses(
             page=course_query.page,
             size=course_query.size,
             sort=course_query.sort,
+            category=course_query.category,
         )
     except SQLAlchemyError:
         db.rollback()

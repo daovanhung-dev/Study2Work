@@ -1,5 +1,9 @@
 # GS-01 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+Public categories now come from the 14 active TopCV IT categories through #5. Category chips open GS-02 with the category ID; the course cards render the nullable `category:{id,name,slug}` projection returned by #6. This screen still requests its default page without a category filter. Older category-unsupported statements below are superseded.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

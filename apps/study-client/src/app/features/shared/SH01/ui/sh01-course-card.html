@@ -14,6 +14,9 @@
 
   <div class="course-content">
     <h3>{{ course().title }}</h3>
+    @if (course().category; as category) {
+      <span class="course-category">{{ category.name }}</span>
+    }
     @if (course().description) {
       <p class="course-description">{{ course().description }}</p>
     }

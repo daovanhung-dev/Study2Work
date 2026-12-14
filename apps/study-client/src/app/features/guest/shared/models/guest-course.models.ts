@@ -11,6 +11,12 @@ export interface GuestMentorSummary {
   avatar_url?: string | null;
 }
 
+export interface GuestCourseCategorySummary {
+  id: number;
+  name: string;
+  slug: string;
+}
+
 export interface GuestPublicCourse {
   id: number;
   title: string;
@@ -19,6 +25,7 @@ export interface GuestPublicCourse {
   price: string;
   status: string;
   mentor: GuestMentorSummary;
+  category?: GuestCourseCategorySummary | null;
 }
 
 export interface GuestCatalogPagination {
@@ -109,10 +116,18 @@ function isGuestPublicCourse(value: unknown): value is GuestPublicCourse {
     isOptionalNullableString(value['thumbnail_url']) &&
     typeof value['price'] === 'string' &&
     typeof value['status'] === 'string' &&
+    (value['category'] === undefined || value['category'] === null || isGuestCourseCategorySummary(value['category'])) &&
     isPositiveInteger(mentor['id']) &&
     typeof mentor['full_name'] === 'string' &&
     isOptionalNullableString(mentor['avatar_url'])
   );
+}
+
+function isGuestCourseCategorySummary(value: unknown): value is GuestCourseCategorySummary {
+  return isRecord(value)
+    && isPositiveInteger(value['id'])
+    && typeof value['name'] === 'string'
+    && typeof value['slug'] === 'string';
 }
 
 function isCatalogPagination(

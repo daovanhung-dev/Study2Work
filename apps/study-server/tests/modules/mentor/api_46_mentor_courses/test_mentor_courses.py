@@ -118,7 +118,7 @@ def test_mentor_courses_returns_owner_scoped_page_and_preserves_trace(
         "full_name": "Nguyen Van Mentor",
         "avatar_url": "https://cdn.example.test/mentors/1001.png",
     }
-    assert "category" not in payload["data"]["items"][0]
+    assert payload["data"]["items"][0]["category"] is None
     assert payload["data"]["pagination"] == {
         "page": 2,
         "size": 10,

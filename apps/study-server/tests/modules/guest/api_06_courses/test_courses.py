@@ -105,10 +105,16 @@ def test_find_published_courses_uses_parameterized_page_and_allowlisted_sort(
         page=2,
         size=10,
         sort="price:asc",
+        category=None,
     )
 
     assert result == []
-    assert captured["params"] == {"status": "PUBLISHED", "limit": 10, "offset": 10}
+    assert captured["params"] == {
+        "status": "PUBLISHED",
+        "category": None,
+        "limit": 10,
+        "offset": 10,
+    }
     assert "ORDER BY c.price ASC, c.id ASC" in captured["query"]
     assert ":status" in captured["query"]
     assert ":limit" in captured["query"]
@@ -127,12 +133,12 @@ def test_courses_http_success_maps_price_mentor_and_pagination(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses",
-        lambda db: {"total": 21, "missing_mentor_count": 0},
+        lambda db, **kwargs: {"total": 21, "missing_mentor_count": 0},
     )
 
-    def fake_find_courses(db, *, page: int, size: int, sort: str | None):
+    def fake_find_courses(db, *, page: int, size: int, sort: str | None, category: int | None):
         """Ghi page, size và sort rồi trả course mẫu cho kiểm thử view danh sách."""
-        captured.update(page=page, size=size, sort=sort)
+        captured.update(page=page, size=size, sort=sort, category=category)
         return course_rows()
 
     monkeypatch.setattr(courses_view, "find_published_courses", fake_find_courses)
@@ -144,7 +150,7 @@ def test_courses_http_success_maps_price_mentor_and_pagination(
 
     assert response.status_code == 200
     payload = response.json()
-    assert captured == {"page": 2, "size": 10, "sort": "price:asc"}
+    assert captured == {"page": 2, "size": 10, "sort": "price:asc", "category": None}
     assert payload["success"] is True
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
     assert payload["data"]["items"] == [
@@ -155,6 +161,7 @@ def test_courses_http_success_maps_price_mentor_and_pagination(
             "thumbnail_url": "https://cdn.example.test/courses/101.png",
             "price": "49.90",
             "status": "PUBLISHED",
+            "category": None,
             "mentor": {
                 "id": 7,
                 "full_name": "Nguyen Van Mentor",
@@ -168,7 +175,7 @@ def test_courses_http_success_maps_price_mentor_and_pagination(
         "total": 21,
         "total_pages": 3,
     }
-    assert "category" not in payload["data"]["items"][0]
+    assert payload["data"]["items"][0]["category"] is None
     assert payload["traceId"] == "00000000-0000-0000-0000-000000000001"
     assert response.headers["X-Trace-Id"] == payload["traceId"]
 
@@ -183,7 +190,7 @@ def test_courses_empty_result_returns_success_with_zero_total_pages(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses",
-        lambda db: {"total": 0, "missing_mentor_count": 0},
+        lambda db, **kwargs: {"total": 0, "missing_mentor_count": 0},
     )
     monkeypatch.setattr(courses_view, "find_published_courses", lambda db, **kwargs: [])
 
@@ -208,7 +215,7 @@ def test_courses_out_of_range_page_returns_empty_page(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses",
-        lambda db: {"total": 21, "missing_mentor_count": 0},
+        lambda db, **kwargs: {"total": 21, "missing_mentor_count": 0},
     )
     monkeypatch.setattr(courses_view, "find_published_courses", lambda db, **kwargs: [])
 
@@ -221,24 +228,31 @@ def test_courses_out_of_range_page_returns_empty_page(
     }
 
 
-def test_courses_rejects_category_until_relation_exists(
+def test_courses_accepts_category_and_applies_it_to_count_and_list(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Kiểm tra category bị từ chối trước truy vấn vì chưa có relation khóa học-category được xác
-    nhận."""
+    """Kiểm tra category được truyền nhất quán vào truy vấn đếm và lấy trang."""
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
-    monkeypatch.setattr(
-        courses_view,
-        "count_published_courses",
-        lambda db: (_ for _ in ()).throw(AssertionError("category must fail before query")),
-    )
+    captured: dict[str, Any] = {}
 
-    response = client.get("/api/v1/courses?category=1")
+    def count_courses(db, *, category: int | None):
+        captured["count_category"] = category
+        return {"total": 0, "missing_mentor_count": 0}
 
-    assert response.status_code == 422
-    assert response.json()["businessCode"] == "DESIGN_VALIDATION_ERROR"
+    def find_courses(db, *, page: int, size: int, sort: str | None, category: int | None):
+        captured.update(page_category=category, page=page)
+        return []
+
+    monkeypatch.setattr(courses_view, "count_published_courses", count_courses)
+    monkeypatch.setattr(courses_view, "find_published_courses", find_courses)
+
+    response = client.get("/api/v1/courses?category=7")
+
+    assert response.status_code == 200
+    assert captured == {"count_category": 7, "page_category": 7, "page": 1}
+    assert response.json()["data"]["pagination"]["total"] == 0
 
 
 def test_courses_maps_database_error_to_safe_internal_error(
@@ -251,7 +265,7 @@ def test_courses_maps_database_error_to_safe_internal_error(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses",
-        lambda db: (_ for _ in ()).throw(SQLAlchemyError("database unavailable")),
+        lambda db, **kwargs: (_ for _ in ()).throw(SQLAlchemyError("database unavailable")),
     )
 
     response = client.get("/api/v1/courses")
@@ -272,7 +286,7 @@ def test_courses_rejects_published_orphan_mentor_safely(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses",
-        lambda db: {"total": 1, "missing_mentor_count": 1},
+        lambda db, **kwargs: {"total": 1, "missing_mentor_count": 1},
     )
     monkeypatch.setattr(
         courses_view,
@@ -300,7 +314,7 @@ def test_courses_maps_invalid_row_to_safe_internal_error(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses",
-        lambda db: {"total": 1, "missing_mentor_count": 0},
+        lambda db, **kwargs: {"total": 1, "missing_mentor_count": 0},
     )
     monkeypatch.setattr(
         courses_view,

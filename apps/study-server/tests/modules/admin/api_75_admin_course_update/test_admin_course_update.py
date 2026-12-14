@@ -174,7 +174,8 @@ def test_put_admin_course_updates_only_metadata_and_returns_course_page(
             "thumbnail_url": None,
             "price": "199.90",
             "status": "SUSPENDED",
-                "category_id": None,
+            "category_id": None,
+            "category": None,
             "mentor": {
                 "id": 501,
                 "full_name": "Ada Lovelace",

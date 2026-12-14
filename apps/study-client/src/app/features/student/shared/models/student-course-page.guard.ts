@@ -31,7 +31,10 @@ export function isStudentCoursePage(
       typeof course['enrollment_status'] !== 'string' ||
       (requiredEnrollmentStatus !== undefined &&
         course['enrollment_status'] !== requiredEnrollmentStatus) ||
-      typeof course['enrolled_at'] !== 'string'
+      typeof course['enrolled_at'] !== 'string' ||
+      (course['category'] !== undefined &&
+        course['category'] !== null &&
+        !isCourseCategorySummary(course['category']))
     ) {
       return false;
     }
@@ -48,6 +51,13 @@ export function isStudentCoursePage(
     }
     return true;
   });
+}
+
+function isCourseCategorySummary(value: unknown): boolean {
+  return isRecord(value)
+    && isPositiveSafeInteger(value['id'])
+    && typeof value['name'] === 'string'
+    && typeof value['slug'] === 'string';
 }
 
 export function hasStudentCoursePageCountMismatch(

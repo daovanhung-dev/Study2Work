@@ -76,7 +76,7 @@
                 <select id="course-category" name="category_id" aria-describedby="category-help" [value]="currentDraft.categoryId" [disabled]="categoryLoadState() !== 'loaded'" (change)="updateDraft('categoryId', $event)">
                   <option value="">Chưa phân loại</option>
                   @if (isCategoryUnavailable(course) && currentDraft.categoryId) {
-                    <option [value]="currentDraft.categoryId">Danh mục hiện tại #{{ currentDraft.categoryId }} · không còn hoạt động</option>
+                    <option [value]="currentDraft.categoryId">Danh mục cũ #{{ currentDraft.categoryId }} · chỉ giữ nguyên nếu không đổi</option>
                   }
                   @for (category of categories(); track category.id) {
                     <option [value]="category.id">{{ category.name }}</option>
@@ -131,6 +131,7 @@
               <p>{{ currentDraft.thumbnailUrl || 'Chưa có URL ảnh' }}</p>
             </div>
             <h3>{{ currentDraft.title || 'Chưa có tiêu đề' }}</h3>
+            <p class="preview-category">Danh mục: {{ selectedCategoryName() }}</p>
             <p class="preview-description">{{ currentDraft.description || 'Chưa có mô tả' }}</p>
             <div class="mentor-summary"><span aria-hidden="true">{{ course.mentor?.full_name?.slice(0, 1) ?? '—' }}</span><div><strong>{{ course.mentor?.full_name ?? 'Chưa phân công giảng viên' }}</strong><small>Giảng viên hiện tại</small></div></div>
             <div class="preview-meta"><div><strong>{{ currentDraft.price || '—' }}</strong><span>Học phí (VND)</span></div><div><strong>{{ course.status }}</strong><span>Trạng thái hiện tại</span></div></div>

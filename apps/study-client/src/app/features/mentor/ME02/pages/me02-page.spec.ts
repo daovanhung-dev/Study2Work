@@ -45,6 +45,8 @@ describe('ME02Page', () => {
     expect(page.loading()).toBe(false);
     expect(root.querySelector('h2')?.textContent).toContain('English Basics');
     expect(root.textContent).toContain('Owned course description.');
+    expect(root.querySelector('.course-category-label')?.textContent)
+      .toContain('Software Engineering');
     expect(root.textContent).toContain('Mentor One');
     expect(root.textContent).toContain('Bản nháp');
     expect(root.textContent).toContain('ID #7');
@@ -134,6 +136,24 @@ describe('ME02Page', () => {
     expect(page.error()).toContain('dữ liệu khóa học không hợp lệ');
     expect(harness.routeNativeElement?.querySelector('.me02-course-list')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('rejects malformed category summaries returned by API #46', async () => {
+    signInAsMentor();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/mentor/courses', ME02Page);
+    const invalidCourse = {
+      ...course(),
+      category: { id: 0, name: 'Software Engineering', slug: 'software-engineering' },
+    } as unknown as MentorCourse;
+    expectCoursesRequest({ page: '1', size: '20' }).flush(
+      successEnvelope(coursePage([invalidCourse], 1, 1, 1)),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(page.error()).toContain('dữ liệu khóa học không hợp lệ');
+    expect(harness.routeNativeElement?.querySelector('.me02-course-list')).toBeNull();
   });
 
   it('keeps an HTTP failure separate from loaded data and retries API #46 on request', async () => {
@@ -229,6 +249,7 @@ function course(id = 7, status: 'DRAFT' | 'PUBLISHED' = 'DRAFT'): MentorCourse {
     thumbnail_url: null,
     price: '10.00',
     status,
+    category: { id: 3, name: 'Software Engineering', slug: 'software-engineering' },
     mentor: { id: 5, full_name: 'Mentor One', avatar_url: null },
   };
 }

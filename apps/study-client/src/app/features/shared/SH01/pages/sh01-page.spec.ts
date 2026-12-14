@@ -55,7 +55,14 @@ describe('SH01Page', () => {
 
     categories.flush(successEnvelope(categoryPage([category(1, 'Lập trình')])));
     courses.flush(successEnvelope(coursePage([
-      course(101, 'Khóa học công khai', 'PUBLISHED', 'https://cdn.example.test/mentor.png'),
+      course(
+        101,
+        'Khóa học công khai',
+        'PUBLISHED',
+        'https://cdn.example.test/mentor.png',
+        null,
+        { id: 1, name: 'Software Engineering', slug: 'software-engineering' },
+      ),
       course(102, 'Khóa học không công khai', 'DRAFT'),
       course(103, 'Khóa học có ảnh bìa', 'PUBLISHED', null, 'https://cdn.example.test/course.png'),
     ])));
@@ -66,6 +73,8 @@ describe('SH01Page', () => {
     expect(page.courseState()).toMatchObject({ status: 'ready' });
     expect(root.textContent).toContain('Lập trình');
     expect(root.textContent).toContain('Khóa học công khai');
+    expect(root.querySelector('.course-card .course-category')?.textContent)
+      .toContain('Software Engineering');
     expect(root.textContent).toContain('Nguyen Van Mentor');
     expect(root.textContent).not.toContain('Khóa học không công khai');
     expect(root.textContent).not.toContain('59.90');
@@ -74,7 +83,8 @@ describe('SH01Page', () => {
       .toBe('https://cdn.example.test/mentor.png');
     const thumbnail = root.querySelector<HTMLImageElement>('.course-card img.course-thumbnail');
     expect(thumbnail?.getAttribute('src')).toBe('https://cdn.example.test/course.png');
-    expect(root.querySelectorAll('.category-list a, .category-list button')).toHaveLength(0);
+    expect(root.querySelector<HTMLAnchorElement>('.category-list a')?.getAttribute('href'))
+      .toBe('/courses/search?category=1');
     expect(root.querySelectorAll('.course-card a, .course-card button')).toHaveLength(0);
     expect(root.querySelector('.skip-link')?.getAttribute('href')).toBe('#sh01-main');
     expect(root.querySelector('main#sh01-main')).not.toBeNull();
@@ -207,6 +217,23 @@ describe('SH01Page', () => {
       .not.toContain('Thiếu mentor');
   });
 
+  it('rejects a malformed nested IT category instead of treating the course as valid', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/', SH01Page);
+    http.expectOne('/api/v1/categories').flush(successEnvelope(categoryPage([])));
+    const malformedCourse = {
+      ...course(101, 'Khóa học sai danh mục'),
+      category: { id: 0, name: 'Software Engineering', slug: 'software-engineering' },
+    } as unknown as SH01PublicCourse;
+    http.expectOne((request) => request.url === '/api/v1/courses')
+      .flush(successEnvelope(coursePage([malformedCourse])));
+    harness.fixture.detectChanges();
+
+    expect(page.courseState()).toEqual({ status: 'error' });
+    expect((harness.routeNativeElement as HTMLElement).textContent)
+      .not.toContain('Khóa học sai danh mục');
+  });
+
   it('shows independent empty states without creating sample items', async () => {
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/', SH01Page);
@@ -237,6 +264,7 @@ function course(
   status = 'PUBLISHED',
   avatarUrl: string | null = null,
   thumbnailUrl: string | null = null,
+  category?: SH01PublicCourse['category'],
 ): SH01PublicCourse {
   return {
     id,
@@ -245,6 +273,7 @@ function course(
     thumbnail_url: thumbnailUrl,
     price: '59.90',
     status,
+    category,
     mentor: { id: 7, full_name: 'Nguyen Van Mentor', avatar_url: avatarUrl },
   };
 }

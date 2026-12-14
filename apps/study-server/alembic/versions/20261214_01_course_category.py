@@ -13,10 +13,56 @@ depends_on = None
 
 
 def upgrade() -> None:
-    """Add nullable category_id, its FK and index without changing existing assignments."""
+    """Ensure the category relation and add nullable category_id without changing assignments."""
 
     connection = op.get_bind()
     schema = op.get_context().opts.get("version_table_schema")
+    inspector = inspect(connection)
+    tables = set(inspector.get_table_names(schema=schema))
+    if "categories" not in tables:
+        op.create_table(
+            "categories",
+            sa.Column("id", sa.BigInteger(), sa.Identity(), primary_key=True),
+            sa.Column("name", sa.String(length=200), nullable=False),
+            sa.Column("slug", sa.String(length=200), nullable=False),
+            sa.Column("description", sa.Text(), nullable=True),
+            sa.Column("locale", sa.String(length=20), nullable=False, server_default="vi-VN"),
+            sa.Column("status", sa.String(length=20), nullable=False, server_default="ACTIVE"),
+            schema=schema,
+        )
+        op.create_index(
+            "idx_categories_status_locale",
+            "categories",
+            ["status", "locale"],
+            schema=schema,
+        )
+    else:
+        category_columns = {
+            column["name"]: column
+            for column in inspector.get_columns("categories", schema=schema)
+        }
+        missing_required = {"id", "name", "slug"} - category_columns.keys()
+        if missing_required:
+            raise RuntimeError(
+                "Existing categories table lacks required columns: "
+                + ", ".join(sorted(missing_required))
+            )
+        for name, column in (
+            ("description", sa.Column("description", sa.Text(), nullable=True)),
+            ("locale", sa.Column("locale", sa.String(length=20), nullable=False, server_default="vi-VN")),
+            ("status", sa.Column("status", sa.String(length=20), nullable=False, server_default="ACTIVE")),
+        ):
+            if name not in category_columns:
+                op.add_column("categories", column, schema=schema)
+        category_indexes = inspector.get_indexes("categories", schema=schema)
+        if not any(index.get("column_names") == ["status", "locale"] for index in category_indexes):
+            op.create_index(
+                "idx_categories_status_locale",
+                "categories",
+                ["status", "locale"],
+                schema=schema,
+            )
+
     inspector = inspect(connection)
     columns = {
         column["name"]: column

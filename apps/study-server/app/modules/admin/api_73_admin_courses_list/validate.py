@@ -90,6 +90,13 @@ def validate_admin_courses_query(
             code="INT_PARSING",
             message="Input should be a valid signed 64-bit integer",
         )
+    if category is not None and category <= 0:
+        return _validation_error(
+            trace_id=trace_id,
+            field="category",
+            code="GREATER_THAN",
+            message="Category ID must be positive",
+        )
 
     page = 1 if page_value is None else parse_integer(page_value)
     if page is None:

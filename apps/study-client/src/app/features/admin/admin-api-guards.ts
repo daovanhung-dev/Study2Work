@@ -43,6 +43,16 @@ export function isAdminCourse(value: unknown): value is AdminCourse {
     && (value['category_id'] === null || Number.isSafeInteger(value['category_id']));
   if (!isCourseProjectionValid) return false;
 
+  const category = value['category'];
+  if (category !== undefined && category !== null) {
+    if (!isRecord(category)
+      || !Number.isSafeInteger(category['id'])
+      || (category['id'] as number) <= 0
+      || typeof category['name'] !== 'string'
+      || typeof category['slug'] !== 'string'
+      || category['id'] !== value['category_id']) return false;
+  }
+
   const mentor = value['mentor'];
   if (mentor === null) return true;
   if (!isRecord(mentor)) return false;

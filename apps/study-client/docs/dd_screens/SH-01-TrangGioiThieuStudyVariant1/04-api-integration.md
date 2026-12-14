@@ -1,5 +1,9 @@
 # SH-01 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+Current source (2026-12-14): #05 exposes the active TopCV IT taxonomy. Category chips navigate to GS-02 with the category ID; #06 returns `category:{id,name,slug}|null`, which the landing cards display. SH-01 requests its six featured courses without filtering. Local isolated API smoke checks passed; production rollout/runtime is unverified. Earlier category-unsupported statements below are superseded.
+
 > **Current client source (2026-11-21):** #05 and #06 are called independently with no auth header; #05 omits `locale` to use the current `vi-VN` default, while #06 sends only `page=1,size=6`. Client readers require `DESIGN_RESOURCE_RETRIEVED`, validate category/course/mentor fields and endpoint pagination, then render only #06 items with status `PUBLISHED`. Malformed projections enter their own error/retry state. Study Server #05/#06 focused tests passed 29/29 and match the current client request/response behavior. API DD approval and live API/DB/deployment remain unverified.
 
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.

@@ -209,6 +209,19 @@
   outline-offset: 3px;
 }
 
+:host .course-category-label {
+  display: inline-flex;
+  width: fit-content;
+  margin: 5px 0 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--ocean-primary);
+  background: var(--ocean-soft);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 @media (max-width: 760px) {
   :host .student-overview__grid {
     grid-template-columns: 1fr;

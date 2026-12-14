@@ -102,6 +102,9 @@
           @for (course of courses().slice(0, 3); track course.course_id) {
             <div class="overview-course-progress">
               <a [routerLink]="['/student/courses', course.course_id]">{{ course.name }}</a>
+              @if (course.category; as category) {
+                <small class="course-category-label">{{ category.name }}</small>
+              }
               @if (progressLoading()[course.course_id]) {
                 <p role="status">Đang tải tiến độ…</p>
               } @else if (progressErrors()[course.course_id]) {

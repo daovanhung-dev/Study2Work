@@ -51,8 +51,15 @@ export interface StudentCourseSummary {
   description?: string | null;
   thumbnail_url?: string | null;
   course_status?: string | null;
+  category?: StudentCourseCategorySummary | null;
   enrollment_status: string;
   enrolled_at: string;
+}
+
+export interface StudentCourseCategorySummary {
+  id: number;
+  name: string;
+  slug: string;
 }
 
 export interface StudentUploadAsset {

@@ -65,6 +65,18 @@
   line-height: 1.4;
 }
 
+.course-category {
+  display: inline-flex;
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: var(--ocean-primary);
+  background: var(--ocean-soft);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
 .course-description {
   display: -webkit-box;
   overflow: hidden;

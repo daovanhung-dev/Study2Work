@@ -259,6 +259,7 @@ function isMentorCourse(value: unknown, requestedStatus: string): value is Mento
     typeof value['title'] === 'string' &&
     isOptionalNullableString(value, 'description') &&
     isOptionalNullableString(value, 'thumbnail_url') &&
+    (value['category'] === undefined || value['category'] === null || isMentorCourseCategory(value['category'])) &&
     typeof value['price'] === 'string' &&
     COURSE_STATUSES.includes(status as (typeof COURSE_STATUSES)[number]) &&
     (!requestedStatus || status === requestedStatus) &&
@@ -266,6 +267,16 @@ function isMentorCourse(value: unknown, requestedStatus: string): value is Mento
     (mentor['id'] as number) > 0 &&
     typeof mentor['full_name'] === 'string' &&
     isOptionalNullableString(mentor, 'avatar_url')
+  );
+}
+
+function isMentorCourseCategory(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    Number.isSafeInteger(value['id']) &&
+    (value['id'] as number) > 0 &&
+    typeof value['name'] === 'string' &&
+    typeof value['slug'] === 'string'
   );
 }
 

@@ -74,6 +74,7 @@ export function renderCourseFields(course: AdminCourse | undefined): readonly Ad
     { label: 'Chủ khóa học', value: course.mentor?.full_name ?? 'Chưa phân công giảng viên' },
     { label: 'Mã mentor', value: displayInt64(course.mentor?.id) },
     { label: 'Giá', value: course.price },
+    { label: 'Danh mục', value: course.category?.name ?? (course.category_id === null ? 'Chưa phân loại' : `Danh mục cũ (#${displayInt64(course.category_id)})`) },
     { label: 'Trạng thái', value: course.status },
     { label: 'Ảnh đại diện', value: displayValue(course.thumbnail_url) },
   ];
@@ -89,6 +90,7 @@ export function renderCourseRow(course: AdminCourse): AdminScreenRow {
       course.mentor?.full_name ?? 'Chưa phân công giảng viên',
       course.price,
       course.status,
+      course.category?.name ?? (course.category_id === null ? 'Chưa phân loại' : `Danh mục cũ (#${displayInt64(course.category_id)})`),
     ],
     ...(safeId ? { route: `/admin/courses/${encodeURIComponent(safeId)}` } : {}),
   };

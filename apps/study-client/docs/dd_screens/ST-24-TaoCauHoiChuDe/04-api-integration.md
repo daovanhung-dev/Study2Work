@@ -1,5 +1,9 @@
 # ST-24 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+API #20 course options now include optional nullable `category:{id,name,slug}`; ST-24 displays the category beside each enrolled-course name and labels null/omitted records as unclassified. The discussion create request still submits the existing course ID and text fields.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## Current caller status — 2026-12-05

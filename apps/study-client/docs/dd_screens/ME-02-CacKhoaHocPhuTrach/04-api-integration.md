@@ -1,5 +1,9 @@
 # ME-02 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+API #46 course projections now include optional nullable `category:{id,name,slug}`; ME-02 displays the returned category. Null/omitted is valid for existing courses without an IT category; no category is inferred from the title. Earlier category-absent statements below are superseded.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

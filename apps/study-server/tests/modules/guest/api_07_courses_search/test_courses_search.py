@@ -105,12 +105,14 @@ def test_find_published_courses_search_uses_parameterized_keyword_and_fixed_page
         q="programming",
         page=2,
         sort="price:asc",
+        category=None,
     )
 
     assert result == []
     assert captured["params"] == {
         "status": "PUBLISHED",
         "q_pattern": "%programming%",
+        "category": None,
         "limit": 20,
         "offset": 20,
     }
@@ -132,10 +134,16 @@ def test_count_published_courses_search_uses_same_keyword_predicate(
 
     monkeypatch.setattr(courses_view, "query_one", fake_query_one)
 
-    result = courses_view.count_published_courses_search(object(), q="python")  # type: ignore[arg-type]
+    result = courses_view.count_published_courses_search(
+        object(), q="python", category=None
+    )  # type: ignore[arg-type]
 
     assert result == {"total": 1, "missing_mentor_count": 0}
-    assert captured["params"] == {"status": "PUBLISHED", "q_pattern": "%python%"}
+    assert captured["params"] == {
+        "status": "PUBLISHED",
+        "q_pattern": "%python%",
+        "category": None,
+    }
     assert "LOWER(c.name) LIKE CAST(:q_pattern AS TEXT)" in captured["query"]
     assert "CAST(:q_pattern AS TEXT) IS NULL" in captured["query"]
 
@@ -157,20 +165,24 @@ def test_course_search_count_and_list_cast_null_keyword_filter(
     monkeypatch.setattr(courses_view, "query_one", query_one)
     monkeypatch.setattr(courses_view, "query_many", query_many)
 
-    result_count = courses_view.count_published_courses_search(object(), q=None)  # type: ignore[arg-type]
+    result_count = courses_view.count_published_courses_search(
+        object(), q=None, category=None
+    )  # type: ignore[arg-type]
     result_rows = courses_view.find_published_courses_search(
         object(),
         q=None,
         page=1,
         sort=None,  # type: ignore[arg-type]
+        category=None,
     )
 
     assert result_count == {"total": 1, "missing_mentor_count": 0}
     assert result_rows == course_rows()
-    assert captured[0][1] == {"status": "PUBLISHED", "q_pattern": None}
+    assert captured[0][1] == {"status": "PUBLISHED", "q_pattern": None, "category": None}
     assert captured[1][1] == {
         "status": "PUBLISHED",
         "q_pattern": None,
+        "category": None,
         "limit": 20,
         "offset": 0,
     }
@@ -192,28 +204,37 @@ def test_course_search_http_success_maps_result_and_trace(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses_search",
-        lambda db, *, q: {"total": 21, "missing_mentor_count": 0},
+        lambda db, *, q, category: {"total": 21, "missing_mentor_count": 0},
     )
 
-    def fake_find_courses(db, *, q: str | None, page: int, sort: str | None):
+    def fake_find_courses(
+        db, *, q: str | None, page: int, sort: str | None, category: int | None
+    ):
         """Ghi từ khóa, trang và sort rồi trả course mẫu cho kiểm thử search view."""
-        captured.update(q=q, page=page, sort=sort)
+        captured.update(q=q, page=page, sort=sort, category=category)
         return course_rows()
 
     monkeypatch.setattr(courses_view, "find_published_courses_search", fake_find_courses)
 
     response = client.get(
         "/api/v1/courses/search",
-        params={"q": "  PROGRAMMING ", "page": "2", "sort": "price:asc", "size": "5"},
+        params={
+            "q": "  PROGRAMMING ",
+            "page": "2",
+            "sort": "price:asc",
+            "size": "5",
+            "category": "7",
+        },
         headers={"X-Trace-Id": "00000000-0000-0000-0000-000000000001"},
     )
 
     assert response.status_code == 200
     payload = response.json()
-    assert captured == {"q": "programming", "page": 2, "sort": "price:asc"}
+    assert captured == {"q": "programming", "page": 2, "sort": "price:asc", "category": 7}
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
     assert payload["message"] == "Courses search completed."
     assert payload["data"]["items"][0]["price"] == "49.90"
+    assert payload["data"]["items"][0]["category"] is None
     assert payload["data"]["pagination"] == {
         "page": 2,
         "size": 20,
@@ -234,7 +255,7 @@ def test_course_search_empty_result_returns_success_with_fixed_page_size(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses_search",
-        lambda db, *, q: {"total": 0, "missing_mentor_count": 0},
+        lambda db, **kwargs: {"total": 0, "missing_mentor_count": 0},
     )
     monkeypatch.setattr(
         courses_view,
@@ -262,7 +283,7 @@ def test_course_search_out_of_range_page_keeps_total_metadata(
     monkeypatch.setattr(
         courses_view,
         "count_published_courses_search",
-        lambda db, *, q: {"total": 21, "missing_mentor_count": 0},
+        lambda db, **kwargs: {"total": 21, "missing_mentor_count": 0},
     )
     monkeypatch.setattr(
         courses_view,
@@ -281,25 +302,32 @@ def test_course_search_out_of_range_page_keeps_total_metadata(
     }
 
 
-def test_course_search_rejects_category_before_db_query(
+def test_course_search_accepts_category_without_keyword(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Kiểm tra category chưa hỗ trợ bị từ chối trước khi gọi database."""
+    """Kiểm tra tìm kiếm chỉ theo danh mục được chuyển đúng vào các truy vấn."""
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
+    captured: dict[str, Any] = {}
+
     monkeypatch.setattr(
         courses_view,
         "count_published_courses_search",
-        lambda db, **kwargs: (_ for _ in ()).throw(
-            AssertionError("category must fail before query")
-        ),
+        lambda db, **kwargs: captured.update(count=kwargs) or {"total": 0, "missing_mentor_count": 0},
+    )
+    monkeypatch.setattr(
+        courses_view,
+        "find_published_courses_search",
+        lambda db, **kwargs: captured.update(list=kwargs) or [],
     )
 
-    response = client.get("/api/v1/courses/search?category=1")
+    response = client.get("/api/v1/courses/search?category=7")
 
-    assert response.status_code == 422
-    assert response.json()["businessCode"] == "DESIGN_VALIDATION_ERROR"
+    assert response.status_code == 200
+    assert captured["count"] == {"q": None, "category": 7}
+    assert captured["list"]["q"] is None
+    assert captured["list"]["category"] == 7
     assert session.rollback_count == 0
 
 

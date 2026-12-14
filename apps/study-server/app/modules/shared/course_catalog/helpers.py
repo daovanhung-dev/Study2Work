@@ -5,7 +5,7 @@ from typing import Any
 
 from app.core.responses import ErrorDetail, error_response
 from app.modules.shared.course_catalog.constants import SORT_COLUMNS, SORT_DIRECTIONS
-from app.modules.shared.course_catalog.models import Course, MentorSummary
+from app.modules.shared.course_catalog.models import Course, CourseCategorySummary, MentorSummary
 from app.utils.validate import parse_integer
 from pydantic import ValidationError
 from starlette.responses import JSONResponse
@@ -50,6 +50,23 @@ def map_course(row: dict[str, Any]) -> Course | ErrorDetail:
     if isinstance(price, ErrorDetail):
         return price
 
+    category_id = row.get("category_id")
+    category_name = row.get("category_name")
+    category_slug = row.get("category_slug")
+    category = None
+    if category_id is not None or category_name is not None or category_slug is not None:
+        try:
+            category = CourseCategorySummary(
+                id=category_id,
+                name=category_name,
+                slug=category_slug,
+            )
+        except ValidationError:
+            return ErrorDetail(
+                code="COURSE_MAPPING_ERROR",
+                message="Course category information is incomplete.",
+            )
+
     try:
         return Course(
             id=row.get("id"),
@@ -58,6 +75,7 @@ def map_course(row: dict[str, Any]) -> Course | ErrorDetail:
             thumbnail_url=row.get("thumbnail_url"),
             price=price,
             status=row.get("status"),
+            category=category,
             mentor=MentorSummary(
                 id=mentor_id,
                 full_name=mentor_name,

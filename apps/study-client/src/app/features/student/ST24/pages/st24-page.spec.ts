@@ -80,6 +80,7 @@ describe('ST24Page', () => {
     const title = root.querySelector<HTMLInputElement>('input[name="title"]');
     const content = root.querySelector<HTMLTextAreaElement>('textarea[name="content"]');
     expect(course && title && content).not.toBeNull();
+    expect(course?.options[1]?.textContent).toContain('Software Engineering');
 
     if (course) {
       course.value = '12';
@@ -104,6 +105,23 @@ describe('ST24Page', () => {
     expect(refresh).toHaveBeenCalledExactlyOnceWith(12);
     expect(TestBed.inject(Router).url).toBe('/student/discussions?courseId=12');
   });
+
+  it('rejects malformed category data in the enrolled-course picker', async () => {
+    const invalidPage = coursePage();
+    invalidPage.items[0].category = {
+      id: 0,
+      name: 'Software Engineering',
+      slug: 'software-engineering',
+    };
+    courses.mockReturnValueOnce(of(apiEnvelope(invalidPage, 'DESIGN_RESOURCE_RETRIEVED')));
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/student/discussions/new', ST24Page);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(page.error()).toContain('đúng định dạng');
+    expect(harness.routeNativeElement?.querySelector('select[name="courseId"]')).toBeNull();
+  });
 });
 
 function coursePage(): StudentPage<StudentCourseSummary> {
@@ -112,6 +130,7 @@ function coursePage(): StudentPage<StudentCourseSummary> {
       {
         course_id: 12,
         name: 'Active course',
+        category: { id: 3, name: 'Software Engineering', slug: 'software-engineering' },
         enrollment_status: 'ACTIVE',
         enrolled_at: '2026-11-26T09:00:00Z',
       },

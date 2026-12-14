@@ -40,14 +40,14 @@ def category_rows() -> list[dict[str, Any]]:
     return [
         {
             "id": 1,
-            "name": "Lập trình",
-            "slug": "lap-trinh",
+            "name": "Software Engineering",
+            "slug": "software-engineering",
             "description": "Các khóa học lập trình.",
         },
         {
             "id": 2,
-            "name": "Thiết kế",
-            "slug": "thiet-ke",
+            "name": "Software Testing",
+            "slug": "software-testing",
             "description": None,
         },
     ]
@@ -91,7 +91,7 @@ def test_categories_http_success_uses_default_locale_and_safe_envelope(
     assert captured == {"locale": "vi-VN"}
     assert payload["success"] is True
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
-    assert payload["data"]["items"][0]["slug"] == "lap-trinh"
+    assert payload["data"]["items"][0]["slug"] == "software-engineering"
     assert payload["data"]["pagination"] == {
         "page": 1,
         "size": 2,

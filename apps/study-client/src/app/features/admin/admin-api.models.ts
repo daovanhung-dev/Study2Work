@@ -59,6 +59,13 @@ export interface AdminCourse {
   readonly status: string;
   readonly mentor: AdminMentorSummary | null;
   readonly category_id: number | null;
+  readonly category?: AdminCourseCategorySummary | null;
+}
+
+export interface AdminCourseCategorySummary {
+  readonly id: number;
+  readonly name: string;
+  readonly slug: string;
 }
 
 export interface AdminCourseCreateRequest {

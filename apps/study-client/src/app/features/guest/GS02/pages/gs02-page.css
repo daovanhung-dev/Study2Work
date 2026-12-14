@@ -57,6 +57,31 @@ p {
   gap: 12px;
 }
 
+.category-filter {
+  display: grid;
+  max-width: 520px;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.category-filter select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--surface);
+  font: inherit;
+}
+
+.category-filter select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ocean-primary) 26%, transparent);
+  border-color: var(--ocean-primary);
+}
+
 .query-control {
   display: flex;
   min-width: 0;
@@ -134,6 +159,21 @@ p {
   margin: 8px 0 0;
   color: var(--text-muted);
   font-size: 14px;
+}
+
+.query-help--error {
+  color: #a53128;
+}
+
+.query-help--error button {
+  margin-left: 8px;
+  border: 0;
+  color: var(--ocean-primary);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .state-panel,

@@ -22,11 +22,18 @@ export interface SH01PublicCourse {
   thumbnail_url?: string | null;
   price: string;
   status: string;
+  category?: SH01CourseCategorySummary | null;
   mentor: {
     id: number;
     full_name: string;
     avatar_url?: string | null;
   };
+}
+
+export interface SH01CourseCategorySummary {
+  id: number;
+  name: string;
+  slug: string;
 }
 
 export interface SH01PublicCoursePage {
@@ -111,9 +118,17 @@ function isPublicCourse(value: unknown): value is SH01PublicCourse {
     && isOptionalNullableString(value['thumbnail_url'])
     && typeof value['price'] === 'string'
     && typeof value['status'] === 'string'
+    && (value['category'] === undefined || value['category'] === null || isCourseCategory(value['category']))
     && isPositiveInteger(mentor['id'])
     && typeof mentor['full_name'] === 'string'
     && isOptionalNullableString(mentor['avatar_url']);
+}
+
+function isCourseCategory(value: unknown): value is SH01CourseCategorySummary {
+  return isRecord(value)
+    && isPositiveInteger(value['id'])
+    && typeof value['name'] === 'string'
+    && typeof value['slug'] === 'string';
 }
 
 function isCategoryPagination(value: unknown, itemCount: number): boolean {

@@ -111,7 +111,7 @@ describe('AD08Page', () => {
     await signIn();
     const fixture = await createLoadedPage(course({ category_id: 2 }));
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.textContent).toContain('Danh mục hiện tại #2');
+    expect(root.textContent).toContain('Danh mục cũ #2');
     const category = root.querySelector<HTMLSelectElement>('select[name="category_id"]')!;
     category.value = '';
     category.dispatchEvent(new Event('change'));

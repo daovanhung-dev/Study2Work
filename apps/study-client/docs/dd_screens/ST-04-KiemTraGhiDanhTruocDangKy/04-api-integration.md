@@ -1,5 +1,9 @@
 # ST-04 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+API #8 now includes optional nullable `category:{id,name,slug}`; ST-04 displays the returned category while enrollment status and eligibility continue to use their existing API contracts. Earlier category-absent statements below are superseded.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

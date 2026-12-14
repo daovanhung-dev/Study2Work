@@ -1,5 +1,9 @@
 # AD-07 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+API #74 now returns optional nullable `category:{id,name,slug}` plus the stored `category_id`; AD-07 renders the returned category, including a valid unassigned/legacy state. Earlier category-absent statements below are superseded.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

@@ -1,5 +1,7 @@
 """Câu SQL tĩnh xác thực Mentor và tạo projection khóa học cho API #104."""
 
+from app.modules.shared.course_catalog.constants import IT_CATEGORY_SLUGS_SQL
+
 SELECT_ACTIVE_ADMIN_COURSE_MENTOR = """
 SELECT id
 FROM users
@@ -14,8 +16,10 @@ SELECT id
 FROM categories
 WHERE id = :category_id
   AND status = 'ACTIVE'
+  AND locale = 'vi-VN'
+  AND slug IN ({category_slugs})
 FOR SHARE
-"""
+""".format(category_slugs=IT_CATEGORY_SLUGS_SQL)
 
 INSERT_ADMIN_COURSE = """
 INSERT INTO courses (
@@ -52,10 +56,17 @@ SELECT
     c.price,
     c.status,
     c.category_id,
+    category.name AS category_name,
+    category.slug AS category_slug,
     m.id AS mentor_id,
     m.full_name AS mentor_full_name,
     m.avatar_url AS mentor_avatar_url
 FROM courses AS c
 JOIN users AS m ON m.id = c.mentor_id
+LEFT JOIN categories AS category
+    ON category.id = c.category_id
+   AND category.status = 'ACTIVE'
+   AND category.locale = 'vi-VN'
+   AND category.slug IN ({category_slugs})
 WHERE c.id = :course_id
-"""
+""".format(category_slugs=IT_CATEGORY_SLUGS_SQL)

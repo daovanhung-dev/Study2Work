@@ -65,9 +65,13 @@
       } @else if (categories.status === 'empty') {
         <p class="region-status">Hiện chưa có danh mục.</p>
       } @else {
-        <ul class="category-list" aria-label="Danh mục tham khảo">
+        <ul class="category-list" aria-label="Tìm khóa học theo danh mục">
           @for (category of categories.items; track category.id) {
-            <li>{{ category.name }}</li>
+            <li>
+              <a routerLink="/courses/search" [queryParams]="{ category: category.id }">
+                {{ category.name }}
+              </a>
+            </li>
           }
         </ul>
       }

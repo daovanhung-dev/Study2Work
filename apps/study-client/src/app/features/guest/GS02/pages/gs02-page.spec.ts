@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -29,7 +29,66 @@ describe('GS02Page', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match('/api/v1/categories').forEach((request) => {
+      request.flush(
+        successEnvelope({
+          items: [],
+          pagination: { page: 1, size: 0, total: 0, total_pages: 1 },
+        }),
+      );
+    });
+    http.verify();
+  });
+
+  it('searches by category alone and keeps the selected category in the URL', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/courses/search?category=3', GS02Page);
+
+    const request = http.expectOne(
+      (candidate) =>
+        candidate.url === '/api/v1/courses/search' &&
+        candidate.params.get('category') === '3' &&
+        candidate.params.get('page') === '1' &&
+        !candidate.params.has('q'),
+    );
+    request.flush(
+      successEnvelope(
+        coursePage({
+          items: [
+            {
+              ...course(101, 'React cơ bản'),
+              category: {
+                id: 3,
+                name: 'Software Engineering',
+                slug: 'software-engineering',
+              },
+            },
+          ],
+          pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
+        }),
+      ),
+    );
+    harness.fixture.detectChanges();
+
+    expect((harness.routeNativeElement as HTMLElement).textContent).toContain('React cơ bản');
+  });
+
+  it('recovers from a malformed URL filter when the user removes it', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/courses/search?q=react&category=bad', GS02Page);
+
+    expect(page.state()).toEqual({ status: 'invalid-filter' });
+    await TestBed.inject(Router).navigateByUrl('/courses/search?q=react');
+
+    http.expectOne(
+      (candidate) =>
+        candidate.url === '/api/v1/courses/search' &&
+        candidate.params.get('q') === 'react' &&
+        !candidate.params.has('category'),
+    );
+  });
 
   it('shows a prompt and makes no request when the URL has no nonblank q', async () => {
     const harness = await RouterTestingHarness.create();
@@ -241,6 +300,7 @@ describe('GS02Page', () => {
     expect(page.state()).toEqual({
       status: 'out-of-range',
       query: 'react',
+      categoryId: null,
       page: 2,
       total: 10,
       totalPages: 1,
@@ -285,7 +345,7 @@ describe('GS02Page', () => {
     expect((harness.routeNativeElement as HTMLElement).textContent).toContain(
       'Không tìm thấy khóa học phù hợp',
     );
-    expect(page.state()).toEqual({ status: 'no-results', query: 'missing' });
+    expect(page.state()).toEqual({ status: 'no-results', query: 'missing', categoryId: null });
   });
 
   it('shows the error state for a failed search request', async () => {
@@ -297,7 +357,7 @@ describe('GS02Page', () => {
       .flush({ message: 'temporary failure' }, { status: 500, statusText: 'Server error' });
     harness.fixture.detectChanges();
 
-    expect(page.state()).toEqual({ status: 'error', query: 'react', page: 1 });
+    expect(page.state()).toEqual({ status: 'error', query: 'react', categoryId: null, page: 1 });
     expect((harness.routeNativeElement as HTMLElement).textContent).toContain(
       'Không thể tải kết quả tìm kiếm lúc này.',
     );
@@ -387,7 +447,7 @@ describe('GS02Page', () => {
       .expectOne((candidate) => candidate.params.get('q') === 'react')
       .flush({ success: true, businessCode: 'WRONG_CODE', data: { items: [], pagination: {} } });
     harness.fixture.detectChanges();
-    expect(page.state()).toEqual({ status: 'error', query: 'react', page: 1 });
+    expect(page.state()).toEqual({ status: 'error', query: 'react', categoryId: null, page: 1 });
 
     page.retrySearch();
     http
@@ -401,7 +461,7 @@ describe('GS02Page', () => {
         ),
       );
     harness.fixture.detectChanges();
-    expect(page.state()).toEqual({ status: 'error', query: 'react', page: 1 });
+    expect(page.state()).toEqual({ status: 'error', query: 'react', categoryId: null, page: 1 });
   });
 
   it('cancels an active search on blank submit and omits empty grid on 0-item mismatch', async () => {

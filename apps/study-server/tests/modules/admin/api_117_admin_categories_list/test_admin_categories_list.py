@@ -49,16 +49,19 @@ def test_admin_categories_returns_only_active_options(
     def query_many(_db, query, params):
         captured.append((query, dict(params)))
         return [
-            {"id": 5, "name": "Algebra", "slug": "algebra", "description": None, "locale": "vi", "status": "ACTIVE"}
+            {"id": 5, "name": "Software Engineering", "slug": "software-engineering", "description": None, "locale": "vi-VN", "status": "ACTIVE"}
         ]
 
     monkeypatch.setattr(categories_view, "query_many", query_many)
     response = client.get("/api/v1/admin/categories", headers={"Authorization": "Bearer admin"})
 
     assert response.status_code == 200
-    assert response.json()["data"]["items"][0]["name"] == "Algebra"
+    assert response.json()["data"]["items"][0]["name"] == "Software Engineering"
     assert captured == [(LIST_ACTIVE_ADMIN_CATEGORIES, {})]
-    assert "WHERE status = 'ACTIVE'" in captured[0][0]
+    assert "c.status = 'ACTIVE'" in captured[0][0]
+    assert "c.locale = 'vi-VN'" in captured[0][0]
+    assert "software-engineering" in captured[0][0]
+    assert "ORDER BY CASE category.slug" in captured[0][0]
     assert session.commit_count == session.rollback_count == 0
 
 

@@ -54,6 +54,14 @@ p {
   background: var(--surface);
   font-weight: 600;
 }
+.category-list a {
+  color: inherit;
+  text-decoration: none;
+}
+.category-list li:hover {
+  border-color: var(--ocean-primary);
+  color: var(--ocean-primary);
+}
 .category-message {
   margin: 0;
   color: var(--text-muted);

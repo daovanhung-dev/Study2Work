@@ -1,5 +1,9 @@
 # AD-08 — API Integration
 
+## IT category implementation update (2026-12-14)
+
+Current source: #117 supplies active TopCV IT choices, #74 returns the current nullable category, and #75 accepts optional `category_id`. Omitted preserves the existing assignment; null clears it; a new ID must be an active canonical IT category. Existing legacy IDs are shown safely and are not silently backfilled. Earlier restrictions below are superseded.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix
