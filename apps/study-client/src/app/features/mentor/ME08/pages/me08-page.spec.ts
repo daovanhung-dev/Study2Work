@@ -47,7 +47,7 @@ describe('ME08Page', () => {
     expect(actions.content).toHaveBeenCalledWith('8');
     expect(findButton(root, 'Xuất bản').disabled).toBe(true);
     expect(findButton(root, 'Gỡ nội dung').disabled).toBe(true);
-    expect(root.textContent).toContain('lifecycle, xác nhận và chính sách phụ thuộc chưa được duyệt');
+    expect(root.textContent).toContain('Các quy tắc xác nhận và ảnh hưởng đến nội dung bên trong chưa sẵn sàng');
 
     findButton(root, 'Xuất bản').click();
     findButton(root, 'Gỡ nội dung').click();

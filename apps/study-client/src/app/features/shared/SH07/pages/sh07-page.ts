@@ -32,12 +32,16 @@ export class SH07Page implements OnInit {
   readonly lastUpdated = signal<string | null>(null);
   readonly returnTo = signal('/');
   readonly originRole = signal<SH07OriginRole | null>(null);
+  readonly notificationIds = signal<string[]>([]);
 
   ngOnInit(): void {
     const routeState = typeof window === 'undefined' ? null : window.history.state;
     this.returnTo.set(safeInternalRoute(routeState?.['sh07ReturnTo']));
     const originRole = routeState?.['sh07OriginRole'];
     this.originRole.set(isSH07OriginRole(originRole) ? originRole : null);
+    this.notificationIds.set(
+      originRole === 'mentor' ? safeNotificationIds(routeState?.['sh07NotificationIds']) : [],
+    );
     if (this.route.paramMap) {
       this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
         const nextOperationId = params.get('operationId') ?? '';
@@ -127,6 +131,26 @@ function presentOperationError(error: unknown): string {
 
 function isSH07OriginRole(value: unknown): value is SH07OriginRole {
   return value === 'student' || value === 'mentor' || value === 'admin';
+}
+
+function safeNotificationIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const ids = new Set<string>();
+  for (const candidate of value) {
+    const id = toSafePositiveInt64(candidate);
+    if (id) ids.add(id);
+  }
+  return [...ids];
+}
+
+function toSafePositiveInt64(value: unknown): string | null {
+  if (typeof value === 'number') return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
+  if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return null;
+  try {
+    return BigInt(value) <= 9_223_372_036_854_775_807n ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 function safeInternalRoute(value: unknown): string {

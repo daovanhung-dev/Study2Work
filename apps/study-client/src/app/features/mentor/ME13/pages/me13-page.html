@@ -1,8 +1,7 @@
 <main class="mentor-page me13-page">
   <study-mentor-page-header
     title="Chọn người nhận thông báo"
-    description="Chọn khóa học do bạn phụ trách và học viên có ghi danh ACTIVE."
-    apiLabel="#46 · #62"
+    description="Chọn khóa học và học viên sẽ nhận thông báo."
   />
 
   @if (error()) {
@@ -58,7 +57,7 @@
     <div class="me13-roster-head">
       <div>
         <h2 id="me13-roster-heading">Danh sách học viên</h2>
-        <p class="mentor-meta">Hệ thống chỉ trả học viên có enrollment ACTIVE trong khóa đã chọn.</p>
+        <p class="mentor-meta">Danh sách gồm học viên đang ghi danh trong khóa học đã chọn.</p>
       </div>
       @if (students().length) {
         <label class="me13-select-all">
@@ -73,18 +72,18 @@
     </div>
 
     @if (!courseId()) {
-      <p class="mentor-state">Chọn khóa học để tải roster.</p>
+      <p class="mentor-state">Chọn khóa học để xem danh sách học viên.</p>
     } @else if (studentsLoading()) {
       <p class="mentor-state" role="status" aria-live="polite">Đang tải danh sách học viên…</p>
     } @else if (studentForbidden()) {
-      <p class="mentor-state mentor-state--error" role="alert">Bạn không có quyền xem roster của khóa học này.</p>
+      <p class="mentor-state mentor-state--error" role="alert">Bạn không có quyền xem danh sách học viên của khóa học này.</p>
     } @else if (studentError()) {
       <div class="mentor-state mentor-state--error" role="alert">
         <p>{{ studentError() }}</p>
         <button type="button" class="mentor-button mentor-button--light" (click)="loadStudents()">Tải lại danh sách</button>
       </div>
     } @else if (!students().length) {
-      <p class="mentor-state">Hệ thống chưa trả học viên có ghi danh ACTIVE cho khóa học này.</p>
+      <p class="mentor-state">Chưa có học viên đang ghi danh trong khóa học này.</p>
     } @else {
       <ul class="me13-students">
         @for (student of students(); track safeId(student.id)) {
@@ -111,7 +110,7 @@
                 </span>
                 <span>
                   <strong>{{ student.full_name }}</strong>
-                  <small class="mentor-meta">Student #{{ id }}</small>
+                  <small class="mentor-meta">Học viên #{{ id }}</small>
                 </span>
               </label>
             </li>
@@ -122,7 +121,7 @@
   </section>
 
   <div class="me13-footer">
-    <span class="mentor-meta">Đã chọn {{ selectedIds().size }} học viên · mã người nhận được giữ trong trạng thái điều hướng tạm thời.</span>
+    <span class="mentor-meta">Đã chọn {{ selectedIds().size }} học viên.</span>
     <button
       class="mentor-button"
       type="button"

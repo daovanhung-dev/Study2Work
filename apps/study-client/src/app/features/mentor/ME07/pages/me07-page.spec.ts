@@ -33,51 +33,34 @@ describe('ME07Page', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
-  it('keeps create disabled and never sends #50 with an unapproved payload', async () => {
+  it('shows the create gate without presenting an editable form or calling #50', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/mentor/courses/8/content/new', ME07Page);
 
     const root = harness.routeNativeElement as HTMLElement;
-    const saveButton = findSaveButton(root);
     expect(editor.list).toHaveBeenCalledWith('8');
-    expect(saveButton.disabled).toBe(true);
-    expect(root.textContent?.toLowerCase()).toContain('schema payload chưa được duyệt');
-
-    const submit = new Event('submit', { bubbles: true, cancelable: true });
-    root.querySelector('form')?.dispatchEvent(submit);
-    harness.fixture.detectChanges();
-
-    expect(submit.defaultPrevented).toBe(true);
+    expect(root.querySelector('form')).toBeNull();
+    expect(root.querySelector('input')).toBeNull();
+    expect(root.querySelector('a[href="/mentor/courses/8/content"]')?.textContent)
+      .toContain('Về cây nội dung');
+    expect(root.textContent?.toLowerCase()).toContain('việc tạo hoặc chỉnh sửa đang tạm khóa');
     expect(editor.create).not.toHaveBeenCalled();
     expect(editor.update).not.toHaveBeenCalled();
   });
 
-  it('keeps edit disabled and never sends #51 with a free-form replacement', async () => {
+  it('shows existing content as read-only information and never sends #51', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/mentor/courses/8/content/17', ME07Page);
 
     const root = harness.routeNativeElement as HTMLElement;
-    expect((root.querySelector('#me07-title') as HTMLInputElement).value).toBe('Lesson content');
-    expect(findSaveButton(root).disabled).toBe(true);
-    expect(root.querySelector('textarea')).toBeNull();
-
-    const submit = new Event('submit', { bubbles: true, cancelable: true });
-    root.querySelector('form')?.dispatchEvent(submit);
-    harness.fixture.detectChanges();
-
-    expect(submit.defaultPrevented).toBe(true);
+    expect(root.querySelector('form')).toBeNull();
+    expect(root.querySelector('input')).toBeNull();
+    expect(root.textContent).toContain('Lesson content');
+    expect(root.textContent).toContain('Chưa thể chỉnh sửa nội dung');
     expect(editor.update).not.toHaveBeenCalled();
     expect(editor.create).not.toHaveBeenCalled();
   });
 });
-
-function findSaveButton(root: HTMLElement): HTMLButtonElement {
-  const button = Array.from(root.querySelectorAll('button')).find((candidate) =>
-    candidate.textContent?.includes('Lưu bản nháp'),
-  );
-  if (!(button instanceof HTMLButtonElement)) throw new Error('ME-07 save button is missing.');
-  return button;
-}
 
 function content(): MentorContent {
   return {

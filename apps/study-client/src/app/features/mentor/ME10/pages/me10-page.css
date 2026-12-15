@@ -11,8 +11,10 @@
 .me10-file strong { color: var(--ocean-primary); font-size: 12px; }
 .me10-forms { display: grid; gap: 14px; }
 .me10-form { display: grid; gap: 10px; }
+.me10-form-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .me10-form h2 { margin: 0; color: var(--text-primary); font-size: 16px; }
-.me10-form label { color: var(--ocean-primary); font-size: 12px; font-weight: 750; }
-.me10-form input,.me10-form textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
-.me10-form textarea { resize: vertical; }
+.me10-score-value,.me10-feedback-value { padding: 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); color: var(--text-primary); background: var(--surface-subtle); }
+.me10-score-value { display: grid; gap: 5px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.me10-score-value strong { font-size: inherit; }
+.me10-feedback-value { min-height: 110px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media(max-width: 800px){.me10-layout{grid-template-columns: 1fr}}

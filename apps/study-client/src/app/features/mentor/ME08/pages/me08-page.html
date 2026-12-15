@@ -1,24 +1,23 @@
 <main class="mentor-page me08-page">
   <study-mentor-page-header
-    title="Kiểm soát xuất bản và gỡ bỏ nội dung"
-    description="Xem trạng thái nội dung trong course. Các thay đổi vòng đời đang được giữ khóa."
-    apiLabel="#49 · #52 · #53"
+    title="Trạng thái nội dung"
+    description="Kiểm tra trạng thái hiện tại của nội dung trong khóa học."
   />
 
   @if (invalidRoute()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
       <h2>Thiếu hoặc sai thông tin nội dung</h2>
-      <p>Hãy mở thao tác từ cây nội dung để có Content ID và course context hợp lệ.</p>
+      <p>Hãy mở nội dung từ cây nội dung của khóa học.</p>
       <a class="mentor-button" routerLink="/mentor/courses">Về danh sách khóa học</a>
     </section>
   } @else if (loading()) {
     <section class="mentor-card mentor-state" role="status" aria-live="polite">
-      Đang tải trạng thái Content…
+      Đang tải trạng thái nội dung…
     </section>
   } @else if (notFound()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
-      <h2>Không tìm thấy Content</h2>
-      <p>Content không còn trong danh sách đang hoạt động của course hiện tại.</p>
+        <h2>Không tìm thấy nội dung</h2>
+        <p>Nội dung không còn trong khóa học này hoặc bạn không thể truy cập.</p>
       <a class="mentor-button mentor-button--light" [routerLink]="['/mentor/courses', courseId(), 'content']">Quay lại cây nội dung</a>
     </section>
   } @else if (forbidden()) {
@@ -37,7 +36,7 @@
   } @else {
     @if (content(); as item) {
       <section class="mentor-card me08-detail">
-      <div class="mentor-meta">Course #{{ courseId() }} · Content #{{ item.id }}</div>
+      <div class="mentor-meta">Khóa học #{{ courseId() }} · Nội dung #{{ item.id }}</div>
       <h2>{{ item.title }}</h2>
       <div class="me08-current">
         <span class="mentor-meta">Loại</span><strong>{{ item.content_type }}</strong>
@@ -45,30 +44,31 @@
       </div>
 
       <div class="mentor-notice" role="note">
-        <strong>Thao tác đang bị khóa</strong>
-        <span>Hệ thống có source server, nhưng lifecycle, xác nhận và chính sách phụ thuộc chưa được duyệt cho màn hình này.</span>
+        <strong>Chưa thể thay đổi nội dung</strong>
+        <span>Xuất bản và gỡ bỏ hiện chưa khả dụng.</span>
+        <small class="mentor-meta">Các quy tắc xác nhận và ảnh hưởng đến nội dung bên trong chưa sẵn sàng.</small>
       </div>
 
       <div class="me08-actions" role="group" aria-label="Các thao tác nội dung">
         @if (item.status === 'APPROVED') {
           <button class="mentor-button" type="button" disabled aria-disabled="true">Xuất bản</button>
         } @else if (item.status === 'PUBLISHED') {
-          <button class="mentor-button mentor-button--light" type="button" disabled aria-disabled="true">Đưa về APPROVED</button>
+          <button class="mentor-button mentor-button--light" type="button" disabled aria-disabled="true">Đưa về trạng thái đã duyệt</button>
         } @else {
-          <button class="mentor-button" type="button" disabled>Không có chuyển trạng thái từ {{ item.status }}</button>
+          <button class="mentor-button" type="button" disabled>Chưa có thao tác phù hợp với trạng thái này</button>
         }
         <button
           class="mentor-button mentor-button--danger"
           type="button"
           disabled
           aria-disabled="true"
-          [attr.title]="hasChildren() ? 'Có nội dung con đang hoạt động; chính sách gỡ vẫn cần được duyệt.' : 'Chính sách gỡ và xác nhận chưa được duyệt.'"
+          [attr.title]="hasChildren() ? 'Không thể gỡ nội dung khi còn mục bên trong.' : 'Thao tác gỡ nội dung hiện chưa khả dụng.'"
         >Gỡ nội dung</button>
         <a class="mentor-button mentor-button--light" [routerLink]="['/mentor/courses', courseId(), 'content']">Quay lại cây nội dung</a>
       </div>
 
       @if (hasChildren()) {
-        <p class="mentor-meta">Course có nội dung con đang hoạt động. Hệ thống cũng kiểm tra điều kiện này; màn hình không gửi yêu cầu gỡ.</p>
+        <p class="mentor-meta">Không thể gỡ nội dung khi vẫn còn mục bên trong.</p>
       }
       </section>
     }

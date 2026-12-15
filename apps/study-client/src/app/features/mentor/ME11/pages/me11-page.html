@@ -1,11 +1,11 @@
 <main class="mentor-page me11-page">
-  <study-mentor-page-header title="Hộp thư hỗ trợ học viên" description="Hệ thống trả request, thông tin Student và toàn bộ thread cho course được sở hữu trực tiếp." apiLabel="#58 · GET" />
-  <form class="mentor-card me11-filters" (submit)="$event.preventDefault(); apply(courseId.value, status.value)"><div><label for="me11-course">Course ID</label><input #courseId id="me11-course" inputmode="numeric" [value]="courseFilter()" placeholder="Tất cả khóa học" /></div><div><label for="me11-status">Status (khớp chính xác)</label><input #status id="me11-status" [value]="statusFilter()" placeholder="Để trống để bỏ lọc" /></div><button class="mentor-button" type="submit">Lọc hộp thư</button><button class="mentor-button mentor-button--light" type="button" (click)="apply('', '')">Xóa bộ lọc</button></form>
-  <p class="me11-note">Hệ thống không trả unread count, SLA, course title hoặc pagination; màn hình không suy diễn các chỉ số đó.</p>
+  <study-mentor-page-header title="Hỗ trợ học viên" description="Theo dõi yêu cầu và mở trao đổi với học viên." />
+  <form class="mentor-card me11-filters" (submit)="$event.preventDefault(); apply(courseId.value, status.value)"><div><label for="me11-course">Mã khóa học (không bắt buộc)</label><input #courseId id="me11-course" inputmode="numeric" [value]="courseFilter()" placeholder="Tất cả khóa học" /></div><div><label for="me11-status">Trạng thái chính xác (không bắt buộc)</label><input #status id="me11-status" [value]="statusFilter()" placeholder="Nhập trạng thái" /></div><button class="mentor-button" type="submit">Lọc yêu cầu</button><button class="mentor-button mentor-button--light" type="button" (click)="apply('', '')">Xóa bộ lọc</button></form>
+  <p class="me11-note">Danh sách chưa hiển thị số tin chưa đọc hoặc thời gian phản hồi.</p>
   @if (loading()) { <section class="mentor-card mentor-state" role="status" aria-live="polite">Đang tải yêu cầu hỗ trợ…</section> }
-  @else if (forbidden()) { <section class="mentor-card mentor-state mentor-state--error" role="alert"><h2>Không có quyền xem hộp thư này</h2><p>Hệ thống chỉ trả request trong phạm vi khóa học Mentor trực tiếp sở hữu.</p></section> }
+  @else if (forbidden()) { <section class="mentor-card mentor-state mentor-state--error" role="alert"><h2>Không có quyền xem hộp thư này</h2><p>Hộp thư chỉ hiển thị yêu cầu trong các khóa học bạn phụ trách.</p></section> }
   @else if (error()) { <section class="mentor-card mentor-state mentor-state--error" role="alert"><p>{{ error() }}</p><button class="mentor-button mentor-button--light" type="button" (click)="load()">Tải lại</button></section> }
-  @else if (!requests().length) { <section class="mentor-card me11-empty"><span aria-hidden="true"><study-icon name="mail" /></span><h2>Chưa có yêu cầu hỗ trợ</h2><p>Hệ thống không trả request phù hợp với bộ lọc hiện tại.</p></section> }
+  @else if (!requests().length) { <section class="mentor-card me11-empty"><span aria-hidden="true"><study-icon name="mail" /></span><h2>Chưa có yêu cầu hỗ trợ</h2><p>Không có yêu cầu phù hợp với bộ lọc hiện tại.</p></section> }
   @else {
     <section class="me11-request-list" aria-label="Danh sách yêu cầu hỗ trợ">
       @for (request of requests(); track request.id) {
@@ -26,7 +26,7 @@
               </span>
               <div>
                 <strong>{{ request.student.full_name }}</strong>
-                <span class="mentor-meta">Yêu cầu #{{ request.id }} · Course #{{ request.course_id }}</span>
+                <span class="mentor-meta">Yêu cầu #{{ request.id }} · Khóa học #{{ request.course_id }}</span>
               </div>
             </div>
             <span class="mentor-status">{{ request.status }}</span>

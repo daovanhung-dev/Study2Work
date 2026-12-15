@@ -57,7 +57,7 @@ describe('Mentor screens without page-local specs', () => {
       ME09SubmissionsService,
       'Đang tải bài nộp…',
     );
-    expect(root.textContent).not.toContain('0 kết quả theo query hiện tại');
+    expect(root.textContent).not.toContain('0 kết quả theo bộ lọc hiện tại');
   });
 
   it('does not show an ME-09 zero count when the API request fails', async () => {
@@ -71,7 +71,7 @@ describe('Mentor screens without page-local specs', () => {
     );
 
     expect(root.querySelector('[role="alert"]')).not.toBeNull();
-    expect(root.textContent).not.toContain('0 kết quả theo query hiện tại');
+    expect(root.textContent).not.toContain('0 kết quả theo bộ lọc hiện tại');
   });
 
   it('shows an ME-09 zero count for a successful empty response', async () => {
@@ -85,7 +85,7 @@ describe('Mentor screens without page-local specs', () => {
     );
 
     expect(root.querySelector('[role="alert"]')).toBeNull();
-    expect(root.textContent).toContain('0 kết quả theo query hiện tại');
+    expect(root.textContent).toContain('0 kết quả theo bộ lọc hiện tại');
     expect(root.textContent).toContain('Chưa có bài nộp trong kết quả này');
   });
 

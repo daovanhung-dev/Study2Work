@@ -12,6 +12,12 @@ import { ME14NotificationCreateService } from '../data-access/me14-notification-
 
 type NotificationChannel = 'PUSH' | 'EMAIL';
 
+interface NotificationComposeDraft {
+  title: string;
+  content: string;
+  channels: NotificationChannel[];
+}
+
 interface RecipientHandoff {
   id: string;
   full_name: string;
@@ -29,6 +35,7 @@ export class ME14Page implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly courseId = signal('');
+  readonly coursePage = signal(1);
   readonly recipients = signal<RecipientHandoff[]>([]);
   readonly handoffError = signal<string | null>(null);
   readonly title = signal('');
@@ -60,6 +67,9 @@ export class ME14Page implements OnInit {
       this.handoffError.set('Chưa có dữ liệu người nhận. Hãy chọn người nhận từ ME-13.');
       return;
     }
+
+    const draft = readNotificationComposeDraft(state['composeDraft']);
+    const coursePage = readPageNumber(state['coursePage']);
     consumeRecipientHandoff(state);
 
     const courseId = toSafeMentorId(state['courseId']);
@@ -93,6 +103,12 @@ export class ME14Page implements OnInit {
 
     this.courseId.set(courseId);
     this.recipients.set(recipients);
+    if (coursePage !== null) this.coursePage.set(coursePage);
+    if (draft) {
+      this.title.set(draft.title);
+      this.content.set(draft.content);
+      this.channels.set(draft.channels);
+    }
   }
 
   toggleChannel(channel: NotificationChannel, checked: boolean): void {
@@ -110,6 +126,22 @@ export class ME14Page implements OnInit {
   updateContent(value: string): void {
     if (this.acceptedOperationId() || this.submissionUncertain()) return;
     this.content.set(value);
+  }
+
+  editRecipients(): void {
+    if (this.acceptedOperationId() || this.submissionUncertain()) return;
+    void this.router.navigate(['/mentor/notifications/new/recipients'], {
+      state: {
+        mentorReturnCourseId: this.courseId(),
+        mentorReturnCoursePage: this.coursePage(),
+        mentorReturnRecipientIds: this.recipients().map((recipient) => recipient.id),
+        mentorNotificationDraft: {
+          title: this.title(),
+          content: this.content(),
+          channels: this.channels(),
+        },
+      },
+    });
   }
 
   submitNotification(event: SubmitEvent): void {
@@ -132,12 +164,17 @@ export class ME14Page implements OnInit {
           const operationId = readAcceptedOperationId(envelope);
           if (!operationId) {
             this.submissionUncertain.set(true);
-            this.submissionError.set('Study Server chưa xác nhận yêu cầu. Hãy kiểm tra lại trước khi gửi lần nữa.');
+            this.submissionError.set('Chưa nhận được xác nhận cho yêu cầu. Hãy kiểm tra trạng thái trước khi gửi lại để tránh gửi trùng.');
             return;
           }
           this.acceptedOperationId.set(operationId);
+          const notificationIds = readAcceptedNotificationIds(envelope);
           void this.router.navigateByUrl(`/operations/${operationId}`, {
-            state: { sh07ReturnTo: '/mentor/notifications/new', sh07OriginRole: 'mentor' },
+            state: {
+              sh07ReturnTo: '/mentor/notifications/new',
+              sh07OriginRole: 'mentor',
+              sh07NotificationIds: notificationIds,
+            },
           });
         },
         error: (error: unknown) => {
@@ -159,9 +196,38 @@ function consumeRecipientHandoff(state: Record<string, unknown>): void {
   const remainingState = { ...state };
   delete remainingState['courseId'];
   delete remainingState['recipients'];
+  delete remainingState['coursePage'];
+  delete remainingState['composeDraft'];
   // Keep Angular's navigation metadata but remove recipient identifiers from
   // the current history entry so reload/back cannot replay the same handoff.
   history.replaceState(remainingState, '', location.href);
+}
+
+function readAcceptedNotificationIds(value: unknown): string[] {
+  if (!isRecord(value) || !isRecord(value['meta']) || !Array.isArray(value['meta']['notification_ids'])) {
+    return [];
+  }
+  return [...new Set(value['meta']['notification_ids'].map(toSafeMentorId).filter((id): id is string => id !== null))];
+}
+
+function readNotificationComposeDraft(value: unknown): NotificationComposeDraft | null {
+  if (!isRecord(value) || typeof value['title'] !== 'string' || typeof value['content'] !== 'string') {
+    return null;
+  }
+  const channels = Array.isArray(value['channels'])
+    ? [...new Set(value['channels'].filter(isNotificationChannel))]
+    : [];
+  return { title: value['title'], content: value['content'], channels };
+}
+
+function readPageNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 2 ** 31 - 1
+    ? value
+    : null;
+}
+
+function isNotificationChannel(value: unknown): value is NotificationChannel {
+  return value === 'PUSH' || value === 'EMAIL';
 }
 
 function readAcceptedOperationId(value: unknown): string | null {

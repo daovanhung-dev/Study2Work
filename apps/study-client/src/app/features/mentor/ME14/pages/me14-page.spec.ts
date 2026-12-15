@@ -58,7 +58,13 @@ describe('ME14Page notification handoff', () => {
     );
     expect(router.navigateByUrl).toHaveBeenCalledWith(
       `/operations/${operationId}`,
-      { state: { sh07ReturnTo: '/mentor/notifications/new', sh07OriginRole: 'mentor' } },
+      {
+        state: {
+          sh07ReturnTo: '/mentor/notifications/new',
+          sh07OriginRole: 'mentor',
+          sh07NotificationIds: ['31', '32'],
+        },
+      },
     );
     component.updateTitle('Sửa sau khi đã xếp hàng');
     expect(component.title()).toBe('Thông báo lịch học');
@@ -94,7 +100,7 @@ describe('ME14Page notification handoff', () => {
 
     expect(component.submissionUncertain()).toBe(true);
     expect(component.canSubmit()).toBe(false);
-    expect(fixture.nativeElement.textContent).toContain('không có khóa chống trùng');
+    expect(fixture.nativeElement.textContent).toContain('chưa thể xác nhận kết quả lần gửi trước');
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
     expect(create).toHaveBeenCalledOnce();

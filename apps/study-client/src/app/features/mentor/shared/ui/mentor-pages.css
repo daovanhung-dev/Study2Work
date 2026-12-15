@@ -81,9 +81,9 @@
 }
 
 .mentor-page .mentor-button--small {
-  min-height: 40px;
+  min-height: var(--hit-min);
   padding: 0 12px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .mentor-page .mentor-button:disabled {
@@ -185,12 +185,42 @@
 .mentor-page .mentor-table-wrap {
   width: 100%;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--border-strong) var(--surface-subtle);
+  scrollbar-width: thin;
+}
+
+.mentor-page .mentor-table-wrap:focus-visible {
+  outline: 3px solid var(--ocean-primary);
+  outline-offset: 3px;
 }
 
 .mentor-page .mentor-table {
   width: 100%;
+  min-width: 620px;
   border-collapse: collapse;
   text-align: left;
+}
+
+.mentor-page :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) {
+  min-height: var(--hit-min);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+}
+
+.mentor-page :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea):disabled,
+.mentor-page :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea):read-only {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+.mentor-page :where(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--ocean-primary);
 }
 
 .mentor-page .mentor-table th,
@@ -212,6 +242,7 @@
 
 .mentor-page .mentor-pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 14px;

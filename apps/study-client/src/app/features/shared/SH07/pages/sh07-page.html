@@ -59,6 +59,22 @@
               Yêu cầu đã được ghi nhận. Trạng thái này chưa xác nhận thông báo đã được gửi tới người nhận.
             </p>
           }
+
+          @if (originRole() === 'mentor' && notificationIds().length) {
+            <nav class="sh07-notification-links" aria-label="Trạng thái từng thông báo">
+              <h3>Trạng thái từng thông báo</h3>
+              <p>Mỗi người nhận có một trạng thái riêng.</p>
+              <ul>
+                @for (notificationId of notificationIds(); track notificationId) {
+                  <li>
+                    <a [routerLink]="['/mentor/notifications', notificationId, 'status']">
+                      Theo dõi thông báo #{{ notificationId }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            </nav>
+          }
         } @else if (!isLoading() && !errorMessage()) {
           <p class="sh07-loading" role="status">Chưa có dữ liệu trạng thái để hiển thị.</p>
         }

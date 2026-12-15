@@ -1,8 +1,7 @@
 <main class="mentor-page me02-page" [attr.aria-busy]="loading()">
   <study-mentor-page-header
-    title="Khóa học phụ trách &amp; quản lý đào tạo"
-    description="Danh sách khóa học do Mentor trực tiếp sở hữu theo quyền kiểm tra của Study Server."
-    apiLabel="#46 · GET"
+    title="Khóa học"
+    description="Quản lý khóa học bạn phụ trách và tạo khóa học mới."
   />
 
   <div class="mentor-actions">
@@ -103,7 +102,7 @@
       <div class="mentor-card mentor-state me02-empty">
         <span class="mentor-empty-icon" aria-hidden="true"><study-icon name="search" /></span>
         <h2>Chưa có khóa học</h2>
-        <p>Study Server không trả về khóa học trong trang và trạng thái đã chọn.</p>
+        <p>Không có khóa học phù hợp với trạng thái đã chọn.</p>
       </div>
     } @else {
       <div class="me02-course-list">
@@ -164,7 +163,7 @@
               <div class="me02-course-actions">
                 @if (safeId(course.id); as id) {
                   <a class="mentor-button" [routerLink]="['/mentor/courses', id]"
-                    >Mở workspace <span aria-hidden="true">→</span></a
+                    >Mở khóa học <span aria-hidden="true">→</span></a
                   >
                 }
               </div>

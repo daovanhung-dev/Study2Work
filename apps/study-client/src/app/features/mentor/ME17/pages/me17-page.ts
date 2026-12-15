@@ -66,6 +66,15 @@ export class ME17Page implements OnInit {
     return toSafeMentorId(value);
   }
 
+  progressStatusLabel(status: MentorStudentProgress['lessons'][number]['progress_status']): string {
+    switch (status) {
+      case 'NOT_STARTED': return 'Chưa bắt đầu';
+      case 'IN_PROGRESS': return 'Đang học';
+      case 'COMPLETED': return 'Đã hoàn thành';
+      default: return status;
+    }
+  }
+
   studentAvatarUrl(item: MentorStudentProgress): string | null {
     return !this.failedStudentAvatar() ? safeMentorAvatarUrl(item.student.avatar_url) : null;
   }
@@ -99,12 +108,12 @@ export class ME17Page implements OnInit {
     }
     const envelope: unknown = result.response;
     if (!isApiEnvelope(envelope)) {
-      this.error.set('Study Server trả về phản hồi snapshot không hợp lệ.');
+      this.error.set('Dữ liệu tiến độ nhận được chưa đúng định dạng.');
       this.loading.set(false);
       return;
     }
     if (!envelope.success) {
-      this.error.set(envelope.message || 'Study Server không xác nhận snapshot tiến độ.');
+      this.error.set(envelope.message || 'Chưa xác nhận được dữ liệu tiến độ.');
       this.loading.set(false);
       return;
     }
@@ -112,7 +121,7 @@ export class ME17Page implements OnInit {
       envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
       !isStudentProgress(envelope.data, result.courseId, result.studentId)
     ) {
-      this.error.set('Study Server trả về snapshot không khớp với course/student hoặc không hợp lệ.');
+      this.error.set('Dữ liệu tiến độ không khớp với khóa học hoặc học viên đã chọn.');
       this.loading.set(false);
       return;
     }
