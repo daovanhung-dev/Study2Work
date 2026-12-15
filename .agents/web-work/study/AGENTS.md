@@ -14,7 +14,24 @@ Khi người dùng yêu cầu review source một Study Web screen, load
 hiện tại; chỉ ghi report vào review folder và worklog, không sửa screen/DD hay
 chạy test.
 
-Current Shared screen update (2026-11-21): SH-02–SH-07 are source-wired to the approved scoped behavior and score 100% under the static UI/UX/logic/API rubric; browser/live API/deployment remain unverified. SH-02 uses API #03 HTTP 200 `LoginData` and role-home routing with no `returnTo`; SH-03 uses API #01 plus a one-use handoff; SH-04 uses API #02's accepted stub only. SH-05 retries only Student #04 once after R-X01 on 401, skips refresh on 403, and has safe internal back or `/` fallback. SH-06 is a minimal 404 with `/courses` and `/` links. SH-07 is notification-only: API #18 UUID owner-bound lookup, manual refresh, producers ME-14/#63 and AD-20/#93, with Admin recipients selected via #68. API #63 `content` is text. This current status supersedes older Shared-screen blocker notes below; generic API #18 lifecycle/results remain out of scope.
+Shared visual status (2026-12-15): SH-01–SH-07 use the Admin palette inside a
+compact public shell; the scoped authority is
+[`shared-design.md`](shared-design.md), and the global design map is
+[`../../../DESIGN.md`](../../../DESIGN.md). Guest keeps the public shell's
+default variant. Local desktop/mobile captures cover all seven routes; the
+dev API proxy was unavailable during capture, so SH-01 showed its catalog
+error states and authenticated notification status was not available.
+
+Shared behavior status (2026-11-21): SH-02–SH-07 are source-wired to the
+approved behavior and score 100% under the static UI/UX/logic/API rubric.
+SH-02 uses API #03 HTTP 200 `LoginData` and role-home routing with no
+`returnTo`; SH-03 uses API #01 plus a one-use handoff; SH-04 uses API #02's
+accepted stub only. SH-05 retries only Student #04 once after R-X01 on 401,
+skips refresh on 403, and has safe internal back or `/` fallback. SH-06 is a
+minimal 404 with `/courses` and `/` links. SH-07 is notification-only: API #18
+UUID owner-bound lookup, manual refresh, producers ME-14/#63 and AD-20/#93,
+with Admin recipients selected via #68. API #63 `content` is text. Generic API
+#18 lifecycle/results remain out of scope.
 
 ```text
 CONTEXT_STATUS: VERIFIED_WITH_UNWIRED_COMPONENTS
@@ -58,14 +75,17 @@ return is internal-only with `/` fallback. SH06 is the generic `/not-found`
 page plus unknown-route and #08 404 handoffs; 500 remains separate. SH07 calls
 owner-bound API #18 for notification operations only, loads on entry and manual
 refresh, and is linked from ME-14/#63 and AD-20/#93 (recipients from #68).
-Focused screen/API tests pass. Full build is blocked by unrelated dirty
-GS-06/GS-07/ME-04 source/template issues. Browser, live API/DB and deployment
-remain unverified.
+Focused screen/API tests pass. The Study Web production build passes in the
+current checkout. Live API/DB behavior, authentication in a browser and
+deployment remain unverified.
 Recheck the source tree for each task
 and do not infer feature behavior from design files or older snapshots.
 
-[`../../web-study/design.md`](../../web-study/design.md) is the intended visual,
-interaction and accessibility target. The app architecture is documented in
+[`../../web-study/design.md`](../../web-study/design.md) is the visual,
+interaction and accessibility target for Guest, Student and Mentor.
+[`shared-design.md`](shared-design.md) is the Shared screen target; root
+[`../../../DESIGN.md`](../../../DESIGN.md) records the Admin and Shared system.
+The app architecture is documented in
 [`../../../apps/study-client/gui/architech.md`](../../../apps/study-client/gui/architech.md).
 Neither document establishes that a business screen or behavior exists at
 runtime.

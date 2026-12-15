@@ -12,7 +12,6 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
-import { StudyBrandLogo } from '../../../../shared/ui/study-brand-logo';
 import { SH03RegistrationService } from '../data-access/sh03-registration.service';
 import type {
   SH03RegistrationField,
@@ -22,7 +21,7 @@ import type {
 } from '../models/sh03-registration.models';
 
 @Component({
-  imports: [PublicSiteLayout, ReactiveFormsModule, RouterLink, StudyBrandLogo],
+  imports: [PublicSiteLayout, ReactiveFormsModule, RouterLink],
   selector: 'study-sh03-page',
   templateUrl: './sh03-page.html',
   styleUrl: './sh03-page.css',
@@ -48,11 +47,16 @@ export class SH03Page {
   });
 
   readonly isSubmitting = signal(false);
+  readonly passwordVisible = signal(false);
   readonly registrationCreated = signal(false);
   readonly registrationResult = signal<SH03RegistrationResult | null>(null);
   readonly attemptedSubmit = signal(false);
   readonly generalError = signal<string | null>(null);
   readonly fieldErrors = signal<SH03RegistrationFieldErrors>({});
+
+  togglePasswordVisibility(): void {
+    this.passwordVisible.update((visible) => !visible);
+  }
 
   submit(): void {
     if (this.isSubmitting() || this.registrationCreated()) return;

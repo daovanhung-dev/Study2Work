@@ -1,13 +1,9 @@
-<study-public-site-layout>
-<main class="login-shell">
+<study-public-site-layout variant="shared">
+<main class="login-shell" data-screen-id="SH-02">
   <section class="login-card" aria-labelledby="login-title">
     <header class="login-heading">
-      <div class="brand">
-        <study-brand-logo [interactive]="false" ariaLabel="Study2Work" />
-      </div>
-
       <h1 id="login-title">Đăng nhập</h1>
-      <p>Nhập thông tin tài khoản để truy cập hệ thống học tập Study LMS</p>
+      <p>Nhập thông tin tài khoản để truy cập hệ thống học tập Study LMS.</p>
     </header>
 
     @if (loginError(); as error) {

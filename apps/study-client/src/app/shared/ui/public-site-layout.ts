@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { Component, Input, computed, inject, signal } from '@angular/core';
+=======
+import { Component, computed, inject, Input, signal } from '@angular/core';
+>>>>>>> origin/daovanhung-dev_update_UI_share
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
@@ -23,8 +27,12 @@ export interface PublicHeaderAccount {
   templateUrl: './public-site-layout.html',
 })
 export class PublicSiteLayout {
+<<<<<<< HEAD
   @Input() footerVariant: 'standard' | 'guest' = 'standard';
   @Input() showChrome = true;
+=======
+  @Input() variant: 'public' | 'shared' = 'public';
+>>>>>>> origin/daovanhung-dev_update_UI_share
 
   private readonly router = inject(Router);
   private readonly studentSession = inject(StudentSessionService, { optional: true });

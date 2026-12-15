@@ -1,37 +1,42 @@
-<study-public-site-layout>
-@if (state(); as error) {
-  <main class="error-page" data-screen-id="SH-05">
-    <section class="error-card" aria-labelledby="sh05-title">
-      <p class="error-card__status">Yêu cầu không được chấp nhận · HTTP {{ error.status }}</p>
-      @if (error.kind === 'authentication-required') {
-        <h1 id="sh05-title">Không thể xác thực yêu cầu</h1>
-      } @else {
-        <h1 id="sh05-title">Bạn không có quyền truy cập</h1>
-      }
-      <p class="error-card__message" role="status">{{ error.message }}</p>
+<study-public-site-layout variant="shared">
+  @if (state(); as error) {
+    <main class="error-page" data-screen-id="SH-05">
+      <section class="error-card" aria-labelledby="sh05-title">
+        <span class="error-card__status">HTTP {{ error.status }} · Yêu cầu không được chấp nhận</span>
+        @if (error.kind === 'authentication-required') {
+          <h1 id="sh05-title">Không thể xác thực yêu cầu</h1>
+        } @else {
+          <h1 id="sh05-title">Bạn không có quyền truy cập</h1>
+        }
+        <p class="error-card__message" role="status">{{ error.message }}</p>
 
-      @if (routeHandoff() && error.kind === 'authentication-required') {
-        <a class="error-card__action" routerLink="/login">Đăng nhập</a>
-      }
+        <nav class="error-card__actions" aria-label="Hành động khôi phục">
+          @if (routeHandoff() && error.kind === 'authentication-required') {
+            <a class="error-card__action" routerLink="/login">Đăng nhập</a>
+          }
 
-      @if (returnTo(); as returnPath) {
-        <a class="error-card__back" [routerLink]="returnPath">Quay lại</a>
-      }
+          @if (returnTo(); as returnPath) {
+            <a class="error-card__back" [routerLink]="returnPath">Quay lại</a>
+          }
+        </nav>
 
-      @if (error.traceId) {
-        <study-sh05-trace-card [traceId]="error.traceId" />
-      }
-    </section>
-  </main>
-} @else if (!errorInputReceived()) {
-  <main class="error-page" data-screen-id="SH-05">
-    <section class="error-card" aria-labelledby="sh05-title">
-      <h1 id="sh05-title">Không thể xác định trạng thái truy cập</h1>
-      <p class="error-card__message" role="status">
-        Không có thông tin lỗi hợp lệ để hiển thị. Hãy mở lại trang bạn cần truy cập.
-      </p>
-      <a class="error-card__back" [routerLink]="returnTo() ?? '/'">Quay lại trang chủ</a>
-    </section>
-  </main>
-}
+        @if (error.traceId) {
+          <study-sh05-trace-card [traceId]="error.traceId" />
+        }
+      </section>
+    </main>
+  } @else if (!errorInputReceived()) {
+    <main class="error-page" data-screen-id="SH-05">
+      <section class="error-card" aria-labelledby="sh05-title">
+        <span class="error-card__status">Trạng thái chưa xác định</span>
+        <h1 id="sh05-title">Không thể xác định trạng thái truy cập</h1>
+        <p class="error-card__message" role="status">
+          Không có thông tin lỗi hợp lệ để hiển thị. Hãy mở lại trang bạn cần truy cập.
+        </p>
+        <nav class="error-card__actions" aria-label="Hành động khôi phục">
+          <a class="error-card__back" [routerLink]="returnTo() ?? '/'">Quay lại trang chủ</a>
+        </nav>
+      </section>
+    </main>
+  }
 </study-public-site-layout>

@@ -231,16 +231,6 @@
   font-size: 16px;
 }
 
-.footer-brand .brand-mark {
-  width: 32px;
-  height: 32px;
-}
-
-.footer-brand .brand-mark study-icon {
-  width: 19px;
-  height: 19px;
-}
-
 @media (max-width: 767px) {
   .header-content {
     min-height: 64px;
@@ -294,6 +284,273 @@
   *,
   *::before,
   *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.public-site--shared ::selection {
+  color: #142744;
+  background: #dce6ff;
+}
+
+.public-site--shared .site-header {
+  border-bottom-color: var(--admin-border);
+  background: #fff;
+}
+
+.public-site--shared .header-content,
+.public-site--shared .footer-content {
+  width: min(calc(100% - 64px), 1440px);
+}
+
+.public-site--shared .header-content {
+  min-height: 68px;
+  gap: 18px;
+}
+
+.public-site--shared .brand {
+  color: var(--admin-ink);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.public-site--shared .brand-mark {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  color: var(--admin-blue-strong);
+  background: #fff;
+}
+
+.public-site--shared .brand-mark study-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.public-site--shared .primary-nav,
+.public-site--shared .account-actions {
+  gap: 5px;
+}
+
+.public-site--shared .primary-nav a,
+.public-site--shared .login-link {
+  min-height: 42px;
+  padding-inline: 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--admin-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.public-site--shared .primary-nav a:hover,
+.public-site--shared .login-link:hover {
+  border-color: var(--admin-border-soft);
+  color: var(--admin-ink);
+  background: #f7f9fc;
+}
+
+.public-site--shared .primary-nav a.is-active,
+.public-site--shared .login-link.is-active {
+  border-color: #d9e4ff;
+  color: var(--admin-blue-strong);
+  background: var(--admin-blue-soft);
+  font-weight: 700;
+}
+
+.public-site--shared .primary-nav a.is-active::after,
+.public-site--shared .login-link.is-active::after {
+  content: none;
+}
+
+.public-site--shared .register-link {
+  min-height: 42px;
+  padding-inline: 14px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--admin-blue-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.public-site--shared .register-link:hover,
+.public-site--shared .register-link.is-active {
+  background: #173baf;
+}
+
+.public-site--shared .account-profile {
+  min-height: 42px;
+  border-color: var(--admin-border);
+  border-radius: 9px;
+  color: var(--admin-ink);
+  background: #fff;
+  font-size: 12px;
+}
+
+.public-site--shared .account-profile:hover {
+  border-color: #b9cbff;
+  color: var(--admin-blue-strong);
+  background: var(--admin-blue-soft);
+}
+
+.public-site--shared .account-avatar {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d3e0ff;
+  color: var(--admin-blue-strong);
+  background: var(--admin-blue-soft);
+}
+
+.public-site--shared .logout-button {
+  min-height: 42px;
+  border-color: var(--admin-border);
+  border-radius: 8px;
+  color: var(--admin-secondary);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.public-site--shared .logout-button:hover {
+  border-color: #b9c6d8;
+  color: var(--admin-ink);
+  background: #f7f9fc;
+}
+
+.public-site--shared :is(.primary-nav a, .site-footer a, .brand, .login-link, .register-link, .account-profile, .logout-button):focus-visible {
+  outline: 3px solid var(--admin-focus);
+  outline-offset: 2px;
+}
+
+.public-site--shared .site-footer {
+  border-top-color: var(--admin-border);
+  background: #fff;
+}
+
+.public-site--shared .footer-content {
+  min-height: 60px;
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.public-site--shared .site-footer nav {
+  gap: 2px;
+}
+
+.public-site--shared .site-footer nav a {
+  min-height: 38px;
+  padding-inline: 9px;
+  border-radius: 7px;
+  color: var(--admin-muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.public-site--shared .site-footer nav a:hover {
+  color: var(--admin-blue-strong);
+  background: var(--admin-blue-soft);
+}
+
+@media (max-width: 1100px) {
+  .public-site--shared .header-content {
+    width: min(calc(100% - 48px), 1440px);
+  }
+}
+
+@media (max-width: 767px) {
+  .public-site--shared .header-content,
+  .public-site--shared .footer-content {
+    width: calc(100% - 32px);
+  }
+
+  .public-site--shared .header-content {
+    min-height: 60px;
+    gap: 8px 12px;
+  }
+
+  .public-site--shared .brand {
+    margin-right: auto;
+  }
+
+  .public-site--shared .primary-nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .public-site--shared .primary-nav a {
+    min-height: 40px;
+    flex: 0 0 auto;
+    padding-inline: 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .public-site--shared .account-actions {
+    margin-left: auto;
+  }
+
+  .public-site--shared .account-profile {
+    max-width: 150px;
+  }
+
+  .public-site--shared .footer-content {
+    min-height: 60px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 10px;
+  }
+
+  .public-site--shared .site-footer nav {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 420px) {
+  .public-site--shared .header-content {
+    gap: 6px 8px;
+  }
+
+  .public-site--shared .brand {
+    font-size: 14px;
+  }
+
+  .public-site--shared .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .public-site--shared .account-actions {
+    gap: 4px;
+  }
+
+  .public-site--shared .login-link,
+  .public-site--shared .register-link {
+    min-height: 38px;
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+
+  .public-site--shared .site-footer nav a {
+    min-height: 34px;
+    padding-inline: 6px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-site--shared *,
+  .public-site--shared *::before,
+  .public-site--shared *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }

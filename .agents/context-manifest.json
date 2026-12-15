@@ -1203,6 +1203,7 @@
           ],
           "pages": [
             ".agents/web-study/design.md",
+            ".agents/web-work/study/shared-design.md",
             ".agents/web-study/frontend-rules.md",
             ".agents/web-work/study/workflows/screen-implementation.md"
           ],
