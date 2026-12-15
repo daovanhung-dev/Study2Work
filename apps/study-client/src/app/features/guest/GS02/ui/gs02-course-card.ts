@@ -12,6 +12,8 @@ import type { GS02Course } from '../models/gs02-search.models';
 })
 export class GS02CourseCard {
   @Input({ required: true }) course!: GS02Course;
+  @Input({ required: true }) detailRoute!: Array<string | number>;
+  @Input() detailQueryParams: Record<string, string | number | null> = {};
   private readonly failedThumbnailUrl = signal<string | null>(null);
 
   hasThumbnail(): boolean {

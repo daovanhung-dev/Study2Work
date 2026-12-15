@@ -49,6 +49,15 @@ study-guest-site-layout .public-site {
   background: var(--admin-canvas);
 }
 
+study-guest-site-layout .public-site.public-site--embedded {
+  min-height: 0;
+  background: transparent;
+}
+
+study-guest-site-layout .public-site.public-site--embedded .site-body {
+  flex: 0 1 auto;
+}
+
 study-guest-site-layout .site-header {
   border-bottom-color: var(--admin-border);
   box-shadow: 0 1px 3px rgb(20 39 68 / 3%);
@@ -119,6 +128,44 @@ study-guest-site-layout .logout-button:hover {
 
 study-guest-site-layout .site-footer {
   border-top-color: var(--admin-border);
+}
+
+study-guest-site-layout .site-footer .footer-content--guest {
+  min-height: 0;
+  align-items: flex-start;
+  padding-block: 32px;
+}
+
+study-guest-site-layout .site-footer .footer-content--guest .footer-link-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(170px, 220px));
+  gap: 32px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+study-guest-site-layout .site-footer .footer-content--guest .footer-link-group h2 {
+  margin: 0 0 8px;
+  color: var(--admin-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+study-guest-site-layout .site-footer .footer-content--guest .footer-link-groups .footer-link-group nav {
+  display: grid;
+  width: 100%;
+  align-items: stretch;
+  gap: 2px;
+}
+
+study-guest-site-layout .site-footer .footer-content--guest .footer-link-groups .footer-link-group nav a {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: 8px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 study-guest-site-layout main[data-screen-id] {
@@ -1279,6 +1326,20 @@ study-guest-site-layout :is(.resource-action, .resource-panel__button):focus-vis
 
   study-guest-site-layout .header-content {
     min-height: 64px;
+  }
+
+  study-guest-site-layout .site-footer .footer-content--guest {
+    gap: 20px;
+    padding-block: 24px;
+  }
+
+  study-guest-site-layout .site-footer .footer-content--guest .footer-link-groups {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-left: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--admin-border-soft);
   }
 
   study-guest-site-layout .hero-search {

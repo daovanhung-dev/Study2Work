@@ -38,3 +38,10 @@ export function parseGS02CategoryId(value: string | null): number | null | undef
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
+
+export function parseGS02Page(value: string | null): number | undefined {
+  if (value === null) return 1;
+  if (!/^[1-9][0-9]*$/.test(value)) return undefined;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : undefined;
+}

@@ -115,9 +115,11 @@ unverified.
 
 `apps/study-client/` contains an Angular 22 standalone SPA with Shared SH-01 at
 `/` using APIs #05/#06, source-wired SH-02 at `/login`, SH-03 registration at
-`/register` with its API #01 caller, and Guest GS-01–GS-03 routes at
-`/courses`, `/courses/search` and `/courses/:courseId`; GS03 owns the
-`?tab=curriculum|reviews|resources` tabs and lazy #09/#10/#11 callers, while
+`/register` with its API #01 caller, and public Guest GS-01–GS-03 routes at
+`/courses`, `/courses/search` and `/courses/:courseId`. The same GS pages are
+aliased under `/student/discovery`, `/student/discovery/search` and
+`/student/discovery/:courseId`, with StudentLayout's learning workspace shell;
+GS03 owns the `?tab=curriculum|reviews|resources` tabs and lazy #09/#10/#11 callers, while
 GS-06 item selection opens the GS-07 `/resources/:resourceId` route for #12; AD-01 through AD-25
 routes are under `/admin`. The routes use lazy-loaded groups and shared
 layouts. The former root readiness component remains in source but is no longer
@@ -186,8 +188,9 @@ the default stub does not send email or verify the account. Focused tests pass;
 account lifecycle, live delivery and deployment remain unverified.
 SH-06 has an explicit
 `/not-found` route; the root wildcard redirects unknown Angular routes there
-with the original path/query cleared, and GS-03 #08 detail 404 uses the same
-generic state. #08 500 and #09 curriculum 404 remain separate; static-host
+with the original path/query cleared. Public GS-03 #08 detail 404 uses that
+generic state; the Student discovery alias retains its inline not-found state
+inside StudentLayout. #08 500 and #09 curriculum 404 remain separate; static-host
 rewriting and blocked SH-06 prototype sections remain unresolved.
 ST-02 and ST-03 call API #04 through `StudentApiService`; #04 401 triggers one
 R-X01 refresh and one #04 retry, while 403 skips refresh. Final 401 clears the
@@ -213,7 +216,9 @@ match and does not verify deployment; API #2 is an email-delivery stub. Check
 current source for each screen task.
 
 Guest source wires GS-01 to #05/#06, GS-02 to #07, GS-03 to #08 and lazy
-tab callers #09/#10/#11, GS-06 to #11 and GS-07 to #12. GS-01 category chips
+tab callers #09/#10/#11. Student route aliases reuse GS-01–GS-03 pages; GS-02
+keeps `q`, `category` and `page` in URL-driven state, while detail links and
+tabs preserve that search context. GS-06 calls #11 and GS-07 calls #12. GS-01 category chips
 expose #05 metadata only because #06 rejects a category filter. GS-01 validates
 the #05/#06 success envelope, item projections, PUBLISHED status and
 pagination; it cancels stale requests. Since #06 COUNT and LIST are separate
@@ -290,7 +295,7 @@ does not integrate auth tokens.
 | Shared Study API registry, HTTP transport and envelope | `src/app/core/constant/api.constants.ts`, `src/app/core/http/study-api.service.ts`, `src/app/core/http/api-envelope.ts`, `proxy.conf.json` | 105 catalog descriptors plus source-only R-X01; transport rejects `UNWIRED`; Admin screen calls include source-backed GET and POST operations, while production routing remains unverified. |
 | Generic browser storage | `src/app/core/localStorage/local-storage.service.ts` | JSON set/get utility; no feature caller or auth token integration. |
 | Shared course detail API #08 boundary | `src/app/features/shared/course-catalog/data-access/course-detail.service.ts` | Generic API #08 transport is shared by Guest GS-03 and Student ST-04/ST-05; response DTOs remain owned by the calling screen. |
-| Guest catalog, search, detail, curriculum, reviews and resource flows | `src/app/features/guest/guest.route.ts`, `GS01/`, `GS02/`, `GS03/`, `GS05/`, `GS06/`, `GS07/`, `shared/` | GS-01 #05/#06, GS-02 #07, GS-03 #08, GS04 curriculum panel/#09, GS05 reviews/#10, GS06 #11 and GS07 #12 are source-wired. GS03 owns `tab=curriculum|reviews|resources`; #09/#10/#11 load after #08 success. T041 approves #11 PUBLIC `Resource[]` ordered by ID and empty 200; #12 direct URL for PUBLIC, Student Bearer + ACTIVE enrollment + 300-second signed URL for PRIVATE. No Study writer for `resources` was found (#47 writes `lesson_uploads`); resource preview/MIME policy, ID precision and live runtime remain open. Category filtering and enrollment remain separately gated. |
+| Guest catalog, search, detail, curriculum, reviews and resource flows | `src/app/features/guest/guest.route.ts`, `features/student/student.route.ts`, `GS01/`, `GS02/`, `GS03/`, `GS05/`, `GS06/`, `GS07/`, `shared/` | Public Guest GS-01–GS-03 routes and Student discovery aliases reuse the same page components. GS-02 keeps `q`, `category` and `page` in the URL and restores results from route state; GS-03 tabs and return links preserve search context. Public GS-03 detail 404 routes to SH-06; the Student alias keeps inline not-found in StudentLayout. GS-01 #05/#06, GS-02 #07, GS-03 #08, GS04 curriculum panel/#09, GS05 reviews/#10, GS06 #11 and GS07 #12 remain source-wired. T041 approves #11 PUBLIC `Resource[]` ordered by ID and empty 200; #12 direct URL for PUBLIC, Student Bearer + ACTIVE enrollment + 300-second signed URL for PRIVATE. No Study writer for `resources` was found (#47 writes `lesson_uploads`); resource preview/MIME policy, ID precision and live runtime remain open. Category filtering and enrollment remain separately gated. |
 | Student session and protected API #04 handoff | `src/app/core/auth/student-session.service.ts`, `src/app/core/auth/authorization-error.ts`, `src/app/core/http/student-api.service.ts`, Shared SH-05 route/page | Access JWT remains in memory; the role-scoped refresh token is persisted and restored through R-X01. Student #04 keeps its one refresh/retry on 401, skips refresh on 403, and clears the role key on final 401. Focused tests and live runtime must be rechecked per worklog. |
 | Admin session and authenticated GET transport | `src/app/core/auth/admin-session.service.ts`, `src/app/core/http/admin-api.service.ts`, `src/app/layouts/admin/` | Login API #3, source-only R-X01 refresh, in-memory access JWT, role-scoped persisted refresh token, startup restore, cross-tab serialization, ADMIN-role check, Bearer calls and 401 session clearing. |
 | Study screen inventory and screen/API traceability | [`list_screen.md`](../../../apps/study-client/docs/list_screen.md) | Screen IDs, routes, API references and design/gate context; not proof of implemented UI. |

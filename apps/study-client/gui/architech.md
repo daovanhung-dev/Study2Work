@@ -29,8 +29,13 @@ GS-02 and GS-03. The pages call #05/#06, #07 and #08 respectively. GS03 owns a
 title/order only; reviews remain unavailable. Browser loaded-state and live
 API/DB runtime remain unverified. Shared SH-06 has an explicit `/not-found`
 route and the root wildcard clears an unknown Angular path/query before routing
-there. GS-03 sends API #08 detail 404 to this generic page; #08 500 and #09
-curriculum 404 remain separate. Static-host rewriting and deployment remain
+there. Student discovery routes `/student/discovery`,
+`/student/discovery/search` and `/student/discovery/:courseId` reuse GS-01–GS-03
+inside StudentLayout's learning workspace shell. GS-02 restores `q`, `category`
+and `page` from the URL; GS-03 keeps those parameters through tabs and return
+links. Public Guest GS-03 sends API #08 detail 404 to SH-06; the Student alias
+keeps the inline not-found state. #08 500 and #09 curriculum 404 remain
+separate. Static-host rewriting and deployment remain
 unverified, and inventory prototype sections still require content/route review.
 
 The root `/resources/:resourceId` route mounts GS-07 as a contract-blocked gate

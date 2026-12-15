@@ -23,7 +23,19 @@ describe('GS02Page', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'courses/search', component: GS02Page }]),
+        provideRouter([
+          { path: 'courses/search', component: GS02Page },
+          {
+            path: 'student',
+            children: [
+              {
+                path: 'discovery',
+                data: { discoveryContext: 'student' },
+                children: [{ path: 'search', component: GS02Page }],
+              },
+            ],
+          },
+        ]),
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -92,7 +104,7 @@ describe('GS02Page', () => {
 
   it('clears query and category filters together and cancels the active request', async () => {
     const harness = await RouterTestingHarness.create();
-    const page = await harness.navigateByUrl('/courses/search?q=react&category=3', GS02Page);
+    const page = await harness.navigateByUrl('/courses/search?q=react&category=3&page=2', GS02Page);
     const pending = http.expectOne((candidate) => candidate.url === '/api/v1/courses/search');
     const root = harness.routeNativeElement as HTMLElement;
     const clearButton = root.querySelector<HTMLButtonElement>('.clear-filters-button');
@@ -109,6 +121,32 @@ describe('GS02Page', () => {
     const query = new URL(TestBed.inject(Location).path(), 'http://localhost').searchParams;
     expect(query.has('q')).toBe(false);
     expect(query.has('category')).toBe(false);
+    expect(query.has('page')).toBe(false);
+  });
+
+  it('canonicalizes an invalid page to the first page and removes it from the URL', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/courses/search?q=react&page=not-a-page', GS02Page);
+    const request = http.expectOne(
+      (candidate) =>
+        candidate.url === '/api/v1/courses/search' &&
+        candidate.params.get('q') === 'react' &&
+        candidate.params.get('page') === '1',
+    );
+    request.flush(
+      successEnvelope(
+        coursePage({
+          items: [course(101, 'React cơ bản')],
+          pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
+        }),
+      ),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(page.state()).toMatchObject({ status: 'ready', result: { pagination: { page: 1 } } });
+    expect(new URL(TestBed.inject(Location).path(), 'http://localhost').searchParams.has('page'))
+      .toBe(false);
   });
 
   it('shows a prompt and makes no request when the URL has no nonblank q', async () => {
@@ -156,12 +194,12 @@ describe('GS02Page', () => {
     expect(root.textContent).toContain('Fundamentals of React');
     expect(root.textContent).not.toContain('49.90');
     expect(root.querySelector<HTMLAnchorElement>('.course-card__link')?.getAttribute('href')).toBe(
-      '/courses/101',
+      '/courses/101?q=react',
     );
     expect(root.querySelector('.pagination')).toBeNull();
   });
 
-  it('canonicalizes URL q on submit even when its normalized search term is unchanged', async () => {
+  it('canonicalizes URL q on submit without repeating an unchanged search', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/courses/search?q=%20REACT%20', GS02Page);
 
@@ -182,21 +220,10 @@ describe('GS02Page', () => {
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await harness.fixture.whenStable();
 
-    http
-      .expectOne((candidate) => candidate.params.get('q') === 'react')
-      .flush(
-        successEnvelope(
-          coursePage({
-            items: [course(101, 'React cơ bản')],
-            pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
-          }),
-        ),
-      );
-    harness.fixture.detectChanges();
-
     expect(new URL(TestBed.inject(Location).path(), 'http://localhost').searchParams.get('q')).toBe(
       'react',
     );
+    http.expectNone((candidate) => candidate.url === '/api/v1/courses/search');
   });
 
   it('submits normalized q, syncs it to the URL, and requests the next server page', async () => {
@@ -237,6 +264,7 @@ describe('GS02Page', () => {
     const nextPage = root.querySelector<HTMLButtonElement>('.pagination button:last-child');
     expect(nextPage?.disabled).toBe(false);
     nextPage!.click();
+    await harness.fixture.whenStable();
 
     const secondRequest = http.expectOne(
       (candidate) =>
@@ -258,6 +286,41 @@ describe('GS02Page', () => {
     expect(page.state()).toMatchObject({ status: 'ready', result: { pagination: { page: 2 } } });
     expect(root.textContent).toContain('TypeScript nâng cao');
     expect(root.textContent).toContain('Trang 2 / 2');
+    expect(new URL(TestBed.inject(Location).path(), 'http://localhost').searchParams.get('page')).toBe(
+      '2',
+    );
+
+    await TestBed.inject(Router).navigateByUrl('/courses/search?q=typescript');
+    const restoredFirstPage = http.expectOne(
+      (candidate) => candidate.params.get('q') === 'typescript' && candidate.params.get('page') === '1',
+    );
+    restoredFirstPage.flush(
+      successEnvelope(
+        coursePage({
+          items: [course(100, 'TypeScript căn bản')],
+          pagination: { page: 1, size: 20, total: 21, total_pages: 2 },
+        }),
+      ),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    expect(page.state()).toMatchObject({ status: 'ready', result: { pagination: { page: 1 } } });
+
+    await TestBed.inject(Router).navigateByUrl('/courses/search?q=typescript&page=2');
+    const restoredSecondPage = http.expectOne(
+      (candidate) => candidate.params.get('q') === 'typescript' && candidate.params.get('page') === '2',
+    );
+    restoredSecondPage.flush(
+      successEnvelope(
+        coursePage({
+          items: [course(102, 'TypeScript nâng cao')],
+          pagination: { page: 2, size: 20, total: 21, total_pages: 2 },
+        }),
+      ),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    expect(page.state()).toMatchObject({ status: 'ready', result: { pagination: { page: 2 } } });
 
     input!.value = '  Vue  ';
     input!.dispatchEvent(new Event('input', { bubbles: true }));
@@ -305,6 +368,7 @@ describe('GS02Page', () => {
       );
     harness.fixture.detectChanges();
     page.goToPage(2);
+    await harness.fixture.whenStable();
 
     http
       .expectOne((candidate) => candidate.params.get('page') === '2')
@@ -333,6 +397,7 @@ describe('GS02Page', () => {
     (harness.routeNativeElement as HTMLElement)
       .querySelector<HTMLButtonElement>('.retry-button')
       ?.click();
+    await harness.fixture.whenStable();
     const refreshed = http.expectOne(
       (candidate) => candidate.params.get('q') === 'react' && candidate.params.get('page') === '1',
     );
@@ -345,7 +410,44 @@ describe('GS02Page', () => {
       ),
     );
     harness.fixture.detectChanges();
+    expect(new URL(TestBed.inject(Location).path(), 'http://localhost').searchParams.has('page'))
+      .toBe(false);
     expect(page.state()).toMatchObject({ status: 'ready', result: { pagination: { page: 1 } } });
+  });
+
+  it('restores a Student deep link and keeps its search state on the course link', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl(
+      '/student/discovery/search?q=react&category=3&page=2',
+      GS02Page,
+    );
+    const request = http.expectOne(
+      (candidate) =>
+        candidate.url === '/api/v1/courses/search' &&
+        candidate.params.get('q') === 'react' &&
+        candidate.params.get('category') === '3' &&
+        candidate.params.get('page') === '2',
+    );
+    request.flush(
+      successEnvelope(
+        coursePage({
+          items: [course(202, 'React nâng cao')],
+          pagination: { page: 2, size: 20, total: 21, total_pages: 2 },
+        }),
+      ),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(page.queryInput()).toBe('react');
+    expect(page.selectedCategoryId()).toBe('3');
+    expect(root.textContent).toContain('Trang 2 / 2');
+    expect(root.querySelector('study-guest-site-layout header.site-header')).toBeNull();
+    expect(root.querySelector('study-guest-site-layout footer.site-footer')).toBeNull();
+    expect(root.querySelector<HTMLAnchorElement>('.course-card__link')?.getAttribute('href')).toBe(
+      '/student/discovery/202?q=react&category=3&page=2',
+    );
   });
 
   it('keeps an empty result distinct from an API error', async () => {
@@ -498,6 +600,7 @@ describe('GS02Page', () => {
       .querySelector('form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await harness.fixture.whenStable();
+    await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
     expect(pending.cancelled).toBe(true);
@@ -511,6 +614,7 @@ describe('GS02Page', () => {
     root
       .querySelector('form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
     http
       .expectOne((candidate) => candidate.params.get('q') === 'vue')
       .flush(

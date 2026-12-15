@@ -25,6 +25,16 @@ describe('GS03Page', () => {
         provideHttpClientTesting(),
         provideRouter([
           { path: 'courses/:courseId', component: GS03Page },
+          {
+            path: 'student',
+            children: [
+              {
+                path: 'discovery',
+                data: { discoveryContext: 'student' },
+                children: [{ path: ':courseId', component: GS03Page }],
+              },
+            ],
+          },
           { path: 'not-found', component: SH06Page },
         ]),
       ],
@@ -125,6 +135,55 @@ describe('GS03Page', () => {
     expect(curriculum?.querySelectorAll('.lesson-row a, .lesson-row button')).toHaveLength(0);
     expect(root.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain(
       'Đề cương',
+    );
+  });
+
+  it('keeps Student detail tabs and return links in the discovery route with search state', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(
+      '/student/discovery/42?q=react&category=3&page=2',
+      GS03Page,
+    );
+    http.expectOne('/api/v1/courses/42').flush(successEnvelope(coursePage([course(42)])));
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('study-guest-site-layout header.site-header')).toBeNull();
+    expect(root.querySelector('study-guest-site-layout footer.site-footer')).toBeNull();
+    expect(root.querySelector<HTMLAnchorElement>('.breadcrumbs a')?.getAttribute('href')).toBe(
+      '/student/discovery/search?q=react&category=3&page=2',
+    );
+
+    root.querySelector<HTMLButtonElement>('#gs03-tab-curriculum')?.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe(
+      '/student/discovery/42?q=react&category=3&page=2&tab=curriculum',
+    );
+    http.expectOne('/api/v1/courses/42/curriculum').flush(
+      successEnvelope(curriculumPage([])),
+    );
+    harness.fixture.detectChanges();
+    expect(root.querySelector<HTMLAnchorElement>('.breadcrumbs a')?.getAttribute('href')).toBe(
+      '/student/discovery/search?q=react&category=3&page=2',
+    );
+  });
+
+  it('keeps a missing Student course inside the Student discovery shell', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/discovery/404?q=react', GS03Page);
+    http.expectOne('/api/v1/courses/404').flush(
+      { success: false, businessCode: 'NOT_FOUND', message: 'not found' },
+      { status: 404, statusText: 'Not Found' },
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/student/discovery/404?q=react');
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.textContent).toContain('Không tìm thấy khóa học');
+    expect(root.querySelector('study-guest-site-layout header.site-header')).toBeNull();
+    expect(root.querySelector<HTMLAnchorElement>('.primary-button')?.getAttribute('href')).toBe(
+      '/student/discovery/search?q=react',
     );
   });
 

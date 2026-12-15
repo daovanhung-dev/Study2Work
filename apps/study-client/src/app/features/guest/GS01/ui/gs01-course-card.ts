@@ -12,6 +12,7 @@ import type { GuestPublicCourse } from '../../shared/models/guest-course.models'
 })
 export class GS01CourseCard {
   @Input({ required: true }) course!: GuestPublicCourse;
+  @Input({ required: true }) detailRoute!: Array<string | number>;
   private readonly failedThumbnailUrl = signal<string | null>(null);
 
   hasThumbnail(): boolean {

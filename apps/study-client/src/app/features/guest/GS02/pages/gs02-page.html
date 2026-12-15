@@ -1,4 +1,4 @@
-<study-guest-site-layout [showSearch]="false">
+<study-guest-site-layout [showSearch]="false" [studentContext]="studentContext">
 <main class="search-page" data-screen-id="GS02">
   @let categoryOptions = categoryState();
   <header class="page-heading">
@@ -124,7 +124,11 @@
       @if (viewState.result.items.length > 0) {
         <div class="course-grid">
           @for (course of viewState.result.items; track course.id) {
-            <study-gs02-course-card [course]="course" />
+            <study-gs02-course-card
+              [course]="course"
+              [detailRoute]="courseDetailRoute(course.id)"
+              [detailQueryParams]="courseDetailQueryParams()"
+            />
           }
         </div>
       }

@@ -17,6 +17,7 @@ import type {
 } from '../../shared/models/guest-course.models';
 import { GS01Page } from './gs01-page';
 import { GS03Page } from '../../GS03/pages/gs03-page';
+import { GS02Page } from '../../GS02/pages/gs02-page';
 
 @Component({ standalone: true, template: '<p>Search route</p>' })
 class SearchRouteStub {}
@@ -26,7 +27,7 @@ describe('GS01Page', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GS01Page, GS03Page, SearchRouteStub],
+      imports: [GS01Page, GS02Page, GS03Page, SearchRouteStub],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -37,6 +38,20 @@ describe('GS01Page', () => {
               { path: 'search', component: SearchRouteStub },
               { path: ':courseId', component: GS03Page },
               { path: '', component: GS01Page },
+            ],
+          },
+          {
+            path: 'student',
+            children: [
+              {
+                path: 'discovery',
+                data: { discoveryContext: 'student' },
+                children: [
+                  { path: 'search', component: GS02Page },
+                  { path: ':courseId', component: GS03Page },
+                  { path: '', pathMatch: 'full', component: GS01Page },
+                ],
+              },
             ],
           },
         ]),
@@ -86,6 +101,48 @@ describe('GS01Page', () => {
     expect(root.querySelector<HTMLAnchorElement>('.course-link')?.getAttribute('href')).toBe(
       '/courses/101',
     );
+  });
+
+  it('keeps catalog search and course links inside the Student discovery route without public chrome', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/discovery', GS01Page);
+    http.expectOne('/api/v1/categories').flush(successEnvelope(categoryPage([category(3, 'Software Engineering')])));
+    http.expectOne((request) => request.url === '/api/v1/courses').flush(
+      successEnvelope(
+        coursePage({
+          items: [course(101, 'React cơ bản')],
+          pagination: pagination({ page: 1, size: 20, total: 1, total_pages: 1 }),
+        }),
+      ),
+    );
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('study-guest-site-layout header.site-header')).toBeNull();
+    expect(root.querySelector('study-guest-site-layout footer.site-footer')).toBeNull();
+    expect(root.querySelector<HTMLAnchorElement>('.course-link')?.getAttribute('href')).toBe(
+      '/student/discovery/101',
+    );
+
+    const input = root.querySelector<HTMLInputElement>('#gs01-course-search')!;
+    input.value = 'React';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root.querySelector<HTMLFormElement>('form.hero-search')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Location).path()).toBe('/student/discovery/search?q=React');
+    http.expectOne('/api/v1/categories').flush(successEnvelope(categoryPage([])));
+    http.expectOne((request) => request.url === '/api/v1/courses/search' && request.params.get('q') === 'react')
+      .flush(successEnvelope(coursePage({
+        items: [],
+        pagination: pagination({ page: 1, size: 20, total: 0, total_pages: 0 }),
+      })));
+    harness.fixture.detectChanges();
+    expect((harness.routeNativeElement as HTMLElement).querySelector('[data-screen-id="GS02"]'))
+      .not.toBeNull();
+    expect((harness.routeNativeElement as HTMLElement).querySelector('study-guest-site-layout header.site-header'))
+      .toBeNull();
   });
 
   it('continues to the course request when category metadata fails', async () => {

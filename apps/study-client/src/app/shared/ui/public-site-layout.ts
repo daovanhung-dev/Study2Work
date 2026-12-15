@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, Input, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
@@ -23,6 +23,9 @@ export interface PublicHeaderAccount {
   templateUrl: './public-site-layout.html',
 })
 export class PublicSiteLayout {
+  @Input() footerVariant: 'standard' | 'guest' = 'standard';
+  @Input() showChrome = true;
+
   private readonly router = inject(Router);
   private readonly studentSession = inject(StudentSessionService, { optional: true });
   private readonly mentorSession = inject(MentorSessionService, { optional: true });

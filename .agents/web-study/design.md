@@ -44,7 +44,11 @@ The user explicitly approved aligning only ST01–ST13 with the existing Admin v
 
 ## Approved Guest visual override — 2026-12-14
 
-The user approved redesigning all Guest views GS-01 through GS-07 to help visitors discover and evaluate courses. Guest adopts the Admin palette, typography, surfaces, borders, controls, and buttons from `apps/study-client/src/admin-design-system.css`, implemented under the Guest-only scope in `apps/study-client/src/guest-design-system.css`. Keep the public header, navigation, account actions, and footer. GS-01 and GS-02 use a balanced course-card grid with three columns on desktop, two on tablet, and one on narrow phones. GS-03 keeps the overview, curriculum, public reviews, and public resources tabs; GS-07 keeps the existing access states and safe-link behavior. Use only API-backed fields and preserve current routes, requests, and permission states. This override replaces the prior Guest Ocean visual direction; Student, Mentor, and shared-role guidance is unchanged.
+The user approved redesigning all Guest views GS-01 through GS-07 to help visitors discover and evaluate courses. Guest adopts the Admin palette, typography, surfaces, borders, controls, and buttons from `apps/study-client/src/admin-design-system.css`, implemented under the Guest-only scope in `apps/study-client/src/guest-design-system.css`. Keep the public header, navigation, account actions, and footer on public Guest routes. GS-01 and GS-02 use a balanced course-card grid with three columns on desktop, two on tablet, and one on narrow phones. GS-03 keeps the overview, curriculum, public reviews, and public resources tabs; GS-07 keeps the existing access states and safe-link behavior. Use only API-backed fields and preserve existing public routes, requests, and permission states.
+
+## Approved Student discovery route override — 2026-12-15
+
+The user approved keeping the Student shell through course catalog, search and course detail. Reuse GS-01–GS-03 at `/student/discovery`, `/student/discovery/search` and `/student/discovery/:courseId`; retain the public Guest routes and shell. Keep GS-02 `q`, `category` and `page` synchronized through the URL and restore results on route/history changes. Preserve these search parameters on result-to-detail links and while switching GS-03 tabs. This route override does not change API or backend contracts and does not extend Student shell continuity to standalone GS-07 resource viewing.
 ## Design direction
 
 Study Web should feel calm, polished and welcoming. Keep the learning content

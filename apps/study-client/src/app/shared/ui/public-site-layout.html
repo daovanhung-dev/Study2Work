@@ -1,5 +1,6 @@
-<div class="public-site">
-  <header class="site-header">
+<div class="public-site" [class.public-site--embedded]="!showChrome">
+  @if (showChrome) {
+    <header class="site-header">
     <div class="header-content">
       <study-brand-logo class="brand" route="/" />
 
@@ -59,27 +60,59 @@
         }
       </div>
     </div>
-  </header>
+    </header>
+  }
 
   <div class="site-body">
     <ng-content />
   </div>
 
-  <footer class="site-footer">
-    <div class="footer-content">
-      <study-brand-logo class="footer-brand" route="/" size="sm" />
+  @if (showChrome) {
+    <footer class="site-footer">
+      @if (footerVariant === 'guest') {
+      <div class="footer-content footer-content--guest">
+        <study-brand-logo class="footer-brand" route="/" size="sm" />
 
-      <nav aria-label="Điều hướng cuối trang">
-        <a routerLink="/">Trang chủ</a>
-        <a routerLink="/courses">Khóa học</a>
-        <a routerLink="/courses/search">Tìm kiếm</a>
-        @if (activeAccount(); as account) {
-          <a [routerLink]="account.homeRoute">{{ account.displayName }}</a>
-        } @else {
-          <a routerLink="/login">Đăng nhập</a>
-          <a routerLink="/register">Đăng ký</a>
-        }
-      </nav>
-    </div>
-  </footer>
+        <div class="footer-link-groups">
+          <div class="footer-link-group">
+            <h2 id="guest-footer-explore-title">Khám phá</h2>
+            <nav aria-labelledby="guest-footer-explore-title">
+              <a routerLink="/">Trang chủ</a>
+              <a routerLink="/courses">Khóa học</a>
+              <a routerLink="/courses/search">Tìm kiếm</a>
+            </nav>
+          </div>
+
+          <div class="footer-link-group">
+            <h2 id="guest-footer-account-title">Tài khoản</h2>
+            <nav aria-labelledby="guest-footer-account-title">
+              @if (activeAccount(); as account) {
+                <a [routerLink]="account.homeRoute">{{ account.displayName }}</a>
+              } @else {
+                <a routerLink="/login">Đăng nhập</a>
+                <a routerLink="/register">Đăng ký</a>
+              }
+            </nav>
+          </div>
+        </div>
+      </div>
+      } @else {
+      <div class="footer-content">
+        <study-brand-logo class="footer-brand" route="/" size="sm" />
+
+        <nav aria-label="Điều hướng cuối trang">
+          <a routerLink="/">Trang chủ</a>
+          <a routerLink="/courses">Khóa học</a>
+          <a routerLink="/courses/search">Tìm kiếm</a>
+          @if (activeAccount(); as account) {
+            <a [routerLink]="account.homeRoute">{{ account.displayName }}</a>
+          } @else {
+            <a routerLink="/login">Đăng nhập</a>
+            <a routerLink="/register">Đăng ký</a>
+          }
+        </nav>
+      </div>
+      }
+    </footer>
+  }
 </div>

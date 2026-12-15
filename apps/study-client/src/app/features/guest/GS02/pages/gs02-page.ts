@@ -16,6 +16,7 @@ import { GS02SearchService } from '../data-access/gs02-search.service';
 import {
   normalizeGS02Query,
   parseGS02CategoryId,
+  parseGS02Page,
   type GS02Category,
   type GS02SearchState,
 } from '../models/gs02-search.models';
@@ -47,9 +48,12 @@ export class GS02Page {
 
   private activeQuery = '';
   private activeCategoryId: number | null = null;
+  private activePage = 1;
   private requestSequence = 0;
   private activeSearchRequest: Subscription | null = null;
   private activeCategoryRequest: Subscription | null = null;
+
+  readonly studentContext = this.route.snapshot.data['discoveryContext'] === 'student';
 
   constructor() {
     this.loadCategories();
@@ -57,12 +61,28 @@ export class GS02Page {
       const rawQuery = params.get('q') ?? '';
       const query = normalizeGS02Query(rawQuery);
       const categoryId = parseGS02CategoryId(params.get('category'));
+      const rawPage = params.get('page');
+      const parsedPage = parseGS02Page(rawPage);
+      const page = parsedPage ?? 1;
       this.queryInput.set(rawQuery);
+      this.selectedCategoryId.set(categoryId === null || categoryId === undefined ? '' : String(categoryId));
+
+      if (
+        rawPage !== null &&
+        (parsedPage === undefined || page === 1 || (!query && categoryId === null))
+      ) {
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { page: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
+      }
 
       if (categoryId === undefined) {
-        this.selectedCategoryId.set('');
         this.activeQuery = query;
         this.activeCategoryId = null;
+        this.activePage = page;
         this.cancelActiveSearchRequest();
         this.requestSequence += 1;
         this.snapshotMismatch.set(false);
@@ -70,15 +90,16 @@ export class GS02Page {
         return;
       }
 
-      this.selectedCategoryId.set(categoryId === null ? '' : String(categoryId));
       if (
         query === this.activeQuery &&
         categoryId === this.activeCategoryId &&
+        page === this.activePage &&
         this.state().status !== 'invalid-filter'
       ) return;
 
       this.activeQuery = query;
       this.activeCategoryId = categoryId;
+      this.activePage = page;
       if (!query && categoryId === null) {
         this.cancelActiveSearchRequest();
         this.requestSequence += 1;
@@ -87,8 +108,29 @@ export class GS02Page {
         return;
       }
 
-      this.search(query, categoryId, 1);
+      this.search(query, categoryId, page);
     });
+  }
+
+  searchRoute(): string {
+    return this.studentContext ? '/student/discovery/search' : '/courses/search';
+  }
+
+  courseDetailRoute(courseId: number): Array<string | number> {
+    return this.studentContext
+      ? ['/student/discovery', courseId]
+      : ['/courses', courseId];
+  }
+
+  courseDetailQueryParams(): Record<string, string | number | null> {
+    const state = this.state();
+    if (state.status !== 'ready') return {};
+
+    return {
+      q: state.query || null,
+      category: state.categoryId === null ? null : String(state.categoryId),
+      page: state.result.pagination.page > 1 ? state.result.pagination.page : null,
+    };
   }
 
   onQueryInput(event: Event): void {
@@ -112,6 +154,7 @@ export class GS02Page {
     this.selectedCategoryId.set('');
     this.activeQuery = '';
     this.activeCategoryId = null;
+    this.activePage = 1;
     this.cancelActiveSearchRequest();
     this.requestSequence += 1;
     this.snapshotMismatch.set(false);
@@ -119,7 +162,7 @@ export class GS02Page {
 
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { q: null, category: null },
+      queryParams: { q: null, category: null, page: null },
     });
   }
 
@@ -134,22 +177,12 @@ export class GS02Page {
       return;
     }
 
-    this.activeQuery = query;
-    this.activeCategoryId = categoryId;
-    this.snapshotMismatch.set(false);
-    if (!query && categoryId === null) {
-      this.cancelActiveSearchRequest();
-      this.requestSequence += 1;
-      this.state.set({ status: 'prompt' });
-    } else {
-      this.search(query, categoryId, 1);
-    }
-
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
         q: query || null,
         category: categoryId === null ? null : String(categoryId),
+        page: null,
       },
     });
   }
@@ -169,7 +202,14 @@ export class GS02Page {
     const { page: currentPage, total_pages: totalPages } = currentState.result.pagination;
     if (!Number.isInteger(page) || page < 1 || page > totalPages || page === currentPage) return;
 
-    this.search(currentState.query, currentState.categoryId, page);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        q: currentState.query || null,
+        category: currentState.categoryId === null ? null : String(currentState.categoryId),
+        page: page > 1 ? page : null,
+      },
+    });
   }
 
   retrySearch(): void {
@@ -179,7 +219,10 @@ export class GS02Page {
     } else if (currentState.status === 'error') {
       this.search(currentState.query, currentState.categoryId, currentState.page);
     } else if (currentState.status === 'out-of-range') {
-      this.search(currentState.query, currentState.categoryId, 1);
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { q: currentState.query || null, category: currentState.categoryId, page: null },
+      });
     }
   }
 
@@ -211,6 +254,9 @@ export class GS02Page {
   }
 
   private search(query: string, categoryId: number | null, page: number): void {
+    this.activeQuery = query;
+    this.activeCategoryId = categoryId;
+    this.activePage = page;
     this.cancelActiveSearchRequest();
     const requestSequence = ++this.requestSequence;
     this.snapshotMismatch.set(false);

@@ -1,7 +1,9 @@
-<study-guest-site-layout>
+<study-guest-site-layout [studentContext]="studentContext">
   <main class="detail-page" data-screen-id="GS03">
     <nav class="breadcrumbs" aria-label="Đường dẫn">
-      <a routerLink="/courses">Khóa học</a>
+      <a [routerLink]="courseListRoute" [queryParams]="courseListQueryParams">
+        {{ courseListLinkLabel }}
+      </a>
       <study-icon name="chevron" />
       <span aria-current="page">Chi tiết khóa học</span>
     </nav>
@@ -17,9 +19,13 @@
         <span class="state-icon"><study-icon name="book" /></span>
         <h1>Không tìm thấy khóa học</h1>
         <p>Khóa học này hiện không có sẵn.</p>
-        <a class="primary-button" routerLink="/courses">
+        <a
+          class="primary-button"
+          [routerLink]="courseListRoute"
+          [queryParams]="courseListQueryParams"
+        >
           <study-icon name="arrow" />
-          Quay lại danh sách khóa học
+          {{ courseListLinkLabel }}
         </a>
       </section>
     } @else if (detail.status === 'error') {
@@ -28,7 +34,9 @@
         <h1>Chưa thể tải thông tin khóa học</h1>
         <p>Hãy thử tải lại hoặc quay lại danh sách khóa học.</p>
         <button class="primary-button" type="button" (click)="retryCourse()">Thử tải lại</button>
-        <a class="back-link" routerLink="/courses">Quay lại danh sách khóa học</a>
+        <a class="back-link" [routerLink]="courseListRoute" [queryParams]="courseListQueryParams">
+          Quay lại {{ courseListLinkLabel.toLowerCase() }}
+        </a>
       </section>
     } @else if (detail.status === 'ready') {
       <header class="detail-heading">
@@ -148,9 +156,9 @@
               </div>
             </section>
 
-            <a class="back-link" routerLink="/courses">
+            <a class="back-link" [routerLink]="courseListRoute" [queryParams]="courseListQueryParams">
               <study-icon name="arrow" />
-              Quay lại danh sách khóa học
+              Quay lại {{ courseListLinkLabel.toLowerCase() }}
             </a>
           </div>
         </section>

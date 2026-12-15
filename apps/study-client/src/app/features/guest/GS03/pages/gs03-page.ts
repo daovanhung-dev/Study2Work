@@ -62,6 +62,7 @@ export class GS03Page {
   readonly state = signal<DetailState>({ status: 'loading' });
   readonly selectedTab = signal<CourseDetailTab>('overview');
   readonly curriculumState = signal<GuestCurriculumState>({ status: 'idle' });
+  readonly studentContext = this.route.snapshot.data['discoveryContext'] === 'student';
   private readonly failedThumbnailUrl = signal<string | null>(null);
   private readonly failedMentorAvatarUrl = signal<string | null>(null);
   private activeCourseId = '';
@@ -86,7 +87,7 @@ export class GS03Page {
       .subscribe((state) => {
         this.state.set(state);
         this.syncCurriculumRequest();
-        if (state.status === 'not-found') {
+        if (state.status === 'not-found' && !this.studentContext) {
           void this.router.navigateByUrl('/not-found', { replaceUrl: true });
         }
       });
@@ -139,6 +140,31 @@ export class GS03Page {
 
   retryCourse(): void {
     if (this.activeCourseId) this.detailCourseIds.next(this.activeCourseId);
+  }
+
+  get courseListRoute(): string {
+    const params = this.route.snapshot.queryParamMap;
+    const cameFromSearch = params.has('q') || params.has('category') || params.has('page');
+    if (cameFromSearch) {
+      return this.studentContext ? '/student/discovery/search' : '/courses/search';
+    }
+    return this.studentContext ? '/student/discovery' : '/courses';
+  }
+
+  get courseListQueryParams(): Record<string, string | null> {
+    const params = this.route.snapshot.queryParamMap;
+    return {
+      q: params.get('q'),
+      category: params.get('category'),
+      page: params.get('page'),
+    };
+  }
+
+  get courseListLinkLabel(): string {
+    if (this.route.snapshot.queryParamMap.has('q') || this.route.snapshot.queryParamMap.has('category')) {
+      return 'Kết quả tìm kiếm';
+    }
+    return this.studentContext ? 'Khám phá khóa học' : 'Khóa học';
   }
 
   hasCourseThumbnail(thumbnailUrl: string | null | undefined): boolean {

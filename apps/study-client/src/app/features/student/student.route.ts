@@ -70,6 +70,31 @@ export const studentRoutes: Routes = [
         data: { apiIds: [15], shell: 'custom', studentWorkspace: true },
       },
       {
+        path: 'discovery',
+        data: { shell: 'custom', studentWorkspace: true, discoveryContext: 'student' },
+        children: [
+          {
+            path: 'search',
+            title: 'Tìm kiếm khóa học | Study2Work',
+            loadComponent: () =>
+              import('../guest/GS02/pages/gs02-page').then((module) => module.GS02Page),
+          },
+          {
+            path: ':courseId',
+            title: 'Chi tiết khóa học | Study2Work',
+            loadComponent: () =>
+              import('../guest/GS03/pages/gs03-page').then((module) => module.GS03Page),
+          },
+          {
+            path: '',
+            pathMatch: 'full',
+            title: 'Danh sách khóa học | Study2Work',
+            loadComponent: () =>
+              import('../guest/GS01/pages/gs01-page').then((module) => module.GS01Page),
+          },
+        ],
+      },
+      {
         path: 'courses',
         component: ST08Page,
         data: { apiIds: [20, 21], shell: 'custom', studentWorkspace: true },

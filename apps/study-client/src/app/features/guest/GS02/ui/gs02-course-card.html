@@ -1,5 +1,9 @@
 <article class="course-card">
-  <a class="course-card__link" [routerLink]="['/courses', course.id]">
+  <a
+    class="course-card__link"
+    [routerLink]="detailRoute"
+    [queryParams]="detailQueryParams"
+  >
     @if (hasThumbnail()) {
       <img
         class="course-cover"

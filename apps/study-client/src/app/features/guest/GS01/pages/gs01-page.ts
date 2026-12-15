@@ -1,6 +1,6 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, concatMap, of, tap, type Subscription } from 'rxjs';
 
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
@@ -40,6 +40,8 @@ type CatalogState =
   templateUrl: './gs01-page.html',
 })
 export class GS01Page {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly catalogService = inject(GS01CatalogService);
   private readonly categoryService = inject(GuestCategoryService);
@@ -49,6 +51,8 @@ export class GS01Page {
   readonly catalogSnapshotMismatch = signal(false);
   readonly sortOptions = GS01_SORT_OPTIONS;
   readonly selectedSort = signal<GS01Sort>('');
+  readonly studentContext = this.route.snapshot.data['discoveryContext'] === 'student';
+  readonly searchRoute = this.studentContext ? '/student/discovery/search' : '/courses/search';
   private courseRequestSequence = 0;
   private activeCatalogRequest: Subscription | null = null;
 
@@ -63,6 +67,16 @@ export class GS01Page {
 
     this.selectedSort.set(option.value);
     this.loadCourses(1, option.value);
+  }
+
+  searchCourses(query: string): void {
+    void this.router.navigate([this.searchRoute], { queryParams: { q: query } });
+  }
+
+  courseDetailRoute(courseId: number): Array<string | number> {
+    return this.studentContext
+      ? ['/student/discovery', courseId]
+      : ['/courses', courseId];
   }
 
   goToPage(page: number): void {

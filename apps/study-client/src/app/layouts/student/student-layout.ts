@@ -40,9 +40,12 @@ export class StudentLayout {
   shellMode: StudentShellMode = 'portal';
   isLearningWorkspace = false;
 
-  get workspaceSection(): 'overview' | 'courses' | 'profile' {
-    if (this.router.url.split('?')[0] === '/student') return 'overview';
-    return this.router.url.startsWith('/student/profile') ? 'profile' : 'courses';
+  get workspaceSection(): 'overview' | 'courses' | 'discovery' | 'profile' {
+    const path = this.router.url.split('?')[0];
+    if (path === '/student') return 'overview';
+    if (path.startsWith('/student/profile')) return 'profile';
+    if (path.startsWith('/student/discovery')) return 'discovery';
+    return 'courses';
   }
 
   constructor() {

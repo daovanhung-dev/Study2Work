@@ -74,7 +74,12 @@
             [attr.aria-current]="workspaceSection === 'courses' ? 'page' : null"
             ><study-icon name="book" /><span>Khóa học của tôi</span></a
           >
-          <a routerLink="/courses"><study-icon name="search" /><span>Khám phá khóa học</span></a>
+          <a
+            routerLink="/student/discovery"
+            [class.is-current]="workspaceSection === 'discovery'"
+            [attr.aria-current]="workspaceSection === 'discovery' ? 'page' : null"
+            ><study-icon name="search" /><span>Khám phá khóa học</span></a
+          >
           <a routerLink="/student/progress"
             ><study-icon name="chart" /><span>Tiến độ học tập</span></a
           >
@@ -215,7 +220,7 @@
           <study-brand-logo route="/" size="sm" ariaLabel="Study2Work — Trang chủ" />
           <nav aria-label="Điều hướng cuối trang">
             <a routerLink="/student">Tổng quan</a>
-            <a routerLink="/courses">Khóa học</a>
+            <a routerLink="/student/discovery">Khám phá khóa học</a>
             <a routerLink="/student/courses">Khóa học của tôi</a>
             <a routerLink="/student/progress">Tiến độ</a>
             <a routerLink="/student/discussions">Diễn đàn</a>
@@ -231,7 +236,7 @@
           <div class="footer-brand">Study2Work</div>
           <nav aria-label="Điều hướng cuối trang">
             <a routerLink="/student">Tổng quan</a>
-            <a routerLink="/courses">Khóa học</a>
+            <a routerLink="/student/discovery">Khám phá khóa học</a>
             <a routerLink="/student/courses">Khóa học của tôi</a>
             <a routerLink="/student/progress">Tiến độ</a>
             <a routerLink="/student/discussions">Diễn đàn</a>

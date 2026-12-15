@@ -2,10 +2,10 @@
 
 ```text
 SCHEMA_ARTIFACT_STATUS: LOCAL_BOOTSTRAP_SOURCE_BACKED (infra/postgres/study-server/study.sql; not applied)
-LIVE_STATUS: LOCAL_POSTGRES_CONNECTED (Study API DB probe and categories return HTTP 200 on 2026-12-09)
+LIVE_STATUS: LOCAL_POSTGRES_CONNECTED (Study API #03/#04 return HTTP 200 on 2026-12-14)
 MIGRATION_DIRECTORY_STATUS: PRESENT (apps/study-server/alembic/)
-MIGRATION_RUNNER_STATUS: VERIFIED_DISPOSABLE_POSTGRES_2026_12_14 (revision 20261214_01 only)
-CURRENT_LOCAL_MIGRATION_STATUS: VERIFIED_STUDY2WORK_PUBLIC_2026_12_14 (revision 20261214_01)
+MIGRATION_RUNNER_STATUS: VERIFIED_DISPOSABLE_AND_LOCAL_POSTGRES_2026_12_14 (revisions 20261214_01 through 20261214_03)
+CURRENT_LOCAL_MIGRATION_STATUS: VERIFIED_STUDY2WORK_PUBLIC_2026_12_14 (revision 20261214_03)
 PRODUCTION_MIGRATION_STATUS: NOT_APPLIED_OR_VERIFIED
 RUNTIME_DB_HELPER: VERIFIED
 ```
@@ -131,6 +131,18 @@ canonical categories, and three existing courses with no automatic category
 assignment. Local HTTP smoke checks returned the 14 options from #5 and
 exercised #6 category-filter validation. Production remains
 NOT_APPLIED_OR_VERIFIED.
+
+### API #04 profile column correction (2026-12-14)
+
+The local login reproduction returned API #03 HTTP 200, then API #04 returned
+HTTP 500 `DESIGN_INTERNAL_ERROR`. Current API #04 SQL selects `users.bio`,
+while live metadata for `study2work.public.users` had no `bio` column. Token
+issuance and `refresh_tokens` metadata were verified independently. Alembic
+revision `20261214_03` adds nullable `TEXT users.bio` without changing existing
+rows; the fresh-volume Study bootstrap already defines this column. The local
+revision is applied and API #04 returns its expected Student profile response.
+This evidence applies only to local `study2work.public`; production remains
+`NOT_APPLIED_OR_VERIFIED`.
 
 Release ordering: the Study Server Compose file exposes migrations through the
 explicit `study-migrate` profile; the normal server entrypoint does not

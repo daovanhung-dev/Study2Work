@@ -1,6 +1,5 @@
 | STT | Tên target | Tiến độ hoàn thiện |
 | --: | ----------- | ----------------------: |
-|     |             |                         |
 | 308 | Xác định bước npm đầu tiên bị lỗi | 100% |
 | 309 | Sửa nguyên nhân khiến npm start thất bại | 100% |
 | 310 | Xác minh đầu ra khởi động sau sửa | 100% |
@@ -18,3 +17,4 @@
 | 322 | Tái thiết GS-07 xem tài nguyên | 100% |
 | 323 | Cập nhật design context Guest theo Admin | 100% |
 | 324 | Xác minh UI Guest bằng Chrome | 100% |
+| 328 | Xác minh luồng khám phá Student và Guest | 75% |

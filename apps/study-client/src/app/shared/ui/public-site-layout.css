@@ -11,6 +11,15 @@
   background: var(--page-background);
 }
 
+.public-site--embedded {
+  min-height: 0;
+  background: transparent;
+}
+
+.public-site--embedded .site-body {
+  flex: 0 1 auto;
+}
+
 .site-body {
   display: flex;
   flex: 1 0 auto;

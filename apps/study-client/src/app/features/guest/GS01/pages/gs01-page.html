@@ -1,6 +1,6 @@
-<study-guest-site-layout [showSearch]="true">
+<study-guest-site-layout [showSearch]="true" [studentContext]="studentContext">
   <main class="catalog-page" data-screen-id="GS01">
-    <study-gs01-hero />
+    <study-gs01-hero (searchRequested)="searchCourses($event)" />
 
     <section class="category-section" aria-labelledby="gs01-categories-heading">
       <div class="section-heading">
@@ -21,7 +21,7 @@
         <ul class="category-list" aria-label="Danh mục khóa học công nghệ thông tin">
           @for (category of categories.items; track category.id) {
             <li>
-              <a [routerLink]="['/courses/search']" [queryParams]="{ category: category.id }">
+              <a [routerLink]="searchRoute" [queryParams]="{ category: category.id }">
                 {{ category.name }}
               </a>
             </li>
@@ -74,7 +74,7 @@
           <span class="state-icon"><study-icon name="book" /></span>
           <h3>Chưa có khóa học nào</h3>
           <p>Các khóa học đã xuất bản sẽ xuất hiện tại đây.</p>
-          <a class="primary-button" routerLink="/courses/search">Tìm khóa học</a>
+          <a class="primary-button" [routerLink]="searchRoute">Tìm khóa học</a>
         </div>
       } @else if (catalog.status === 'out-of-range') {
         <div class="state-panel" role="status">
@@ -107,7 +107,10 @@
         @if (catalog.result.items.length > 0) {
           <div class="course-grid">
             @for (course of catalog.result.items; track course.id) {
-              <study-gs01-course-card [course]="course" />
+              <study-gs01-course-card
+                [course]="course"
+                [detailRoute]="courseDetailRoute(course.id)"
+              />
             }
           </div>
         }

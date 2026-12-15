@@ -28,6 +28,8 @@ import { sharedRoutes } from './features/shared/shared.route';
 import { AdminLayout } from './layouts/admin/admin-layout';
 import { GuestLayout } from './layouts/guest/guest-layout';
 import { SharedLayout } from './layouts/shared/shared-layout';
+import { StudentLayout } from './layouts/student/student-layout';
+import { studentRoutes } from './features/student/student.route';
 
 describe('Study app routes', () => {
   let http: HttpTestingController;
@@ -82,6 +84,26 @@ describe('Study app routes', () => {
     )?.children ?? [];
     expect(resourceChildren).toHaveLength(1);
     expect(resourceChildren[0]?.component).toBe(GS07Page);
+  });
+
+  it('aliases catalog, search and detail beneath the Student discovery workspace', async () => {
+    const studentChildren = studentRoutes.find(
+      (route) => route.component === StudentLayout,
+    )?.children ?? [];
+    const discovery = studentChildren.find((route) => route.path === 'discovery');
+    const discoveryScreens = discovery?.children ?? [];
+
+    expect(discovery?.data).toMatchObject({
+      shell: 'custom',
+      studentWorkspace: true,
+      discoveryContext: 'student',
+    });
+    expect(discoveryScreens.map((route) => route.path)).toEqual(['search', ':courseId', '']);
+    expect(discoveryScreens.every((route) => typeof route.loadComponent === 'function')).toBe(true);
+    const loadedPages = await Promise.all(
+      discoveryScreens.map((route) => route.loadComponent?.()),
+    );
+    expect(loadedPages).toEqual([GS02Page, GS03Page, GS01Page]);
   });
 
   it('routes unknown URLs to SH-06 without carrying the original path or query', async () => {

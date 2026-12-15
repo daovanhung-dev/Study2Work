@@ -77,6 +77,30 @@ describe('ST08Page', () => {
     expect(root.querySelector('.my-courses__filters button.active')?.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('routes both course discovery actions into the Student discovery flow', async () => {
+    const data = {
+      courses: vi.fn(() => of(envelope(page([], 0)))),
+      courseProgress: vi.fn(),
+    };
+    await TestBed.configureTestingModule({
+      imports: [ST08Page],
+      providers: [
+        provideRouter([{ path: 'student/courses', component: ST08Page }]),
+        { provide: ST08CoursesService, useValue: data },
+      ],
+    }).compileComponents();
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/student/courses', ST08Page);
+    const root = harness.routeNativeElement as HTMLElement;
+    const discoveryLinks = [...root.querySelectorAll<HTMLAnchorElement>('a')]
+      .filter((link) => link.textContent?.includes('Khám phá khóa học'));
+
+    expect(discoveryLinks).toHaveLength(2);
+    expect(discoveryLinks.map((link) => link.getAttribute('href')))
+      .toEqual(['/student/discovery', '/student/discovery']);
+  });
+
   it('filters to active enrollments and makes the matching request', async () => {
     const data = {
       courseProgress: vi.fn((courseId: string) => of(envelope(progress(courseId)))),

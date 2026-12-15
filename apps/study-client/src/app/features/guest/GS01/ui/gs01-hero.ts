@@ -1,5 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, EventEmitter, Output, signal } from '@angular/core';
 
 import { StudyIcon } from '../../../../shared/ui/study-icon';
 
@@ -10,7 +9,7 @@ import { StudyIcon } from '../../../../shared/ui/study-icon';
   templateUrl: './gs01-hero.html',
 })
 export class GS01Hero {
-  private readonly router = inject(Router);
+  @Output() readonly searchRequested = new EventEmitter<string>();
   readonly query = signal('');
 
   onInput(event: Event): void {
@@ -22,6 +21,6 @@ export class GS01Hero {
     const query = this.query().trim();
     if (!query) return;
 
-    void this.router.navigate(['/courses/search'], { queryParams: { q: query } });
+    this.searchRequested.emit(query);
   }
 }

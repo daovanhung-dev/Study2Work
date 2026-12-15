@@ -10,4 +10,5 @@ import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
 })
 export class GuestSiteLayout {
   @Input() showSearch = false;
+  @Input() studentContext = false;
 }
