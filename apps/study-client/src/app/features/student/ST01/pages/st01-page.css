@@ -28,7 +28,7 @@
 :host .student-overview__eyebrow {
   margin: 0 0 6px;
   color: var(--ocean-primary);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
   letter-spacing: 0.07em;
 }
@@ -51,7 +51,7 @@
   border-radius: 999px;
   color: var(--ocean-deep);
   background: var(--ocean-soft);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -78,7 +78,7 @@
 :host .student-overview__message a,
 :host .student-overview__handoff nav a {
   color: var(--ocean-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   text-decoration: none;
 }
@@ -86,7 +86,7 @@
 :host .student-overview__message {
   margin-top: 15px;
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.55;
 }
 
@@ -117,7 +117,7 @@
 
 :host .student-overview__course-list a {
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 750;
   text-decoration: none;
 }
@@ -129,7 +129,7 @@
   display: block;
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 :host .student-overview__notification-list li {
@@ -140,7 +140,7 @@
 
 :host .student-overview__notification-list strong {
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 :host .student-overview__notification-list p {
@@ -169,7 +169,7 @@
   padding: 10px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--ocean-soft) 62%, var(--surface));
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 :host .student-overview__handoff dt {
@@ -188,7 +188,7 @@
   border-radius: 9px;
   color: var(--ocean-deep);
   background: var(--ocean-soft);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 :host .student-overview__handoff-note p {
@@ -217,7 +217,7 @@
   border-radius: 999px;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   line-height: 1.35;
 }

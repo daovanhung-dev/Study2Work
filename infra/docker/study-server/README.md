@@ -36,6 +36,15 @@ The frontend reads `STUDY_API_BASE_URL` at container startup. Set it to the
 HTTPS API origin and path used by the deployment. Set `STUDY_CORS_ORIGINS` to
 the exact HTTPS browser origin. The host reverse proxy must terminate TLS and
 route those two hostnames to loopback ports `8081` and `3003` respectively.
+Compose defaults to `STUDY_APP_ENV=production`; Study Server rejects HTTP,
+wildcard, path-bearing or empty CORS origins and refuses to start with API docs
+enabled. The Web container also rejects an HTTP API URL in staging/production.
+Compose requires both public origin values instead of supplying HTTP defaults.
+
+For an isolated local Compose smoke run, set `STUDY_APP_ENV=local`,
+`STUDY_CORS_ORIGINS=http://127.0.0.1:8081`, and
+`STUDY_API_BASE_URL=http://127.0.0.1:3003/api/v1`. Local/test environments may
+use HTTP; do not carry those values into production.
 
 The `study-worker` service polls queued community-impact and Admin directory
 exports. The API and worker both require `OBJECT_STORAGE_BUCKET`,
@@ -141,6 +150,7 @@ virtual host in the deployment environment before sending credentials or data.
 ```bash
 docker compose -p study-server-package -f compose.yaml ps
 curl --fail http://127.0.0.1:8081/health/live
+curl --fail http://127.0.0.1:3003/health/ready
 curl --fail https://study.example.com/
 curl --fail https://serverstudy.example.com/health/live
 curl --fail https://serverstudy.example.com/api/v1/test/db

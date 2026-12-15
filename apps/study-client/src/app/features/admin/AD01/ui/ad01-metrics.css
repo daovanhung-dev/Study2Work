@@ -57,7 +57,7 @@
 .metric-card h3 {
   margin: 2px 0 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
 }
 .metric-icon {
@@ -73,7 +73,7 @@
 .metric-value {
   margin: 22px 0 0;
   color: var(--metric-accent);
-  font-size: 42px;
+  font-size: var(--study-type-page);
   font-weight: 730;
   letter-spacing: -0.05em;
   line-height: 1.1;
@@ -81,7 +81,7 @@
 .metric-description {
   margin: 8px 0 14px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 .metric-availability {
   display: flex;
@@ -89,7 +89,7 @@
   gap: 5px;
   margin-top: auto;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 600;
 }
 .visually-hidden {

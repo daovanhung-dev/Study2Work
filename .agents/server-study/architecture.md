@@ -12,24 +12,26 @@ app/main.py:create_app
   -> app/core/trace.py
 ```
 
-Current source wires numbered APIs #01–#98. Packages are grouped by actor:
-Guest #01–#03/#05–#12/#15; Student #04/#13–#14/#16–#17/#19–#33/#35–#45;
-Shared #18/#34; Mentor #46–#67; Admin #68–#98. For the current SH-07
-notification slice, API #18 uses UUID and owner-only authorization for
-Student/Mentor/Admin; generic operation lifecycle/result remains unsupported.
-API #34 accepts Student and Mentor. APIs #99–#103
-have no Study route/module. The 2026-11-16 post-move full suite passed 1484
-tests; see `tests.md`. API #98 remains a wired-source/Draft-DD discrepancy:
-source derives its title from content and omits report records. Production
-schema/deployment and external provider integration are not proven by local
-fake-session tests.
+Current source wires numbered API modules #01–#107 and #112–#120; #108–#111
+are absent. The router contains 104 `/api/v1` path templates and 123
+operations; the composed app contains 107 paths and 126 operations after the
+three system routes. Actor packages include Guest #01–#03/#05–#12/#15;
+Student #04/#13–#14/#16–#17/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67,
+#107 and #118; Admin #68–#106, #112–#117 and #119–#120. API #18 uses UUID and
+owner-only authorization for Student/Mentor/Admin; generic operation lifecycle/result
+remains unsupported. API #34 accepts Student and Mentor. API #98 remains a
+wired-source/Draft-DD discrepancy: source derives its title from content and
+omits report records. The last full Study suite before Course review passed
+1,692 tests; the new review APIs pass 79 focused tests. Local PostgreSQL now
+reaches Alembic head `20261215_04`; production schema/deployment remains
+unverified.
 
 ## Verified ownership
 
 - `app/main.py`: FastAPI composition root, CORS, middleware/exception-handler registration, root/health routes.
-- `app/api/v1.py`: thin declared router for numbered APIs #01–#98. It imports
-  endpoint flows from actor-aligned `app.modules` packages and delegates to
-  their `view.py` handlers. APIs #99–#103 are not wired.
+- `app/api/v1.py`: thin declared router for numbered API modules #01–#107 and
+  #112–#120. It imports endpoint flows from actor-aligned `app.modules`
+  packages and delegates to their `view.py` handlers; #108–#111 are not wired.
 - `app/core/config.py`: typed settings backed by `app/core/constants.py`.
 - `app/core/database.py`: sync SQLAlchemy engine/session/query primitives.
 - `app/core/middleware.py`: trace middleware and shared FastAPI exception handlers.
@@ -57,8 +59,8 @@ fake-session tests.
 - `app/modules/student/api_13_users_me_avatar/view.py`: upload orchestration and safe storage-failure mapping without database access.
 - `app/service/object_storage/avatar.py`: lazy, injectable S3-compatible avatar provider backed by process environment and public URL base.
 - `app/modules/student/api_14_users_me_profile/view.py`: Student profile update; consumes `avatar_url` submitted in the follow-up request.
-- `app/modules/mentor/api_46_mentor_courses/`: API #46 Mentor query, role validation, direct-owner SQL and course-list response orchestration. It requires numeric JWT `sub` with role `MENTOR`; the query scopes `courses.mentor_id` to that subject and optionally filters `DRAFT`/`PUBLISHED`.
-- `app/modules/mentor/api_47_mentor_lectures_create/`: API #47 Mentor lecture creation; shared `MENTOR` JWT guard, direct `courses.mentor_id` ownership check without course-status filtering, scoped `uploads` metadata resolution, T041-approved Markdown string stored/returned unchanged, `PUBLISHED` insert and caller-owned transaction. Test assertions were updated for the request contract but not rerun; live DB schema remains unverified.
+- `app/modules/mentor/api_46_mentor_courses/`: API #46 Mentor query, role validation, direct-owner SQL and course-list response orchestration. It requires numeric JWT `sub` with role `MENTOR`; it scopes `courses.mentor_id` to that subject and filters `DRAFT`, `PENDING_REVIEW`, `REJECTED` or `PUBLISHED`.
+- `app/modules/mentor/api_47_mentor_lectures_create/`: API #47 Mentor lecture creation; shared `MENTOR` JWT guard, direct ownership, parent Course row lock, lesson creation only for `DRAFT`/`REJECTED` Courses, scoped `uploads` metadata, first attached video asset projected to `video_url`, and caller-owned transaction. New tests cover the parent-status boundary and video projection; live DB schema remains unverified.
 - `app/modules/mentor/api_48_mentor_lecture_detail/`: API #48 Mentor lecture detail; shared `MENTOR` JWT guard, direct course-owner check, nullable Lecture content mapping, ordered `lesson_uploads`/`uploads` projection and catalog 401/403/404/500 outcomes. Local tests cover the HTTP contract; live DB/migration state remains unverified.
 - `app/modules/mentor/api_49_mentor_content_list/`: API #49 Mentor content-tree read; shared `MENTOR` guard, direct `courses.mentor_id` access, legacy `contents` projection, active-row filtering and tree integrity validation. Local DDL/migration and TestClient tests are source evidence; live DB/migration deployment remains unverified.
 - `app/modules/mentor/api_50_mentor_content_create/`: API #50 Mentor content creation; shared `MENTOR` guard, direct course ownership, per-course row lock, derived root ordering/status defaults, JSONB payload insert and caller-owned transaction. Focused tests and local DDL are evidence only; live DB/migration deployment remains unverified.
@@ -95,12 +97,12 @@ No current source establishes:
 
 - chat log business flow;
 - real Email Provider delivery, verification token/link generation or retry worker;
-- Admin moderation APIs #99–#100 or report APIs #101–#103. These endpoints are absent from the current router and their DDs remain Draft with unresolved contract/auth/schema questions;
+- Admin API modules #108–#111. Other Admin additions #99–#107 and #112–#117 are present in source, but design/schema/deployment status remains page-specific;
 - an AI business route. The declared route inventory is the source of truth for exact unwired paths.
 
 ## Runtime compatibility repairs
 
-1. `app.api.v1` imports role-aligned `admin`, `guest`, `mentor`, `student` and `shared` packages for current numbered APIs #01–#98.
+1. `app.api.v1` imports role-aligned `admin`, `guest`, `mentor`, `student` and `shared` packages for current numbered APIs #01–#107 and #112–#117.
 2. `responses.py` exposes `success_response` and `error_response(...)`; the latter directly builds an error `JSONResponse`.
 3. `TraceIdMiddleware` uses the current trace helper names.
 
@@ -366,3 +368,18 @@ API #93 shares `/api/v1/admin/notifications` with the #92 GET. The raw route del
 ## API #98 Admin discussion detail
 
 `app/modules/admin/api_98_admin_discussions_detail/` owns the wired detail route and direct Discussion/comment reads. The source derives a title from discussion content and does not read report records; the DD remains Draft/UNWIRED and expects report detail, so this remains a source/DD discrepancy. Current live test and characterization status are documented in `tests.md`.
+
+
+## Course-level review lifecycle — APIs #118–#120
+
+api_118_mentor_course_submit locks the Mentor-owned Course, requires at least
+one lesson, and changes DRAFT/REJECTED to PENDING_REVIEW with audit in one
+transaction; a repeated submission while pending is idempotent.
+api_119_admin_course_review_detail returns the Course, persisted review reason,
+ordered lessons and attached UploadAssets for Admin inspection.
+api_120_admin_course_review_decision accepts APPROVE or REJECT only for a
+pending Course; approval sets PUBLISHED and clears the reason, while rejection
+requires and stores a nonblank reason. Both Admin decisions write audit in the
+same transaction. Migration 20261215_04 adds nullable courses.review_reason.
+Local end-to-end evidence is in tests.md; production schema/deployment is not
+verified.

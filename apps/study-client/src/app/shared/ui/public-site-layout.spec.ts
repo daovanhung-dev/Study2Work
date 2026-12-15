@@ -52,6 +52,47 @@ describe('PublicSiteLayout', () => {
     expect(el.querySelector('.account-actions .account-profile')).toBeNull();
   });
 
+  it('renders one shared public footer with the same destinations for every shell variant', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PublicSiteLayout],
+      providers: [
+        provideRouter([]),
+        { provide: StudentSessionService, useValue: createSessionMock(null) },
+        { provide: MentorSessionService, useValue: createSessionMock(null) },
+        { provide: AdminSessionService, useValue: createSessionMock(null) },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PublicSiteLayout);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const footer = el.querySelector('footer.site-footer');
+    const publicFooterMarkup = footer?.innerHTML;
+
+    expect(footer?.querySelectorAll('.footer-brand')).toHaveLength(1);
+    expect(footer?.querySelector('.study-brand--lg')).not.toBeNull();
+    expect(footer?.querySelector('.footer-constellation')?.getAttribute('aria-hidden')).toBe('true');
+    expect(footer?.querySelector('.footer-link-groups')).not.toBeNull();
+    expect(Array.from(footer?.querySelectorAll('nav a') ?? []).map((link) => link.textContent?.trim())).toEqual([
+      'Trang chủ',
+      'Khóa học',
+      'Tìm kiếm',
+      'Đăng nhập',
+      'Đăng ký',
+    ]);
+    expect(Array.from(footer?.querySelectorAll('nav a') ?? []).map((link) => link.getAttribute('href'))).toEqual([
+      '/',
+      '/courses',
+      '/courses/search',
+      '/login',
+      '/register',
+    ]);
+
+    fixture.componentRef.setInput('variant', 'shared');
+    fixture.detectChanges();
+    expect(el.querySelector('footer.site-footer')?.innerHTML).toBe(publicFooterMarkup);
+  });
+
   it('shows logged-in student name linking to /student and switches back on logout', async () => {
     const studentMock = createSessionMock({
       full_name: 'Hoang Xuan Long Student',
@@ -79,6 +120,15 @@ describe('PublicSiteLayout', () => {
     expect(profileLink?.textContent).toContain('Hoang Xuan Long Student');
     expect(el.querySelector('.account-actions .login-link')).toBeNull();
     expect(el.querySelector('.account-actions .register-link')).toBeNull();
+
+    const footerLinks = Array.from(el.querySelectorAll('footer nav a'));
+    expect(footerLinks.map((link) => link.textContent?.trim())).toEqual([
+      'Trang chủ',
+      'Khóa học',
+      'Tìm kiếm',
+      'Hoang Xuan Long Student',
+    ]);
+    expect(footerLinks.at(-1)?.getAttribute('href')).toBe('/student');
 
     const logoutBtn = el.querySelector('.account-actions .logout-button') as HTMLButtonElement | null;
     expect(logoutBtn).not.toBeNull();

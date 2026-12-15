@@ -4,10 +4,24 @@
 SCHEMA_ARTIFACT_STATUS: LOCAL_BOOTSTRAP_SOURCE_BACKED (infra/postgres/study-server/study.sql; not applied)
 LIVE_STATUS: LOCAL_POSTGRES_CONNECTED (Study API #03/#04 return HTTP 200 on 2026-12-14)
 MIGRATION_DIRECTORY_STATUS: PRESENT (apps/study-server/alembic/)
-MIGRATION_RUNNER_STATUS: VERIFIED_DISPOSABLE_AND_LOCAL_POSTGRES_2026_12_14 (revisions 20261214_01 through 20261214_03)
-CURRENT_LOCAL_MIGRATION_STATUS: VERIFIED_STUDY2WORK_PUBLIC_2026_12_14 (revision 20261214_03)
+MIGRATION_RUNNER_STATUS: VERIFIED_DISPOSABLE_AND_LOCAL_POSTGRES_2026_12_15 (revisions 20261214_01 through 20261215_04)
+CURRENT_LOCAL_MIGRATION_STATUS: VERIFIED_STUDY2WORK_PUBLIC_2026_12_15 (revision 20261215_04)
 PRODUCTION_MIGRATION_STATUS: NOT_APPLIED_OR_VERIFIED
 RUNTIME_DB_HELPER: VERIFIED
+```
+
+## Course review local verification — 2026-12-15
+
+Migration 20261215_04 was applied to the local Study database and adds nullable
+courses.review_reason. The authorized local E2E created Course ID 6 with ten
+ordered lessons and an uploaded MP4, then published it through the Admin review
+flow. A separate Course ID 7 was rejected; review_reason persisted and the
+public catalog omitted that Course. Pre-existing local Course/Lesson rows were
+preserved. The video object is stored in an ephemeral local Moto S3-compatible
+service at 127.0.0.1:5002; its URL works only while that service remains
+running. Production DB/schema and migration state remain
+NOT_APPLIED_OR_VERIFIED.
+
 ```
 
 ## Local bootstrap status (2026-12-09)

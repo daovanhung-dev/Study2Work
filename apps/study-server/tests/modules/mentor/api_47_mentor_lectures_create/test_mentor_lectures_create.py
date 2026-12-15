@@ -106,7 +106,8 @@ def test_create_lecture_preserves_markdown_content_and_assets_in_request_order(
 
     def find_course(_db, query, params):
         assert "FROM courses" in query
-        assert "status" not in query.lower()
+        assert "SELECT id, mentor_id, status" in query
+        assert "FOR UPDATE" in query
         assert params == {"course_id": 101}
         return course_row(status="DRAFT")
 
@@ -162,6 +163,7 @@ def test_create_lecture_preserves_markdown_content_and_assets_in_request_order(
         "course_id": 101,
         "title": "Bài học mở đầu",
         "content": request_body()["content"],
+        "video_url": None,
         "order": 1,
     }
     assert "WITH ORDINALITY" in captured_links["sql"]
@@ -253,6 +255,74 @@ def test_create_lecture_accepts_empty_assets_and_draft_course(
     assert response.json()["data"]["assets"] == []
     assert len(calls) == 2
     assert session.commit_count == 1
+
+
+# Xác nhận asset video được đưa vào trường video_url mà curriculum công khai đọc.
+def test_create_lecture_sets_video_url_from_uploaded_video_asset(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Persist the first attached video URL for public curriculum playback."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_mentor_token(monkeypatch)
+    video = {**asset_row(34008, name="s2w.mp4"), "content_type": "video/mp4"}
+    captured: dict[str, Any] = {}
+
+    def query_one(_db, query, params):
+        if "FROM courses" in query:
+            return course_row(status="DRAFT")
+        captured.update(params)
+        return {
+            "id": 47008,
+            "course_id": 101,
+            "name": "Video giới thiệu",
+            "content": "Nội dung bài học.",
+            "video_url": video["url"],
+            "sort_order": 1,
+            "status": "PUBLISHED",
+        }
+
+    def query_many(_db, query, params):
+        if "INSERT INTO lesson_uploads" in query:
+            return [{"upload_id": asset_id} for asset_id in params["asset_ids"]]
+        return [video]
+
+    monkeypatch.setattr(lecture_view, "query_one", query_one)
+    monkeypatch.setattr(lecture_view, "query_many", query_many)
+
+    response = post_lecture(client, request_body(asset_refs="[34008]"))
+
+    assert response.status_code == 201
+    assert response.json()["data"]["video_url"] == video["url"]
+    assert response.json()["data"]["assets"][0]["content_type"] == "video/mp4"
+    assert captured["video_url"] == video["url"]
+    assert session.commit_count == 1
+
+
+# Giữ snapshot bài học cố định trong khi khóa học chờ Admin.
+def test_create_lecture_rejects_course_waiting_for_review(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Do not let a Mentor change lessons after the Course enters review."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_mentor_token(monkeypatch)
+    monkeypatch.setattr(
+        lecture_view,
+        "query_one",
+        lambda _db, _query, _params: course_row(status="PENDING_REVIEW"),
+    )
+
+    response = post_lecture(client, request_body(asset_refs="[]"))
+
+    assert response.status_code == 422
+    assert response.json()["businessCode"] == "DESIGN_VALIDATION_ERROR"
+    assert session.commit_count == 0
+    assert session.rollback_count == 1
 
 
 @pytest.mark.parametrize("authorization", [None, "Basic token", "Bearer"])

@@ -4,7 +4,7 @@
   gap: 8px;
   margin: -8px 0 18px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 .mentor-breadcrumb a {
@@ -41,13 +41,13 @@
 .me04-section-heading h2 {
   margin: 6px 0 0;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--study-type-section);
 }
 
 .me04-form-card label {
   margin-top: 8px;
   color: var(--ocean-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
 }
 
@@ -95,7 +95,7 @@
 .me04-markdown-tools > span {
   padding: 0 6px;
   color: var(--ocean-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
 }
 
@@ -142,7 +142,7 @@
 
 .me04-file-picker span:last-child {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 .me04-upload-icon {
@@ -153,7 +153,7 @@
   border-radius: 50%;
   background: var(--page-background);
   color: var(--ocean-primary);
-  font-size: 22px;
+  font-size: var(--study-type-title-compact);
 }
 
 .me04-no-files {
@@ -198,7 +198,7 @@
 
 .me04-uploaded {
   color: var(--success);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
 }
 

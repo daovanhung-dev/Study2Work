@@ -159,6 +159,55 @@ def test_get_settings_reads_process_application_settings(
     )
 
 
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "http://study.example",
+        "https://*.study.example",
+        "https://study.example/",
+        "https://study.example:443",
+        "https://study.example/path",
+        "https://study.example?mode=all",
+    ],
+)
+def test_production_rejects_non_exact_or_insecure_cors_origins(origin: str) -> None:
+    """Từ chối HTTP, wildcard và URL không phải origin trình duyệt chính xác trong production."""
+    with pytest.raises(RuntimeError, match="Invalid application settings"):
+        Settings(
+            app_env="production",
+            enable_docs=False,
+            cors_origins=[origin],
+            jwt_algorithm="HS256",
+            jwt_secret_key="production-test-secret-that-is-at-least-32-characters",
+        )
+
+
+def test_production_requires_an_exact_https_origin_and_disables_docs() -> None:
+    """Chấp nhận cấu hình production có HTTPS origin tường minh và API docs đã tắt."""
+    settings = Settings(
+        app_env="production",
+        enable_docs=False,
+        cors_origins=["https://study.example"],
+        jwt_algorithm="HS256",
+        jwt_secret_key="production-test-secret-that-is-at-least-32-characters",
+    )
+
+    assert settings.cors_origins == ["https://study.example"]
+    assert settings.enable_docs is False
+
+
+def test_production_rejects_api_docs() -> None:
+    """Từ chối bật Swagger/OpenAPI công khai trong production."""
+    with pytest.raises(RuntimeError, match="Invalid application settings"):
+        Settings(
+            app_env="production",
+            enable_docs=True,
+            cors_origins=["https://study.example"],
+            jwt_algorithm="HS256",
+            jwt_secret_key="production-test-secret-that-is-at-least-32-characters",
+        )
+
+
 def test_settings_reject_unsafe_database_schema() -> None:
     """Kiểm tra schema chứa ký tự không được phép bị từ chối bằng lỗi cấu hình an toàn."""
     with pytest.raises(RuntimeError, match="Invalid application settings") as error:

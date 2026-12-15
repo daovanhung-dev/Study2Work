@@ -19,7 +19,7 @@ study-student-layout #student-learning-workspace {
   padding-left: 248px;
   color: var(--text-primary);
   background: var(--st-canvas);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.6;
 }
 
@@ -54,16 +54,16 @@ study-student-layout #student-learning-workspace {
 }
 #student-learning-workspace .workspace-brand strong {
   display: block;
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 #student-learning-workspace .workspace-brand small {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 #student-learning-workspace .workspace-nav-label {
   margin: 24px 10px 8px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 600;
 }
 #student-learning-workspace .workspace-nav {
@@ -80,7 +80,7 @@ study-student-layout #student-learning-workspace {
   border: 1px solid transparent;
   border-radius: 8px;
   color: var(--study-secondary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   text-decoration: none;
 }
 #student-learning-workspace .workspace-nav a:hover {
@@ -105,7 +105,7 @@ study-student-layout #student-learning-workspace {
   padding: 16px 8px 0;
   border-top: 1px solid var(--st-soft-border);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 #student-learning-workspace .workspace-sidebar-foot study-icon {
   width: 20px;
@@ -126,7 +126,7 @@ study-student-layout #student-learning-workspace {
 }
 #student-learning-workspace .workspace-header-title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
   font-weight: 600;
 }
 #student-learning-workspace .workspace-header-account {
@@ -172,14 +172,14 @@ study-student-layout #student-learning-workspace {
   display: block;
   max-width: 220px;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 #student-learning-workspace .workspace-profile-copy small {
   display: block;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 #student-learning-workspace .workspace-logout {
   min-height: 44px;
@@ -188,7 +188,7 @@ study-student-layout #student-learning-workspace {
   border-radius: 8px;
   background: var(--study-surface);
   color: var(--study-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 600;
   cursor: pointer;
 }
@@ -308,7 +308,7 @@ study-student-layout #student-learning-workspace {
   gap: 8px;
   margin: 0 0 22px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 #student-learning-workspace :is(h1, h2, h3, p, dd, a) {
   overflow-wrap: anywhere;
@@ -316,21 +316,21 @@ study-student-layout #student-learning-workspace {
 #student-learning-workspace h1 {
   margin-block: 0 8px;
   color: var(--text-primary);
-  font-size: 28px;
+  font-size: var(--study-type-page);
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.025em;
 }
 #student-learning-workspace h2 {
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--study-type-section);
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.015em;
 }
 #student-learning-workspace h3 {
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   line-height: 1.4;
 }
 #student-learning-workspace :is(p, li, dd, label) {
@@ -354,14 +354,14 @@ study-student-layout #student-learning-workspace {
   box-shadow: none;
 }
 #student-learning-workspace :is(.student-overview__heading, .course-overview__banner) h1 {
-  font-size: 28px;
+  font-size: var(--study-type-page);
 }
 #student-learning-workspace
   :is(.student-overview__heading, .course-overview__banner, .profile-edit-gate-banner)
   p {
   margin: 6px 0 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 #student-learning-workspace
   :is(
@@ -418,7 +418,7 @@ study-student-layout #student-learning-workspace {
   min-height: 44px;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
   line-height: 1.4;
   box-shadow: none;
@@ -516,7 +516,7 @@ study-student-layout #student-learning-workspace {
   border-radius: 6px;
   background: var(--study-accent-soft);
   color: var(--study-accent);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 #student-learning-workspace .student-overview {
   display: block;
@@ -542,7 +542,7 @@ study-student-layout #student-learning-workspace {
 }
 #student-learning-workspace .student-overview__widget-heading > a {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 #student-learning-workspace .student-overview__session {
   padding: 10px 14px;
@@ -550,7 +550,7 @@ study-student-layout #student-learning-workspace {
   border-radius: 8px;
   background: var(--study-surface);
   color: var(--study-accent);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   text-decoration: none;
 }
 #student-learning-workspace .student-overview__empty p {
@@ -657,7 +657,7 @@ study-student-layout #student-learning-workspace {
 }
 #student-learning-workspace .course-lessons li > span {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 #student-learning-workspace :is(.course-overview__progress-track, .my-course-card__progress-track) {
   background: var(--study-divider);
@@ -782,7 +782,7 @@ study-student-layout #student-learning-workspace {
   }
   #student-learning-workspace h1,
   #student-learning-workspace :is(.student-overview__heading, .course-overview__banner) h1 {
-    font-size: 24px;
+    font-size: var(--study-type-title-compact);
   }
   #student-learning-workspace :is(.student-overview__heading, .profile-edit-gate-banner) {
     align-items: flex-start;
@@ -945,7 +945,7 @@ study-student-layout #student-learning-workspace {
   padding-left: 248px;
   color: var(--study-ink);
   background: var(--study-canvas);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.6;
 }
 
@@ -979,18 +979,18 @@ study-student-layout #student-learning-workspace {
 
 .workspace-chrome-only .workspace-brand strong {
   display: block;
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 
 .workspace-chrome-only .workspace-brand small {
   color: var(--study-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 .workspace-chrome-only .workspace-nav-label {
   margin: 24px 10px 8px;
   color: var(--study-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 600;
 }
 
@@ -1009,7 +1009,7 @@ study-student-layout #student-learning-workspace {
   border: 1px solid transparent;
   border-radius: 8px;
   color: var(--study-secondary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   text-decoration: none;
 }
 
@@ -1038,7 +1038,7 @@ study-student-layout #student-learning-workspace {
   padding: 16px 8px 0;
   border-top: 1px solid var(--study-divider);
   color: var(--study-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 .workspace-chrome-only .workspace-sidebar-foot study-icon {
@@ -1062,7 +1062,7 @@ study-student-layout #student-learning-workspace {
 
 .workspace-chrome-only .workspace-header-title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
   font-weight: 600;
 }
 
@@ -1121,7 +1121,7 @@ study-student-layout #student-learning-workspace {
   display: block;
   max-width: 220px;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1129,7 +1129,7 @@ study-student-layout #student-learning-workspace {
 .workspace-chrome-only .workspace-profile-copy small {
   display: block;
   color: var(--study-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 .workspace-chrome-only .workspace-logout {
@@ -1139,7 +1139,7 @@ study-student-layout #student-learning-workspace {
   border-radius: 8px;
   background: var(--study-surface);
   color: var(--study-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 600;
   cursor: pointer;
 }

@@ -88,10 +88,8 @@ describe('SH01Page', () => {
     expect(root.querySelectorAll('.course-card a, .course-card button')).toHaveLength(0);
     expect(root.querySelector('.skip-link')?.getAttribute('href')).toBe('#sh01-main');
     expect(root.querySelector('main#sh01-main')).not.toBeNull();
-    expect(root.querySelector<HTMLAnchorElement>('.hero-links .primary-button')?.getAttribute('href'))
-      .toBe('/courses');
-    expect(root.querySelector<HTMLAnchorElement>('.hero-links .secondary-button')?.getAttribute('href'))
-      .toBe('/register');
+    expect(root.querySelector('.hero-links')).toBeNull();
+    expect(root.querySelector('.search-form .primary-button')?.textContent?.trim()).toBe('Tìm kiếm');
 
     root.querySelector<HTMLImageElement>('img.mentor-avatar')?.dispatchEvent(new Event('error'));
     harness.fixture.detectChanges();

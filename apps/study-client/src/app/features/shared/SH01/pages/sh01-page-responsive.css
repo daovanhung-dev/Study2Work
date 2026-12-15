@@ -1,0 +1,116 @@
+@media (max-width: 900px) {
+  .landing-page .sh01-frame {
+    width: min(calc(100% - 48px), 1440px);
+  }
+
+  .landing-page .sh01-heading {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+  }
+
+  .landing-page .search-form {
+    max-width: 640px;
+  }
+
+  .landing-page .sh01-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-page .category-panel {
+    padding: 18px;
+  }
+
+  .landing-page .category-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .landing-page .sh01-frame {
+    width: calc(100% - 32px);
+    gap: 16px;
+    padding-block: 22px 32px;
+  }
+
+  .landing-page .sh01-heading h1 {
+    font-size: var(--study-type-page);
+  }
+
+  .landing-page .search-form {
+    align-items: stretch;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .landing-page .search-form input {
+    padding-inline: 9px;
+    font-size: var(--study-type-compact);
+  }
+
+  .landing-page .primary-button {
+    min-width: 92px;
+    padding-inline: 11px;
+    font-size: var(--study-type-caption);
+  }
+
+  .landing-page .category-panel {
+    padding: 16px 14px 12px;
+  }
+
+  .landing-page .category-list {
+    gap: 5px;
+    margin-top: 12px;
+  }
+
+  .landing-page .category-list a {
+    min-height: 42px;
+    padding: 8px;
+    border-color: var(--border-subtle);
+    font-size: var(--study-type-caption);
+  }
+
+  .landing-page .courses-panel__heading {
+    align-items: flex-start;
+    padding: 15px 14px;
+  }
+
+  .landing-page .courses-panel__heading h2 {
+    font-size: var(--study-type-body-comfort);
+  }
+
+  .landing-page .courses-panel__heading p {
+    max-width: 30ch;
+  }
+
+  .landing-page .text-link {
+    min-height: 38px;
+    font-size: var(--study-type-caption);
+  }
+
+  .landing-page .course-skeleton {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
+    min-height: 100px;
+    padding: 12px;
+  }
+
+  .landing-page .course-skeleton__image {
+    width: 72px;
+  }
+
+  .landing-page .region-status {
+    min-height: 124px;
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .primary-button, .landing-page .category-list a {
+    transition: none;
+  }
+
+  .landing-page .category-skeleton, .landing-page .course-skeleton__image, .landing-page .course-skeleton__content span {
+    animation: none;
+  }
+}

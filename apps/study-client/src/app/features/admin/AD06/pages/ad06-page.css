@@ -15,7 +15,7 @@ study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id
   align-items: center;
   gap: 12px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .catalog-breadcrumbs ol {
@@ -34,7 +34,7 @@ study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id
   border-radius: 8px;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
 }
 
@@ -106,7 +106,7 @@ study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id
   color: var(--text-muted);
   background: var(--page-background);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
 }
 
@@ -121,7 +121,7 @@ button:disabled {
   gap: 8px;
   margin: -12px 0 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .control-note study-icon {
@@ -151,7 +151,7 @@ button:disabled {
 
 .export-panel p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.5;
 }
 
@@ -180,7 +180,7 @@ button:disabled {
   color: var(--surface);
   background: var(--ocean-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
@@ -231,14 +231,14 @@ button:disabled {
 .create-dialog__header h2 {
   margin: 12px 0 0;
   color: var(--ocean-deep);
-  font-size: 24px;
+  font-size: var(--study-type-title-compact);
   line-height: 1.25;
 }
 
 .create-dialog__header p {
   margin: 6px 0 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .create-dialog__close {
@@ -252,7 +252,7 @@ button:disabled {
   color: var(--text-primary);
   background: var(--surface);
   font: inherit;
-  font-size: 24px;
+  font-size: var(--study-type-title-compact);
 }
 
 .create-message {
@@ -260,7 +260,7 @@ button:disabled {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.5;
 }
 
@@ -280,7 +280,7 @@ button:disabled {
   display: grid;
   gap: 7px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
 }
 
@@ -299,7 +299,7 @@ button:disabled {
   color: var(--text-primary);
   background: var(--surface);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 400;
 }
 
@@ -310,7 +310,7 @@ button:disabled {
 
 .create-field small {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 400;
   line-height: 1.4;
 }
@@ -329,7 +329,7 @@ button:disabled {
   color: var(--ocean-primary);
   background: var(--ocean-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 600;
 }
 
@@ -347,7 +347,7 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 9px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
 }
 
@@ -386,7 +386,7 @@ button:disabled {
   display: block;
   padding-right: 56px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
 }
 
@@ -394,7 +394,7 @@ button:disabled {
   display: block;
   margin-top: 8px;
   color: var(--text-primary);
-  font-size: 26px;
+  font-size: var(--study-type-page);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -402,7 +402,7 @@ button:disabled {
 .summary-card p {
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .summary-icon {
@@ -453,13 +453,13 @@ button:disabled {
 
 .snapshot-warning strong {
   color: var(--ocean-deep);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .snapshot-warning p {
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 
@@ -482,7 +482,7 @@ button:disabled {
   min-width: 0;
   gap: 8px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
 }
 
@@ -497,7 +497,7 @@ button:disabled {
   color: var(--text-primary);
   background: var(--page-background);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .filter-field input::placeholder {
@@ -507,7 +507,7 @@ button:disabled {
 
 .filter-field small {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 400;
   line-height: 1.4;
 }
@@ -519,7 +519,7 @@ button:disabled {
 
 .filter-validation-error {
   margin: 0 20px 14px;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .filter-actions .filter-apply {
@@ -553,7 +553,7 @@ button:disabled {
   border-radius: 10px;
   color: var(--warning);
   background: var(--ocean-soft);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.4;
 }
 
@@ -576,12 +576,12 @@ button:disabled {
   gap: 4px;
   margin: 0;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .filter-footer p span {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .filter-footer .filter-summary {
@@ -619,7 +619,7 @@ thead {
 th {
   padding: 14px 16px;
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -628,7 +628,7 @@ td {
   padding: 14px 16px;
   border-top: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   vertical-align: middle;
 }
 
@@ -659,20 +659,20 @@ tbody tr:hover {
   border-radius: 999px;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
 }
 
 .course-title strong {
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .course-title span {
   max-width: 400px;
   margin-top: 4px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
 }
 
@@ -683,7 +683,7 @@ tbody tr:hover {
   border-radius: 999px;
   color: var(--text-primary);
   background: var(--page-background);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 600;
 }
 
@@ -693,7 +693,7 @@ tbody tr:hover {
   align-items: center;
   gap: 4px;
   color: var(--ocean-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
@@ -740,12 +740,12 @@ tbody tr:hover {
 
 .table-state strong {
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--study-type-section);
 }
 
 .table-state > span:last-of-type {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .table-state--error strong {
@@ -761,7 +761,7 @@ tbody tr:hover {
   color: var(--surface);
   background: var(--ocean-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
 }
 
@@ -777,7 +777,7 @@ tbody tr:hover {
   gap: 8px;
   padding: 16px 20px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .source-note study-icon {
@@ -797,7 +797,7 @@ tbody tr:hover {
 .pagination-bar p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .pagination-bar p strong {
@@ -832,7 +832,7 @@ tbody tr:hover {
   color: var(--text-primary);
   background: var(--surface);
   text-align: center;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -962,7 +962,7 @@ tbody tr:hover {
   }
 
   .summary-card strong {
-    font-size: 24px;
+    font-size: var(--study-type-title-compact);
   }
 
   .summary-icon {

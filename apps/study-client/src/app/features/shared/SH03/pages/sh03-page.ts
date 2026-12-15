@@ -8,10 +8,11 @@ import {
   type ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { PublicSiteLayout } from '../../../../shared/ui/public-site-layout';
+import { SH04RegistrationHandoffService } from '../../SH04/data-access/sh04-registration-handoff.service';
 import { SH03RegistrationService } from '../data-access/sh03-registration.service';
 import type {
   SH03RegistrationField,
@@ -29,6 +30,8 @@ import type {
 export class SH03Page {
   private readonly destroyRef = inject(DestroyRef);
   private readonly registrationService = inject(SH03RegistrationService);
+  private readonly verificationHandoff = inject(SH04RegistrationHandoffService);
+  private readonly router = inject(Router);
   private readonly element = inject(ElementRef<HTMLElement>);
 
   readonly registrationForm = new FormGroup({
@@ -50,12 +53,44 @@ export class SH03Page {
   readonly passwordVisible = signal(false);
   readonly registrationCreated = signal(false);
   readonly registrationResult = signal<SH03RegistrationResult | null>(null);
+  readonly verificationNavigationPending = signal(false);
+  readonly verificationNavigationError = signal<string | null>(null);
   readonly attemptedSubmit = signal(false);
   readonly generalError = signal<string | null>(null);
   readonly fieldErrors = signal<SH03RegistrationFieldErrors>({});
 
   togglePasswordVisibility(): void {
     this.passwordVisible.update((visible) => !visible);
+  }
+
+  continueVerification(): void {
+    const registration = this.registrationResult();
+    if (!registration || this.verificationNavigationPending()) return;
+
+    const hasHandoff = this.verificationHandoff.set({
+      userId: registration.id,
+      email: registration.email,
+    });
+    if (!hasHandoff) {
+      this.verificationNavigationError.set('Chưa thể mở yêu cầu xác minh. Hãy thử lại.');
+      return;
+    }
+
+    this.verificationNavigationPending.set(true);
+    this.verificationNavigationError.set(null);
+    void this.router.navigateByUrl('/register/verification').then(
+      (navigated) => {
+        if (navigated) return;
+        this.verificationHandoff.clear();
+        this.verificationNavigationPending.set(false);
+        this.verificationNavigationError.set('Chưa thể mở yêu cầu xác minh. Hãy thử lại.');
+      },
+      () => {
+        this.verificationHandoff.clear();
+        this.verificationNavigationPending.set(false);
+        this.verificationNavigationError.set('Chưa thể mở yêu cầu xác minh. Hãy thử lại.');
+      },
+    );
   }
 
   submit(): void {

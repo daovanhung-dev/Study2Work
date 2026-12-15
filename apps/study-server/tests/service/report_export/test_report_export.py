@@ -12,7 +12,9 @@ import pytest
 from app.modules.admin.api_101_admin_reports_summary.models import (
     AdminReportMetric,
     AdminReportPeriod,
-    AdminReportSummary,
+)
+from app.modules.admin.api_102_admin_reports_community_impact.models import (
+    AdminCommunityImpactReport,
 )
 from app.modules.admin.api_102_admin_reports_community_impact.query import (
     COUNT_COMMUNITY_IMPACT_COMPLETIONS,
@@ -34,8 +36,10 @@ from app.service.report_export.query import (
     INSERT_COMMUNITY_EXPORT_ASSET,
     REQUEUE_OR_FAIL_COMMUNITY_EXPORT,
 )
-from app.service.report_export.render import render_community_impact_export
-from app.service.report_export.render import render_admin_directory_csv
+from app.service.report_export.render import (
+    render_admin_directory_csv,
+    render_community_impact_export,
+)
 
 OPERATION_ID = UUID("e2b730ad-2be6-4964-b8e0-857357f68194")
 
@@ -95,10 +99,10 @@ class FakeStorage:
         return f"https://storage.example.test/{storage_key}?expires={expires_in}"
 
 
-def sample_report() -> AdminReportSummary:
+def sample_report() -> AdminCommunityImpactReport:
     """Tạo report fixture có nhãn tiếng Việt và hai bound ngày."""
 
-    return AdminReportSummary(
+    return AdminCommunityImpactReport(
         period=AdminReportPeriod(from_date=date(2026, 12, 1), to_date=date(2026, 12, 9)),
         metrics=[
             AdminReportMetric(
@@ -299,7 +303,9 @@ def test_worker_processes_admin_directory_export_and_stores_safe_csv(
     assert storage_key == f"study-exports/admin-directory/{OPERATION_ID}/users.csv"
     assert b"'=HYPERLINK" in file_bytes
     assert content_type == "text/csv; charset=utf-8"
-    count_params = next(params for query, params in worker_calls if query == COUNT_ADMIN_EXPORT_USERS)
+    count_params = next(
+        params for query, params in worker_calls if query == COUNT_ADMIN_EXPORT_USERS
+    )
     assert count_params == {"q": "Ada", "q_pattern": "%Ada%", "status": "ACTIVE", "role": None}
 
 

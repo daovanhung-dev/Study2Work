@@ -25,7 +25,7 @@
   align-items: center;
   gap: 10px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .profile-edit-breadcrumb a {
@@ -53,7 +53,7 @@
   border-radius: 999px;
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 9%, var(--surface));
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -113,7 +113,7 @@
 
 .profile-edit-gate-banner p {
   margin: 3px 0 0;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
 }
 
@@ -127,7 +127,7 @@
   border: 1px solid transparent;
   border-radius: 9px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   line-height: 1.35;
   text-align: center;
@@ -192,7 +192,7 @@
 
   .profile-edit-gate-pill {
     align-self: flex-start;
-    font-size: 10px;
+    font-size: var(--study-type-caption);
   }
 
   .profile-edit-gate-banner {

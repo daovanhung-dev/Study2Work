@@ -21,7 +21,7 @@
 .scaffold__eyebrow {
   margin: 0 0 12px;
   color: var(--ocean-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -29,7 +29,7 @@
 h1 {
   margin: 0;
   color: var(--ocean-deep);
-  font-size: clamp(28px, 4vw, 36px);
+  font-size: var(--study-type-page);
   line-height: 1.2;
 }
 

@@ -1,13 +1,13 @@
 .me09-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding: 16px; margin-bottom: 12px; }
 .me09-filters>div { display: grid; gap: 6px; min-width: 190px; }
-.me09-filters label { color: var(--ocean-primary); font-size: 11px; font-weight: 750; }
-.me09-filters input { min-height: 44px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font: inherit; font-size: 12px; }
+.me09-filters label { color: var(--ocean-primary); font-size: var(--study-type-caption); font-weight: 750; }
+.me09-filters input { min-height: 44px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font: inherit; font-size: var(--study-type-caption); }
 .me09-filters .mentor-meta { margin-left: auto; padding-bottom: 13px; }
-.me09-contract-note { margin: 0 0 12px; color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.me09-contract-note { margin: 0 0 12px; color: var(--text-muted); font-size: var(--study-type-caption); line-height: 1.5; }
 .me09-list { padding: 8px 16px; }
 .me09-list td:first-child { display: grid; gap: 4px; }
 .me09-empty { display: grid; justify-items: center; gap: 10px; padding: 50px 20px; text-align: center; }
-.me09-empty>span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--success-soft); color: var(--success); font-size: 22px; }
-.me09-empty h2 { margin: 0; color: var(--text-primary); font-size: 18px; }
-.me09-empty p { color: var(--text-muted); font-size: 12px; }
+.me09-empty>span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--success-soft); color: var(--success); font-size: var(--study-type-title-compact); }
+.me09-empty h2 { margin: 0; color: var(--text-primary); font-size: var(--study-type-section); }
+.me09-empty p { color: var(--text-muted); font-size: var(--study-type-caption); }
 @media(max-width: 620px){.me09-filters>div{min-width: 100%;flex: 1}.me09-filters .mentor-meta{width: 100%;margin: 0;padding: 0}.me09-filters button{width: 100%}}

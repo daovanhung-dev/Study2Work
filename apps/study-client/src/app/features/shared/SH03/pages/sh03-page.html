@@ -11,9 +11,20 @@
           <span class="result-status">Đã tạo tài khoản</span>
           <h2 id="register-result-title">Tạo tài khoản thành công</h2>
           <p role="status" aria-live="polite">
-            Tài khoản đã được tạo với email <strong>{{ registrationResult()?.email }}</strong> và
-            sẵn sàng để đăng nhập.
+            Tài khoản đã được tạo với email <strong>{{ registrationResult()?.email }}</strong>.
+            Yêu cầu xác minh email chưa được gửi. Bạn có thể tiếp tục yêu cầu hoặc đăng nhập.
           </p>
+          @if (verificationNavigationError()) {
+            <p class="form-error" role="alert">{{ verificationNavigationError() }}</p>
+          }
+          <button
+            class="submit-button verification-continue"
+            type="button"
+            [disabled]="verificationNavigationPending()"
+            (click)="continueVerification()"
+          >
+            {{ verificationNavigationPending() ? 'Đang mở yêu cầu…' : 'Tiếp tục yêu cầu xác minh email' }}
+          </button>
           <a class="submit-button" routerLink="/login">Đăng nhập ngay</a>
         </div>
       } @else {

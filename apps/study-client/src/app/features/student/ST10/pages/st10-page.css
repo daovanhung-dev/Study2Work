@@ -26,12 +26,12 @@
   border-radius: 12px;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 22px;
+  font-size: var(--study-type-title-compact);
 }
 :host .lesson-entitlement__heading p {
   margin: 0 0 4px;
   color: var(--ocean-primary);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
   letter-spacing: 0.07em;
 }
@@ -41,7 +41,7 @@
   border-radius: 999px;
   color: var(--warning);
   background: color-mix(in srgb, var(--warning) 12%, var(--surface));
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -63,7 +63,7 @@
 }
 :host .lesson-entitlement__check-title span {
   color: var(--ocean-primary);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
 }
 :host .lesson-entitlement__track {
@@ -92,25 +92,25 @@
 }
 :host .lesson-entitlement__protected h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--study-type-section);
 }
 :host .lesson-entitlement__protected p {
   max-width: 62ch;
   margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.55;
 }
 :host .lesson-entitlement__eyebrow {
   color: var(--ocean-primary) !important;
-  font-size: 9px !important;
+  font-size: var(--study-type-caption) !important;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
 :host .lesson-entitlement__lesson-status {
   padding: 5px 9px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
 }
 :host .lesson-entitlement__failure {
@@ -122,7 +122,7 @@
 :host .lesson-entitlement__actions > span {
   width: 100%;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
 }
 :host .lesson-entitlement__side {
   display: grid;
@@ -151,7 +151,7 @@
   border-radius: 50%;
   color: var(--ocean-primary);
   background: var(--surface);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
 }
 :host .lesson-entitlement__panel li div {
@@ -159,12 +159,12 @@
   gap: 3px;
 }
 :host .lesson-entitlement__panel li strong {
-  font-size: 10px;
+  font-size: var(--study-type-caption);
 }
 :host .lesson-entitlement__panel li small,
 :host .lesson-entitlement__api small {
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 @media (max-width: 850px) {

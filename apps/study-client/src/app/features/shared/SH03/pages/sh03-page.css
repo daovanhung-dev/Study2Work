@@ -33,7 +33,7 @@
 .register-heading p {
   margin: 9px 0 0;
   color: var(--study-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.55;
 }
 
@@ -51,7 +51,7 @@
 
 .field-group > label {
   color: var(--study-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
 }
 
@@ -65,7 +65,7 @@
   color: var(--study-ink);
   background: var(--study-surface);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -109,7 +109,7 @@
   color: var(--study-ink);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .password-toggle {
@@ -146,7 +146,7 @@
 .form-error {
   margin: 0;
   color: var(--study-danger);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 
@@ -156,7 +156,7 @@
   border-radius: 8px;
   color: var(--study-danger);
   background: var(--study-danger-soft);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .submit-button {
@@ -172,7 +172,7 @@
   color: var(--study-surface);
   background: var(--study-accent);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -199,7 +199,7 @@
   padding-top: 18px;
   border-top: 1px solid var(--study-divider);
   color: var(--study-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
   text-align: center;
 }
@@ -233,14 +233,14 @@
   border-radius: 6px;
   color: var(--study-success);
   background: var(--study-success-soft);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
 }
 
 .registration-result h2 {
   margin: 0;
   color: var(--study-ink);
-  font-size: 18px;
+  font-size: var(--study-type-section);
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -248,7 +248,7 @@
 .registration-result p {
   margin: 0 0 4px;
   color: var(--study-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }

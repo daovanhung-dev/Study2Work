@@ -37,7 +37,7 @@
 .sh07-notice__eyebrow {
   margin: 0 0 6px;
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -56,7 +56,7 @@
   max-width: 720px;
   margin: 10px 0 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   line-height: 1.65;
 }
 
@@ -82,18 +82,18 @@
 
 .sh07-notice__facts strong {
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .sh07-notice__facts span {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 
 .sh07-notice__content > .sh07-notice__empty-data {
   margin-top: 14px;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 @media (max-width: 520px) {

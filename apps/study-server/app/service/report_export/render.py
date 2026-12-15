@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import csv
-from io import BytesIO, StringIO
-from pathlib import Path
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from decimal import Decimal
+from io import BytesIO, StringIO
+from pathlib import Path
 from typing import Any, Literal
 
 import xlsxwriter
@@ -20,7 +20,9 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from app.modules.admin.api_101_admin_reports_summary.models import AdminReportSummary
+from app.modules.admin.api_102_admin_reports_community_impact.models import (
+    AdminCommunityImpactReport,
+)
 
 ExportFormat = Literal["CSV", "XLSX", "PDF"]
 _FONT_PATH = Path(__file__).parent / "assets" / "DejaVuSans.ttf"
@@ -28,7 +30,7 @@ _FONT_NAME = "StudyDejaVuSans"
 
 
 def render_community_impact_export(
-    report: AdminReportSummary,
+    report: AdminCommunityImpactReport,
     *,
     export_format: ExportFormat,
 ) -> tuple[bytes, str]:
@@ -44,7 +46,7 @@ def render_community_impact_export(
     return _render_pdf(report), "application/pdf"
 
 
-def _render_csv(report: AdminReportSummary) -> bytes:
+def _render_csv(report: AdminCommunityImpactReport) -> bytes:
     """Tạo CSV UTF-8 có BOM, thông tin kỳ và các metric đã lọc."""
 
     output = StringIO(newline="")
@@ -90,7 +92,7 @@ def render_admin_directory_csv(
     return ("\ufeff" + output.getvalue()).encode("utf-8"), "text/csv; charset=utf-8"
 
 
-def _safe_directory_cell(value: Any) -> str | int | float | bool:
+def _safe_directory_cell(value: Any) -> str | int | float | bool | Decimal:
     """Serialize database values and prefix formula-like text with an apostrophe."""
 
     if value is None:
@@ -106,7 +108,7 @@ def _safe_directory_cell(value: Any) -> str | int | float | bool:
     return text_value
 
 
-def _render_xlsx(report: AdminReportSummary) -> bytes:
+def _render_xlsx(report: AdminCommunityImpactReport) -> bytes:
     """Tạo workbook một sheet gồm kỳ báo cáo và metric rows."""
 
     output = BytesIO()
@@ -132,7 +134,7 @@ def _register_pdf_font() -> None:
         pdfmetrics.registerFont(TTFont(_FONT_NAME, str(_FONT_PATH)))
 
 
-def _render_pdf(report: AdminReportSummary) -> bytes:
+def _render_pdf(report: AdminCommunityImpactReport) -> bytes:
     """Tạo PDF landscape với font Unicode và bảng metric có thể đọc được."""
 
     _register_pdf_font()

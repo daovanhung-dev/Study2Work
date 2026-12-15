@@ -50,7 +50,7 @@
   padding: 0 12px;
   border-radius: var(--radius-control);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -100,7 +100,7 @@
   border-radius: 50%;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 750;
 }
 
@@ -120,7 +120,7 @@
 
 .student-public-frame__account-copy small {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 500;
 }
 
@@ -133,7 +133,7 @@
   background: var(--surface);
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   white-space: nowrap;
 }

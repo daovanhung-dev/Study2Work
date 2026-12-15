@@ -1,5 +1,44 @@
 # Study Web context index
 
+## End-to-end Study verification — 2026-12-15
+
+The Study Web suite passes 117 spec files / 622 tests, and the production build
+completes with bundle/component-style budget warnings. The automated
+Playwright/axe audit covers 89 route variants / 83 screen IDs with no Axe
+violations or route/reflow blockers; manual review is representative and WCAG
+2.2 AA conformance is not claimed. An isolated `npm start` smoke returned 200
+on port 14200, and a header click from `/` to `/courses` retained the canonical
+type scale and active navigation state. A fresh local PostgreSQL migration run
+reached Alembic head `20261214_03`; the rebuilt local Compose Web/API/worker
+images returned 200 for readiness, public catalog, Web health and exact-origin
+CORS preflight. Runtime config rejects HTTP API origins in staging/production
+and server settings reject insecure or non-exact production CORS origins.
+
+## Course creation and Admin review flow — 2026-12-15
+
+ME-02 uses API #107 to create a Mentor-owned DRAFT Course and exposes the four
+source-backed statuses from #46. ME-03 submits a Course with at least one lesson
+through #118; after submission the Course and its lesson snapshot are locked.
+AD-06 exposes the review queue, and AD-07 uses #119 to inspect Course metadata,
+review reason, ordered lessons and attached assets, then #120 to approve or
+reject with a required nonblank reason. Approval publishes the Course; rejection
+persists the reason. ME-04/API #47 accepts video upload assets and returns their
+video URL on the lesson.
+
+Focused Web verification: 4 spec files / 30 tests passed. Local API/DB E2E
+published the 10-lesson seed and kept a separate rejected Course. The uploaded
+MP4 displayed s2w in a headless browser for 4.994s through local Moto storage.
+The Angular build completed from /tmp with existing initial bundle and
+component-style budget warnings. Local checks do not verify a production
+service or deployment; the seed video URL requires the local Moto service to
+remain running.
+
+This is local source/image verification only. No deployment was made; external
+TLS termination, host routing, production database state, authenticated
+browser/API workflows and provider delivery remain unverified. Build output
+currently exceeds the initial bundle budget by about 140 kB and contains
+component-style budget warnings; no build error was reported.
+
 ## Admin source and release QA update — 2026-12-14
 
 This is the current Admin status and supersedes older snapshots below where
@@ -27,9 +66,8 @@ verify API-origin routing.
 ## Unified Study Web visual system — 2026-12-15
 
 `.agents/web-study/design.md` is the sole token and accessibility authority
-for all current Study Web roles. Root `DESIGN.md` and
-[`shared-design.md`](shared-design.md) are composition guides for Admin and
-Shared. Guest and Shared retain their public shells; Student and Mentor keep
+for all current Study Web roles and the current Admin design reference.
+Public Shared composition is described in [`shared-design.md`](shared-design.md). Guest and Shared retain their public shells; Student and Mentor keep
 their role navigation; Admin keeps its operational workspace. The automated
 Playwright/axe scan passes all 89 route variants representing 83 screen IDs
 with no violations or route/reflow blockers. Keyboard focus and 640px/320px
@@ -331,7 +369,7 @@ does not integrate auth tokens.
 | Screen test case and UTC generation from an existing DD | [`../../skills/utc-screen-skill/SKILL.md`](../../skills/utc-screen-skill/SKILL.md) | Registered `utc-screen` skill and `utc-screen-generation` workflow; plans full-screen, component and event cases with traceability. |
 | Study Web screen source review | [`../../skills/reviewcode-screen/SKILL.md`](../../skills/reviewcode-screen/SKILL.md) | Registered `reviewcode-screen` and `study-web-screen-code-review`; compares Stitch/DD to current source and writes UI/events reports without app tests. |
 | All Study Web visual tokens, components and accessibility target | [`../../web-study/design.md`](../../web-study/design.md) | Canonical authority for Shared/Auth/System, Guest, Student, Mentor and Admin. |
-| Admin composition | [`../../../DESIGN.md`](../../../DESIGN.md) | Operational shell and page composition only; tokens defer to the canonical guide. |
+| Admin composition | [`../../web-study/design.md`](../../web-study/design.md) | Current Study Admin design authority and accessibility rules. |
 | Shared composition | [`shared-design.md`](shared-design.md) | Compact public shell and screen composition only; tokens defer to the canonical guide. |
 | Angular folders, file responsibilities, and boundaries | [`../../../apps/study-client/gui/architech.md`](../../../apps/study-client/gui/architech.md) | Current scaffold and planned feature structure; no business behavior. |
 | Admin screen surfaces and API callers | `src/app/features/admin/AD01/` through `AD25/`, `src/app/shared/ui/admin-screen-surface.*`, `admin-detail-page.css` | All 25 catalog routes have page surfaces; source-backed calls include 23 GET callsites across 16 APIs and POST create callers #88, #93 and #105. AD-01 reads four selected-period counts from API #101 and recent status activity from API #106; its server-health panel remains unavailable. AD-03, AD-04, AD-05, AD-06, AD-07, AD-08, AD-09, AD-10, AD-11, AD-12, AD-13, AD-14, AD-15, AD-16, AD-17, AD-18, AD-19, AD-20, AD-21, AD-22, AD-23, AD-24 and AD-25 have custom layouts. AD-04/05/06/08/09/10/12/14/15/16/17/18/19/20/21/22/23/24 page styles use host-prefixed global selectors; AD-07/13 share host-scoped detail styles registered in Angular. AD-04 reads #69 and saves only full_name, phone and avatar_url through #70 after local validation; email/role/status remain read-only, 422 preserves the draft, and an uncertain write reconciles through #69. AD-05 localizes only source-backed ACTIVE/SUSPENDED/DELETED status labels for display, keeps role literal, validates raw signed-int64 userId before GET #69, and wires confirmed #71 status changes plus #72 soft-delete with draft-safe errors and reconciliation. AD-07/08/09 require the exact locally implemented #74 singleton Page<Course> with one validated Course/mentor and pagination 1/1/1/1; AD-08 also validates raw signed-int64 course IDs before GET #74, returns invalid IDs to AD-06, keeps title/description/price edits local, exposes source-only thumbnail/mentor/status, saves supported metadata through #75 with validation/reconciliation; upload remains unavailable; screenshot-only identifiers, counts and readiness claims are omitted. AD-09 validates raw signed-int64 course IDs before GET #74, returns invalid IDs to AD-06 and valid IDs to AD-07, and wires #76 status transitions plus confirmed #77 soft-delete with dependency-error handling and uncertain-result reconciliation. AD-10 is route/page/Admin-API wired to #78 with exact type/course/page; validates the local Content Page projection and pagination, preserves rows on COUNT/LIST mismatch while hiding stale totals/paging, and supports same-page retry plus empty-out-of-range recovery; its queue status displays the query-guaranteed `PENDING_REVIEW` as “Đang chờ duyệt”; manual refresh repeats the applied query without polling, and only safe Content IDs link to AD-11; AD-11 validates raw signed-int64 `contentId` before GET #79 and skips invalid routes; catalog `Content` vs local Page response remains open; AD-12 requires the exact #82 success code and Lesson[] projection, displays Course/Lesson int64 IDs precision-safely, links only safe Lesson IDs to AD-13, applies supported #113 search/type/status/course filters and pagination, and submits a validated DRAFT through #116 while preserving validation drafts and reconciling uncertain writes; AD-13 validates raw signed-int64 `lessonId` before GET #83, skips invalid routes, renders the seven Lesson fields without fabricating dependencies/counts or embedding video, and keeps the AD-14 action disabled. AD-14 validates raw signed-int64 `lessonId` before GET #83 and wires #84 metadata replacement, confirmed #85 supported status transitions, and confirmed #86 soft-delete with validation and uncertain-write reconciliation; AD-15 maps user-authorized DERIVED #87 `q` name-only literal substring search plus course/status/page, validates the local Quiz Page projection/business code/page metadata, preserves rows on COUNT/LIST mismatch while hiding stale totals/paging, and supports same-query retry and empty-out-of-range recovery; AD-06 validates #73 success code/Course Page/pagination, preserves rows on COUNT/LIST mismatch, hides stale totals/page data, retries the same page and recovers empty out-of-range pages; Course links require positive safe-integer IDs; AD-16 loads course options through #73, requires response `pagination.page` to echo the requested page (current server source behavior, including valid out-of-range pages), and submits create-mode config/questions to #88 using the current nested validator shape (`DERIVED`); edit remains locked because no Quiz detail GET exists and #89 catalog omits its body; AD-17 validates raw `quizId` as positive signed-int64 before GET #91, then displays the local DTO with a visible catalog/DTO mismatch notice and precision-safe int64 formatting; AD-18 preserves route ID text, validates positive signed-int64 bounds, announces invalid IDs, has no detail preview source and keeps delete/reason controls disabled; AD-15 links only positive safe Quiz IDs to AD-18, which returns to AD-15; 99 Admin tests were recorded in the prior suite; AD-01 now has 6 focused tests passing; authenticated browser runtime is not verified. AD-19 maps #92 status/channel/page, localizes source-defined QUEUED/SENT/FAILED values, preserves rows on COUNT/LIST mismatch while hiding stale totals/paging, supports same-query retry and empty-out-of-range recovery, and displays delivery-backed notification fields; AD-20 loads explicit recipients through #68, submits title/text/channels through #93, validates the accepted operation UUID and routes to SH-07; segment, provider-delivery and live-runtime behavior remain unverified; AD-21 validates raw `notificationId` as positive signed-int64 before #96, reads the exact status projection, and leaves #94/#95 unavailable; AD-22 maps #97's exact `reason/severity/page` filters and unique Discussion projection; manual refresh repeats the applied query without polling; AD-23 validates raw positive signed-int64 route IDs before GET #98, validates the exact Discussion/direct-comment response (rejects JSON IDs above JavaScript safe-integer precision), and wires #99 HIDE/LOCK/WARN with required reason/confirmation plus #100 confirmed soft-delete, reconciling uncertain HIDE/LOCK/DELETE results through #98; AD-24 reads API #102 with date and `learning`/`community` filters, and renders only its four aggregate count metrics. Time-series charts remain unavailable. AD-25 requests export through #103 and reads its owner-bound operation through #18. Missing API sources and unresolved actions remain unavailable/disabled. |

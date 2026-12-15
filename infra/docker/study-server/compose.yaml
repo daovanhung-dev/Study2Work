@@ -32,7 +32,9 @@ services:
     image: study-server:local
     restart: unless-stopped
     environment:
-      CORS_ORIGINS: ${STUDY_CORS_ORIGINS:-http://study.s2w.click}
+      APP_ENV: ${STUDY_APP_ENV:-production}
+      ENABLE_DOCS: ${STUDY_ENABLE_DOCS:-false}
+      CORS_ORIGINS: ${STUDY_CORS_ORIGINS:?Set the exact Study Web origin(s)}
       DB_PASSWORD_FILE: /run/secrets/study_db_password
       JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
       REFRESH_TOKEN_PEPPER_FILE: /run/secrets/refresh_token_pepper
@@ -47,7 +49,7 @@ services:
         - CMD
         - python
         - -c
-        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:3003/health/live', timeout=3)
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:3003/health/ready', timeout=3)
       interval: 30s
       timeout: 5s
       retries: 3
@@ -70,6 +72,9 @@ services:
       - --poll-seconds
       - "2"
     environment:
+      APP_ENV: ${STUDY_APP_ENV:-production}
+      ENABLE_DOCS: ${STUDY_ENABLE_DOCS:-false}
+      CORS_ORIGINS: ${STUDY_CORS_ORIGINS:?Set the exact Study Web origin(s)}
       DB_PASSWORD_FILE: /run/secrets/study_db_password
       JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
       REFRESH_TOKEN_PEPPER_FILE: /run/secrets/refresh_token_pepper
@@ -96,6 +101,9 @@ services:
     profiles: [migration]
     restart: "no"
     environment:
+      APP_ENV: ${STUDY_APP_ENV:-production}
+      ENABLE_DOCS: ${STUDY_ENABLE_DOCS:-false}
+      CORS_ORIGINS: ${STUDY_CORS_ORIGINS:?Set the exact Study Web origin(s)}
       DB_USER: postgres
       DB_PASSWORD_FILE: /run/secrets/postgres_superuser_password
       JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
@@ -121,6 +129,9 @@ services:
     profiles: [bootstrap]
     restart: "no"
     environment:
+      APP_ENV: ${STUDY_APP_ENV:-production}
+      ENABLE_DOCS: ${STUDY_ENABLE_DOCS:-false}
+      CORS_ORIGINS: ${STUDY_CORS_ORIGINS:?Set the exact Study Web origin(s)}
       DB_PASSWORD_FILE: /run/secrets/study_db_password
       JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
       REFRESH_TOKEN_PEPPER_FILE: /run/secrets/refresh_token_pepper
@@ -150,7 +161,8 @@ services:
     image: study-web:local
     restart: unless-stopped
     environment:
-      STUDY_API_BASE_URL: ${STUDY_API_BASE_URL:-http://serverstudy.s2w.click/api/v1}
+      STUDY_APP_ENV: ${STUDY_APP_ENV:-production}
+      STUDY_API_BASE_URL: ${STUDY_API_BASE_URL:?Set the Study API base URL; production must use HTTPS}
     depends_on:
       study-server:
         condition: service_healthy

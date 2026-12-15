@@ -125,7 +125,7 @@ describe('Mentor screens without page-local specs', () => {
       'mentor/notifications/:notificationId/status',
       '/mentor/notifications/42/status',
       ME15NotificationStatusService,
-      'Đang tải trạng thái notification…',
+      'Đang tải trạng thái thông báo…',
     );
   });
 
@@ -137,7 +137,7 @@ describe('Mentor screens without page-local specs', () => {
       ME16CourseProgressService,
       'Đang tải tiến độ…',
     );
-    expect(root.textContent).not.toContain('0 học viên trong snapshot');
+    expect(root.textContent).not.toContain('0 học viên trong danh sách');
   });
 
   it('does not show an ME-16 zero count when the API request fails', async () => {
@@ -151,7 +151,7 @@ describe('Mentor screens without page-local specs', () => {
     );
 
     expect(root.querySelector('[role="alert"]')).not.toBeNull();
-    expect(root.textContent).not.toContain('0 học viên trong snapshot');
+    expect(root.textContent).not.toContain('0 học viên trong danh sách');
   });
 
   it('shows an ME-16 zero count for a successful empty response', async () => {
@@ -165,7 +165,7 @@ describe('Mentor screens without page-local specs', () => {
     );
 
     expect(root.querySelector('[role="alert"]')).toBeNull();
-    expect(root.textContent).toContain('0 học viên trong snapshot');
+    expect(root.textContent).toContain('0 học viên trong danh sách');
     expect(root.textContent).toContain('Chưa có dữ liệu tiến độ');
   });
 
@@ -175,7 +175,7 @@ describe('Mentor screens without page-local specs', () => {
       'mentor/courses/:courseId/students/:studentId/progress',
       '/mentor/courses/42/students/73/progress',
       ME17StudentProgressService,
-      'Đang tải snapshot…',
+      'Đang tải tiến độ…',
     );
   });
 

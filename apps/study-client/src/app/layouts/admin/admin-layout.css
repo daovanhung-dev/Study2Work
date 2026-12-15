@@ -61,7 +61,7 @@ study-admin-layout .brand-topline {
 
 study-admin-layout .brand-name {
   color: var(--admin-ink);
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -71,7 +71,7 @@ study-admin-layout .brand-lms {
   border-radius: 5px;
   color: var(--admin-blue-strong);
   background: var(--admin-blue-soft);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   line-height: 1.5;
 }
@@ -79,7 +79,7 @@ study-admin-layout .brand-lms {
 study-admin-layout .brand-product {
   margin-top: 3px;
   color: var(--admin-muted);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -88,7 +88,7 @@ study-admin-layout .sidebar-section-label {
   margin: 24px 0 10px;
   padding-inline: 10px;
   color: var(--admin-muted);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -115,7 +115,7 @@ study-admin-layout .nav-item {
   border: 1px solid transparent;
   border-radius: 8px;
   color: var(--admin-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 600;
   text-decoration: none;
 }
@@ -173,12 +173,12 @@ study-admin-layout .sidebar-foot > span:last-child {
 
 study-admin-layout .sidebar-foot strong {
   color: var(--admin-ink);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout .sidebar-foot small {
   color: var(--admin-muted);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout .brand:focus-visible,
@@ -231,14 +231,14 @@ study-admin-layout .header-context {
 
 study-admin-layout .header-context span {
   color: var(--admin-muted);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   letter-spacing: 0.12em;
 }
 
 study-admin-layout .header-context strong {
   color: var(--admin-ink);
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
   font-weight: 700;
 }
 
@@ -287,14 +287,14 @@ study-admin-layout .profile-avatar {
 study-admin-layout .profile-copy {
   gap: 2px;
   color: var(--admin-ink);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   white-space: nowrap;
 }
 
 study-admin-layout .profile-copy span:last-child {
   color: var(--admin-muted);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   letter-spacing: 0.015em;
 }
 
@@ -306,7 +306,7 @@ study-admin-layout .session-exit {
   color: var(--admin-secondary);
   background: var(--study-surface);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
   cursor: pointer;
 }
@@ -328,7 +328,7 @@ study-admin-layout .footer-content {
   min-height: 48px;
   align-items: center;
   color: var(--admin-muted);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout .footer-content p {
@@ -378,7 +378,7 @@ study-admin-layout .admin-access-brand img {
 study-admin-layout .admin-access-eyebrow {
   margin: 0 0 8px;
   color: var(--admin-blue-strong);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -396,7 +396,7 @@ study-admin-layout .admin-access-card h1 {
 study-admin-layout .admin-access-description {
   margin: 10px 0 0;
   color: var(--admin-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.55;
 }
 
@@ -409,7 +409,7 @@ study-admin-layout .admin-access-form {
 study-admin-layout .admin-access-form label {
   margin-top: 8px;
   color: var(--admin-ink);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
 }
 
@@ -435,7 +435,7 @@ study-admin-layout .admin-access-form input:focus-visible {
 study-admin-layout .admin-access-error {
   margin: 4px 0;
   color: var(--admin-danger);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-admin-layout .admin-access-submit {
@@ -446,7 +446,7 @@ study-admin-layout .admin-access-submit {
   color: var(--study-surface);
   background: var(--admin-blue-strong);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 700;
   cursor: pointer;
 }
@@ -529,7 +529,7 @@ study-admin-layout .admin-access-submit:disabled {
     min-height: 44px;
     gap: 7px;
     padding-inline: 9px;
-    font-size: 11px;
+    font-size: var(--study-type-caption);
   }
 
   study-admin-layout .header-main {
@@ -556,7 +556,7 @@ study-admin-layout .admin-access-submit:disabled {
   study-admin-layout .session-exit {
     min-height: 44px;
     padding-inline: 9px;
-    font-size: 11px;
+    font-size: var(--study-type-caption);
   }
 
   study-admin-layout .admin-access-card {

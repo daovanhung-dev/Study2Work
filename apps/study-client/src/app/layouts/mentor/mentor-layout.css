@@ -50,7 +50,7 @@
   padding: 0 12px;
   border-radius: var(--radius-control);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -91,7 +91,7 @@
   border-radius: 50%;
   background: var(--ocean-soft);
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 750;
 }
 
@@ -104,14 +104,14 @@
   overflow: hidden;
   max-width: 140px;
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .mentor-identity small {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 .mentor-signout {
@@ -122,7 +122,7 @@
   background: var(--surface);
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   cursor: pointer;
 }
@@ -150,7 +150,7 @@
   min-height: 72px;
   padding-block: 14px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .mentor-access-shell {
@@ -176,14 +176,14 @@
 .mentor-access-card h1 {
   margin: 0;
   color: var(--ocean-deep);
-  font-size: 26px;
+  font-size: var(--study-type-page);
   letter-spacing: -0.02em;
 }
 
 .mentor-access-copy {
   margin: 10px 0 22px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.6;
 }
 
@@ -195,7 +195,7 @@
 .mentor-access-form label {
   margin-top: 6px;
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
 }
 
@@ -234,13 +234,13 @@
 .mentor-access-error {
   margin: 4px 0;
   color: var(--danger);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .mentor-session-note {
   margin: 16px 0 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.5;
 }
 

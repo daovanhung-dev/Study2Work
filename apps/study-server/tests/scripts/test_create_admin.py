@@ -52,7 +52,13 @@ def test_load_explicit_settings_rejects_non_postgresql_url() -> None:
 def test_production_requires_explicit_flag() -> None:
     """Chặn production khi người vận hành chưa truyền cờ cho phép."""
 
-    settings = Settings(app_env="production", jwt_algorithm="HS256", jwt_secret_key="x" * 32)
+    settings = Settings(
+        app_env="production",
+        enable_docs=False,
+        cors_origins=["https://study.example.test"],
+        jwt_algorithm="HS256",
+        jwt_secret_key="x" * 32,
+    )
 
     with pytest.raises(create_admin.AdminBootstrapError, match="--allow-production"):
         create_admin.ensure_environment_allowed(settings, allow_production=False)
@@ -85,7 +91,13 @@ def test_production_confirmation_requires_production_phrase(
 ) -> None:
     """Yêu cầu cụm từ production riêng dù cờ cho phép production đã được truyền."""
 
-    settings = Settings(app_env="production", jwt_algorithm="HS256", jwt_secret_key="x" * 32)
+    settings = Settings(
+        app_env="production",
+        enable_docs=False,
+        cors_origins=["https://study.example.test"],
+        jwt_algorithm="HS256",
+        jwt_secret_key="x" * 32,
+    )
     engine = Mock()
     engine.url = make_url("postgresql://db.example/study")
     monkeypatch.setattr("builtins.input", lambda _prompt: "CREATE ADMIN")

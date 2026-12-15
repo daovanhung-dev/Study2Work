@@ -1,11 +1,11 @@
 .me05-detail { padding: 24px; }
 .me05-top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.me05-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--text-muted); font-size: 13px; }
+.me05-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--text-muted); font-size: var(--study-type-compact); }
 .me05-breadcrumb a { color: var(--ocean-primary); text-decoration: underline; text-underline-offset: 3px; }
 .me05-heading { padding-top: 18px; }
 .me05-detail h2 { margin: 20px 0 24px; color: var(--text-primary); font-size: clamp(20px,3vw,28px); }
 .me05-content,.me05-assets { padding: 18px 0; border-top: 1px solid var(--ocean-soft); }
-.me05-content h3,.me05-assets h3 { margin: 0 0 12px; color: var(--ocean-primary); font-size: 14px; }
+.me05-content h3,.me05-assets h3 { margin: 0 0 12px; color: var(--ocean-primary); font-size: var(--study-type-body); }
 .me05-content p { color: var(--ocean-primary); line-height: 1.7; white-space: pre-wrap; }
 .me05-content pre { overflow-x: auto; margin: 0; color: var(--ocean-primary); font: inherit; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .me05-assets ul { list-style: none; padding: 0; margin: 0; }

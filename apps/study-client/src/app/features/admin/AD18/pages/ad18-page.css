@@ -1,52 +1,52 @@
 study-ad18-page { display: block; }
 study-ad18-page .quiz-delete { width: min(calc(100% - 64px), 1120px); display: grid; gap: 20px; margin-inline: auto; padding-block: 20px 36px; }
-study-ad18-page .delete-breadcrumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border: 1px solid var(--border); border-radius: 13px; color: var(--text-muted); background: var(--surface); font-size: 13px; }
+study-ad18-page .delete-breadcrumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border: 1px solid var(--border); border-radius: 13px; color: var(--text-muted); background: var(--surface); font-size: var(--study-type-compact); }
 study-ad18-page .delete-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
 study-ad18-page .delete-breadcrumbs a { color: var(--ocean-primary); text-decoration: none; }
-study-ad18-page .back-link, study-ad18-page .cancel-link { display: inline-flex; min-height: 44px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--ocean-primary); background: var(--surface); font-size: 12px; font-weight: 700; text-decoration: none; }
+study-ad18-page .back-link, study-ad18-page .cancel-link { display: inline-flex; min-height: 44px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--ocean-primary); background: var(--surface); font-size: var(--study-type-caption); font-weight: 700; text-decoration: none; }
 study-ad18-page .back-link study-icon, study-ad18-page .cancel-link study-icon { transform: rotate(180deg); }
 study-ad18-page a:focus-visible { outline: 3px solid var(--ocean-primary); outline-offset: 3px; }
 study-ad18-page .delete-heading { display: grid; gap: 6px; }
 study-ad18-page .delete-heading h1 { margin: 0; color: var(--text-primary); font-size: clamp(27px, 3vw, 36px); line-height: 1.2; }
 study-ad18-page .delete-heading > p:last-child { max-width: 850px; margin: 0; color: var(--text-muted); line-height: 1.55; }
-study-ad18-page .delete-eyebrow { margin: 0 0 5px; color: var(--ocean-primary); font-size: 10px; font-weight: 750; letter-spacing: .09em; }
+study-ad18-page .delete-eyebrow { margin: 0 0 5px; color: var(--ocean-primary); font-size: var(--study-type-caption); font-weight: 750; letter-spacing: .09em; }
 study-ad18-page .delete-panel { width: min(100%, 960px); margin-inline: auto; overflow: hidden; border: 1px solid var(--border); border-radius: 17px; background: var(--surface); box-shadow: 0 2px 8px rgb(15 23 42 / 5%); }
 study-ad18-page .delete-panel-content { display: grid; gap: 24px; padding: clamp(20px, 3.5vw, 40px); }
 study-ad18-page .warning-heading { display: flex; align-items: center; gap: 17px; padding: clamp(20px, 3.5vw, 34px); border-bottom: 1px solid var(--page-background); background: var(--page-background); }
 study-ad18-page .warning-icon { display: grid; width: 52px; height: 52px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: var(--danger); background: var(--page-background); }
-study-ad18-page .warning-eyebrow { margin: 0 0 5px; color: var(--danger); font-size: 10px; font-weight: 800; letter-spacing: .075em; }
+study-ad18-page .warning-eyebrow { margin: 0 0 5px; color: var(--danger); font-size: var(--study-type-caption); font-weight: 800; letter-spacing: .075em; }
 study-ad18-page .warning-heading h1 { margin: 0; color: var(--text-primary); font-size: clamp(22px, 2.5vw, 30px); line-height: 1.25; }
-study-ad18-page .warning-heading p:last-child { margin: 7px 0 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+study-ad18-page .warning-heading p:last-child { margin: 7px 0 0; color: var(--text-muted); font-size: var(--study-type-compact); line-height: 1.5; }
 study-ad18-page .target-card { margin: 0; padding: 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--ocean-soft); }
 study-ad18-page .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 13px; margin-bottom: 17px; }
-study-ad18-page .section-heading h2 { margin: 0; color: var(--text-primary); font-size: 18px; overflow-wrap: anywhere; }
+study-ad18-page .section-heading h2 { margin: 0; color: var(--text-primary); font-size: var(--study-type-section); overflow-wrap: anywhere; }
 study-ad18-page .section-heading h2 span { color: var(--ocean-primary); font-variant-numeric: tabular-nums; }
-study-ad18-page .status-badge, study-ad18-page .api-badge { padding: 6px 10px; border-radius: 999px; color: var(--text-muted); background: var(--border); font-size: 11px; font-weight: 750; white-space: nowrap; }
+study-ad18-page .status-badge, study-ad18-page .api-badge { padding: 6px 10px; border-radius: 999px; color: var(--text-muted); background: var(--border); font-size: var(--study-type-caption); font-weight: 750; white-space: nowrap; }
 study-ad18-page .target-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
 study-ad18-page .target-grid > div { min-width: 0; min-height: 100px; padding: 16px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); }
-study-ad18-page .target-grid dt { color: var(--text-muted); font-size: 11px; font-weight: 700; }
-study-ad18-page .target-grid dd { margin: 9px 0 0; color: var(--text-primary); font-size: 13px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
-study-ad18-page .route-validation { margin: 14px 0 0; color: var(--danger); font-size: 12px; font-weight: 650; line-height: 1.5; }
+study-ad18-page .target-grid dt { color: var(--text-muted); font-size: var(--study-type-caption); font-weight: 700; }
+study-ad18-page .target-grid dd { margin: 9px 0 0; color: var(--text-primary); font-size: var(--study-type-compact); font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+study-ad18-page .route-validation { margin: 14px 0 0; color: var(--danger); font-size: var(--study-type-caption); font-weight: 650; line-height: 1.5; }
 study-ad18-page .policy-card { display: flex; align-items: flex-start; gap: 13px; margin: 0; padding: 18px; border: 1px solid var(--page-background); border-radius: 13px; background: var(--page-background); }
 study-ad18-page .policy-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 11px; color: var(--danger); background: var(--ocean-soft); }
-study-ad18-page .policy-card h2 { margin: 1px 0 0; color: var(--text-primary); font-size: 14px; }
-study-ad18-page .policy-card p { margin: 6px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.65; }
-study-ad18-page .policy-card code { color: var(--danger); font-size: 11px; }
-study-ad18-page .delete-confirmation { display: flex; align-items: flex-start; gap: 12px; padding: 15px 17px; border: 1px solid var(--border); border-radius: 11px; color: var(--text-primary); background: var(--page-background); font-size: 13px; line-height: 1.55; }
+study-ad18-page .policy-card h2 { margin: 1px 0 0; color: var(--text-primary); font-size: var(--study-type-body); }
+study-ad18-page .policy-card p { margin: 6px 0 0; color: var(--text-muted); font-size: var(--study-type-caption); line-height: 1.65; }
+study-ad18-page .policy-card code { color: var(--danger); font-size: var(--study-type-caption); }
+study-ad18-page .delete-confirmation { display: flex; align-items: flex-start; gap: 12px; padding: 15px 17px; border: 1px solid var(--border); border-radius: 11px; color: var(--text-primary); background: var(--page-background); font-size: var(--study-type-compact); line-height: 1.55; }
 study-ad18-page .delete-confirmation input { width: 20px; height: 20px; flex: 0 0 auto; margin: 0; accent-color: var(--danger); }
-study-ad18-page .delete-result { margin: 0; padding: 13px 16px; border-radius: 10px; color: var(--ocean-deep); background: var(--ocean-soft); font-size: 13px; line-height: 1.5; }
+study-ad18-page .delete-result { margin: 0; padding: 13px 16px; border-radius: 10px; color: var(--ocean-deep); background: var(--ocean-soft); font-size: var(--study-type-compact); line-height: 1.5; }
 study-ad18-page .delete-result--error { color: var(--danger); background: var(--page-background); }
 study-ad18-page .delete-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin: 0; }
 study-ad18-page .confirm-action { display: grid; gap: 6px; max-width: 300px; }
-study-ad18-page .confirm-action button { min-height: 46px; padding: 10px 18px; border: 1px solid var(--danger); border-radius: 9px; color: var(--surface); background: var(--danger); font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
+study-ad18-page .confirm-action button { min-height: 46px; padding: 10px 18px; border: 1px solid var(--danger); border-radius: 9px; color: var(--surface); background: var(--danger); font: inherit; font-size: var(--study-type-caption); font-weight: 750; cursor: pointer; }
 study-ad18-page .confirm-action button:disabled { cursor: not-allowed; opacity: .65; }
 study-ad18-page .confirm-action .secondary-action { border-color: var(--border); color: var(--text-primary); background: var(--surface); }
-study-ad18-page .confirm-action p { margin: 0; color: var(--danger); font-size: 10px; line-height: 1.45; text-align: right; }
+study-ad18-page .confirm-action p { margin: 0; color: var(--danger); font-size: var(--study-type-caption); line-height: 1.45; text-align: right; }
 study-ad18-page .source-boundary { display: flex; align-items: center; gap: 13px; padding: 17px clamp(20px, 3.5vw, 40px); border-top: 1px solid var(--border); background: var(--ocean-soft); }
 study-ad18-page .boundary-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 11px; color: var(--ocean-primary); background: var(--ocean-soft); }
 study-ad18-page .source-boundary > div { flex: 1 1 auto; }
-study-ad18-page .source-boundary strong { color: var(--text-primary); font-size: 12px; }
-study-ad18-page .source-boundary p { margin: 4px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+study-ad18-page .source-boundary strong { color: var(--text-primary); font-size: var(--study-type-caption); }
+study-ad18-page .source-boundary p { margin: 4px 0 0; color: var(--text-muted); font-size: var(--study-type-caption); line-height: 1.5; }
 study-ad18-page .source-boundary > .api-badge { flex: 0 0 auto; }
 @media (max-width: 767px) {
   study-ad18-page .quiz-delete { width: calc(100% - 32px); gap: 15px; padding-block: 15px 28px; }

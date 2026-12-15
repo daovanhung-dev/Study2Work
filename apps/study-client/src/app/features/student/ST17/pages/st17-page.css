@@ -1,13 +1,13 @@
 .st17-page { padding-bottom: 25px; }
 .assignment-hero { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 22px; padding: 24px; background: var(--surface); }
 .assignment-hero h1 { max-width: 900px; font-size: clamp(25px, 3.2vw, 37px); }
-.assignment-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--page-background); font-size: 11px; }
-.assignment-facts b { display: inline-block; margin-top: 5px; font-size: 12px; }
+.assignment-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--page-background); font-size: var(--study-type-caption); }
+.assignment-facts b { display: inline-block; margin-top: 5px; font-size: var(--study-type-caption); }
 .grade-weight { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 18px; border-radius: 12px; background: var(--page-background); text-align: center; }
-.grade-weight > b { color: var(--ocean-primary); font-size: 37px; }
+.grade-weight > b { color: var(--ocean-primary); font-size: var(--study-type-display); }
 .grade-weight small { color: var(--text-muted); }
-.grade-weight span { margin-top: 8px; font-size: 10px; }
-.grade-weight strong { font-size: 32px; }
+.grade-weight span { margin-top: 8px; font-size: var(--study-type-caption); }
+.grade-weight strong { font-size: var(--study-type-page); }
 .assignment-layout { margin-top: 18px; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .7fr); }
 .assignment-content { display: grid; gap: 16px; }
 .assignment-content .panel > p { color: var(--text-muted); }
@@ -15,28 +15,28 @@
 .project-banner::after { position: absolute; inset: 52% 0 0; background: linear-gradient(transparent,rgb(8 23 41 / 90%)); content: ''; }
 .project-banner>span,.project-banner>b,.project-banner>small { position: relative; z-index: 2; }
 .project-monitor { position: absolute; top: 10px; left: 25%; width: 55%; height: 145px; padding: 5px; transform: perspective(600px) rotateY(-7deg); border: 7px solid var(--ocean-deep); border-radius: 8px; background: var(--page-background); box-shadow: 0 8px 20px var(--ocean-deep); color: var(--text-primary); }
-.monitor-top { padding: 6px; background: var(--surface); font-size: 7px; }
+.monitor-top { padding: 6px; background: var(--surface); font-size: var(--study-type-caption); }
 .monitor-metrics { display: flex; gap: 5px; margin: 7px 0; }
-.monitor-metrics i { flex: 1; padding: 5px; background: var(--surface); font-size: 6px; font-style: normal; }
+.monitor-metrics i { flex: 1; padding: 5px; background: var(--surface); font-size: var(--study-type-caption); font-style: normal; }
 .monitor-bars { display: flex; height: 60px; align-items: flex-end; gap: 7px; padding: 8px; background: var(--surface); }
 .monitor-bars span { flex: 1; background: var(--sky-accent); }
-.project-banner span { color: var(--success); font-size: 10px; font-weight: 800; }
-.project-banner b { font-size: 20px; }
+.project-banner span { color: var(--success); font-size: var(--study-type-caption); font-weight: 800; }
+.project-banner b { font-size: var(--study-type-heading); }
 .project-banner small { color: var(--ocean-soft); }
 .objective-grid { grid-template-columns: repeat(2,1fr); gap: 9px; }
 .soft-card { padding: 14px; border-radius: 9px; background: var(--page-background); }
-.soft-card p { margin: 6px 0 0; color: var(--text-muted); font-size: 11px; }
+.soft-card p { margin: 6px 0 0; color: var(--text-muted); font-size: var(--study-type-caption); }
 .rubric-row { position: relative; margin-top: 9px; padding: 14px; border-radius: 9px; background: var(--page-background); }
 .rubric-row strong { float: right; color: var(--ocean-primary); }
-.rubric-row p { margin: 6px 0 0; color: var(--text-muted); font-size: 11px; }
+.rubric-row p { margin: 6px 0 0; color: var(--text-muted); font-size: var(--study-type-caption); }
 .assignment-aside { display: grid; align-content: start; gap: 15px; }
 .assignment-aside .panel { display: flex; flex-direction: column; align-items: stretch; gap: 11px; }
 .countdown { padding: 14px; border-radius: 10px; background: var(--page-background); text-align: center; }
-.countdown div { margin: 10px 0 3px; color: var(--ocean-primary); font-size: 24px; font-weight: 800; }
-.countdown small { color: var(--text-muted); font-size: 9px; }
-.countdown p { margin: 8px 0 0; font-size: 10px; }
+.countdown div { margin: 10px 0 3px; color: var(--ocean-primary); font-size: var(--study-type-title-compact); font-weight: 800; }
+.countdown small { color: var(--text-muted); font-size: var(--study-type-caption); }
+.countdown p { margin: 8px 0 0; font-size: var(--study-type-caption); }
 .assignment-aside h3 { margin: 12px 0 0; }
-.assignment-aside p { margin: 0; color: var(--text-muted); font-size: 11px; }
+.assignment-aside p { margin: 0; color: var(--text-muted); font-size: var(--study-type-caption); }
 .mentor-panel { background: var(--page-background); }
 @media(max-width: 900px){.assignment-hero,.assignment-layout{grid-template-columns: 1fr}.assignment-facts{grid-template-columns: repeat(2,1fr)}}
 @media(max-width: 500px){.assignment-facts,.objective-grid{grid-template-columns: 1fr}.grade-weight{flex-direction: row;flex-wrap: wrap}}

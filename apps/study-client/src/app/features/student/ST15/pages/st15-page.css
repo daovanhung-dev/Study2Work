@@ -4,20 +4,20 @@
 .st15-page .exam-header { position: relative; z-index: 1; }
 .exam-header { display: flex; min-height: 80px; align-items: center; gap: 28px; padding: 12px clamp(16px, 3vw, 48px); background: var(--surface); }
 .exam-header > span:first-child { margin-right: auto; }
-.exam-header strong { color: var(--ocean-primary); font-size: 21px; }
+.exam-header strong { color: var(--ocean-primary); font-size: var(--study-type-heading-large); }
 .exam-time { padding: 9px 15px; border-radius: 999px; background: var(--page-background); color: var(--ocean-primary); font-weight: 750; }
 .exam-user i { color: var(--success); font-style: normal; }
 .quiz-backdrop { position: absolute; inset: 0; z-index: 1; background: rgb(28 42 64 / 48%); backdrop-filter: blur(6px); }
 .confirm-dialog { position: relative; z-index: 2; width: min(92%, 700px); margin: auto; padding: 40px; box-shadow: 0 22px 65px rgb(10 24 44 / 25%); }
 .dialog-title { display: grid; grid-template-columns: 76px 1fr; gap: 18px; align-items: start; }
-.dialog-icon { display: grid; width: 66px; height: 66px; place-items: center; border-radius: 15px; background: var(--page-background); color: var(--ocean-primary); font-size: 30px; }
+.dialog-icon { display: grid; width: 66px; height: 66px; place-items: center; border-radius: 15px; background: var(--page-background); color: var(--ocean-primary); font-size: var(--study-type-page); }
 .dialog-title h1 { margin: 9px 0; font-size: clamp(24px, 3vw, 32px); }
 .dialog-title p { color: var(--text-muted); }
 .confirm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
 .confirm-stats article { display: flex; flex-direction: column; gap: 5px; padding: 14px; border-radius: 10px; background: var(--page-background); }
 .confirm-stats small { font-weight: 700; }
-.confirm-stats strong { color: var(--success); font-size: 25px; }
-.confirm-stats b,.confirm-stats span { font-size: 12px; }
+.confirm-stats strong { color: var(--success); font-size: var(--study-type-page); }
+.confirm-stats b,.confirm-stats span { font-size: var(--study-type-caption); }
 .confirm-stats .unanswered { background: var(--danger-soft); color: var(--danger); }
 .confirm-stats .unanswered strong { color: var(--danger); }
 .confirm-stats .flag-count { background: var(--warning-soft); color: var(--warning); }

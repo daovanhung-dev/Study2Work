@@ -131,7 +131,7 @@
         </svg>
       </div>
       <div class="timeline-axis" aria-hidden="true">
-        @for (label of chartDateLabels; track label) { <span>{{ label }}</span> }
+        @for (label of chartDateLabels; track $index) { <span>{{ label }}</span> }
       </div>
 
       <details class="series-data">

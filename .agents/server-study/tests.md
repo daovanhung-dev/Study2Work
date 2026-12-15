@@ -1,13 +1,18 @@
 # Study tests status
 
-Current full-suite verification (2026-12-14): `./.venv/bin/pytest -q` from
-`apps/study-server/` — **1,674 passed, 0 failed**, with one upstream
-Starlette/httpx TestClient deprecation warning. The suite includes the current
-Admin API/export source and Student progress query-contract regressions. Two
-stale Student progress test expectations were aligned with the current
-aggregate/profile branches. Most API database paths use fakes; see
-`database.md` for the separate disposable PostgreSQL migration check and its
-limits.
+Last full-suite baseline before the Course review feature (2026-12-15):
+`./.venv/bin/pytest -q` from `apps/study-server/` — **1,692 passed, 0 failed**,
+with one upstream Starlette/httpx TestClient deprecation warning. After the
+Course review source changes, focused APIs #46/#47/#118/#119/#120 tests pass
+**79/79**. The full suite was not rerun after this feature. Most API database
+paths use fakes; see `database.md` for local PostgreSQL migration and
+separate local-only E2E evidence.
+
+The `mypy app` and full-suite figures above predate the Course review source
+changes. Scoped Ruff and formatting checks pass for the touched server modules;
+`app/api/v1.py` passes with baseline E501/I001 findings excluded. The all-tree
+Ruff command reports existing findings in unrelated files; test-inclusive
+MyPy is not a configured gate and reports test-fixture typing errors.
 
 Current focused note (2026-12-12): API #106 recent Admin status activity has
 7 passing route tests. Coverage includes ADMIN guard order, three audit sources,
@@ -26,7 +31,7 @@ flows or TLS.
 
 ```text
 TEST_SUITE_PRESENT: YES
-TEST_STATUS: VERIFIED_FULL_STUDY_SUITE_2026_12_14 (1674 passed, 0 failed, 1 upstream warning; most API DB/provider behavior is fake-backed)
+TEST_STATUS: PRE_FEATURE_FULL_SUITE_2026_12_15 (1692 passed); COURSE_REVIEW_FOCUSED_2026_12_15 (79 passed); most API DB/provider behavior is fake-backed
 ```
 
 ## Full quality-gate verification — 2026-12-09
@@ -119,7 +124,7 @@ verification summary above for the role-grouped API test inventory.
 
 Important remaining scope boundaries include:
 - health tests expect standard envelope and trace header;
-- health readiness expects labels, not a real DB probe;
+- health readiness executes `SELECT 1` and reports only the wired PostgreSQL dependency;
 - API #1 validation tests post to `/api/v1/auth/register`;
 - current-user route uses the API#3 `sub`/`roles` JWT shape and passes `STUDENT` to the shared role-aware guard;
 - categories route is public, uses exact locale filtering with default `vi-VN`, and returns an implicit single page;
@@ -360,3 +365,17 @@ Verified: 126 focused frontend tests, 120 backend tests including shared Admin p
 ## Scoped DD closeout — 2026-12-12
 ST01/ST08 now call API21 aggregate progress (default returns courses; aggregate=false is explicit legacy mode). API37 adds owned published lesson checkpoints/resume; ST09 shows per-lesson progress/continue, ST11 curriculum, API23 records last access without resetting completion/position. ST02 self-profile permissions/current DB role-status check and per-identity in-flight GET coalescing; Admin UserProfile remains unchanged. ST05/06/10 return links preserve courseId; ST13 has course review CTA. Explicit local/test avatar filesystem provider uses immutable UUID keys; production S3 remains selected outside local flags.
 Verified134 focused frontend tests,164 backend incl Admin profile regression, mypy576 files, build with size warnings. Actual HTTP/DB/headless checks include avatar partial failure, lost enrollment/start/payment response after real commit, aggregate/resume, graded quiz result reload, expired JWT and current role/status. Final13 main-screen axe automated audits zero violations and responsive390/768/1440, keyboard/navigation smoke passed. External S3/private-media expiry, real-money gateways, human WCAG/captions and unsupported prototype/proctor/certificate claims remain outside selected criterion; do not infer full literal-DD certification. See .agents/worklog/2026-12-12/st-dd-closeout.md.
+
+
+## Course creation, review and publication E2E — 2026-12-15
+
+Focused server command covered API #46/#47/#118/#119/#120 and passed 79 tests.
+The local API + PostgreSQL flow created Mentor-owned DRAFT Course #6, inserted
+ten ordered lessons and a real uploaded MP4, submitted to PENDING_REVIEW,
+confirmed a late lesson write returns 422, and Admin approval produced
+PUBLISHED. A separate Course #7 was rejected; its reason persisted and public
+catalog/curriculum excluded it. Public catalog/curriculum returned the final
+10-lesson Course, and a headless browser loaded the MP4 at 1280×720 for 4.994s
+with visible s2w. The browser E2E used local in-memory Moto object storage;
+the video URL depends on that local Moto service remaining alive. Production
+API, DB, object storage and deployment were not touched or verified.

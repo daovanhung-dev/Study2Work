@@ -40,7 +40,7 @@
   align-items: center;
   gap: 9px;
   color: var(--ocean-primary);
-  font-size: 21px;
+  font-size: var(--study-type-heading-large);
   font-weight: 750;
   letter-spacing: -0.035em;
   text-decoration: none;
@@ -73,14 +73,14 @@
 }
 
 :host .payment-brand__text strong {
-  font-size: 20px;
+  font-size: var(--study-type-heading);
   font-weight: 750;
 }
 
 :host .payment-brand__text small {
   margin-top: 3px;
   color: var(--sky-accent);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   letter-spacing: 0.06em;
 }
@@ -100,7 +100,7 @@
   align-items: center;
   padding: 8px 4px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -138,7 +138,7 @@
   align-items: center;
   gap: 10px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 :host .payment-breadcrumb a {
@@ -211,7 +211,7 @@
 :host .payment-status-card h2 {
   margin: 0 0 32px;
   color: var(--text-primary);
-  font-size: 23px;
+  font-size: var(--study-type-title-compact);
   font-weight: 750;
   letter-spacing: -0.025em;
   line-height: 1.35;
@@ -227,13 +227,13 @@
 :host .payment-status-card .payment-status-card__headline {
   margin-bottom: 8px;
   color: var(--text-primary);
-  font-size: 17px;
+  font-size: var(--study-type-section-compact);
   font-weight: 500;
 }
 
 :host .payment-status-card__description {
   margin-bottom: 28px !important;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 :host .payment-return-button {
@@ -247,7 +247,7 @@
   color: var(--surface);
   background: var(--ocean-primary);
   box-shadow: 0 1px 3px color-mix(in srgb, var(--text-primary) 12%, transparent);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
   text-decoration: none;
   transition: background-color 140ms ease;
@@ -280,7 +280,7 @@
 }
 
 :host .payment-footer__brand {
-  font-size: 20px;
+  font-size: var(--study-type-heading);
 }
 
 :host .payment-footer__brand .payment-brand__mark {
@@ -306,7 +306,7 @@
   min-height: 44px;
   align-items: center;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   text-decoration: none;
 }
 
@@ -342,7 +342,7 @@
   :host .payment-breadcrumb {
     min-height: 52px;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--study-type-caption);
   }
 
   :host .payment-status-card {
@@ -353,7 +353,7 @@
 
   :host .payment-status-card h2 {
     margin-bottom: 22px;
-    font-size: 21px;
+    font-size: var(--study-type-heading-large);
   }
 
   :host .payment-return-button {

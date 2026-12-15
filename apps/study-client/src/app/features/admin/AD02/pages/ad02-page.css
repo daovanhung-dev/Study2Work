@@ -22,7 +22,7 @@ study-ad02-page .breadcrumbs {
   margin: 0;
   padding: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   list-style: none;
 }
 
@@ -36,7 +36,7 @@ study-ad02-page .source-badge {
   border-radius: 999px;
   color: var(--ocean-deep);
   background: var(--ocean-soft);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -52,7 +52,7 @@ study-ad02-page .page-heading {
 study-ad02-page .eyebrow {
   margin: 0 0 7px;
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -74,7 +74,7 @@ study-ad02-page h1 {
 study-ad02-page .page-description {
   margin: 9px 0 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 
 study-ad02-page .create-success {
@@ -84,7 +84,7 @@ study-ad02-page .create-success {
   border-radius: 10px;
   color: var(--ocean-deep);
   background: var(--ocean-soft);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-ad02-page .filter-panel, study-ad02-page .list-panel {
@@ -110,13 +110,13 @@ study-ad02-page .snapshot-warning {
 
 study-ad02-page .snapshot-warning strong {
   color: var(--ocean-deep);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-ad02-page .snapshot-warning p {
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.45;
 }
 
@@ -129,7 +129,7 @@ study-ad02-page .snapshot-warning button {
   color: var(--warning);
   background: var(--surface);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
 }
 
@@ -149,7 +149,7 @@ study-ad02-page .filter-panel {
 study-ad02-page h2 {
   margin: 0;
   color: var(--ocean-deep);
-  font-size: 18px;
+  font-size: var(--study-type-section);
   font-weight: 700;
 }
 
@@ -170,7 +170,7 @@ study-ad02-page .filter-field {
 
 study-ad02-page .filter-field label {
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
 }
 
@@ -196,7 +196,7 @@ study-ad02-page input, study-ad02-page select {
   border-radius: 8px;
   color: var(--text-primary);
   background: var(--surface);
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
 }
 
 study-ad02-page .input-wrap input {
@@ -229,7 +229,7 @@ study-ad02-page .reset-button, study-ad02-page .page-button {
   border-radius: 10px;
   color: var(--text-muted);
   background: var(--surface);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
 }
 
@@ -242,7 +242,7 @@ study-ad02-page .controls-note {
   margin: 0;
   padding: 18px 30px 16px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-ad02-page .active-filter-summary {
@@ -252,7 +252,7 @@ study-ad02-page .active-filter-summary {
   gap: 10px 16px;
   padding: 0 30px 20px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-ad02-page .active-filter-summary > strong {
@@ -305,7 +305,7 @@ study-ad02-page .page-action {
   padding: 10px 16px;
   border: 1px solid transparent;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
 }
 
@@ -329,7 +329,7 @@ study-ad02-page .page-actions-note {
   width: 100%;
   margin: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   text-align: right;
 }
 
@@ -351,7 +351,7 @@ study-ad02-page .table-action {
   border-radius: 8px;
   color: var(--ocean-primary);
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
@@ -368,7 +368,7 @@ study-ad02-page .table-action:focus-visible {
 
 study-ad02-page .action-unavailable {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-ad02-page .empty-state-actions {
@@ -402,7 +402,7 @@ study-ad02-page .empty-state-actions {
 
   study-ad02-page .breadcrumbs {
     gap: 7px;
-    font-size: 12px;
+    font-size: var(--study-type-caption);
   }
 
   study-ad02-page .page-heading {
@@ -423,7 +423,7 @@ study-ad02-page .empty-state-actions {
   }
 
   study-ad02-page .page-description {
-    font-size: 13px;
+    font-size: var(--study-type-compact);
   }
 
   study-ad02-page .snapshot-warning {

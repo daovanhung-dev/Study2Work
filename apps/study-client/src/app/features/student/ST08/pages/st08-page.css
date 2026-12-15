@@ -22,7 +22,7 @@
 :host .my-courses__eyebrow {
   margin: 0 0 6px;
   color: var(--ocean-primary);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
   letter-spacing: 0.07em;
 }
@@ -36,7 +36,7 @@
 :host .my-courses__heading p:last-child {
   margin: 6px 0 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 :host .my-courses__filters {
@@ -54,7 +54,7 @@
   color: var(--text-primary);
   background: var(--surface);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   cursor: pointer;
 }
@@ -78,7 +78,7 @@
   color: var(--surface);
   background: var(--ocean-primary);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
@@ -103,7 +103,7 @@
   border-radius: 50%;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 26px;
+  font-size: var(--study-type-page);
 }
 
 :host .my-courses__icon svg {
@@ -127,7 +127,7 @@
 :host .my-courses__empty h2,
 :host .my-courses__state h2 {
   margin: 16px 0 7px;
-  font-size: 18px;
+  font-size: var(--study-type-section);
 }
 
 :host .my-courses__empty p,
@@ -135,7 +135,7 @@
   max-width: 55ch;
   margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.6;
 }
 
@@ -160,7 +160,7 @@
 :host .my-courses__result-count {
   margin: 0 0 12px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 :host .my-courses__grid {
@@ -183,7 +183,7 @@
   border-radius: 999px;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -197,7 +197,7 @@
 :host .my-courses__book-icon {
   width: 42px;
   height: 42px;
-  font-size: 20px;
+  font-size: var(--study-type-heading);
 }
 
 :host .my-courses__status {
@@ -205,13 +205,13 @@
   border-radius: 999px;
   color: var(--ocean-deep);
   background: var(--ocean-soft);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
 }
 
 :host .my-courses__card h2 {
   margin: 15px 0 6px;
-  font-size: 17px;
+  font-size: var(--study-type-section-compact);
 }
 
 :host .my-courses__description {
@@ -219,7 +219,7 @@
   overflow: hidden;
   margin: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -235,7 +235,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 :host dt {
@@ -256,7 +256,7 @@
   margin-top: auto;
   padding: 12px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 :host .my-courses__pagination {
@@ -266,7 +266,7 @@
   gap: 14px;
   margin-top: 20px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 :host .my-courses__pagination button {

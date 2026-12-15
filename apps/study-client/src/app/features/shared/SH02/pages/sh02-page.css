@@ -33,7 +33,7 @@
 .login-heading p {
   margin: 9px 0 0;
   color: var(--study-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -47,7 +47,7 @@
   border-radius: 8px;
   color: var(--study-danger);
   background: var(--study-danger-soft);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
 }
 
@@ -74,7 +74,7 @@
 
 .field-group > label {
   color: var(--study-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
 }
 
@@ -121,7 +121,7 @@
   color: var(--study-ink);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .field-control input::placeholder {
@@ -166,7 +166,7 @@
 .field-error {
   margin: 0;
   color: var(--study-danger);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 
@@ -183,7 +183,7 @@
   color: var(--study-surface);
   background: var(--study-accent);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -211,7 +211,7 @@
   padding-top: 18px;
   border-top: 1px solid var(--study-divider);
   color: var(--study-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
   text-align: center;
 }

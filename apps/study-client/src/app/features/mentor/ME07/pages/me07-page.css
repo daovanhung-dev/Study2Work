@@ -23,7 +23,7 @@
 .me07-status-copy h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--study-type-section);
 }
 
 .me07-status-copy p {
@@ -50,13 +50,13 @@
 
 .me07-details dt {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .me07-details dd {
   margin: 0;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
   overflow-wrap: anywhere;
 }

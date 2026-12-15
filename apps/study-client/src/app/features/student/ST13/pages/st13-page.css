@@ -86,7 +86,7 @@
   height: 23px;
   padding: 6px;
   background: var(--surface);
-  font-size: 7px;
+  font-size: var(--study-type-caption);
 }
 .cover-code {
   display: grid;
@@ -109,7 +109,7 @@
   justify-content: space-between;
   padding: 0 8px;
   color: var(--text-muted);
-  font-size: 6px;
+  font-size: var(--study-type-caption);
 }
 .cover-placeholder > span {
   position: relative;
@@ -118,7 +118,7 @@
   padding: 8px 10px;
   background: rgb(9 27 47 / 70%);
   border-radius: 4px;
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 .intro-aside .eyebrow {
   margin: 2px 0 -7px;
@@ -127,7 +127,7 @@
   padding: 14px;
   border-radius: 10px;
   background: var(--page-background);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 .goal b {
   display: flex;
@@ -147,7 +147,7 @@
 .iso-note {
   margin-top: 4px;
   color: var(--success);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   text-align: center;
 }
@@ -173,7 +173,7 @@
 .rule-card p {
   margin: 6px 0 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 .rules-panel {
   padding: 32px !important;
@@ -218,7 +218,7 @@
   border-radius: 6px;
   background: var(--danger-soft);
   color: var(--danger);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-style: normal;
 }
 .history .sample-row small {
@@ -239,7 +239,7 @@
   display: block;
   margin-top: 8px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 400;
   line-height: 1.5;
 }

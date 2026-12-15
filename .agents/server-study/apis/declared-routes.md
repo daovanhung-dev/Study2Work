@@ -1,23 +1,27 @@
 # Study declared API surface
 
-Global status: current source wires numbered API routes #01–#106 through
-`app/api/v1.py`, including APIs #99, #100, #102, #103 and #106. API #18 polls notification and community-export Operations. The #99/#100/#102/#103 schema additions remain in an unapplied local bootstrap; #106 reads existing audit candidates whose live schema is unverified.
-Full Study Server verification on 2026-12-07 is 1,583 passed, 0 failed and one
-upstream Starlette/httpx TestClient deprecation warning; see `tests.md`. Older
-route-count and branch-backed HTTP sections below are dated
-historical checkpoints and are not current totals.
+Global status (2026-12-15): current source wires numbered API modules #01–#107,
+#112–#120 through `app/api/v1.py`; #108–#111 are absent. The API router has
+104 path templates / 123 operations. The composed FastAPI app has 107 paths /
+126 operations including `/`, `/health/live`, and `/health/ready`. The last full
+Study Server suite before Course review changes passed 1,692 tests with one
+upstream Starlette/httpx TestClient deprecation warning. New Course review
+modules pass 79 focused tests; a local API/DB/browser E2E was also completed.
+Local PostgreSQL now reaches Alembic head `20261215_04`; production DB/schema
+state remains unverified. API #18 serves notification status and
+community-export operation reads. Historical counts below remain checkpoints.
 
 Role module ownership follows the actor mapping: Guest #01–#03/#05–#12/#15;
-Student #04/#13–#14/#16–#17/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67;
-Admin #68–#106. API #18 uses UUID and owner-only access for Student/Mentor/Admin; source covers notification dispatch and community export, while other generic operation kinds remain unresolved. API #34 accepts
-both Student and Mentor and serializes `uploads.id` as exact decimal text. Shared `UploadAsset.id` responses in APIs #34, #47, #48 and #54–#60 use decimal strings. API #35 accepts decimal-string `upload_id` values plus legacy JSON integers and returns `files[].id` as decimal text. API #47 accepts decimal-string asset references plus legacy integer array entries and returns decimal-string asset IDs. Focused fake-DB tests cover the precision boundary; live database/schema and external-client compatibility remain unverified. API #17 remains fail-closed with HTTP 503 until its
-payment provider is configured. API #101 remains source-wired for four AD-01 record counts. API #102 and #103 are now source-wired with the approved local metric/date/export decisions; all aggregate queries remain live-schema-unverified.
+Student #04/#13–#14/#16–#17/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67,
+#107 and #118; Admin #68–#106, #112–#117 and #119–#120. APIs #34/#47/#48 and
+#54–#60 serialize UploadAsset IDs as decimal text. API #47 derives lesson
+`video_url` from the first attached video asset and permits lesson creation only
+while the parent Course is DRAFT or REJECTED. Production schema and external
+client compatibility remain unverified.
 
-API #98 currently returns the discussion thread/comments, derives title from
-content, maps `moderation_status` to `Discussion.status`, and does not read
-report records. It keeps Admin access to soft-deleted detail and retained
-replies. These local source choices are now recorded in the API #98 DD; report
-projection and live schema remain unverified.
+API #98 remains a wired-source/Draft-DD discrepancy: source derives its title
+from content and omits report records. API #102/#103 aggregate/export paths are
+source-wired but live-schema-unverified.
 
 ### `POST /api/v1/admin/courses` — API #104 (user-approved extension)
 
@@ -42,7 +46,10 @@ Result: `SYSTEM_ROOT_LOADED`, message `Welcome to Study2Work.`, data
 Intended result: `SYSTEM_HEALTH_LIVE`, service/environment. No dependency probe.
 
 ### `GET /health/ready`
-Intended result: `SYSTEM_HEALTH_READY`, service/environment and labels `{database: configured, redis: configured|not_configured}`. **Database is not probed.**
+Current result: `SYSTEM_HEALTH_READY`, service/environment and
+`dependencies.database: available`. The handler executes `SELECT 1` and
+returns HTTP 503 when SQLAlchemy reports a database error. No Redis runtime
+client or Compose dependency is wired, so readiness does not report Redis.
 
 ## `/api/v1` declarations in `app/api/v1.py`
 
@@ -804,3 +811,32 @@ verification.
 - API #18 is owner-only and polls #103; it signs an available download URL for 300 seconds during the 24-hour artifact retention.
 
 Focused tests use fake sessions/providers. `infra/postgres/study-server/study.sql` is user-owned, untracked and unapplied; live database, storage and deployment behavior are not verified.
+
+
+### `POST /api/v1/mentor/courses/{course_id}/submit-review` — API #118
+
+The route uses the shared MENTOR guard before path parsing or DB access. It
+locks a directly owned Course, requires at least one lesson, then moves DRAFT or
+REJECTED to PENDING_REVIEW and appends the existing course-status audit in one
+transaction. Repeating submission while already PENDING_REVIEW is idempotent;
+other statuses and an empty lesson set return 422. Focused tests cover ownership,
+auth order, eligibility, validation, audit and rollback.
+
+### `GET /api/v1/admin/courses/{course_id}/review` — API #119
+
+The route uses the shared ADMIN guard and returns the Course review projection
+as a singleton Page. It includes Course metadata, persisted review_reason,
+ordered lessons, video_url and attached UploadAssets. It is read-only.
+Focused tests cover auth, ID handling, ordering, empty lessons, asset mapping,
+safe errors and response validation.
+
+### `PATCH /api/v1/admin/courses/{course_id}/review` — API #120
+
+The strict body accepts decision APPROVE or REJECT and an optional reason.
+Only PENDING_REVIEW Courses are eligible. APPROVE sets PUBLISHED and clears
+review_reason; REJECT requires a nonblank reason, sets REJECTED and stores the
+trimmed reason. The Course change and course-status audit share one transaction.
+Focused tests cover both decisions, required rejection reason, invalid states,
+auth, audit and rollback. Migration 20261215_04 adds nullable
+courses.review_reason. Local end-to-end evidence is in tests.md; production
+schema/deployment remains unverified.

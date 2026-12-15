@@ -10,11 +10,19 @@ from typing import Any, cast
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from app.api.v1 import router
 from app.core.config import Settings, get_settings
-from app.core.database import build_engine, build_session_factory, get_db, get_db_from_factory
+from app.core.database import (
+    build_engine,
+    build_session_factory,
+    get_db,
+    get_db_from_factory,
+    get_engine,
+)
 from app.core.middleware import (
     TraceIdMiddleware,
     http_exception_handler,
@@ -39,7 +47,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     khi caller truyền Settings tường minh. Runtime Settings mặc định được dùng cho cấu hình CORS."""
 
     cors_settings = app_settings if app_settings is not None else get_settings()
-    docs_enabled = app_settings.enable_docs if app_settings is not None else True
+    docs_enabled = cors_settings.enable_docs
     app = FastAPI(
         title="Study API",
         docs_url="/docs" if docs_enabled else None,
@@ -112,10 +120,16 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     # API GET /health/ready
     @app.get("/health/ready", tags=["health"])
     def health_ready(request: Request) -> dict[str, Any]:
-        """Xử lý GET /health/ready và trả nhãn cấu hình database/Redis cùng trace ID. Hàm chỉ kiểm
-        tra sự hiện diện cấu hình; không mở kết nối hay chạy probe database."""
+        """Xử lý GET /health/ready, probe PostgreSQL bằng SELECT 1 và trả trạng thái dependency."""
 
         settings = _settings_for_request(request)
+        database_engine = getattr(request.app.state, "engine", None) or get_engine()
+        try:
+            with database_engine.connect() as connection:
+                connection.execute(text("SELECT 1"))
+        except SQLAlchemyError:
+            raise HTTPException(status_code=503, detail="Study database is unavailable.") from None
+
         return success_response(
             business_code="SYSTEM_HEALTH_READY",
             message="Study API is ready.",
@@ -124,8 +138,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
                 "service": "study-api",
                 "environment": settings.app_env,
                 "dependencies": {
-                    "database": "configured",
-                    "redis": "configured" if settings.redis_url else "not_configured",
+                    "database": "available",
                 },
             },
         )

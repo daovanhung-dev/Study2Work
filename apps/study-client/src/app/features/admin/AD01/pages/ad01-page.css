@@ -28,7 +28,7 @@ study-ad01-page .breadcrumbs {
   margin: 0;
   padding: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   list-style: none;
 }
 
@@ -42,7 +42,7 @@ study-ad01-page .context-status {
   border-radius: 999px;
   color: var(--text-muted);
   background: var(--ocean-soft);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -55,7 +55,7 @@ study-ad01-page .report-period {
   border-radius: 7px;
   color: var(--study-muted);
   background: var(--study-surface-subtle);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-ad01-page .hero {
@@ -92,7 +92,7 @@ study-ad01-page .eyebrow {
   border-radius: 999px;
   color: var(--study-accent);
   background: var(--study-accent-soft);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -115,7 +115,7 @@ study-ad01-page h1 {
 study-ad01-page .hero-description {
   margin: 12px 0 0;
   color: var(--study-muted);
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
 }
 
 study-ad01-page .hero-controls {
@@ -147,7 +147,7 @@ study-ad01-page .period-control button, study-ad01-page .refresh-button {
   color: var(--study-secondary);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -216,7 +216,7 @@ study-ad01-page .progress-section {
 study-ad01-page .progress-generated {
   margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-ad01-page .progress-summary {
@@ -236,12 +236,12 @@ study-ad01-page .progress-total {
   border-radius: 12px;
   color: var(--text-muted);
   background: var(--page-background);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-ad01-page .progress-total strong {
   color: var(--text-primary);
-  font-size: 25px;
+  font-size: var(--study-type-page);
   font-weight: 750;
   line-height: 1.1;
 }
@@ -267,7 +267,7 @@ study-ad01-page .progress-row-label {
   gap: 8px;
   margin-bottom: 8px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-ad01-page .progress-row-label strong {
@@ -394,11 +394,11 @@ study-ad01-page .visually-hidden {
 
   study-ad01-page .breadcrumbs {
     gap: 7px;
-    font-size: 12px;
+    font-size: var(--study-type-caption);
   }
 
   study-ad01-page .context-status {
-    font-size: 11px;
+    font-size: var(--study-type-caption);
   }
 
   study-ad01-page .progress-section {
@@ -410,7 +410,7 @@ study-ad01-page .visually-hidden {
   }
 
   study-ad01-page .progress-generated {
-    font-size: 12px;
+    font-size: var(--study-type-caption);
   }
 
   study-ad01-page .progress-message {
@@ -433,7 +433,7 @@ study-ad01-page .visually-hidden {
   study-ad01-page .period-control button {
     flex: 1 1 0;
     padding-inline: 5px;
-    font-size: 10px;
+    font-size: var(--study-type-caption);
   }
 
   study-ad01-page .refresh-button {

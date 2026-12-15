@@ -160,7 +160,7 @@ describe('ME12Page', () => {
     harness.fixture.detectChanges();
 
     expect(detail).not.toHaveBeenCalled();
-    expect(harness.routeNativeElement?.textContent).toContain('Request ID không hợp lệ');
+    expect(harness.routeNativeElement?.textContent).toContain('Đường dẫn yêu cầu hỗ trợ không hợp lệ');
   });
 });
 

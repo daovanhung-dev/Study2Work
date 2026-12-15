@@ -102,7 +102,9 @@ describe('SH03Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('Tạo tài khoản thành công');
     expect(root.textContent).toContain('student@example.com');
-    expect(root.querySelector('.verification-continue')).toBeNull();
+    expect(root.querySelector('.verification-continue')?.textContent).toContain(
+      'Tiếp tục yêu cầu xác minh email',
+    );
     expect(root.querySelector('.registration-result a[href="/login"]')?.textContent).toContain(
       'Đăng nhập ngay',
     );

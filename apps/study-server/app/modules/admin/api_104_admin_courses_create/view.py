@@ -210,6 +210,7 @@ def create_admin_course(
         or course.description != request.description
         or course.thumbnail_url != request.thumbnail_url
         or course.status != "DRAFT"
+        or course.mentor is None
         or course.mentor.id != request.mentor_id
         or course.category_id != request.category_id
         or Decimal(course.price) != price

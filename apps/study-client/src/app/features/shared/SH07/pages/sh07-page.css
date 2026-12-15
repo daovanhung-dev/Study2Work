@@ -22,7 +22,7 @@
   align-items: center;
   gap: 8px;
   color: var(--study-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 .sh07-breadcrumb a {
@@ -59,7 +59,7 @@
   max-width: 68ch;
   margin: 8px 0 0;
   color: var(--study-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.55;
 }
 
@@ -84,7 +84,7 @@
 .sh07-operation__heading h2 {
   margin: 0;
   color: var(--study-ink);
-  font-size: 17px;
+  font-size: var(--study-type-section-compact);
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -92,7 +92,7 @@
 .sh07-operation__heading p {
   margin: 5px 0 0;
   color: var(--study-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 
@@ -108,7 +108,7 @@
   color: var(--study-surface);
   background: var(--study-accent);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 700;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease;
@@ -140,7 +140,7 @@
   border-radius: 7px;
   color: var(--study-accent);
   background: var(--study-accent-soft);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.4;
 }
 
@@ -188,14 +188,14 @@
 
 .sh07-details dt {
   color: var(--study-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
 }
 
 .sh07-details dd {
   margin: 0;
   color: var(--study-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
@@ -210,7 +210,7 @@
   border-radius: 8px;
   color: var(--study-warning);
   background: var(--study-warning-soft);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.55;
 }
 
@@ -235,12 +235,12 @@
 
 .sh07-notification-links h3 {
   color: #142744;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .sh07-notification-links p {
   color: #596b83;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .sh07-notification-links ul {
@@ -261,7 +261,7 @@
   border-radius: 8px;
   color: #2149c7;
   background: #fff;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   text-decoration: none;
 }
@@ -282,14 +282,14 @@
   place-items: center;
   margin: 0;
   color: var(--study-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   text-align: center;
 }
 
 .sh07-refresh-note {
   margin: 14px 0 0;
   color: var(--study-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.5;
 }
 
@@ -303,7 +303,7 @@
   border-radius: 8px;
   color: var(--study-secondary);
   background: var(--study-surface);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 680;
   text-decoration: none;
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;

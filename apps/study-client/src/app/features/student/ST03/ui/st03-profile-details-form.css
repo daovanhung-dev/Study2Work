@@ -32,7 +32,7 @@
 .profile-edit-description {
   margin: 5px 0 22px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.55;
 }
 
@@ -94,7 +94,7 @@
 
 .profile-edit-field label {
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 620;
 }
 
@@ -113,7 +113,7 @@
   color: var(--text-primary);
   background: color-mix(in srgb, var(--ocean-soft) 42%, var(--surface));
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .profile-edit-field textarea {
@@ -171,7 +171,7 @@
   border-radius: 5px;
   color: var(--text-muted);
   background: var(--ocean-soft);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -189,7 +189,7 @@
 .profile-edit-help,
 .profile-edit-warning {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.5;
 }
 
@@ -216,7 +216,7 @@
   border: 1px solid transparent;
   border-radius: 9px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   line-height: 1.35;
   text-align: center;
@@ -278,7 +278,7 @@
 .profile-edit-save-note {
   margin: -9px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   text-align: right;
 }
 

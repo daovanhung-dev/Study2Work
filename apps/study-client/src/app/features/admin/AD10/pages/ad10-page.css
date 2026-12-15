@@ -27,7 +27,7 @@ study-ad10-page .queue-breadcrumbs {
   justify-content: space-between;
   gap: 16px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-ad10-page .queue-breadcrumbs ol {
@@ -56,14 +56,14 @@ study-ad10-page .queue-heading p:last-child {
   max-width: 76ch;
   margin: 8px 0 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   line-height: 1.6;
 }
 
 study-ad10-page .queue-eyebrow {
   margin: 0 0 8px;
   color: var(--ocean-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   letter-spacing: 0.08em;
 }
@@ -80,7 +80,7 @@ study-ad10-page button {
   color: var(--text-primary);
   background: var(--surface);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
   cursor: pointer;
   transition:
@@ -125,13 +125,13 @@ study-ad10-page .snapshot-warning {
 
 study-ad10-page .snapshot-warning strong {
   color: var(--ocean-deep);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-ad10-page .snapshot-warning p {
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.45;
 }
 
@@ -147,7 +147,7 @@ study-ad10-page .filter-panel-heading h2 {
   gap: 9px;
   margin: 0;
   color: var(--text-primary);
-  font-size: 17px;
+  font-size: var(--study-type-section-compact);
 }
 
 study-ad10-page .filter-panel-heading study-icon {
@@ -167,7 +167,7 @@ study-ad10-page .filter-grid label {
   min-width: 0;
   gap: 7px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
 }
 
@@ -181,7 +181,7 @@ study-ad10-page .filter-grid input {
   color: var(--text-primary);
   background: var(--surface);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-ad10-page .filter-grid input::placeholder {
@@ -233,7 +233,7 @@ study-ad10-page .filter-note {
   margin: 0;
   padding: 0 20px 16px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
 }
 
@@ -261,7 +261,7 @@ study-ad10-page thead {
 study-ad10-page th {
   padding: 14px 16px;
   color: var(--ocean-deep);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -270,7 +270,7 @@ study-ad10-page td {
   padding: 14px 16px;
   border-top: 1px solid var(--border);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   vertical-align: middle;
 }
 
@@ -290,7 +290,7 @@ study-ad10-page .content-title {
 
 study-ad10-page .content-title strong {
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
 }
 
@@ -303,7 +303,7 @@ study-ad10-page .status-badge {
   border-radius: 999px;
   color: var(--warning);
   background: var(--page-background);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -314,7 +314,7 @@ study-ad10-page .row-action {
   align-items: center;
   gap: 6px;
   color: var(--ocean-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
   text-decoration: none;
   text-underline-offset: 3px;
@@ -361,12 +361,12 @@ study-ad10-page .state-mark {
 
 study-ad10-page .table-state strong {
   color: var(--text-primary);
-  font-size: 17px;
+  font-size: var(--study-type-section-compact);
 }
 
 study-ad10-page .table-state > span:last-of-type {
   margin-top: 6px;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-ad10-page .table-state--error strong {
@@ -384,7 +384,7 @@ study-ad10-page .pagination-bar {
 study-ad10-page .pagination-bar p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-ad10-page .pagination-bar p strong {
@@ -408,7 +408,7 @@ study-ad10-page .pagination-controls > span {
   min-width: 72px;
   color: var(--text-primary);
   text-align: center;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 650;
 }
 
@@ -447,15 +447,15 @@ study-ad10-page .visually-hidden {
   study-ad10-page .queue-breadcrumbs {
     align-items: flex-start;
     flex-wrap: wrap;
-    font-size: 13px;
+    font-size: var(--study-type-compact);
   }
 
   study-ad10-page .queue-heading h1 {
-    font-size: 28px;
+    font-size: var(--study-type-page);
   }
 
   study-ad10-page .queue-heading p:last-child {
-    font-size: 15px;
+    font-size: var(--study-type-body-comfort);
   }
 
   study-ad10-page .filter-panel-heading {

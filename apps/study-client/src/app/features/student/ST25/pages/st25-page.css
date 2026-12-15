@@ -12,7 +12,7 @@
   gap: 10px;
   margin: 10px 0 22px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .st25-crumbs a {
@@ -68,7 +68,7 @@
   justify-content: space-between;
   gap: 10px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 .st25-status {
@@ -115,7 +115,7 @@
   border-radius: 50%;
   background: var(--ocean-soft);
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 800;
 }
 
@@ -141,18 +141,18 @@
 
 .st25-author-copy strong {
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .st25-author-copy small {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 .st25-topic-content {
   margin: 22px 0 0;
   color: var(--ocean-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.75;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -171,7 +171,7 @@
 .st25-details .api-eyebrow {
   margin: 0 0 6px;
   color: var(--ocean-primary);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -181,7 +181,7 @@
 .st25-composer h2,
 .st25-details h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--study-type-heading);
   line-height: 1.35;
 }
 
@@ -195,7 +195,7 @@
   border-radius: 999px;
   background: var(--page-background);
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   vertical-align: 2px;
 }
 
@@ -224,7 +224,7 @@
   width: 38px;
   height: 38px;
   flex-basis: 38px;
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 .st25-comment-body {
@@ -241,18 +241,18 @@
 }
 
 .st25-comment-byline strong {
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .st25-comment-byline time {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 .st25-comment-body > p {
   margin: 9px 0 0;
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.7;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -266,7 +266,7 @@
   display: block;
   margin-bottom: 7px;
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
 }
 
@@ -295,7 +295,7 @@
 
 .st25-composer .api-muted {
   margin: 8px 0 14px;
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.5;
 }
 
@@ -341,13 +341,13 @@
 
 .st25-details dt {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 .st25-details dd {
   margin: 0;
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
   text-align: right;
   overflow-wrap: anywhere;

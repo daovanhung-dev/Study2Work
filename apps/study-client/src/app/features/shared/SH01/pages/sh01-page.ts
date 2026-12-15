@@ -25,7 +25,7 @@ type RegionState<T> =
 @Component({
   imports: [FormsModule, PublicSiteLayout, RouterLink, SH01CourseCard],
   selector: 'study-sh01-page',
-  styleUrl: './sh01-page.css',
+  styleUrls: ['./sh01-page.css', './sh01-page-responsive.css'],
   templateUrl: './sh01-page.html',
 })
 export class SH01Page {

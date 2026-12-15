@@ -1,4 +1,4 @@
-import { Component, Input, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
@@ -22,10 +22,36 @@ export interface PublicHeaderAccount {
   styleUrl: './public-site-layout.css',
   templateUrl: './public-site-layout.html',
 })
-export class PublicSiteLayout {
-  @Input() footerVariant: 'standard' | 'guest' = 'standard';
+export class PublicSiteLayout implements OnDestroy {
   @Input() showChrome = true;
   @Input() variant: 'public' | 'shared' = 'public';
+
+  private footerObserver?: IntersectionObserver;
+
+  @ViewChild('siteFooter', { read: ElementRef })
+  private set siteFooter(ref: ElementRef<HTMLElement> | undefined) {
+    this.footerObserver?.disconnect();
+    this.footerObserver = undefined;
+
+    const footer = ref?.nativeElement;
+    if (
+      !footer ||
+      typeof IntersectionObserver === 'undefined' ||
+      typeof window === 'undefined' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    this.footerObserver = new IntersectionObserver((entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+
+      footer.classList.add('site-footer--arrived');
+      observer.disconnect();
+      this.footerObserver = undefined;
+    }, { threshold: 0.08 });
+    this.footerObserver.observe(footer);
+  }
 
   private readonly router = inject(Router);
   private readonly studentSession = inject(StudentSessionService, { optional: true });
@@ -96,6 +122,11 @@ export class PublicSiteLayout {
       this.adminSession?.endLocalSession();
     }
     void this.router.navigateByUrl('/');
+  }
+
+  ngOnDestroy(): void {
+    this.footerObserver?.disconnect();
+    this.footerObserver = undefined;
   }
 }
 

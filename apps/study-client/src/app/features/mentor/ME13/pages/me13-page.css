@@ -1,12 +1,12 @@
 .me13-course-select,.me13-roster { padding: 18px 20px; }
-.me13-course-select>label { display: block; margin-bottom: 8px; color: var(--ocean-primary); font-size: 12px; font-weight: 750; }
+.me13-course-select>label { display: block; margin-bottom: 8px; color: var(--ocean-primary); font-size: var(--study-type-caption); font-weight: 750; }
 .me13-course-select select { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-primary); font: inherit; }
 .me13-course-select .mentor-pagination { margin-bottom: 0; }
 .me13-roster { margin-top: 16px; }
 .me13-roster-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--ocean-soft); }
-.me13-roster-head h2 { margin: 0; color: var(--text-primary); font-size: 16px; }
+.me13-roster-head h2 { margin: 0; color: var(--text-primary); font-size: var(--study-type-body-large); }
 .me13-roster-head p { margin: 5px 0 0; }
-.me13-select-all { display: flex; min-height: var(--hit-min); align-items: center; gap: 8px; color: var(--ocean-primary); font-size: 12px; cursor: pointer; }
+.me13-select-all { display: flex; min-height: var(--hit-min); align-items: center; gap: 8px; color: var(--ocean-primary); font-size: var(--study-type-caption); cursor: pointer; }
 .me13-select-all input,.me13-students input { width: 18px; height: 18px; accent-color: var(--ocean-primary); }
 .me13-students { list-style: none; padding: 0; margin: 0; }
 .me13-students li { border-bottom: 1px solid var(--page-background); }
@@ -15,6 +15,6 @@
 .me13-student-avatar img { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .me13-student-avatar>span { position: relative; z-index: 0; }
 .me13-students label>span:last-child { display: grid; gap: 3px; }
-.me13-students strong { color: var(--ocean-primary); font-size: 13px; }
+.me13-students strong { color: var(--ocean-primary); font-size: var(--study-type-compact); }
 .me13-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
 @media(max-width: 560px){.me13-roster-head,.me13-footer{align-items: flex-start;flex-direction: column}.me13-footer>*{width: 100%}}

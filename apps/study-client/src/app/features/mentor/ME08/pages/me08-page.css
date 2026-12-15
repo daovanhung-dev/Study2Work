@@ -1,6 +1,6 @@
 .me08-context,.me08-detail { padding: 24px; }
 .me08-context { display: grid; justify-items: start; gap: 12px; }
-.me08-context h2,.me08-detail h2 { margin: 0; color: var(--text-primary); font-size: 20px; }
+.me08-context h2,.me08-detail h2 { margin: 0; color: var(--text-primary); font-size: var(--study-type-heading); }
 .me08-context p { max-width: 60ch; color: var(--text-muted); line-height: 1.6; }
 .me08-detail>h2 { margin: 10px 0 20px; }
 .me08-current { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 12px; padding: 16px; border-radius: 10px; background: var(--page-background); }

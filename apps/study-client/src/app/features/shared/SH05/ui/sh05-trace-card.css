@@ -21,7 +21,7 @@
 .trace-card h2 {
   margin: 0 0 6px;
   color: var(--study-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
 }
 
@@ -29,7 +29,7 @@
   display: block;
   color: var(--study-secondary);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Consolas, monospace);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.5;
   overflow-wrap: anywhere;
   user-select: text;
@@ -61,7 +61,7 @@
   grid-column: 1 / -1;
   margin: 0;
   color: var(--study-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
 }
 

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+from unittest.mock import Mock
 from uuid import UUID
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.exc import SQLAlchemyError
 
 
 def test_live_health_returns_standard_envelope(client: TestClient) -> None:
@@ -21,18 +25,41 @@ def test_live_health_returns_standard_envelope(client: TestClient) -> None:
     assert payload["data"]["environment"] == "test"
 
 
-def test_ready_health_returns_standard_envelope(client: TestClient) -> None:
-    """Kiểm tra GET /health/ready trả envelope cấu hình dependency mà không probe database thật."""
-    response = client.get("/health/ready")
+def test_ready_health_returns_standard_envelope(app: FastAPI) -> None:
+    """Kiểm tra readiness chỉ thành công sau khi PostgreSQL probe tương đương SELECT 1 hoạt động."""
+    original_engine = app.state.engine
+    local_engine = create_engine("sqlite+pysqlite:///:memory:")
+    app.state.engine = local_engine
+    try:
+        with TestClient(app) as client:
+            response = client.get("/health/ready")
+    finally:
+        local_engine.dispose()
+        original_engine.dispose()
 
     assert response.status_code == 200
     payload = response.json()
     assert payload["success"] is True
     assert payload["businessCode"] == "SYSTEM_HEALTH_READY"
-    assert payload["data"]["dependencies"] == {
-        "database": "configured",
-        "redis": "configured",
-    }
+    assert payload["data"]["dependencies"] == {"database": "available"}
+
+
+def test_ready_health_returns_service_unavailable_when_database_probe_fails(
+    app: FastAPI,
+) -> None:
+    """Báo 503 an toàn khi probe database thất bại thay vì đánh dấu app đã sẵn sàng."""
+    original_engine = app.state.engine
+    unavailable_engine = Mock()
+    unavailable_engine.connect.side_effect = SQLAlchemyError("private connection detail")
+    app.state.engine = unavailable_engine
+    try:
+        with TestClient(app) as client:
+            response = client.get("/health/ready")
+    finally:
+        original_engine.dispose()
+
+    assert response.status_code == 503
+    assert "private connection detail" not in response.text
 
 
 def test_health_accepts_valid_trace_id(client: TestClient) -> None:

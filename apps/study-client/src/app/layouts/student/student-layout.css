@@ -44,7 +44,7 @@
 .student-auth-copy {
   margin: 10px 0 22px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.6;
 }
 
@@ -56,7 +56,7 @@
 .student-auth-card label {
   margin-top: 6px;
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
 }
 
@@ -95,7 +95,7 @@
 .student-auth-error {
   margin: 4px 0;
   color: var(--danger);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
 }
 
@@ -145,7 +145,7 @@
   padding: 0 12px;
   border-radius: var(--radius-control);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -221,7 +221,7 @@
   border-radius: 50%;
   background: var(--ocean-soft);
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 750;
 }
 
@@ -235,14 +235,14 @@
 .portal-account-copy strong {
   overflow: hidden;
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .portal-account-copy small {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 .student-logout,
@@ -258,7 +258,7 @@
   background: var(--surface);
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
@@ -314,7 +314,7 @@
   min-height: var(--hit-min);
   align-items: center;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 500;
   text-decoration: none;
 }

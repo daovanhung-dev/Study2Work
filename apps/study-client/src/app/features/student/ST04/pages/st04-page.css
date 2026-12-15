@@ -39,7 +39,7 @@
 :host .enrollment-footer__brand {
   flex: 0 0 auto;
   color: var(--ocean-primary);
-  font-size: 21px;
+  font-size: var(--study-type-heading-large);
   font-weight: 750;
   letter-spacing: -0.035em;
   text-decoration: none;
@@ -61,7 +61,7 @@
   align-items: center;
   padding: 8px 4px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -117,7 +117,7 @@
   align-items: center;
   gap: 10px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 :host .enrollment-breadcrumb a {
@@ -191,14 +191,14 @@
   border-radius: 999px;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
 }
 
 :host .enrollment-status-card h1 {
   margin: 0 0 3px;
   color: var(--text-primary);
-  font-size: 23px;
+  font-size: var(--study-type-title-compact);
   font-weight: 750;
   letter-spacing: -0.025em;
   line-height: 1.35;
@@ -207,7 +207,7 @@
 :host .enrollment-status-card h2 {
   margin: 0 0 9px;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--study-type-section);
   font-weight: 650;
   line-height: 1.45;
 }
@@ -216,14 +216,14 @@
   max-width: 448px;
   margin: 0 0 24px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.6;
 }
 
 :host .enrollment-status-card .enrollment-price {
   margin-top: -3px;
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   font-weight: 700;
 }
 
@@ -238,7 +238,7 @@
   color: var(--surface);
   background: var(--ocean-primary);
   box-shadow: 0 1px 3px color-mix(in srgb, var(--text-primary) 12%, transparent);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
   text-decoration: none;
   transition: background-color 140ms ease;
@@ -252,7 +252,7 @@
   border: 0;
   cursor: pointer;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
 }
 
@@ -298,7 +298,7 @@
 }
 
 :host .enrollment-footer__brand {
-  font-size: 20px;
+  font-size: var(--study-type-heading);
 }
 
 :host .enrollment-footer nav {
@@ -314,7 +314,7 @@
   min-height: 44px;
   align-items: center;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   text-decoration: none;
 }
 
@@ -350,7 +350,7 @@
   :host .enrollment-breadcrumb {
     min-height: 52px;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--study-type-caption);
   }
 
   :host .enrollment-status-card {
@@ -360,11 +360,11 @@
   }
 
   :host .enrollment-status-card h1 {
-    font-size: 21px;
+    font-size: var(--study-type-heading-large);
   }
 
   :host .enrollment-status-card h2 {
-    font-size: 16px;
+    font-size: var(--study-type-body-large);
   }
 
   :host .enrollment-return-button {

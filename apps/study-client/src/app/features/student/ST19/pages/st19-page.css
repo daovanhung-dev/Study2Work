@@ -4,34 +4,34 @@
 .submission-summary aside { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px; padding: 17px; border-radius: 11px; background: var(--success-soft); }
 .submission-summary aside small { grid-column: 1/-1; }
 .submission-summary aside b { color: var(--success); }
-.submission-summary aside strong { grid-row: 2/4; grid-column: 2; padding: 10px; border-radius: 8px; background: var(--success); color: var(--study-surface); font-size: 22px; }
+.submission-summary aside strong { grid-row: 2/4; grid-column: 2; padding: 10px; border-radius: 8px; background: var(--success); color: var(--study-surface); font-size: var(--study-type-title-compact); }
 .submission-columns { grid-template-columns: minmax(0, 1.55fr) minmax(270px, .9fr); margin-top: 18px; }
 .rubric-panel .section-title h2 { margin-top: 4px; }
 .grade-overview { display: grid; grid-template-columns: 86px 1fr 1fr; gap: 15px; align-items: center; padding: 17px; border-radius: 11px; background: var(--page-background); }
-.grade-overview > strong { display: grid; width: 76px; height: 76px; place-items: center; border: 8px solid var(--success); border-radius: 50%; font-size: 24px; }
-.grade-overview > strong small { font-size: 9px; }
-.grade-overview p,.grade-overview > span { color: var(--text-muted); font-size: 10px; }
+.grade-overview > strong { display: grid; width: 76px; height: 76px; place-items: center; border: 8px solid var(--success); border-radius: 50%; font-size: var(--study-type-title-compact); }
+.grade-overview > strong small { font-size: var(--study-type-caption); }
+.grade-overview p,.grade-overview > span { color: var(--text-muted); font-size: var(--study-type-caption); }
 .grade-overview p { margin: 4px 0 0; }
 .rubric-score { margin-top: 10px; padding: 13px; border: 1px solid var(--ocean-soft); border-radius: 10px; }
 .rubric-score strong { float: right; }
 .rubric-score .progress-track { clear: both; margin: 10px 0 6px; }
-.rubric-score p { margin: 0; color: var(--text-muted); font-size: 10px; }
+.rubric-score p { margin: 0; color: var(--text-muted); font-size: var(--study-type-caption); }
 .skill-index { display: flex; flex-direction: column; gap: 8px; margin-top: 13px; padding: 15px; border-radius: 10px; background: var(--page-background); }
-.skill-index span { color: var(--text-muted); font-size: 11px; }
+.skill-index span { color: var(--text-muted); font-size: var(--study-type-caption); }
 .submission-aside { display: grid; align-content: start; gap: 15px; }
 .submission-aside .panel { display: grid; gap: 10px; }
 .mentor-profile { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 9px; background: var(--page-background); }
-.mentor-profile small { display: block; color: var(--text-muted); font-size: 10px; }
+.mentor-profile small { display: block; color: var(--text-muted); font-size: var(--study-type-caption); }
 .submission-aside blockquote { margin: 0; padding: 14px; border-radius: 9px; background: var(--page-background); color: var(--text-muted); font-style: italic; line-height: 1.6; }
 .image-preview { display: grid; min-height: 180px; place-items: center; overflow: hidden; border-radius: 9px; background: linear-gradient(135deg,var(--border),var(--warning-soft) 75%,var(--ocean-soft)); }
 .mock-laptop { width: 74%; transform: perspective(700px) rotateX(3deg); }
 .mock-screen { padding: 7px; border: 5px solid var(--text-primary); border-radius: 8px 8px 2px 2px; background: var(--page-background); box-shadow: 0 12px 22px rgb(33 45 59 / 25%); }
-.mock-screen header { display: flex; align-items: center; gap: 5px; padding: 4px 5px; background: var(--surface); color: var(--text-primary); font-size: 6px; }
+.mock-screen header { display: flex; align-items: center; gap: 5px; padding: 4px 5px; background: var(--surface); color: var(--text-primary); font-size: var(--study-type-caption); }
 .mock-screen header i { width: 8px; height: 8px; border-radius: 50%; background: var(--ocean-primary); }
-.mock-screen header small { margin-left: auto; font-size: 4px; }
+.mock-screen header small { margin-left: auto; font-size: var(--study-type-caption); }
 .mock-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 7px 0; }
-.mock-metrics b { padding: 5px; background: var(--surface); color: var(--text-muted); font-size: 5px; }
-.mock-metrics strong { color: var(--ocean-primary); font-size: 9px; }
+.mock-metrics b { padding: 5px; background: var(--surface); color: var(--text-muted); font-size: var(--study-type-caption); }
+.mock-metrics strong { color: var(--ocean-primary); font-size: var(--study-type-caption); }
 .mock-chart { display: flex; height: 58px; align-items: flex-end; gap: 5px; padding: 7px; background: var(--surface); }
 .mock-chart span { flex: 1; background: linear-gradient(var(--ocean-primary),var(--border)); border-radius: 2px 2px 0 0; }
 .mock-base { width: 115%; height: 7px; margin-left: -7.5%; border-radius: 0 0 20px 20px; background: linear-gradient(var(--text-muted),var(--text-muted)); }

@@ -6,6 +6,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
 from pydantic import (
@@ -299,6 +300,56 @@ class Settings(BaseModel):
                 raise PydanticCustomError(
                     "missing_es256_public_key",
                     "ES256 requires a JWT public key.",
+                )
+        return self
+
+    @model_validator(mode="after")
+    def validate_production_browser_origins(self) -> Settings:
+        """Từ chối cấu hình production không có CORS origin HTTPS chính xác hoặc còn bật API docs.
+
+        CORS origin phải khớp cách trình duyệt gửi header Origin: không wildcard, path, query,
+        fragment hay dấu gạch chéo cuối. Các môi trường local/test vẫn có thể dùng HTTP.
+        """
+
+        if self.app_env != "production":
+            return self
+
+        if self.enable_docs:
+            raise PydanticCustomError(
+                "production_docs_enabled",
+                "API docs must be disabled in production.",
+            )
+        if not self.cors_origins:
+            raise PydanticCustomError(
+                "production_cors_missing",
+                "Production requires at least one exact HTTPS browser origin.",
+            )
+
+        for origin in self.cors_origins:
+            try:
+                parsed = urlsplit(origin)
+                hostname = parsed.hostname
+                port = parsed.port
+            except ValueError:
+                raise PydanticCustomError(
+                    "invalid_production_cors_origin",
+                    "Production CORS origins must be exact HTTPS browser origins.",
+                ) from None
+            if (
+                parsed.scheme != "https"
+                or not hostname
+                or "*" in parsed.netloc
+                or parsed.username is not None
+                or parsed.password is not None
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or port == 443
+                or origin != origin.lower()
+            ):
+                raise PydanticCustomError(
+                    "invalid_production_cors_origin",
+                    "Production CORS origins must be exact HTTPS browser origins.",
                 )
         return self
 

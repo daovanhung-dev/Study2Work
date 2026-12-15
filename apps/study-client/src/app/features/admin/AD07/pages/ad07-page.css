@@ -1,6 +1,6 @@
 :host { display: block; }
 :host .admin-detail-page { width: min(calc(100% - 64px), 1120px); gap: 24px; padding-block: 24px 40px; }
-:host .detail-toolbar { color: var(--text-muted); font-size: 14px; }
+:host .detail-toolbar { color: var(--text-muted); font-size: var(--study-type-body); }
 :host .detail-toolbar nav a { display: inline-flex; min-height: 44px; align-items: center; }
 :host .detail-toolbar a { color: var(--ocean-primary); text-decoration: none; }
 :host .detail-toolbar a:hover { color: var(--ocean-hover); text-decoration: underline; text-underline-offset: 3px; }
@@ -8,14 +8,14 @@
 :host .back-link:hover { border-color: var(--ocean-primary); background: var(--ocean-soft); text-decoration: none; }
 :host .detail-hero, :host .panel { border-color: var(--border); box-shadow: none; }
 :host .detail-hero { padding: 24px; border-radius: 16px; background: var(--surface); }
-:host .hero-tags span, :host .panel-badge { border: 1px solid var(--border); border-radius: 8px; color: var(--ocean-primary); background: var(--ocean-soft); font-size: 12px; letter-spacing: 0; }
+:host .hero-tags span, :host .panel-badge { border: 1px solid var(--border); border-radius: 8px; color: var(--ocean-primary); background: var(--ocean-soft); font-size: var(--study-type-caption); letter-spacing: 0; }
 :host .panel-badge--muted { color: var(--text-muted); background: var(--page-background); }
 :host .detail-hero h1, :host .heading-title h2 { color: var(--ocean-deep); }
 :host .sync-status { border-color: var(--border); color: var(--text-primary); background: var(--page-background); box-shadow: none; }
 :host .status-dot { background: var(--ocean-primary); }
 :host .heading-icon { width: 44px; height: 44px; color: var(--ocean-primary); background: var(--ocean-soft); }
 :host .field-card { border: 1px solid var(--border); border-radius: 12px; background: var(--page-background); }
-:host .field-card dt { color: var(--text-muted); font-size: 13px; letter-spacing: 0; text-transform: none; }
+:host .field-card dt { color: var(--text-muted); font-size: var(--study-type-compact); letter-spacing: 0; text-transform: none; }
 :host .field-card dd { color: var(--text-primary); }
 :host .field-card dd.status-value { border: 1px solid var(--border); color: var(--ocean-deep); background: var(--ocean-soft); }
 :host .state-notice, :host .panel-note { border: 1px solid var(--border); color: var(--ocean-deep); background: var(--ocean-soft); }
@@ -48,6 +48,26 @@
 :host .coverage-mark { border: 1px solid var(--border); color: var(--text-muted); background: var(--surface); }
 :host .coverage-mark--available { border-color: var(--success); color: var(--success); }
 :host a:focus-visible, :host button:focus-visible { outline: 3px solid var(--ocean-primary); outline-offset: 3px; }
+:host .review-lesson-list { display: grid; gap: 14px; margin: 0; padding: 16px 20px 20px; list-style: none; }
+:host .review-lesson { min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--page-background); }
+:host .review-lesson__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-muted); font-size: var(--study-type-compact); }
+:host .review-lesson h3, :host .course-review-controls h3 { margin: 12px 0 8px; color: var(--ocean-deep); font-size: var(--study-type-subheading); }
+:host .review-lesson__content { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+:host .review-lesson__muted, :host .course-review-controls p, :host .course-review-reason p { color: var(--text-muted); line-height: 1.55; }
+:host .review-lesson__video { display: block; width: min(100%, 640px); max-height: 360px; margin-top: 14px; border-radius: 10px; background: #101820; }
+:host .review-asset-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+:host .review-asset-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+:host .review-asset-list a { color: var(--ocean-primary); overflow-wrap: anywhere; }
+:host .review-asset-list span { color: var(--text-muted); font-size: var(--study-type-caption); }
+:host .course-review-controls, :host .course-review-reason { display: grid; gap: 10px; margin: 12px 16px 16px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--page-background); }
+:host .course-review-controls h3, :host .course-review-controls p, :host .course-review-reason p { margin: 0; }
+:host .course-review-controls label { color: var(--text-primary); font-weight: 600; }
+:host .course-review-controls textarea { width: 100%; min-height: 108px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); background: var(--surface); font: inherit; resize: vertical; }
+:host .course-review-controls__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+:host .course-review-controls__actions button { min-height: 44px; padding: 10px 14px; border: 1px solid transparent; border-radius: 8px; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+:host .course-review-reject { background: var(--danger); }
+:host .course-review-approve { background: var(--success); }
+:host .course-review-controls__actions button:disabled { cursor: wait; opacity: .65; }
 @media (min-width: 768px) and (max-width: 1023px) { :host .admin-detail-page { width: calc(100% - 48px); } }
 @media (max-width: 767px) {
   :host .admin-detail-page { width: calc(100% - 32px); gap: 16px; padding-block: 20px 32px; }
@@ -56,6 +76,7 @@
   :host .sync-status { align-self: stretch; }
   :host .panel-heading { align-items: flex-start; flex-direction: column; padding-inline: 18px; }
   :host .field-grid { grid-template-columns: minmax(0, 1fr); padding-inline: 18px; }
+  :host .review-lesson-list { padding-inline: 18px; }
   :host .field-card--wide { grid-column: auto; }
   :host .empty-state, :host .unavailable-panel { align-items: flex-start; flex-direction: column; margin-inline: 18px; }
   :host .primary-link { width: 100%; }

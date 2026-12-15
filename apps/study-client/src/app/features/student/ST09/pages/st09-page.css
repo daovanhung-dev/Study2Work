@@ -28,7 +28,7 @@
   border-radius: 999px;
   color: var(--text-muted);
   background: var(--surface);
-  font-size: 9px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
 }
 :host .course-overview__banner aside {
@@ -55,7 +55,7 @@
 :host .course-overview__eyebrow {
   margin: 0 0 5px;
   color: var(--ocean-primary);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -64,7 +64,7 @@
   border-radius: 999px;
   color: var(--ocean-deep);
   background: var(--ocean-soft);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
 }
 :host .course-overview__progress-summary {
@@ -75,12 +75,12 @@
 }
 :host .course-overview__progress-summary strong {
   color: var(--ocean-primary);
-  font-size: 31px;
+  font-size: var(--study-type-page);
 }
 :host .course-overview__progress-summary span,
 :host .course-overview__empty-progress p {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 :host .course-overview__progress-track {
   height: 9px;
@@ -103,7 +103,7 @@
   gap: 8px;
   margin-top: 16px;
   color: var(--ocean-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   text-decoration: none;
 }
@@ -125,7 +125,7 @@
   border-radius: 12px;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 24px;
+  font-size: var(--study-type-title-compact);
 }
 :host .course-overview__warning {
   margin: 0 0 10px;
@@ -133,14 +133,14 @@
   border-radius: 999px;
   color: var(--warning);
   background: color-mix(in srgb, var(--warning) 12%, var(--surface));
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 800;
 }
 :host .course-overview__description {
   max-width: 72ch;
   margin: 9px 0 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.6;
 }
 
@@ -152,7 +152,7 @@
   border-radius: 999px;
   color: var(--ocean-primary);
   background: var(--ocean-soft);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
 }
 :host .course-overview__actions {
@@ -165,7 +165,7 @@
 :host .course-overview__actions > span {
   width: 100%;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 :host .course-overview__handoff ol {
   display: grid;
@@ -180,7 +180,7 @@
   padding: 10px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--ocean-soft) 62%, var(--surface));
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 :host .course-overview__handoff li strong {
   flex: 0 0 auto;

@@ -86,6 +86,7 @@ def install_create_queries(
     missing_mentor: bool = False,
     failing_query: str | None = None,
     bad_projection: bool = False,
+    missing_response_mentor: bool = False,
 ) -> list[tuple[str, dict[str, Any]]]:
     """Cài query double cho kiểm tra Mentor, insert và projection Course."""
 
@@ -117,6 +118,10 @@ def install_create_queries(
             }
             if bad_projection:
                 row["status"] = "PUBLISHED"
+            if missing_response_mentor:
+                row["mentor_id"] = None
+                row["mentor_full_name"] = None
+                row["mentor_avatar_url"] = None
             return row
         raise AssertionError("unexpected SQL query")
 
@@ -274,3 +279,22 @@ def test_create_admin_course_rolls_back_when_projection_or_commit_fails(
     assert commit_response.status_code == 500
     assert commit_session.commit_count == 1
     assert commit_session.rollback_count == 1
+
+
+def test_create_admin_course_rejects_projection_without_requested_mentor(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Không commit khi projection trả khóa học mới nhưng thiếu Mentor đã yêu cầu."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    install_create_queries(monkeypatch, missing_response_mentor=True)
+
+    response = post_course(client)
+
+    assert response.status_code == 500
+    assert response.json()["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert session.commit_count == 0
+    assert session.rollback_count == 1

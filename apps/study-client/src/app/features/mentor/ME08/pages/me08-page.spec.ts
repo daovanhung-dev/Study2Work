@@ -62,7 +62,7 @@ describe('ME08Page', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(findButton(root, 'Đưa về APPROVED').disabled).toBe(true);
+    expect(findButton(root, 'Đưa về trạng thái đã duyệt').disabled).toBe(true);
     expect(findButton(root, 'Gỡ nội dung').disabled).toBe(true);
     expect(actions.publish).not.toHaveBeenCalled();
     expect(actions.delete).not.toHaveBeenCalled();

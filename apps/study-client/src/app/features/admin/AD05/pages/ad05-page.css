@@ -20,7 +20,7 @@ study-ad05-page .actions-toolbar {
   justify-content: space-between;
   gap: 16px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-ad05-page .actions-toolbar ol {
@@ -81,7 +81,7 @@ study-ad05-page .locked-badge {
   gap: 8px;
   padding: 7px 11px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 750;
 }
 
@@ -107,7 +107,7 @@ study-ad05-page .actions-hero p {
   max-width: 760px;
   margin: 9px 0 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   line-height: 1.6;
 }
 
@@ -146,11 +146,11 @@ study-ad05-page .state-icon {
 
 study-ad05-page .user-state strong {
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--study-type-section);
 }
 
 study-ad05-page .user-state > span:last-of-type {
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   line-height: 1.5;
 }
 
@@ -201,7 +201,7 @@ study-ad05-page .avatar-placeholder {
   border-radius: 50%;
   color: var(--ocean-deep);
   background: var(--ocean-soft);
-  font-size: 20px;
+  font-size: var(--study-type-heading);
   font-weight: 750;
 }
 
@@ -213,7 +213,7 @@ study-ad05-page .user-identity {
 study-ad05-page .section-kicker {
   margin: 0 0 5px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 750;
   letter-spacing: .06em;
 }
@@ -230,7 +230,7 @@ study-ad05-page .selector-heading h2 {
 study-ad05-page .email-line {
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   overflow-wrap: anywhere;
 }
 
@@ -241,7 +241,7 @@ study-ad05-page .role-tag {
   border-radius: 999px;
   color: var(--ocean-deep);
   background: var(--ocean-soft);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -267,14 +267,14 @@ study-ad05-page .context-item {
 
 study-ad05-page .context-item dt {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.4;
 }
 
 study-ad05-page .context-item dd {
   margin: 0;
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -316,7 +316,7 @@ study-ad05-page .notice-icon {
 
 study-ad05-page .impact-note strong {
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 
 study-ad05-page .impact-note p,
@@ -325,7 +325,7 @@ study-ad05-page .policy-note p,
 study-ad05-page .reason-field p {
   margin: 5px 0 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   line-height: 1.55;
 }
 
@@ -356,7 +356,7 @@ study-ad05-page .secondary-button {
   border: 1px solid var(--border);
   border-radius: 10px;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   font-weight: 700;
   line-height: 1.35;
   text-align: center;
@@ -410,7 +410,7 @@ study-ad05-page .policy-note {
 
 study-ad05-page .policy-note strong {
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 
 study-ad05-page .reason-field {
@@ -422,7 +422,7 @@ study-ad05-page .reason-field {
 
 study-ad05-page .reason-field label {
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   font-weight: 700;
 }
 
@@ -437,7 +437,7 @@ study-ad05-page .reason-field textarea {
   color: var(--text-muted);
   background: var(--page-background);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 
 study-ad05-page .reason-field textarea:disabled {
@@ -486,7 +486,7 @@ study-ad05-page .action-confirmation--danger {
 study-ad05-page .action-confirmation p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -504,7 +504,7 @@ study-ad05-page .mutation-feedback {
   border-radius: 10px;
   color: var(--text-primary);
   background: var(--surface);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.55;
 }
 
@@ -527,7 +527,7 @@ study-ad05-page .actions-footer {
   justify-content: flex-end;
   width: min(100%, 960px);
   margin-inline: auto;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 @media (max-width: 1023px) {

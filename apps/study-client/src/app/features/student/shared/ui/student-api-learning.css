@@ -23,7 +23,7 @@
   padding: 11px;
   border-top: 1px solid var(--page-background);
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 .api-screen .api-choice input {
   margin-top: 2px;
@@ -32,7 +32,7 @@
 .api-screen .api-answer-state {
   min-height: 20px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 .api-screen .api-thread {
   display: grid;
@@ -48,7 +48,7 @@
 .api-screen .api-comment p {
   margin: 7px 0 0;
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   white-space: pre-wrap;
 }
 .api-screen .lesson-player-placeholder {
@@ -64,13 +64,13 @@
 }
 .api-screen .lesson-player-placeholder > span {
   color: var(--sky-accent);
-  font-size: 42px;
+  font-size: var(--study-type-page);
 }
 .api-screen .lesson-player-placeholder p {
   max-width: 58ch;
   margin: 0;
   color: var(--border);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 .api-screen .lesson-content,
 .api-screen .submission-content {
@@ -92,7 +92,7 @@
 }
 .api-screen .resource-row h2 {
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 .api-screen .quiz-meta,
 .api-screen .assignment-meta,
@@ -112,12 +112,12 @@
 }
 .api-screen dt {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 .api-screen dd {
   margin: 0;
   color: var(--ocean-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   text-align: right;
 }
@@ -131,7 +131,7 @@
   border-bottom: 1px solid var(--ocean-soft);
   background: var(--surface);
   color: var(--ocean-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 .api-screen .exam-topbar a {
   color: var(--ocean-primary);
@@ -183,7 +183,7 @@
   border-radius: 50%;
   background: var(--page-background);
   color: var(--ocean-primary);
-  font-size: 27px;
+  font-size: var(--study-type-page);
 }
 .api-screen .result-score {
   display: flex;
@@ -193,7 +193,7 @@
 }
 .api-screen .result-score > strong {
   color: var(--text-primary);
-  font-size: clamp(38px, 8vw, 64px);
+  font-size: var(--study-type-display);
   letter-spacing: -0.05em;
 }
 .api-screen .result-score .api-eyebrow,

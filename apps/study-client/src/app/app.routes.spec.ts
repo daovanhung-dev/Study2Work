@@ -363,7 +363,7 @@ describe('Study app routes', () => {
     const registrationRoot = harness.routeNativeElement as HTMLElement;
     expect(registrationRoot.querySelector('button.verification-continue')?.textContent)
       .toContain('Tiếp tục yêu cầu xác minh email');
-    expect(registrationRoot.textContent).toContain('chưa xác nhận email đã được gửi');
+    expect(registrationRoot.textContent).toContain('Yêu cầu xác minh email chưa được gửi');
     http.expectNone('/api/v1/auth/verify-email/send');
 
     registrationRoot.querySelector<HTMLButtonElement>('button.verification-continue')!.click();
@@ -388,7 +388,7 @@ describe('Study app routes', () => {
     }, { status: 202, statusText: 'Accepted' });
     harness.fixture.detectChanges();
 
-    expect(verificationRoot.textContent).toContain('đã được API #02 chấp nhận');
+    expect(verificationRoot.textContent).toContain('đã được hệ thống tiếp nhận');
     expect(verificationRoot.textContent).toContain('Email chưa được gửi thật');
     expect(verificationRoot.textContent).toContain('địa chỉ chưa được xác minh');
   });

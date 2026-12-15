@@ -11,7 +11,7 @@
   min-height: 28px;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .breadcrumbs a {
@@ -85,7 +85,7 @@
 h1 {
   margin: 0 0 14px;
   color: var(--text-primary);
-  font-size: 24px;
+  font-size: var(--study-type-title-compact);
   font-weight: 750;
   letter-spacing: -0.035em;
   line-height: 1.25;
@@ -94,7 +94,7 @@ h1 {
 .status-message {
   margin: 0 0 10px;
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
   font-weight: 700;
 }
 
@@ -102,7 +102,7 @@ h1 {
   width: min(100%, 410px);
   margin: 0;
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
   line-height: 1.6;
   text-align: center;
 }
@@ -118,7 +118,7 @@ h1 {
   border-radius: 11px;
   background: var(--ocean-primary);
   color: var(--study-surface);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -144,7 +144,7 @@ h1 {
 @media (max-width: 600px) {
   .breadcrumbs {
     gap: 7px;
-    font-size: 13px;
+    font-size: var(--study-type-compact);
   }
 
   .content-area {
@@ -170,11 +170,11 @@ h1 {
   }
 
   .status-message {
-    font-size: 15px;
+    font-size: var(--study-type-body-comfort);
   }
 
   .supporting-copy {
-    font-size: 14px;
+    font-size: var(--study-type-body);
   }
 
   .primary-link {

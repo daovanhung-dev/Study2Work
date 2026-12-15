@@ -51,24 +51,43 @@ Mọi project context phải nằm dưới `.agents/`; `apps/` không chứa `.a
 
 ## Study server
 
+Current Study snapshot — 2026-12-15:
+
 ```text
-RUNTIME_STATUS: SOURCE_BACKED_API_01_09_12_14_34_46_97; 57_API_V1_PATHS_68_OPERATIONS
-TEST_STATUS: VERIFIED_1315_LOCAL_STUDY_TESTS
-BUSINESS_MODULE_STATUS: SOURCE_BACKED_GUEST_UPLOAD_MENTOR_CONTENT_SUBMISSIONS_SUPPORT_ROSTER_NOTIFICATION_PROGRESS_ANALYTICS_ADMIN_68_97
+RUNTIME_STATUS: SOURCE_BACKED_API_01_107_112_117; 102_API_V1_PATHS_120_OPERATIONS; APP_105_PATHS_123_OPERATIONS
+TEST_STATUS: VERIFIED_1692_LOCAL_STUDY_TESTS; MYPY_APP_604_FILES_PASS; SCOPED_RUFF_PASS
+DATABASE_SCHEMA_STATUS: ISOLATED_LOCAL_POSTGRES_MIGRATED_TO_20261214_03; PRODUCTION_STATUS_NOT_VERIFIED
+```
+
+The current `/health/ready` route executes `SELECT 1`, returns 503 on a
+SQLAlchemy database failure and reports `database: available` on success. No
+Redis client or Compose dependency is wired. A local production-image Compose
+smoke returned 200 for API live/ready, public categories/courses, Web health and
+an exact-origin CORS preflight. The browser/API paths were checked against an
+isolated local database only; external TLS, host routing and production
+migration state were not verified.
+
+```text
+RUNTIME_STATUS: SOURCE_BACKED_API_01_107_112_117; 102_API_V1_PATHS_120_OPERATIONS
+TEST_STATUS: VERIFIED_1692_LOCAL_STUDY_TESTS
+BUSINESS_MODULE_STATUS: SOURCE_BACKED_GUEST_UPLOAD_MENTOR_CONTENT_SUBMISSIONS_SUPPORT_ROSTER_NOTIFICATION_PROGRESS_ANALYTICS_ADMIN_68_107_112_117
 DATABASE_SCHEMA_STATUS: PILOT_AND_LOCAL_MIGRATIONS_CHECKED_IN; LIVE_STATUS_NOT_VERIFIED_HERE
 ```
 
 Current evidence:
 
 - `apps/study-server/app/main.py` imports and composes `app.api.v1`; current
-  OpenAPI exposes 57 unique `/api/v1` path templates and 68 operations,
-  including Admin quiz list/create/update/delete/statistics APIs #87–#91,
-  notification list/create/update/delete/status #92–#96 and reported-discussion
-  queue #97. Local HTTP/source tests pass as part of the full Study suite
-  (`1315 passed`, one upstream Starlette/httpx warning).
+  source exposes 102 `/api/v1` path templates / 120 operations and the composed
+  app has 105 paths / 123 operations including three system routes. Numbered
+  API modules #108–#111 are absent; #01–#107 and #112–#117 are wired. Local
+  HTTP/source tests pass as part of the full Study suite (`1692 passed`, one
+  upstream Starlette/httpx warning).
 - `infra/postgres/` contains V1-PILOT schema artifacts and the local Study
   migrations. Checked-in SQL is not evidence of live schema or migration
   deployment.
+- A fresh isolated PostgreSQL Compose project applied the checked-in migration
+  chain through Alembic head `20261214_03`; this confirms only the disposable
+  local image and schema path.
 - API #63 `POST /api/v1/mentor/notifications` keeps the direct catalog body,
   parses recipients/channels as CSV under a DERIVED local rule, checks a common
   ACTIVE roster in a directly owned course, and atomically writes one legacy

@@ -188,7 +188,7 @@ describe('studentRoutes', () => {
         shell: 'portal',
       },
       { path: 'submissions/:submissionId', page: ST19Page, apiIds: [36], shell: 'portal' },
-      { path: 'progress', page: ST20Page, apiIds: [21, 38], shell: 'portal' },
+      { path: 'progress', page: ST20Page, apiIds: [20, 21, 38], shell: 'portal' },
       { path: 'progress/:courseId', page: ST21Page, apiIds: [37], shell: 'portal' },
       { path: 'achievements', page: ST22Page, apiIds: [38], shell: 'portal' },
       { path: 'discussions', page: ST23Page, apiIds: [39], shell: 'portal' },
@@ -197,7 +197,8 @@ describe('studentRoutes', () => {
       { path: 'notifications', page: ST26Page, apiIds: [43, 44, 45], shell: 'portal' },
     ];
 
-    expect(children).toHaveLength(screens.length);
+    const screenRoutes = children.filter((route) => route.component || route.loadComponent);
+    expect(screenRoutes).toHaveLength(screens.length);
     for (const screen of screens) {
       const matches = children.filter((route) => route.path === screen.path);
       expect(matches).toHaveLength(1);
@@ -217,10 +218,14 @@ describe('studentRoutes', () => {
         ST12Page,
         ST13Page,
       ].some((component) => component === screen.page);
+      const studentWorkspaceChrome = [ST20Page, ST21Page, ST22Page, ST26Page].some(
+        (component) => component === screen.page,
+      );
       expect(matches[0]?.data).toEqual({
         apiIds: screen.apiIds,
         shell: screen.shell,
         ...(studentWorkspace ? { studentWorkspace: true } : {}),
+        ...(studentWorkspaceChrome ? { studentWorkspaceChrome: true } : {}),
       });
     }
   });

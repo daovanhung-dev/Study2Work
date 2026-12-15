@@ -30,7 +30,7 @@
   border-radius: 6px;
   color: var(--study-danger);
   background: var(--study-danger-soft);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   line-height: 1.4;
 }
@@ -51,7 +51,7 @@
   max-width: 68ch;
   margin: 10px 0 0;
   color: var(--study-secondary);
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -74,7 +74,7 @@
   border: 1px solid var(--study-border);
   border-radius: 8px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 700;
   line-height: 1.4;
   text-decoration: none;
@@ -120,7 +120,7 @@
   }
 
   .error-card__message {
-    font-size: 14px;
+    font-size: var(--study-type-body);
   }
 
   .error-card__actions {

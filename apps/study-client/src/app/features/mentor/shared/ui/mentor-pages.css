@@ -19,21 +19,21 @@
 .mentor-page .mentor-panel-heading h2 {
   margin: 0;
   color: var(--ocean-deep);
-  font-size: 18px;
+  font-size: var(--study-type-section);
   letter-spacing: -0.015em;
 }
 
 .mentor-page .mentor-panel-heading p {
   margin: 6px 0 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.55;
 }
 
 .mentor-page .mentor-panel-heading a,
 .mentor-page .mentor-table a {
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
@@ -57,7 +57,7 @@
   background: var(--ocean-primary);
   color: var(--study-surface);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
@@ -83,7 +83,7 @@
 .mentor-page .mentor-button--small {
   min-height: var(--hit-min);
   padding: 0 12px;
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .mentor-page .mentor-button:disabled {
@@ -110,7 +110,7 @@
   padding: 22px;
   color: var(--text-muted);
   text-align: center;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.55;
 }
 
@@ -129,13 +129,13 @@
   border-radius: var(--radius-pill);
   background: var(--ocean-soft);
   color: var(--ocean-primary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
 }
 
 .mentor-page .mentor-meta {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.5;
 }
 
@@ -145,7 +145,7 @@
   margin-top: 6px;
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -178,7 +178,7 @@
 
 .mentor-page .mentor-list strong {
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   overflow-wrap: anywhere;
 }
 
@@ -210,7 +210,7 @@
   color: var(--text-primary);
   background: var(--surface);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 .mentor-page :where(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea):disabled,
@@ -228,13 +228,13 @@
   padding: 13px 12px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   vertical-align: middle;
 }
 
 .mentor-page .mentor-table th {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -248,7 +248,7 @@
   gap: 14px;
   margin: 20px 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 .mentor-page .mentor-alert,
@@ -256,7 +256,7 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: var(--radius-control);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.5;
 }
 

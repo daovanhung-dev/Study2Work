@@ -13,7 +13,7 @@
 
 .me02-filter label {
   color: var(--ocean-primary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   font-weight: 700;
 }
 
@@ -64,7 +64,7 @@
   place-items: center;
   padding: 24px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   text-align: center;
 }
 
@@ -80,7 +80,7 @@
   border-radius: 999px;
   background: var(--warning-soft);
   color: var(--warning);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
 }
 
@@ -98,7 +98,7 @@
   border-radius: 6px;
   background: rgb(17 39 59 / 78%);
   color: var(--study-surface);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
 }
 
@@ -136,7 +136,7 @@
   border-radius: 999px;
   color: var(--study-accent);
   background: var(--study-accent-soft);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 700;
 }
 
@@ -145,7 +145,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -189,7 +189,7 @@
   border-radius: 50%;
   background: var(--page-background);
   color: var(--ocean-primary);
-  font-size: 28px;
+  font-size: var(--study-type-page);
 }
 
 .me02-pagination {
@@ -199,7 +199,7 @@
 .me02-pagination button[aria-label='Trang đầu'],
 .me02-pagination button[aria-label='Trang cuối'] {
   min-width: 44px;
-  font-size: 18px;
+  font-size: var(--study-type-section);
 }
 
 .me02-pagination span {

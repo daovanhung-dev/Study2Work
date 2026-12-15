@@ -13,7 +13,7 @@
 .section-heading h2 {
   margin: 0;
   color: var(--ocean-deep);
-  font-size: 24px;
+  font-size: var(--study-type-title-compact);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -22,7 +22,7 @@
 }
 .section-heading > span {
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 600;
 }
 .shortcuts-grid {
@@ -72,11 +72,11 @@
 }
 .shortcut-copy strong {
   color: var(--ocean-deep);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 .shortcut-copy > span {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   line-height: 1.35;
 }
 @media (max-width: 767px) {
@@ -91,10 +91,10 @@
     align-items: flex-start;
   }
   .section-heading h2 {
-    font-size: 19px;
+    font-size: var(--study-type-section-large);
   }
   .section-heading > span {
-    font-size: 12px;
+    font-size: var(--study-type-caption);
   }
   .shortcut-card {
     min-height: 100px;
@@ -105,9 +105,9 @@
     height: 48px;
   }
   .shortcut-copy strong {
-    font-size: 14px;
+    font-size: var(--study-type-body);
   }
   .shortcut-copy > span {
-    font-size: 12px;
+    font-size: var(--study-type-caption);
   }
 }

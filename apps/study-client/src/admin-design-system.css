@@ -92,7 +92,7 @@ study-admin-layout main[data-screen-id] h1 {
 
 study-admin-layout main[data-screen-id] h2 {
   color: var(--admin-ink);
-  font-size: 17px;
+  font-size: var(--study-type-section-compact);
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.015em;
@@ -100,7 +100,7 @@ study-admin-layout main[data-screen-id] h2 {
 
 study-admin-layout main[data-screen-id] h3 {
   color: var(--admin-ink);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 680;
   line-height: 1.4;
 }
@@ -117,7 +117,7 @@ study-admin-layout main[data-screen-id] :is(.screen-context, .catalog-breadcrumb
   gap: 12px;
   margin: 0;
   color: var(--admin-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout main[data-screen-id] :is(.screen-context nav, .catalog-breadcrumbs nav, .report-breadcrumbs nav, .queue-breadcrumbs nav, .statistics-breadcrumbs nav, .delete-breadcrumbs nav) {
@@ -132,7 +132,7 @@ study-admin-layout main[data-screen-id] :is(.breadcrumbs, .catalog-breadcrumbs o
   margin: 0;
   padding: 0;
   color: var(--admin-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   list-style: none;
 }
 
@@ -148,7 +148,7 @@ study-admin-layout main[data-screen-id] :is(.api-badge, .source-badge, .api-chip
 study-admin-layout main[data-screen-id] :is(.eyebrow, .catalog-eyebrow, .queue-eyebrow, .statistics-eyebrow, .report-eyebrow, .compose-eyebrow, .builder-eyebrow, .screen-label) {
   margin: 0 0 7px;
   color: var(--admin-blue-strong) !important;
-  font-size: 10px !important;
+  font-size: var(--study-type-caption) !important;
   font-weight: 750 !important;
   letter-spacing: 0.07em !important;
   line-height: 1.3;
@@ -159,7 +159,7 @@ study-admin-layout main[data-screen-id] :is(.page-description, .catalog-heading 
   max-width: 72ch;
   margin: 8px 0 0;
   color: var(--admin-muted) !important;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.55;
 }
 
@@ -214,7 +214,7 @@ study-admin-layout main[data-screen-id] :is(.filter-grid, .filters, .filter-fiel
 
 study-admin-layout main[data-screen-id] :is(.filter-panel label, .filter-field, .field-group, .form-field, .field-stack, .create-field) {
   color: var(--admin-secondary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 620;
 }
 
@@ -228,7 +228,7 @@ study-admin-layout main[data-screen-id] :is(input:not([type="checkbox"]):not([ty
   color: var(--admin-ink) !important;
   background: var(--study-surface) !important;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--study-type-body);
   line-height: 1.4;
 }
 
@@ -270,7 +270,7 @@ study-admin-layout main[data-screen-id] :is(.page-action, .row-action, .table-ac
   min-height: 44px;
   border-radius: 8px;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
   line-height: 1.35;
   text-decoration: none;
@@ -341,7 +341,7 @@ study-admin-layout main[data-screen-id] th {
   border-bottom: 1px solid var(--admin-border);
   color: var(--study-secondary) !important;
   background: var(--study-surface-subtle) !important;
-  font-size: 11px !important;
+  font-size: var(--study-type-caption) !important;
   font-weight: 750 !important;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -352,7 +352,7 @@ study-admin-layout main[data-screen-id] td {
   padding: 14px 15px;
   border-bottom: 1px solid var(--admin-border-soft);
   color: var(--admin-secondary);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   vertical-align: middle;
 }
 
@@ -387,7 +387,7 @@ study-admin-layout main[data-screen-id] :is(.list-footer, .pagination-bar, .pagi
   padding: 14px 18px;
   border-top: 1px solid var(--admin-border-soft);
   color: var(--admin-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout main[data-screen-id] :is(.list-footer p, .pagination-bar p) {
@@ -404,7 +404,7 @@ study-admin-layout main[data-screen-id] :is(.status-badge, .status-chip, .status
   border-radius: 999px;
   color: var(--admin-secondary);
   background: var(--study-surface-subtle);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
   line-height: 1.3;
 }
@@ -417,7 +417,7 @@ study-admin-layout main[data-screen-id] :is(.locked-badge, .gate-badge, .mode-ba
 
 study-admin-layout main[data-screen-id] :is(.notice-icon, .boundary-icon, .scope-note, .source-note, .source-status, .source-policy-note, .control-note, .filter-note, .filter-notice, .policy-note, .contract-note, .standards-note, .report-boundary, .data-boundary, .queue-note, .accepted-note) {
   color: var(--admin-secondary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.5;
 }
 
@@ -446,7 +446,7 @@ study-admin-layout main[data-screen-id] :is(.create-success, .form-success) {
   border-radius: 9px;
   color: var(--study-success);
   background: var(--study-success-soft);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-admin-layout main[data-screen-id] :is(.empty-state, .activity-state, .statistics-empty, .questions-empty, .comments-empty, .preview-empty, .download-placeholder) {
@@ -483,7 +483,7 @@ study-admin-layout main[data-screen-id] :is(.summary-card, .metric-card, .statis
 
 study-admin-layout main[data-screen-id] :is(.summary-card strong, .metric-value, .statistics-card strong) {
   color: var(--admin-ink) !important;
-  font-size: 28px;
+  font-size: var(--study-type-page);
   font-weight: 720;
   letter-spacing: -0.035em;
 }
@@ -491,7 +491,7 @@ study-admin-layout main[data-screen-id] :is(.summary-card strong, .metric-value,
 study-admin-layout main[data-screen-id] :is(.summary-card p, .metric-description, .metric-footnote, .metric-period) {
   margin: 5px 0 0;
   color: var(--admin-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 
@@ -524,14 +524,14 @@ study-admin-layout main[data-screen-id] :is(.field-card, .identity-item, .metada
 
 study-admin-layout main[data-screen-id] :is(.field-card dt, .identity-item dt, .metadata-item dt, .context-item dt, .notification-field dt, .field-label) {
   color: var(--admin-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   font-weight: 620;
 }
 
 study-admin-layout main[data-screen-id] :is(.field-card dd, .identity-item dd, .metadata-item dd, .context-item dd, .notification-field dd) {
   margin: 4px 0 0;
   color: var(--admin-ink);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
   overflow-wrap: anywhere;
 }
 
@@ -586,7 +586,7 @@ study-admin-layout main[data-screen-id] :is(.filter-buttons, .filter-actions, .p
 
 study-admin-layout main[data-screen-id] :is(.filter-footer, .filter-status, .active-filter-summary, .source-note, .data-boundary, .report-footer) {
   color: var(--admin-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout :is(.dialog, dialog, .create-dialog, .create-user-dialog) {
@@ -689,7 +689,7 @@ study-admin-layout main[data-screen-id="AD01"] .report-period {
   border-radius: 6px;
   color: var(--admin-secondary);
   background: var(--study-surface-subtle);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .period-control {
@@ -706,7 +706,7 @@ study-admin-layout main[data-screen-id="AD01"] .period-control button {
   border-radius: 6px;
   color: var(--admin-secondary);
   background: transparent;
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .period-control button.is-selected {
@@ -731,7 +731,7 @@ study-admin-layout main[data-screen-id="AD01"] .report-scope-note {
   border-radius: 9px;
   color: var(--study-secondary);
   background: var(--study-surface-tint);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.5;
 }
 
@@ -747,7 +747,7 @@ study-admin-layout main[data-screen-id="AD01"] .shortcuts-section .section-headi
 }
 
 study-admin-layout main[data-screen-id="AD01"] .section-heading h2 {
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .shortcuts-grid {
@@ -779,12 +779,12 @@ study-admin-layout main[data-screen-id="AD01"] .shortcut-icon {
 
 study-admin-layout main[data-screen-id="AD01"] .shortcut-copy strong {
   color: var(--admin-ink);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .shortcut-copy > span {
   color: var(--admin-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .metrics-grid {
@@ -802,13 +802,13 @@ study-admin-layout main[data-screen-id="AD01"] .metric-card {
 study-admin-layout main[data-screen-id="AD01"] .metric-card h3 {
   margin: 0;
   color: var(--admin-secondary);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .metric-value {
   margin: 12px 0 0;
   color: var(--admin-ink) !important;
-  font-size: 29px;
+  font-size: var(--study-type-page);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .metric-icon,
@@ -835,7 +835,7 @@ study-admin-layout main[data-screen-id="AD01"] .panel-heading {
 }
 
 study-admin-layout main[data-screen-id="AD01"] .panel-title h2 {
-  font-size: 14px;
+  font-size: var(--study-type-body);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .activity-toolbar {
@@ -1049,7 +1049,7 @@ study-admin-layout main[data-screen-id="AD01"] .report-details-eyebrow {
   display: block;
   margin: 0 0 4px;
   color: var(--admin-blue-strong);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
   font-weight: 750;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1057,7 +1057,7 @@ study-admin-layout main[data-screen-id="AD01"] .report-details-eyebrow {
 
 study-admin-layout main[data-screen-id="AD01"] .insights-section h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--study-type-section-compact);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .insights-controls {
@@ -1122,7 +1122,7 @@ study-admin-layout main[data-screen-id="AD01"] .insight-icon {
 
 study-admin-layout main[data-screen-id="AD01"] .insight-state {
   color: var(--admin-muted);
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
   text-align: right;
 }
@@ -1134,7 +1134,7 @@ study-admin-layout main[data-screen-id="AD01"] .insight-state--error {
 study-admin-layout main[data-screen-id="AD01"] .insight-label {
   margin: 13px 0 0;
   color: var(--admin-secondary) !important;
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   font-weight: 650;
 }
 
@@ -1150,7 +1150,7 @@ study-admin-layout main[data-screen-id="AD01"] .insight-value {
 study-admin-layout main[data-screen-id="AD01"] .insight-description {
   margin: 6px 0 0;
   color: var(--admin-muted) !important;
-  font-size: 12px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 
@@ -1161,13 +1161,13 @@ study-admin-layout main[data-screen-id] .field-value-empty {
   border-radius: 8px;
   color: var(--admin-muted);
   background: var(--study-surface-subtle);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .report-scope-note {
   margin: 0;
   color: var(--admin-muted);
-  font-size: 11px;
+  font-size: var(--study-type-caption);
   line-height: 1.45;
 }
 
@@ -1204,13 +1204,13 @@ study-admin-layout main[data-screen-id="AD01"] .report-details-summary > span:fi
 
 study-admin-layout main[data-screen-id="AD01"] .report-details-summary strong {
   color: var(--admin-ink);
-  font-size: 13px;
+  font-size: var(--study-type-compact);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .report-details-copy,
 study-admin-layout main[data-screen-id="AD01"] .report-details-meta {
   color: var(--admin-muted);
-  font-size: 10px;
+  font-size: var(--study-type-caption);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .report-details-meta {
@@ -1336,7 +1336,7 @@ study-ad02-page th {
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
   background: var(--ocean-soft);
-  font-size: 14px;
+  font-size: var(--study-type-body);
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -1353,7 +1353,7 @@ study-ad02-page .empty-state {
   flex-direction: column;
   gap: 14px;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--study-type-body-large);
 }
 study-ad02-page .empty-state p { margin: 0; }
 study-ad02-page .empty-icon {
@@ -1369,13 +1369,13 @@ study-ad02-page .empty-icon {
 study-ad02-page .empty-icon study-icon { width: 48px; height: 48px; }
 study-ad02-page .empty-title {
   color: var(--text-primary);
-  font-size: 23px;
+  font-size: var(--study-type-title-compact);
   font-weight: 650;
 }
 study-ad02-page .empty-description {
   max-width: 700px;
   color: var(--text-muted);
-  font-size: 17px;
+  font-size: var(--study-type-section-compact);
 }
 study-ad02-page .empty-state-actions { margin-top: 4px; }
 study-ad02-page .refresh-button {
@@ -1390,7 +1390,7 @@ study-ad02-page .refresh-button {
   color: var(--study-surface);
   background: var(--ocean-primary);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
   font-weight: 650;
   cursor: pointer;
 }
@@ -1416,14 +1416,14 @@ study-ad02-page .list-footer {
 study-ad02-page .result-count {
   margin: 0;
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
 }
 study-ad02-page .pagination {
   display: flex;
   align-items: center;
   gap: 12px;
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: var(--study-type-body-comfort);
 }
 study-ad02-page .page-button {
   width: 56px;
@@ -1449,7 +1449,7 @@ study-ad02-page .visually-hidden {
   study-ad02-page table.table-empty { min-width: 100%; table-layout: fixed; }
   study-ad02-page table.table-empty th {
     padding: 8px 4px;
-    font-size: 9px;
+    font-size: var(--study-type-caption);
     line-height: 1.25;
     text-align: center;
     white-space: normal;

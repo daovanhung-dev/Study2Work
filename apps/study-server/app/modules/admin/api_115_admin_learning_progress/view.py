@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, cast
 
 from app.core.database import query_one
 from app.core.responses import error_response, success_response
@@ -59,10 +59,27 @@ def get_admin_learning_progress(
             trace_id=trace_id,
         )
     try:
-        counts = [row.get(key) for key in ("active_learners", "lesson_assignments", "not_started", "in_progress", "completed", "invalid_count")]
+        counts = tuple(
+            row.get(key)
+            for key in (
+                "active_learners",
+                "lesson_assignments",
+                "not_started",
+                "in_progress",
+                "completed",
+                "invalid_count",
+            )
+        )
         if any(type(value) is not int or value < 0 for value in counts):
             raise ValueError("Invalid progress count.")
-        active_learners, assignments, not_started, in_progress, completed, invalid_count = counts
+        (
+            active_learners,
+            assignments,
+            not_started,
+            in_progress,
+            completed,
+            invalid_count,
+        ) = cast(tuple[int, int, int, int, int, int], counts)
         if invalid_count or not_started + in_progress + completed != assignments:
             raise ValueError("Progress statuses do not reconcile.")
         data = AdminLearningProgressData.model_validate(

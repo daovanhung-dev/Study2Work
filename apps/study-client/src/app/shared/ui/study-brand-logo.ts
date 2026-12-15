@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
       <a
         class="study-brand"
         [class.study-brand--sm]="size === 'sm'"
+        [class.study-brand--lg]="size === 'lg'"
         [routerLink]="route"
         [attr.aria-label]="subtitle ? null : ariaLabel"
       >
@@ -26,6 +27,7 @@ import { RouterLink } from '@angular/router';
       <div
         class="study-brand study-brand--static"
         [class.study-brand--sm]="size === 'sm'"
+        [class.study-brand--lg]="size === 'lg'"
         role="img"
         [attr.aria-label]="subtitle ? null : ariaLabel"
       >
@@ -103,6 +105,22 @@ import { RouterLink } from '@angular/router';
       font-size: 16px;
     }
 
+    .study-brand--lg {
+      gap: 16px;
+      font-size: var(--study-type-display, 2.5rem);
+    }
+
+    .study-brand--lg .study-brand__mark {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+    }
+
+    .study-brand--lg .study-brand__mark img {
+      width: 48px;
+      height: 48px;
+    }
+
     .study-brand--sm .study-brand__mark {
       width: 32px;
       height: 32px;
@@ -113,11 +131,28 @@ import { RouterLink } from '@angular/router';
       width: 24px;
       height: 24px;
     }
+
+    @media (max-width: 767px) {
+      .study-brand--lg {
+        gap: 12px;
+        font-size: 1.875rem;
+      }
+
+      .study-brand--lg .study-brand__mark {
+        width: 52px;
+        height: 52px;
+      }
+
+      .study-brand--lg .study-brand__mark img {
+        width: 40px;
+        height: 40px;
+      }
+    }
   `,
 })
 export class StudyBrandLogo {
   @Input() route = '/';
-  @Input() size: 'md' | 'sm' = 'md';
+  @Input() size: 'md' | 'sm' | 'lg' = 'md';
   @Input() interactive = true;
   @Input() subtitle = '';
   @Input() ariaLabel = 'Study2Work — Trang chủ';
