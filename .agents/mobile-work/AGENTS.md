@@ -1,5 +1,7 @@
 # Mobile Work context router
 
+Route map: read [`MAP.md`](MAP.md) first; select the affected flavor or shared boundary.
+
 ```text
 CONTEXT_STATUS: SOURCE_BACKED
 scope: apps/work-client/mobile/

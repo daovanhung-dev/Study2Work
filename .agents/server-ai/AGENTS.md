@@ -1,5 +1,7 @@
 # AI Server agent entry
 
+Route map: read [`MAP.md`](MAP.md) first; open only the task-matched pages.
+
 Source root: `apps/ai-server/`
 
 ```text

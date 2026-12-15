@@ -12,31 +12,27 @@ status: "PLANNED | IN_PROGRESS | VERIFIED | PARTIAL | BLOCKED"
 
 ## READ_PLAN
 
-Declare each file path and the exact section/range needed before opening or
-searching its content. Add newly discovered paths before reading them.
-Use status `PLANNED`, `READ`, `READ_FROM_CONTEXT`, `CHECKED_BY_TOOL` or `SKIPPED`.
+Declare each exact path, section/query and task reason before reading/searching.
+Track `PLANNED`, `READ`, `READ_FROM_CONTEXT`, `CHECKED_BY_TOOL` or `SKIPPED`.
 
-| Path | Needed section/range | Task-specific reason | Status |
+| Path | Needed section/query | Reason | Status |
 |---|---|---|---|
-| `<path>` | `<section, lines, or bounded query>` | `<why this evidence is needed>` | `PLANNED` |
+| `<path>` | `<section or bounded query>` | `<task-specific reason>` | `PLANNED` |
 
 ## LEAF_TARGET_PLAN
 
-List the independently verifiable operations displayed as active rows in
-`.agents/target.md`. Split multi-action targets; do not add parent/epic rows.
-
 | Target | Single operation | Acceptance evidence |
 |---|---|---|
-| `<target name>` | `<one action and its result>` | `<observable completion evidence>` |
+| `<target>` | `<one independently verifiable action>` | `<observable evidence>` |
 
 ## PRIOR_WORKLOG_REVIEW
 
-- primary_task_type: <fill>
-- selector_command: <fill>
+- primary_task_type:
+- selector_command:
 - prior_worklogs_reviewed:
-  - path: <fill>
-    - carry_forward: <fill>
-- shortage: `none | <number> missing`
+  - path:
+    - carry_forward:
+- shortage: `none | <number missing>`
 
 ## EXPECTED_BEHAVIOR
 
@@ -45,13 +41,9 @@ List the independently verifiable operations displayed as active rows in
 
 ## TARGET_UPDATES
 
-Record each target creation, verified progress change, blocker that affects
-progress, and completion evidence. `.agents/target.md` is the sole live progress
-source; do not duplicate its current value in a milestone table.
-
 | Target | From → to | Evidence / reason |
 |---|---:|---|
-| `<target name>` | `0% → 0%` | `<initial target and acceptance basis>` |
+| `<target>` | `0% → 0%` | `<initial or verified progress evidence>` |
 
 ## CURRENT_BEHAVIOR
 

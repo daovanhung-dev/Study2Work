@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "sourceCommit": "9a70eb6764a6587093a92d3bd7e4cc0bea1651c4",
   "generatedAt": "2026-10-26",
   "rootRouter": "AGENTS.md",
@@ -7,7 +7,11 @@
   "contextMap": ".agents/context-map.md",
   "targetTracker": {
     "path": ".agents/target.md",
-    "columns": ["STT", "Tên target", "Tiến độ hoàn thiện"],
+    "columns": [
+      "STT",
+      "Tên target",
+      "Tiến độ hoàn thiện"
+    ],
     "mode": "active-targets-only",
     "granularityPolicy": "one-independently-verifiable-operation-per-row",
     "completionPolicy": "record-evidence-then-remove-at-100"
@@ -44,7 +48,13 @@
       "mustDeclareBeforeContentRead": true,
       "newPathPolicy": "append-before-read",
       "queryScope": "declared-paths-only",
-      "statuses": ["PLANNED", "READ", "READ_FROM_CONTEXT", "CHECKED_BY_TOOL", "SKIPPED"]
+      "statuses": [
+        "PLANNED",
+        "READ",
+        "READ_FROM_CONTEXT",
+        "CHECKED_BY_TOOL",
+        "SKIPPED"
+      ]
     },
     "leafTargetPlan": {
       "section": "LEAF_TARGET_PLAN",
@@ -421,7 +431,7 @@
         "server-work",
         "web-work"
       ],
-      "status": "VERIFIED"
+      "status": "NOT_FOUND"
     },
     "study-work-events": {
       "path": "contracts/events/study-work",
@@ -429,7 +439,7 @@
       "consumers": [
         "Work"
       ],
-      "status": "DECLARED_NOT_RUNNABLE"
+      "status": "NOT_FOUND"
     },
     "work-openapi": {
       "path": "contracts/openapi/work",
@@ -438,7 +448,7 @@
         "server-work",
         "web-work"
       ],
-      "status": "DISCREPANCY"
+      "status": "NOT_FOUND"
     },
     "study-openapi": {
       "path": "contracts/openapi/study",
@@ -455,7 +465,7 @@
       "consumers": [
         "future domain modules"
       ],
-      "status": "VERIFIED"
+      "status": "NOT_FOUND"
     },
     "db-admin-local": {
       "path": "apps/db-admin-server/app/core/contracts.py",
@@ -463,7 +473,7 @@
       "consumers": [
         "db-admin-web"
       ],
-      "status": "VERIFIED"
+      "status": "NOT_FOUND"
     }
   },
   "scopes": {
@@ -1060,6 +1070,119 @@
         "apps/study-server/docs/dd/98_admin_discussions_detail/05_Data_Mapping.md",
         "apps/study-server/docs/dd/98_admin_discussions_detail/OPEN_QUESTIONS.md",
         "apps/study-server/docs/dd/98_admin_discussions_detail/PLAN_RESULT.md"
+      ],
+      "map": ".agents/server-study/MAP.md",
+      "routing": {
+        "when": "Task chạm API, route, business logic, database hoặc runtime thuộc apps/study-server."
+      },
+      "routes": [
+        {
+          "intent": "API và route Study",
+          "when": "Yêu cầu nêu API ID, endpoint hoặc route của Study Server.",
+          "pages": [
+            ".agents/server-study/apis/declared-routes.md"
+          ],
+          "lookup": "Tìm đúng API ID hoặc route trong task; chỉ đọc mục route khớp.",
+          "workflows": [
+            "coding",
+            "fix",
+            "test"
+          ]
+        },
+        {
+          "intent": "Module và luồng nghiệp vụ",
+          "when": "Yêu cầu sửa feature hoặc luồng dữ liệu của Study Server.",
+          "pages": [
+            ".agents/server-study/modules/README.md"
+          ],
+          "lookup": "Dùng API/module được nêu để chọn một trang module cụ thể; không inventory các API không liên quan.",
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Runtime và HTTP response",
+          "when": "Yêu cầu sửa startup, middleware, exception, trace hoặc response mapping.",
+          "pages": [
+            ".agents/server-study/core/runtime.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Database và migration",
+          "when": "Yêu cầu sửa DB/session/query/schema hoặc migration.",
+          "pages": [
+            ".agents/server-study/core/database-security.md",
+            ".agents/server-study/database.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Auth và security",
+          "when": "Yêu cầu sửa token, password hoặc security helper.",
+          "pages": [
+            ".agents/server-study/core/database-security.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Study AI adapter",
+          "when": "Yêu cầu sửa boundary service/Ollama của Study Server.",
+          "pages": [
+            ".agents/server-study/services/ai.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Test và xác minh",
+          "when": "Yêu cầu chỉ viết test hoặc cần lập kế hoạch regression/verification.",
+          "pages": [
+            ".agents/server-study/tests.md",
+            ".agents/server-study/workflows/README.md"
+          ],
+          "workflows": [
+            "test"
+          ]
+        },
+        {
+          "intent": "API Detail Design",
+          "when": "Yêu cầu tạo/cập nhật Web/API DD.",
+          "pages": [
+            ".agents/server-study/workflows/README.md"
+          ],
+          "skills": [
+            "createDD-markdown"
+          ],
+          "workflows": [
+            "docs-dd"
+          ]
+        },
+        {
+          "intent": "Review source",
+          "when": "Người dùng yêu cầu review source cụ thể.",
+          "pages": [
+            ".agents/server-study/apis/declared-routes.md"
+          ],
+          "skills": [
+            "code-review"
+          ],
+          "workflows": [
+            "code-review"
+          ]
+        }
       ]
     },
     "server-work": {
@@ -1112,6 +1235,107 @@
         "apps/work-server/test/config.test.ts",
         "apps/work-server/prisma/schema.prisma",
         "apps/work-server/package.json"
+      ],
+      "map": ".agents/server-work/MAP.md",
+      "routing": {
+        "when": "Task chạm API, route, business logic, database hoặc runtime thuộc apps/work-server."
+      },
+      "routes": [
+        {
+          "intent": "Runtime và HTTP",
+          "when": "Yêu cầu sửa startup, app composition, middleware hoặc HTTP response.",
+          "pages": [
+            ".agents/server-work/architecture.md",
+            ".agents/server-work/core/runtime-http.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Auth, config và Prisma",
+          "when": "Yêu cầu sửa authentication, runtime config hoặc database wiring.",
+          "pages": [
+            ".agents/server-work/core/auth-config-db.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "API route",
+          "when": "Yêu cầu nêu Work API, endpoint hoặc route.",
+          "pages": [
+            ".agents/server-work/apis/foundation.md"
+          ],
+          "lookup": "Chọn đúng route/API được nêu và lần theo source/test tham chiếu.",
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Module và service",
+          "when": "Yêu cầu sửa behavior của module hoặc service.",
+          "pages": [
+            ".agents/server-work/modules/foundation.md"
+          ],
+          "lookup": "Chỉ lần theo module/service được nêu.",
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Schema và migration",
+          "when": "Yêu cầu sửa Prisma schema hoặc migration.",
+          "pages": [
+            ".agents/server-work/database.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Test và xác minh",
+          "when": "Yêu cầu chỉ viết test hoặc cần regression/verification.",
+          "pages": [
+            ".agents/server-work/tests.md",
+            ".agents/server-work/workflows/README.md"
+          ],
+          "workflows": [
+            "test"
+          ]
+        },
+        {
+          "intent": "API Detail Design",
+          "when": "Yêu cầu tạo/cập nhật Web/API DD.",
+          "pages": [
+            ".agents/server-work/workflows/README.md"
+          ],
+          "skills": [
+            "createDD-markdown"
+          ],
+          "workflows": [
+            "docs-dd"
+          ]
+        },
+        {
+          "intent": "Review source",
+          "when": "Người dùng yêu cầu review source cụ thể.",
+          "pages": [
+            ".agents/server-work/apis/foundation.md"
+          ],
+          "skills": [
+            "code-review"
+          ],
+          "workflows": [
+            "code-review"
+          ]
+        }
       ]
     },
     "server-ai": {
@@ -1146,6 +1370,105 @@
         "apps/ai-server/app/api/v1.py",
         "apps/ai-server/app/module/chat/view.py",
         "apps/ai-server/app/service/ai/ollama_service.py"
+      ],
+      "map": ".agents/server-ai/MAP.md",
+      "routing": {
+        "when": "Task chạm chat API, Ollama transport hoặc runtime thuộc apps/ai-server."
+      },
+      "routes": [
+        {
+          "intent": "Chat API",
+          "when": "Yêu cầu sửa chat endpoint hoặc HTTP behavior.",
+          "pages": [
+            ".agents/server-ai/apis/chat.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Chat module",
+          "when": "Yêu cầu sửa chat business logic.",
+          "pages": [
+            ".agents/server-ai/modules/chat.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Ollama transport",
+          "when": "Yêu cầu sửa request, response hoặc failure của Ollama.",
+          "pages": [
+            ".agents/server-ai/services/ollama.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Composition và copied core",
+          "when": "Yêu cầu sửa startup hoặc infrastructure được copy vào AI Server.",
+          "pages": [
+            ".agents/server-ai/architecture.md",
+            ".agents/server-ai/core/copied-core.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Database",
+          "when": "Yêu cầu xác minh hoặc sửa database behavior.",
+          "pages": [
+            ".agents/server-ai/database.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Test và xác minh",
+          "when": "Yêu cầu test hoặc xác minh.",
+          "pages": [
+            ".agents/server-ai/tests.md",
+            ".agents/server-ai/workflows/README.md"
+          ],
+          "workflows": [
+            "test"
+          ]
+        },
+        {
+          "intent": "API Detail Design",
+          "when": "Yêu cầu tạo/cập nhật Web/API DD.",
+          "pages": [
+            ".agents/server-ai/workflows/README.md"
+          ],
+          "skills": [
+            "createDD-markdown"
+          ],
+          "workflows": [
+            "docs-dd"
+          ]
+        },
+        {
+          "intent": "Review source",
+          "when": "Người dùng yêu cầu review source cụ thể.",
+          "pages": [
+            ".agents/server-ai/apis/chat.md"
+          ],
+          "skills": [
+            "code-review"
+          ],
+          "workflows": [
+            "code-review"
+          ]
+        }
       ]
     },
     "web-work": {
@@ -1529,6 +1852,93 @@
             "apps/study-client/src/app/features/admin/AD23/data-access/ad23-api.service.ts",
             "apps/study-client/src/app/features/admin/AD25/pages/ad25-page.spec.ts",
             "apps/study-client/gui/architech.md"
+          ],
+          "map": ".agents/web-work/study/MAP.md",
+          "routing": {
+            "when": "Task chạm Angular Study Web screen, API descriptor/caller, route hoặc workflow màn hình."
+          },
+          "routes": [
+            {
+              "intent": "Screen hoặc API được gọi tên",
+              "when": "Task nêu screen ID, API ID, route hoặc component cụ thể.",
+              "pages": [
+                ".agents/web-work/study/INDEX.md"
+              ],
+              "lookup": "Tìm đúng screen/API identifier trong task và chỉ đọc section khớp; không nạp toàn bộ index cho screen khác.",
+              "workflows": [
+                "study-web-screen-coding"
+              ]
+            },
+            {
+              "intent": "Visual system và composition",
+              "when": "Task đổi visual token, accessibility hoặc screen layout.",
+              "pages": [
+                ".agents/web-study/design.md",
+                ".agents/web-work/study/shared-design.md",
+                ".agents/web-study/frontend-rules.md"
+              ]
+            },
+            {
+              "intent": "Triển khai screen",
+              "when": "Task triển khai, sửa, test hoặc demo một screen đã nêu.",
+              "pages": [
+                ".agents/web-work/study/INDEX.md",
+                ".agents/web-work/study/workflows/screen-implementation.md",
+                ".agents/web-study/frontend-rules.md"
+              ],
+              "lookup": "Chỉ tra section của screen ID được nêu.",
+              "workflows": [
+                "study-web-screen-coding"
+              ],
+              "taskTypes": [
+                "coding",
+                "fix",
+                "test"
+              ]
+            },
+            {
+              "intent": "UTC và test case từ DD",
+              "when": "Task tạo test case/UTC từ Study Screen DD hiện có.",
+              "pages": [
+                ".agents/web-work/study/INDEX.md"
+              ],
+              "lookup": "Mở đúng screen DD cùng ảnh tham chiếu sau khi tìm identifier.",
+              "skills": [
+                "utc-screen"
+              ],
+              "workflows": [
+                "utc-screen-generation"
+              ]
+            },
+            {
+              "intent": "Review source screen",
+              "when": "Người dùng yêu cầu review source của một Study screen cụ thể.",
+              "pages": [
+                ".agents/web-work/study/INDEX.md"
+              ],
+              "lookup": "Chỉ tra screen entry, DD, source và tests của screen được nêu.",
+              "skills": [
+                "code-review",
+                "reviewcode-screen"
+              ],
+              "workflows": [
+                "code-review",
+                "study-web-screen-code-review"
+              ]
+            },
+            {
+              "intent": "Web/API Detail Design",
+              "when": "Task tạo hoặc review API DD cho Study Web.",
+              "pages": [
+                ".agents/web-work/dependencies.md"
+              ],
+              "skills": [
+                "createDD-markdown"
+              ],
+              "workflows": [
+                "docs-dd"
+              ]
+            }
           ]
         },
         "work-web": {
@@ -1558,9 +1968,120 @@
             "apps/work-client/web/src/shared/auth/store.ts",
             "apps/work-client/web/src/app/router.test.ts",
             "apps/work-client/web/src/shared/api/work.test.ts"
+          ],
+          "map": ".agents/web-work/work-web/MAP.md",
+          "routing": {
+            "when": "Task chạm React Work Web feature, route hoặc client API caller."
+          },
+          "routes": [
+            {
+              "intent": "UI và feature",
+              "when": "Task sửa Work React page, route hoặc feature module.",
+              "pages": [
+                ".agents/web-work/architecture.md",
+                ".agents/web-work/modules/README.md"
+              ],
+              "workflows": [
+                "coding",
+                "fix"
+              ]
+            },
+            {
+              "intent": "Client API, auth và dependency",
+              "when": "Task sửa boundary trình duyệt tới Work Server hoặc auth behavior.",
+              "pages": [
+                ".agents/web-work/dependencies.md",
+                ".agents/web-work/conventions.md"
+              ],
+              "workflows": [
+                "cross-scope-contract"
+              ]
+            },
+            {
+              "intent": "Test và xác minh",
+              "when": "Task chỉ sửa test hoặc cần verification.",
+              "pages": [
+                ".agents/web-work/workflows/README.md"
+              ],
+              "workflows": [
+                "test"
+              ]
+            },
+            {
+              "intent": "Review source",
+              "when": "Người dùng yêu cầu review source Work Web.",
+              "pages": [
+                ".agents/web-work/workflows/README.md"
+              ],
+              "skills": [
+                "code-review"
+              ],
+              "workflows": [
+                "code-review"
+              ]
+            },
+            {
+              "intent": "Web/API Detail Design",
+              "when": "Task tạo/review API DD cho Work Web.",
+              "pages": [
+                ".agents/web-work/dependencies.md"
+              ],
+              "skills": [
+                "createDD-markdown"
+              ],
+              "workflows": [
+                "docs-dd"
+              ]
+            }
           ]
         }
-      }
+      },
+      "map": ".agents/web-work/MAP.md",
+      "routing": {
+        "when": "Task chạm UI hoặc client API boundary của Study Web (Angular) hay Work Web (React)."
+      },
+      "routes": [
+        {
+          "intent": "Study Web",
+          "when": "Yêu cầu nêu Study Web, Angular, screen hoặc client API của Study.",
+          "pages": [
+            ".agents/web-work/INDEX.md"
+          ],
+          "lookup": "Chọn đúng nhánh Study; không mở screen index dài trước khi biết screen/API ID.",
+          "subcontexts": [
+            "study-web"
+          ]
+        },
+        {
+          "intent": "Work Web",
+          "when": "Yêu cầu nêu Work Web, React hoặc client API của Work.",
+          "pages": [
+            ".agents/web-work/INDEX.md"
+          ],
+          "subcontexts": [
+            "work-web"
+          ]
+        },
+        {
+          "intent": "Shared web architecture và dependency",
+          "when": "Yêu cầu chạm boundary giữa hai web app hoặc shared web contract.",
+          "pages": [
+            ".agents/web-work/architecture.md",
+            ".agents/web-work/dependencies.md"
+          ],
+          "workflows": [
+            "cross-scope-contract"
+          ]
+        },
+        {
+          "intent": "Shared web conventions và module ownership",
+          "when": "Yêu cầu sửa shared conventions hoặc module ownership.",
+          "pages": [
+            ".agents/web-work/conventions.md",
+            ".agents/web-work/modules/README.md"
+          ]
+        }
+      ]
     },
     "mobile-work": {
       "mode": "DEEP",
@@ -1617,48 +2138,110 @@
         "apps/work-client/mobile/test/business/neon_test.dart",
         "apps/work-client/mobile/android/app/build.gradle.kts",
         "apps/work-client/mobile/android/app/src/main/AndroidManifest.xml"
+      ],
+      "map": ".agents/mobile-work/MAP.md",
+      "routing": {
+        "when": "Task chạm Flutter Work Client feature, flavor, shared data flow hoặc Mobile module DD."
+      },
+      "routes": [
+        {
+          "intent": "Student flavor",
+          "when": "Yêu cầu nêu Student app hoặc feature của Student.",
+          "pages": [
+            ".agents/mobile-work/flutter-student.md",
+            ".agents/mobile-work/modules/README.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Business flavor",
+          "when": "Yêu cầu nêu Business app hoặc feature của Business.",
+          "pages": [
+            ".agents/mobile-work/flutter-business.md",
+            ".agents/mobile-work/modules/README.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Shared app và data flow",
+          "when": "Task qua nhiều flavor hoặc sửa app/core/shared boundary.",
+          "pages": [
+            ".agents/mobile-work/architecture.md",
+            ".agents/mobile-work/data-flow.md",
+            ".agents/mobile-work/dependencies.md"
+          ],
+          "workflows": [
+            "cross-scope-contract"
+          ]
+        },
+        {
+          "intent": "Conventions và test",
+          "when": "Task đổi shared Flutter convention hoặc test setup.",
+          "pages": [
+            ".agents/mobile-work/conventions.md",
+            ".agents/mobile-work/workflows/README.md"
+          ],
+          "workflows": [
+            "test"
+          ]
+        },
+        {
+          "intent": "Mobile module DD",
+          "when": "Task tạo Mobile DD từ BD/BRD.",
+          "pages": [
+            ".agents/mobile-work/workflows/README.md"
+          ],
+          "skills": [
+            "create-dd-from-bd-mobile"
+          ],
+          "workflows": [
+            "docs-dd-mobile"
+          ]
+        },
+        {
+          "intent": "Review mobile source",
+          "when": "Người dùng yêu cầu review source Flutter.",
+          "pages": [
+            ".agents/mobile-work/workflows/README.md"
+          ],
+          "skills": [
+            "code-review"
+          ],
+          "workflows": [
+            "code-review"
+          ]
+        }
       ]
     },
     "db-admin": {
-      "mode": "DEEP",
-      "status": "VERIFIED",
+      "mode": "ROUTING_ONLY",
+      "status": "NOT_FOUND",
       "entry": ".agents/db-admin/AGENTS.md",
       "index": ".agents/db-admin/INDEX.md",
       "skillRefs": [
         "code-review"
       ],
-      "pages": [
-        ".agents/db-admin/architecture.md",
-        ".agents/db-admin/apis/README.md",
-        ".agents/db-admin/core/security-audit.md",
-        ".agents/db-admin/database.md",
-        ".agents/db-admin/tests.md",
-        ".agents/db-admin/workflows/README.md"
-      ],
-      "sourceRoots": [
+      "pages": [],
+      "sourceRoots": [],
+      "trackedRoots": [],
+      "requiredSourcePaths": [],
+      "map": ".agents/db-admin/MAP.md",
+      "routing": {
+        "when": "Task nêu DB Admin.",
+        "availabilityNote": "Source ứng dụng và các context page cũ không có trong checkout này; dừng trước khi sửa và yêu cầu branch/source tương ứng."
+      },
+      "routes": [],
+      "unavailableSourceRoots": [
         "apps/db-admin-web",
         "apps/db-admin-server"
-      ],
-      "trackedRoots": [
-        "apps/db-admin-web",
-        "apps/db-admin-server"
-      ],
-      "requiredSourcePaths": [
-        "apps/db-admin-web/src/main.ts",
-        "apps/db-admin-web/scripts/dev.mjs",
-        "apps/db-admin-web/package.json",
-        "apps/db-admin-server/app/main.py",
-        "apps/db-admin-server/app/api/routes.py",
-        "apps/db-admin-server/app/core/contracts.py",
-        "apps/db-admin-server/app/core/runtime.py",
-        "apps/db-admin-server/app/core/database.py",
-        "apps/db-admin-server/app/services/audit.py",
-        "apps/db-admin-server/scripts/bootstrap_access.py",
-        "apps/db-admin-server/sql/db_admin/001_bootstrap.sql",
-        "apps/db-admin-server/pyproject.toml",
-        "apps/db-admin-server/tests/test_security_contracts.py",
-        "apps/db-admin-server/tests/test_bootstrap_access.py"
       ]
     }
-  }
+  },
+  "contextMapGenerator": "scripts/generate-agent-context-map.mjs"
 }

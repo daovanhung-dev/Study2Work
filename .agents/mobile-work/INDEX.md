@@ -1,5 +1,7 @@
 # Mobile context index
 
+Route selection: read [`MAP.md`](MAP.md) first; then select the affected flavor or shared boundary.
+
 Source root: `apps/work-client/mobile/` (one Flutter project, Android flavors
 `student` and `business`).
 

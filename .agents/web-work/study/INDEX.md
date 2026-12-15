@@ -1,5 +1,7 @@
 # Study Web context index
 
+Route selection: read [`MAP.md`](MAP.md) first. For a named screen/API, search only that identifier and read its matching section.
+
 ## End-to-end Study verification — 2026-12-15
 
 The Study Web suite passes 117 spec files / 622 tests, and the production build

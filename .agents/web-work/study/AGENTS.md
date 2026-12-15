@@ -1,5 +1,7 @@
 # Study Web context router
 
+Route map: read [`MAP.md`](MAP.md) first; open only the named screen/API context.
+
 Companion screen and API map: [INDEX.md](INDEX.md).
 
 Khi người dùng yêu cầu lập UTC/testcase từ Study Screen DD, load skill
@@ -16,10 +18,10 @@ chạy test.
 
 Unified Study Web visual system (2026-12-15): `.agents/web-study/design.md`
 is the sole token, typography, surface, component and accessibility authority
-for Shared/Auth/System, Guest, Student, Mentor and Admin. Root `DESIGN.md` and
-[`shared-design.md`](shared-design.md) specify Admin and Shared composition
-only. Role shells remain separate. The all-screen visual/accessibility audit
-is recorded in the active task worklog; do not claim WCAG conformance until it
+for Shared/Auth/System, Guest, Student, Mentor and Admin. The registered
+[`shared-design.md`](shared-design.md) specifies Admin and Shared composition.
+Role shells remain separate. The all-screen visual/accessibility audit is
+recorded in the active task worklog; do not claim WCAG conformance until it
 passes.
 
 Shared behavior status (2026-11-21): SH-02–SH-07 are source-wired to the
@@ -83,10 +85,9 @@ and do not infer feature behavior from design files or older snapshots.
 
 [`../../web-study/design.md`](../../web-study/design.md) is the canonical
 visual, interaction and accessibility target for every Study Web role.
-[`shared-design.md`](shared-design.md) and root
-[`../../../DESIGN.md`](../../../DESIGN.md) describe Shared and Admin
-composition respectively; neither defines tokens.
+[`shared-design.md`](shared-design.md) describes Shared and Admin composition
+and defers visual tokens to the canonical design page.
 The app architecture is documented in
 [`../../../apps/study-client/gui/architech.md`](../../../apps/study-client/gui/architech.md).
-Neither document establishes that a business screen or behavior exists at
+These documents do not establish that a business screen or behavior exists at
 runtime.

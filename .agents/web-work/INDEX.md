@@ -1,5 +1,8 @@
 # Web context index
 
+Route selection: read [`MAP.md`](MAP.md) first; then select one web subcontext:
+[`Study Web`](study/MAP.md) or [`Work Web`](work-web/MAP.md).
+
 Top-level scope: `apps/study-client/`, `apps/work-client/web/`
 
 ## Subcontexts

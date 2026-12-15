@@ -1,5 +1,7 @@
 # Web context router
 
+Route map: read [`MAP.md`](MAP.md), then select Study Web or Work Web.
+
 ```text
 CONTEXT_STATUS: VERIFIED_REACT_EXPRESS_SPLIT
 scopes:

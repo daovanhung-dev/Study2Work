@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { renderContextMaps } from "./generate-agent-context-map.mjs";
 
 const args = new Set(process.argv.slice(2));
 const skipDrift = args.has("--skip-drift");
@@ -100,6 +101,7 @@ function registeredContextFiles(manifest) {
   for (const { node } of contextNodes(manifest)) {
     registered.add(node.entry);
     registered.add(node.index);
+    if (node.map) registered.add(node.map);
     for (const page of node.pages ?? node.requiredPages ?? []) registered.add(page);
   }
   if (manifest.worklog) {
@@ -130,6 +132,16 @@ function checkContextNode(label, node, parentIndexText = "") {
   const index = existsSync(resolve(repoRoot, node.index))
     ? readFileSync(resolve(repoRoot, node.index), "utf8")
     : "";
+  if (!node.map) {
+    fail(`${label} context map path is missing`);
+  } else {
+    mustExist(node.map, `${label} context map`);
+    const mapFromIndex = relative(
+      dirname(resolve(repoRoot, node.index)),
+      resolve(repoRoot, node.map),
+    ).split("\\").join("/");
+    if (!index.includes(mapFromIndex)) fail(`${label} index does not reference its route map ${node.map}`);
+  }
   for (const page of node.pages ?? node.requiredPages ?? []) {
     mustExist(page, `${label} context page`);
     if (!index.includes(basename(page))) fail(`${label} index does not reference ${page}`);
@@ -278,6 +290,11 @@ function checkRegistries(manifest) {
     checkStatus(node.status, `${name} context`);
     for (const sourceRoot of node.sourceRoots ?? []) mustExist(sourceRoot, `${name} source root`);
     for (const sourcePath of node.requiredSourcePaths ?? []) mustExist(sourcePath, `${name} verified source`);
+    for (const missingRoot of node.unavailableSourceRoots ?? []) {
+      if (existsSync(resolve(repoRoot, missingRoot))) {
+        fail(`${name} is marked unavailable but source root exists: ${missingRoot}`);
+      }
+    }
     for (const skillRef of node.skillRefs ?? []) {
       if (!manifest.skills?.[skillRef]) {
         fail(`${name} references unknown skill ${skillRef}`);
@@ -409,7 +426,12 @@ function checkRegistries(manifest) {
 
   for (const [contractName, contract] of Object.entries(manifest.contracts ?? {})) {
     checkStatus(contract.status, `contract ${contractName}`);
-    mustExist(contract.path, `contract ${contractName} path`);
+    const contractExists = existsSync(resolve(repoRoot, contract.path));
+    if (contract.status === "NOT_FOUND" && contractExists) {
+      fail(`contract ${contractName} is marked NOT_FOUND but its path exists: ${contract.path}`);
+    } else if (contract.status !== "NOT_FOUND") {
+      mustExist(contract.path, `contract ${contractName} path`);
+    }
     if (!contract.producer || !Array.isArray(contract.consumers)) {
       fail(`contract ${contractName} must define producer and consumers`);
     }
@@ -417,45 +439,28 @@ function checkRegistries(manifest) {
 }
 
 function checkContextMap(manifest) {
-  if (!manifest.contextMap || !existsSync(resolve(repoRoot, manifest.contextMap))) return;
-
-  const mapText = readFileSync(resolve(repoRoot, manifest.contextMap), "utf8");
-  const required = new Set([
-    manifest.rootRouter,
-    manifest.registry,
-    manifest.contextMap,
-    manifest.skillsIndex,
-  ]);
-
-  if (manifest.project) {
-    required.add(manifest.project.index);
-    for (const page of manifest.project.pages ?? []) required.add(page);
+  if (!manifest.contextMap) {
+    fail("contextMap registry is missing");
+    return;
   }
-
-  for (const { node } of contextNodes(manifest)) {
-    required.add(node.entry);
-    required.add(node.index);
-    for (const page of node.pages ?? node.requiredPages ?? []) required.add(page);
+  if (!manifest.contextMapGenerator) {
+    fail("contextMapGenerator registry is missing");
+    return;
   }
-
-  for (const skill of Object.values(manifest.skills ?? {})) {
-    required.add(skill.entry);
-    for (const resourcePath of skill.resourcePaths ?? []) required.add(resourcePath);
+  mustExist(manifest.contextMapGenerator, "context map generator");
+  let generated;
+  try {
+    generated = renderContextMaps(manifest, process.cwd());
+  } catch (error) {
+    fail(`context map routes are invalid: ${error instanceof Error ? error.message : String(error)}`);
+    return;
   }
-
-  for (const workflow of Object.values(manifest.workflows ?? {})) required.add(workflow.entry);
-  for (const contract of Object.values(manifest.contracts ?? {})) required.add(contract.path);
-
-  if (manifest.worklog) {
-    required.add(manifest.worklog.root);
-    required.add(manifest.worklog.index);
-    required.add(manifest.worklog.template);
-    if (manifest.worklog.preflight?.script) required.add(manifest.worklog.preflight.script);
-  }
-
-  for (const path of required) {
-    if (typeof path === "string" && !mapText.includes(path)) {
-      fail(`context map does not mention ${path}`);
+  for (const [path, expected] of generated) {
+    const absolute = resolve(repoRoot, path);
+    if (!existsSync(absolute)) {
+      fail(`generated context map missing: ${path}`);
+    } else if (readFileSync(absolute, "utf8") !== expected) {
+      fail(`generated context map is stale: ${path}`);
     }
   }
 }
@@ -534,7 +539,7 @@ try {
 }
 
 if (manifest) {
-  if (manifest.schemaVersion !== 5) fail(`unsupported schemaVersion: ${manifest.schemaVersion}`);
+  if (manifest.schemaVersion !== 6) fail(`unsupported schemaVersion: ${manifest.schemaVersion}`);
   if (typeof manifest.sourceCommit !== "string" || !/^[0-9a-f]{40}$/.test(manifest.sourceCommit)) {
     fail("manifest.sourceCommit must be a 40-character git SHA");
   }
@@ -557,6 +562,14 @@ if (manifest) {
       fail(`context registry does not reference ${mapRelative}`);
     }
   }
+  if (manifest.contextMapGenerator) {
+    if (!rootRouter.includes(manifest.contextMapGenerator)) {
+      fail(`root router does not reference ${manifest.contextMapGenerator}`);
+    }
+    if (!registry.includes(manifest.contextMapGenerator)) {
+      fail(`context registry does not reference ${manifest.contextMapGenerator}`);
+    }
+  }
 
   checkNoAgentContextInApps();
   checkPageGraph(manifest, registry);
@@ -573,10 +586,11 @@ if (manifest) {
   }
   checkInternalLinks(manifest);
 
-  for (const [scopeName, scope] of Object.entries(manifest.scopes ?? {})) {
-    mustExist(scope.entry, `${scopeName} entry`);
-    if (!rootRouter.includes(scope.entry)) fail(`root router does not reference ${scope.entry}`);
-    const registryRelative = scope.entry.replace(/^\.agents\//, "");
+  for (const { name, node } of contextNodes(manifest)) {
+    mustExist(node.entry, `${name} entry`);
+    mustExist(node.map, `${name} map`);
+    if (!rootRouter.includes(node.map)) fail(`root router does not reference ${node.map}`);
+    const registryRelative = node.map.replace(/^\.agents\//, "");
     if (!registry.includes(registryRelative)) fail(`context registry does not reference ${registryRelative}`);
   }
 

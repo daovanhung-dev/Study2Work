@@ -1,19 +1,16 @@
 # Project context index
 
-Đây là context dùng khi task đi qua nhiều app, boundary deployable hoặc shared
-contract. Task cục bộ phải đi từ root router tới scope entry trước; không đọc
-toàn bộ project context nếu không có dependency thật.
+Chỉ mở trang này khi tree map chọn task qua nhiều app, ownership boundary hoặc
+shared contract. Không nạp project context cho task cục bộ.
 
 ## Load order
 
 ```text
-AGENTS.md (supplied router context)
-→ classify task and declare bootstrap read-set
-→ .agents/AGENTS.md
+AGENTS.md
 → .agents/context-map.md
-→ project/INDEX.md
-→ đúng scope AGENTS.md
-→ exact source/API/module/core/service/test page
+→ map scope liên quan
+→ project/INDEX.md (chỉ khi boundary/global contract cần thiết)
+→ trang lá cụ thể và exact source/test/contract
 ```
 
 ## Pages
@@ -31,18 +28,19 @@ AGENTS.md (supplied router context)
 | Workflow routing | `workflows.md` |
 | Global agent behavior and target progress | `agent-control.md` and `../target.md` |
 
-## Mandatory task artifacts
+## Shared resources (load only when routed)
 
-- Context map: `../context-map.md` (human-readable load and relationship graph).
-- Skill registry: `../skills/INDEX.md`.
-- Worklog contract: `../worklog/README.md` and `../worklog/TEMPLATE.md`; require
-  predeclared `READ_PLAN` and action-level `LEAF_TARGET_PLAN`.
-- Agent Control: `agent-control.md`; mandatory for every task and tool call,
-  including leaf target granularity and silent execution.
-- Active target progress: `../target.md`; only the three-column live table,
-  with one independently verifiable leaf operation per active row.
-- Expected/current behavior must remain separate; conflicts are recorded as
-  `DISCREPANCY` rather than silently resolved.
+- Context routing: `../context-map.md` is mandatory before scope selection;
+  scope maps select the exact pages.
+- Skills: `../skills/INDEX.md` only when a scope map or explicit request
+  activates a skill.
+- Agent Control: `agent-control.md` only when changing global task controls,
+  target semantics, or worklog policy.
+- Worklog: `../worklog/README.md` and `../worklog/TEMPLATE.md` define the
+  mandatory read-set, leaf plan, and evidence record.
+- Active targets: `../target.md` is the sole live tracker.
+- Expected/current behavior remain separate; record `DISCREPANCY` rather than
+  silently reconciling them.
 
 `source-status.md` là nơi ghi discrepancy cấp repository; scope page vẫn phải
 được ưu tiên cho chi tiết runtime của scope đó.

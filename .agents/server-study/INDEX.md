@@ -1,5 +1,7 @@
 # Study Server context index
 
+Route selection: read [`MAP.md`](MAP.md) first; then open only the matching page below.
+
 Source root: `apps/study-server/`
 
 ## Load order
