@@ -62,6 +62,42 @@ export interface AdminCourse {
   readonly category?: AdminCourseCategorySummary | null;
 }
 
+export interface AdminReviewAsset {
+  readonly id: string;
+  readonly name: string;
+  readonly url: string;
+  readonly content_type: string;
+  readonly size_bytes: number;
+  readonly status: string;
+}
+
+export interface AdminReviewLesson {
+  readonly id: number;
+  readonly course_id: number;
+  readonly title: string;
+  readonly content: string | null;
+  readonly video_url: string | null;
+  readonly order: number;
+  readonly status: string;
+  readonly assets: readonly AdminReviewAsset[];
+}
+
+export interface AdminCourseReview extends AdminCourse {
+  readonly review_reason: string | null;
+  readonly lessons: readonly AdminReviewLesson[];
+}
+
+export interface AdminCourseReviewDecisionRequest {
+  readonly decision: 'APPROVE' | 'REJECT';
+  readonly reason?: string;
+}
+
+export interface AdminCourseReviewDecision {
+  readonly id: number;
+  readonly status: 'PUBLISHED' | 'REJECTED';
+  readonly review_reason: string | null;
+}
+
 export interface AdminCourseCategorySummary {
   readonly id: number;
   readonly name: string;

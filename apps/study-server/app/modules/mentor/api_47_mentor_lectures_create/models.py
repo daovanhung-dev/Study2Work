@@ -29,6 +29,7 @@ class LectureResponse(BaseModel):
     course_id: int
     title: str
     content: str | None
+    video_url: str | None = None
     assets: list[UploadAssetResponse]
     order: int
     status: str

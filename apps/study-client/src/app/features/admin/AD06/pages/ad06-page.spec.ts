@@ -86,6 +86,36 @@ describe('AD06Page', () => {
     expect(root.querySelector('[role="alert"]')).toBeNull();
   });
 
+  it('exposes the pending-review filter and returns the Admin review queue', async () => {
+    await signIn();
+    const fixture = await mountPage();
+    http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope({
+      items: [],
+      pagination: { page: 1, size: 20, total: 0, total_pages: 0 },
+    }));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const status = root.querySelector<HTMLSelectElement>('#course-status');
+    if (!status) throw new Error('AD-06 course status filter is missing.');
+    expect(Array.from(status.options).some((option) => option.value === 'PENDING_REVIEW')).toBe(true);
+    setFormValue(root, '#course-status', 'PENDING_REVIEW', 'change');
+    root.querySelector<HTMLButtonElement>('.filter-apply')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const request = http.expectOne('/api/v1/admin/courses?page=1&status=PENDING_REVIEW');
+    request.flush(successEnvelope(coursePage(
+      1,
+      1,
+      course(88, 'Course waiting for review', null, 'An Nguyen', '250000', 'PENDING_REVIEW'),
+    )));
+    fixture.detectChanges();
+
+    expect(root.textContent).toContain('Course waiting for review');
+    expect(root.textContent).toContain('PENDING_REVIEW');
+  });
+
   it('loads the next page only within API pagination bounds', async () => {
     await signIn();
     const fixture = await mountPage();

@@ -89,6 +89,30 @@ describe('ME02Page', () => {
     );
   });
 
+  it('filters and labels courses waiting for Admin review', async () => {
+    signInAsMentor();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/mentor/courses', ME02Page);
+    expectCoursesRequest({ page: '1', size: '20' }).flush(successEnvelope(coursePage([course()], 1, 1, 1)));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const select = harness.routeNativeElement?.querySelector<HTMLSelectElement>('#me02-status');
+    if (!select) throw new Error('ME-02 status filter is missing.');
+    expect(Array.from(select.options).some((option) => option.value === 'PENDING_REVIEW')).toBe(true);
+    select.value = 'PENDING_REVIEW';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    harness.fixture.detectChanges();
+
+    const request = expectCoursesRequest({ page: '1', size: '20', status: 'PENDING_REVIEW' });
+    request.flush(successEnvelope(coursePage([course(9, 'PENDING_REVIEW')], 1, 1, 1)));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(page.status()).toBe('PENDING_REVIEW');
+    expect(harness.routeNativeElement?.querySelector('.me02-course-status')?.textContent).toContain('Chờ Admin duyệt');
+  });
+
   it('recovers an empty out-of-range page and shows the server-backed empty state', async () => {
     signInAsMentor();
     const harness = await RouterTestingHarness.create();
@@ -241,7 +265,7 @@ function coursePage(
   return { items, pagination: { page, size: 20, total, total_pages: totalPages } };
 }
 
-function course(id = 7, status: 'DRAFT' | 'PUBLISHED' = 'DRAFT'): MentorCourse {
+function course(id = 7, status: 'DRAFT' | 'PENDING_REVIEW' | 'REJECTED' | 'PUBLISHED' = 'DRAFT'): MentorCourse {
   return {
     id,
     title: 'English Basics',

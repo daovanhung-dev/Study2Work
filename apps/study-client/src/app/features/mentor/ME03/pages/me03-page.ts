@@ -45,6 +45,7 @@ export class ME03Page implements OnInit {
 
   readonly courseId = signal('');
   readonly courseTitle = signal('Khóa học');
+  readonly courseStatus = signal<string | null>(null);
   readonly content = signal<MentorContent[]>([]);
   readonly progress = signal<MentorCourseProgressRow[]>([]);
   readonly failedStudentAvatarIds = signal<ReadonlySet<string>>(new Set());
@@ -53,6 +54,9 @@ export class ME03Page implements OnInit {
   readonly accessError = signal<string | null>(null);
   readonly contentError = signal<string | null>(null);
   readonly progressError = signal<string | null>(null);
+  readonly reviewSubmitError = signal<string | null>(null);
+  readonly reviewSubmitSuccess = signal<string | null>(null);
+  readonly reviewSubmitting = signal(false);
   readonly invalidId = signal(false);
 
   ngOnInit(): void {
@@ -116,6 +120,16 @@ export class ME03Page implements OnInit {
     return toSafeMentorId(value);
   }
 
+  courseStatusLabel(): string {
+    switch (this.courseStatus()) {
+      case 'DRAFT': return 'Bản nháp';
+      case 'PENDING_REVIEW': return 'Chờ Admin duyệt';
+      case 'REJECTED': return 'Bị từ chối';
+      case 'PUBLISHED': return 'Đã xuất bản';
+      default: return `Khóa học #${this.courseId()}`;
+    }
+  }
+
   studentAvatarUrl(student: MentorStudentSummary): string | null {
     const id = toSafeMentorId(student.id);
     return id && !this.failedStudentAvatarIds().has(id)
@@ -147,6 +161,48 @@ export class ME03Page implements OnInit {
     this.refresh$.next();
   }
 
+  submitForReview(): void {
+    const id = this.courseId();
+    if (
+      !id ||
+      this.invalidId() ||
+      this.accessError() ||
+      this.reviewSubmitting() ||
+      !['DRAFT', 'REJECTED'].includes(this.courseStatus() ?? '')
+    ) {
+      return;
+    }
+
+    this.reviewSubmitting.set(true);
+    this.reviewSubmitError.set(null);
+    this.reviewSubmitSuccess.set(null);
+    const submittedCourseId = id;
+    this.data
+      .submitForReview(submittedCourseId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          if (this.courseId() !== submittedCourseId) return;
+          this.reviewSubmitting.set(false);
+          if (
+            !response?.success ||
+            !['DESIGN_RESOURCE_UPDATED', 'DESIGN_RESOURCE_RETRIEVED'].includes(response.businessCode) ||
+            !isReviewSubmission(response.data, id)
+          ) {
+            this.reviewSubmitError.set(response?.message || 'Không thể gửi khóa học để Admin duyệt.');
+            return;
+          }
+          this.courseStatus.set('PENDING_REVIEW');
+          this.reviewSubmitSuccess.set('Khóa học đã được gửi đến Admin để duyệt.');
+        },
+        error: (error: unknown) => {
+          if (this.courseId() !== submittedCourseId) return;
+          this.reviewSubmitting.set(false);
+          this.reviewSubmitError.set(mentorApiErrorMessage(error));
+        },
+      });
+  }
+
   depth(row: MentorContent): number {
     let depth = 0;
     let parentId = row.parent_id;
@@ -166,6 +222,7 @@ export class ME03Page implements OnInit {
   private resetForCourse(id: string | null): void {
     this.courseId.set(id ?? '');
     this.courseTitle.set(id ? `Khóa học #${id}` : 'Khóa học');
+    this.courseStatus.set(null);
     this.content.set([]);
     this.progress.set([]);
     this.failedStudentAvatarIds.set(new Set());
@@ -175,6 +232,9 @@ export class ME03Page implements OnInit {
     this.loadingProgress.set(id !== null);
     this.contentError.set(null);
     this.progressError.set(null);
+    this.reviewSubmitError.set(null);
+    this.reviewSubmitSuccess.set(null);
+    this.reviewSubmitting.set(false);
   }
 
   private resetForRefresh(): void {
@@ -187,7 +247,6 @@ export class ME03Page implements OnInit {
   }
 
   private applyCourseTitle(result: RequestResult<MentorPage<MentorCourse>>, id: string): void {
-    if (this.accessError()) return;
     if (!result.ok) {
       this.failClosedForAccessError(result.error);
       return;
@@ -202,7 +261,10 @@ export class ME03Page implements OnInit {
       return;
     }
     const course = response.data.items.find((item) => toSafeMentorId(item.id) === id);
-    if (course) this.courseTitle.set(course.title);
+    if (course) {
+      this.courseTitle.set(course.title);
+      this.courseStatus.set(course.status);
+    }
   }
 
   private applyContent(result: RequestResult<MentorContent[]>, id: string): void {
@@ -256,15 +318,24 @@ export class ME03Page implements OnInit {
   private failClosedForAccessError(error: unknown): boolean {
     if (!isWorkspaceAccessError(error)) return false;
     this.accessError.set(mentorApiErrorMessage(error));
-    this.courseTitle.set('Khóa học');
     this.content.set([]);
     this.progress.set([]);
+    this.courseStatus.set(null);
     this.loadingContent.set(false);
     this.loadingProgress.set(false);
     this.contentError.set(null);
     this.progressError.set(null);
     return true;
   }
+}
+
+function isReviewSubmission(value: unknown, requestedId: string): boolean {
+  return (
+    isRecord(value) &&
+    toSafeMentorId(value['id']) === requestedId &&
+    typeof value['title'] === 'string' &&
+    value['status'] === 'PENDING_REVIEW'
+  );
 }
 
 type RequestResult<T> =

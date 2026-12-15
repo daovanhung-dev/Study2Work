@@ -40,7 +40,14 @@ interface AD06Filters {
   category: string;
 }
 
-const COURSE_STATUS_OPTIONS = ['DRAFT', 'PUBLISHED', 'SUSPENDED', 'DELETED'] as const;
+const COURSE_STATUS_OPTIONS = [
+  'DRAFT',
+  'PENDING_REVIEW',
+  'REJECTED',
+  'PUBLISHED',
+  'SUSPENDED',
+  'DELETED',
+] as const;
 
 @Component({
   imports: [FormsModule, RouterLink, StudyIcon],
@@ -65,6 +72,8 @@ export class AD06Page implements OnInit, OnDestroy {
   filters: AD06Filters = filtersFromQuery(this.query());
   readonly statusOptions = [
     { value: 'DRAFT', label: 'Nháp' },
+    { value: 'PENDING_REVIEW', label: 'Chờ duyệt' },
+    { value: 'REJECTED', label: 'Bị từ chối' },
     { value: 'PUBLISHED', label: 'Đã xuất bản' },
     { value: 'SUSPENDED', label: 'Tạm ngưng' },
     { value: 'DELETED', label: 'Đã xóa mềm' },
@@ -637,6 +646,8 @@ function isPositiveInt64(value: string): boolean {
 function statusLabel(status: string): string {
   switch (status) {
     case 'DRAFT': return 'Nháp';
+    case 'PENDING_REVIEW': return 'Chờ duyệt';
+    case 'REJECTED': return 'Bị từ chối';
     case 'PUBLISHED': return 'Đã xuất bản';
     case 'SUSPENDED': return 'Tạm ngưng';
     case 'DELETED': return 'Đã xóa mềm';

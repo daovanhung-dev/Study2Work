@@ -14,3 +14,9 @@
 | 12 | Quét axe trên các route Study Web hiện hành | 99% |
 | 13 | Kiểm tra thủ công keyboard và responsive WCAG | 65% |
 | 14 | Ghi kết quả audit và cập nhật context Study Web | 99% |
+| 17 | Thêm trạng thái chờ duyệt và lý do từ chối cho Course | 99% |
+| 18 | Gửi khóa học của giáo viên sang hàng chờ Admin | 99% |
+| 19 | Hiển thị khóa học cùng bài giảng trong Admin detail | 99% |
+| 20 | Duyệt hoặc từ chối khóa học tại Admin | 99% |
+| 21 | Tạo seed khóa học với mười bài giảng và video 5 giây | 99% |
+| 22 | Xác minh luồng tạo, duyệt và xuất bản khóa học | 99% |

@@ -7,7 +7,7 @@ from app.core.responses import ErrorDetail, error_response
 from app.modules.mentor.api_46_mentor_courses.models import MentorCourseQuery
 from starlette.responses import JSONResponse
 
-COURSE_STATUS_VALUES = frozenset({"DRAFT", "PUBLISHED"})
+COURSE_STATUS_VALUES = frozenset({"DRAFT", "PENDING_REVIEW", "REJECTED", "PUBLISHED"})
 
 
 def validate_mentor_request(
@@ -40,7 +40,7 @@ def validate_mentor_courses_query(
             ErrorDetail(
                 field="status",
                 code="VALUE_ERROR",
-                message="Input should be 'DRAFT' or 'PUBLISHED'",
+                message="Input should be 'DRAFT', 'PENDING_REVIEW', 'REJECTED' or 'PUBLISHED'",
             )
         )
     if mentor_query.page < 1:

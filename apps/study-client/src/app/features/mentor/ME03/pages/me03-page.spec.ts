@@ -69,6 +69,32 @@ describe('ME03Page', () => {
     expect(root.textContent).not.toContain('142 hoạt động');
   });
 
+  it('submits a draft course for Admin review and reflects the pending status', async () => {
+    signInAsMentor();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/mentor/courses/7', ME03Page);
+    expectGet('/api/v1/mentor/courses').flush(successEnvelope(coursePage([course()], 1, 20, 1)));
+    expectGet('/api/v1/mentor/courses/7/content').flush(successEnvelope([]));
+    expectGet('/api/v1/mentor/courses/7/progress').flush(successEnvelope(progressPage([])));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(page.courseStatus()).toBe('DRAFT');
+    page.submitForReview();
+    const request = http.expectOne('/api/v1/mentor/courses/7/submit-review');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer mentor-access-token');
+    expect(request.request.body).toBeNull();
+    request.flush(successEnvelope({ id: 7, title: 'English Basics', status: 'PENDING_REVIEW' }, 'DESIGN_RESOURCE_UPDATED'));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(page.courseStatus()).toBe('PENDING_REVIEW');
+    expect(harness.routeNativeElement?.textContent).toContain('Khóa học đã được gửi đến Admin để duyệt.');
+    expect(harness.routeNativeElement?.textContent).toContain('Đang chờ Admin duyệt');
+    expect(harness.routeNativeElement?.querySelector('a[href="/mentor/courses/7/lectures/new"]')).toBeNull();
+  });
+
   it('rejects an invalid course route ID without issuing any API request', async () => {
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/mentor/courses/not-an-id', ME03Page);
@@ -108,7 +134,7 @@ describe('ME03Page', () => {
     harness.fixture.detectChanges();
 
     expect(page.accessError()).toBe('Course access denied.');
-    expect(page.courseTitle()).toBe('Workspace khóa học');
+    expect(page.courseTitle()).toBe('English Basics');
     expect(page.content()).toEqual([]);
     expect(page.progress()).toEqual([]);
     expect(harness.routeNativeElement?.textContent).not.toContain('Student One');
@@ -223,7 +249,7 @@ function course(): MentorCourse {
     description: 'Course description.',
     thumbnail_url: null,
     price: '10.00',
-    status: 'PUBLISHED',
+    status: 'DRAFT',
     mentor: { id: 5, full_name: 'Mentor One', avatar_url: null },
   };
 }

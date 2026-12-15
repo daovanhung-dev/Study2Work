@@ -173,6 +173,14 @@ def create_lecture(
     if course.get("mentor_id") != mentor_id:
         _rollback_safely(db, trace_id=trace_id)
         return _access_denied(trace_id)
+    if course.get("status") not in {"DRAFT", "REJECTED"}:
+        _rollback_safely(db, trace_id=trace_id)
+        return error_response(
+            status_code=422,
+            business_code="DESIGN_VALIDATION_ERROR",
+            message="Lessons can only be added to a draft or rejected course.",
+            trace_id=trace_id,
+        )
 
     # Resolve metadata; asset ID không đủ điều kiện trả 404 chung theo quyết định.
     try:
@@ -191,6 +199,10 @@ def create_lecture(
         return _assets_not_found(trace_id)
 
     # Insert lesson sau khi quyền và toàn bộ asset references đã đạt.
+    video_url = next(
+        (asset.url for asset in assets if asset.content_type.startswith("video/")),
+        None,
+    )
     try:
         row = query_one(
             db,
@@ -199,6 +211,7 @@ def create_lecture(
                 "course_id": course_id,
                 "title": lecture_request.title,
                 "content": lecture_request.content,
+                "video_url": video_url,
                 "order": lecture_request.order,
             },
         )
@@ -211,6 +224,7 @@ def create_lecture(
             course_id=row.get("course_id"),
             title=row.get("name"),
             content=row.get("content"),
+            video_url=row.get("video_url"),
             assets=assets,
             order=row.get("sort_order"),
             status=row.get("status"),

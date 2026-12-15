@@ -16,4 +16,7 @@ export class ME03WorkspaceService {
   progress(courseId: string) {
     return this.api.request<MentorPage<MentorCourseProgressRow>>(STUDY_SERVER_APIS.API_065, { pathParams: { course_id: courseId } });
   }
+  submitForReview(courseId: string) {
+    return this.api.request<unknown>(STUDY_SERVER_APIS.API_118, { pathParams: { course_id: courseId } });
+  }
 }

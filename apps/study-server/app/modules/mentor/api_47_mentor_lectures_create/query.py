@@ -1,10 +1,11 @@
 """Câu SQL tĩnh dùng để kiểm tra course, resolve assets và tạo lecture API #47."""
 
 FIND_LECTURE_COURSE = """
-SELECT id, mentor_id
+SELECT id, mentor_id, status
 FROM courses
 WHERE id = :course_id
 LIMIT 1
+FOR UPDATE
 """
 
 FIND_LECTURE_ASSETS = """
@@ -21,6 +22,7 @@ INSERT INTO lessons (
     course_id,
     name,
     content,
+    video_url,
     sort_order,
     status,
     created_at,
@@ -30,12 +32,13 @@ VALUES (
     :course_id,
     :title,
     :content,
+    :video_url,
     :order,
     'PUBLISHED',
     CURRENT_TIMESTAMP,
     CURRENT_TIMESTAMP
 )
-RETURNING id, course_id, name, content, sort_order, status
+RETURNING id, course_id, name, content, video_url, sort_order, status
 """
 
 INSERT_LECTURE_ASSET_LINKS = """

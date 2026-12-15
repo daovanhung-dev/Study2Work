@@ -10,6 +10,11 @@
   @if (createdCourse(); as created) {
     <p class="mentor-card" role="status">
       Đã tạo bản nháp: <strong>{{ created.title }}</strong>
+      @if (safeId(created.id); as createdId) {
+        <a class="mentor-button mentor-button--small" [routerLink]="['/mentor/courses', createdId]">
+          Thêm bài giảng
+        </a>
+      }
     </p>
   }
   @if (showCreate()) {
@@ -76,6 +81,8 @@
       >
         <option value="">Tất cả trạng thái</option>
         <option value="DRAFT">Bản nháp</option>
+        <option value="PENDING_REVIEW">Chờ Admin duyệt</option>
+        <option value="REJECTED">Cần chỉnh sửa</option>
         <option value="PUBLISHED">Đã xuất bản</option>
       </select>
     </div>

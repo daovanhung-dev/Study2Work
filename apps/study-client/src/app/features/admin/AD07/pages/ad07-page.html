@@ -74,10 +74,46 @@
         <header class="panel-heading">
           <div class="heading-title"><span class="heading-icon"><study-icon name="layers" /></span><div><h2 id="curriculum-heading">Chương trình học</h2></div></div>
         </header>
-        <div class="unavailable-panel" role="status">
-          <span class="empty-icon"><study-icon name="database" /></span>
-          <div><strong>Nội dung chương trình chưa khả dụng</strong><p>Danh sách chương và bài giảng chưa được hỗ trợ ở màn hình này.</p></div>
-        </div>
+        @if (viewState().status === 'loaded') {
+          @if (lessons.length) {
+            <ol class="review-lesson-list">
+              @for (lesson of lessons; track lesson.id) {
+                <li class="review-lesson">
+                  <div class="review-lesson__heading">
+                    <span class="review-lesson__order">Bài {{ lesson.order }}</span>
+                    <span class="panel-badge">{{ lesson.status }}</span>
+                  </div>
+                  <h3>{{ lesson.title }}</h3>
+                  @if (lesson.content) {
+                    <p class="review-lesson__content">{{ lesson.content }}</p>
+                  } @else {
+                    <p class="review-lesson__muted">Bài giảng chưa có phần mô tả.</p>
+                  }
+                  @if (lesson.video_url) {
+                    <video class="review-lesson__video" controls preload="metadata" [attr.aria-label]="'Video bài giảng: ' + lesson.title">
+                      <source [src]="lesson.video_url" [attr.type]="videoContentType(lesson)" />
+                      Trình duyệt không hỗ trợ phát video.
+                    </video>
+                  }
+                  @if (lesson.assets.length) {
+                    <ul class="review-asset-list" aria-label="Tài liệu đính kèm">
+                      @for (asset of lesson.assets; track asset.id) {
+                        <li><a [href]="asset.url" target="_blank" rel="noopener noreferrer">{{ asset.name }}</a><span>{{ asset.content_type }} · {{ asset.size_bytes }} byte</span></li>
+                      }
+                    </ul>
+                  }
+                </li>
+              }
+            </ol>
+          } @else {
+            <div class="unavailable-panel" role="status">
+              <span class="empty-icon"><study-icon name="database" /></span>
+              <div><strong>Khóa học chưa có bài giảng</strong><p>Giáo viên cần thêm bài giảng trước khi gửi yêu cầu duyệt.</p></div>
+            </div>
+          }
+        } @else if (viewState().status === 'loading') {
+          <p class="state-notice" role="status">Đang tải danh sách bài giảng…</p>
+        }
       </section>
     </div>
 
@@ -94,6 +130,26 @@
             <span class="empty-icon"><study-icon name="info" /></span>
             <div><strong>Thao tác khóa học chưa khả dụng</strong><p>Tải được hồ sơ có ID khớp và biểu diễn chính xác trước khi mở thao tác quản trị.</p></div>
           </div>
+        }
+        @if (decisionNotice()) {
+          <p class="state-notice" role="status">{{ decisionNotice() }}</p>
+        }
+        @if (decisionError()) {
+          <p class="state-notice state-notice--error" role="alert">{{ decisionError() }}</p>
+        }
+        @if (isAwaitingReview) {
+          <div class="course-review-controls">
+            <h3>Yêu cầu duyệt khóa học</h3>
+            <p>Kiểm tra thông tin và toàn bộ {{ lessons.length }} bài giảng trước khi ra quyết định.</p>
+            <label for="course-rejection-reason">Lý do từ chối</label>
+            <textarea #reason id="course-rejection-reason" rows="4" maxlength="2000" (input)="updateRejectionReason(reason.value)" placeholder="Nêu rõ nội dung cần giáo viên chỉnh sửa"></textarea>
+            <div class="course-review-controls__actions">
+              <button type="button" class="course-review-reject" [disabled]="decisionPending()" (click)="rejectCourse()">Từ chối khóa học</button>
+              <button type="button" class="course-review-approve" [disabled]="decisionPending()" (click)="approveCourse()">{{ decisionPending() ? 'Đang lưu…' : 'Duyệt và xuất bản' }}</button>
+            </div>
+          </div>
+        } @else if (currentReviewReason) {
+          <div class="course-review-reason"><strong>Lý do từ chối</strong><p>{{ currentReviewReason }}</p></div>
         }
       </section>
 

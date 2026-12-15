@@ -13,7 +13,7 @@ import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
 import { StudyIcon } from '../../../../shared/ui/study-icon';
 
 const ME02_PAGE_SIZE = 20;
-const COURSE_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
+const COURSE_STATUSES = ['DRAFT', 'PENDING_REVIEW', 'REJECTED', 'PUBLISHED'] as const;
 
 type ME02Request = { page: number; status: string };
 type ME02LoadResult =
@@ -132,6 +132,10 @@ export class ME02Page implements OnInit {
     switch (status) {
       case 'DRAFT':
         return 'Bản nháp';
+      case 'PENDING_REVIEW':
+        return 'Chờ Admin duyệt';
+      case 'REJECTED':
+        return 'Cần chỉnh sửa';
       case 'PUBLISHED':
         return 'Đã xuất bản';
       default:

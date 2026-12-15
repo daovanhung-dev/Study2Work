@@ -175,6 +175,12 @@ from app.modules.admin.api_116_admin_lessons_create.models import CreateAdminLes
 from app.modules.admin.api_116_admin_lessons_create.view import create_admin_lesson
 from app.modules.admin.api_117_admin_categories_list.models import GetAdminCategoriesEnvelope
 from app.modules.admin.api_117_admin_categories_list.view import get_admin_categories
+from app.modules.admin.api_119_admin_course_review_detail.models import GetAdminCourseReviewEnvelope
+from app.modules.admin.api_119_admin_course_review_detail.view import get_admin_course_review_detail
+from app.modules.admin.api_120_admin_course_review_decision.models import (
+    AdminCourseReviewDecisionEnvelope,
+)
+from app.modules.admin.api_120_admin_course_review_decision.view import decide_admin_course_review
 from app.modules.guest.api_01_auth_register.models import RegisterRequest
 from app.modules.guest.api_01_auth_register.view import create_user
 from app.modules.guest.api_02_auth_verify_email_send.models import VerifyEmailSendRequest
@@ -314,6 +320,10 @@ from app.modules.mentor.api_67_mentor_student_progress.view import (
 )
 from app.modules.mentor.api_107_mentor_courses_create.models import CreateMentorCourseRequest
 from app.modules.mentor.api_107_mentor_courses_create.view import create_mentor_course
+from app.modules.mentor.api_118_mentor_course_submit.models import (
+    MentorCourseReviewSubmissionEnvelope,
+)
+from app.modules.mentor.api_118_mentor_course_submit.view import submit_mentor_course_for_review
 from app.modules.shared.api_18_operations.view import get_operation
 from app.modules.shared.api_34_uploads.models import UploadPurpose
 from app.modules.shared.api_34_uploads.view import create_upload
@@ -1327,7 +1337,7 @@ def mentor_courses(
     status_filter: str | None = Query(
         default=None,
         alias="status",
-        json_schema_extra={"enum": ["DRAFT", "PUBLISHED"]},
+        json_schema_extra={"enum": ["DRAFT", "PENDING_REVIEW", "REJECTED", "PUBLISHED"]},
     ),
     page: int = Query(default=DEFAULT_PAGE, json_schema_extra={"minimum": 1}),
     size: int = Query(
@@ -2566,6 +2576,110 @@ def get_admin_course_detail_endpoint(
     return get_admin_course_detail(
         authorization=request.headers.get("Authorization"),
         course_id_value=request.path_params["course_id"],
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #119 admin_course_review_detail
+@router.get(
+    "/admin/courses/{course_id}/review",
+    status_code=status.HTTP_200_OK,
+    response_model=GetAdminCourseReviewEnvelope,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        404: {"description": "DESIGN_RESOURCE_NOT_FOUND"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "course_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ],
+    },
+)
+def get_admin_course_review_detail_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Xác thực Admin rồi trả Course cùng danh sách Lesson và asset theo thứ tự."""
+
+    return get_admin_course_review_detail(
+        authorization=request.headers.get("Authorization"),
+        course_id_value=request.path_params["course_id"],
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #120 admin_course_review_decision
+@router.patch(
+    "/admin/courses/{course_id}/review",
+    status_code=status.HTTP_200_OK,
+    response_model=AdminCourseReviewDecisionEnvelope,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        404: {"description": "DESIGN_RESOURCE_NOT_FOUND"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "course_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64"},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ],
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["decision"],
+                        "additionalProperties": False,
+                        "properties": {
+                            "decision": {"type": "string", "enum": ["APPROVE", "REJECT"]},
+                            "reason": {"type": ["string", "null"]},
+                        },
+                    }
+                }
+            },
+        },
+    },
+)
+async def decide_admin_course_review_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Chuyển raw body để API #120 xác thực Admin trước khi parse quyết định."""
+
+    raw_body = await request.body()
+    return await run_in_threadpool(
+        decide_admin_course_review,
+        authorization=request.headers.get("Authorization"),
+        course_id_value=request.path_params["course_id"],
+        raw_body=raw_body,
         db=db,
         trace_id=get_trace_id(request),
     )
@@ -4547,6 +4661,49 @@ def create_mentor_course_endpoint(
     return create_mentor_course(
         authorization=request.headers.get("Authorization"),
         payload=payload,
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #118 mentor_course_submit
+@router.post(
+    "/mentor/courses/{course_id}/submit-review",
+    status_code=status.HTTP_200_OK,
+    response_model=MentorCourseReviewSubmissionEnvelope,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        404: {"description": "DESIGN_RESOURCE_NOT_FOUND"},
+        422: {"description": "DESIGN_VALIDATION_ERROR"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "course_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "integer", "format": "int64", "minimum": 1},
+            },
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ],
+    },
+)
+def submit_mentor_course_for_review_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Chuyển Course ID raw cho API #118 để auth chạy trước khi truy vấn."""
+
+    return submit_mentor_course_for_review(
+        authorization=request.headers.get("Authorization"),
+        course_id_value=request.path_params["course_id"],
         db=db,
         trace_id=get_trace_id(request),
     )
