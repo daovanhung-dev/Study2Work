@@ -114,7 +114,7 @@ study-ad01-overview .activity-state {
   align-items: center;
   justify-content: center;
   padding: 22px;
-  border: 1px dashed #c4dbe5;
+  border: 1px dashed var(--study-accent-soft);
   border-radius: 13px;
   text-align: center;
   background: var(--page-background);
@@ -150,13 +150,13 @@ study-ad01-overview .activity-retry {
 }
 
 study-ad01-overview .activity-state--error {
-  border-color: #e4b3ae;
-  background: #fff9f8;
+  border-color: var(--study-danger-border);
+  background: var(--study-danger-soft);
 }
 
 study-ad01-overview .activity-state--error .activity-state-icon {
   color: var(--danger);
-  background: #fceceb;
+  background: var(--study-danger-soft);
 }
 
 study-ad01-overview .activity-list {
@@ -175,7 +175,7 @@ study-ad01-overview .activity-list::before {
   bottom: 18px;
   left: 17px;
   width: 1px;
-  background: #d9e8ee;
+  background: var(--study-accent-soft);
   content: '';
 }
 
@@ -267,7 +267,7 @@ study-ad01-overview .status-chip {
 }
 
 study-ad01-overview .status-chip--current {
-  border-color: #b8dbe9;
+  border-color: var(--study-accent-soft);
   color: var(--ocean-deep);
   background: var(--ocean-soft);
   font-weight: 650;

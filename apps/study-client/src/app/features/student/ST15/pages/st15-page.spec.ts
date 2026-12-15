@@ -50,7 +50,7 @@ describe('ST15Page', () => {
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.querySelector('.quiz-backdrop')).not.toBeNull();
     expect(root.querySelector('.confirm-dialog')).not.toBeNull();
-    expect(root.querySelector('main')).toBeNull();
+    expect(root.querySelector('main[data-screen-id="ST-15"]')).not.toBeNull();
     findSubmitButton(root).click();
     harness.fixture.detectChanges();
     expect(flushPending).toHaveBeenCalledExactlyOnceWith('42');

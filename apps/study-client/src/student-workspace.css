@@ -1,20 +1,20 @@
 /* Chỉ áp dụng khi route ST01–ST13 bật studentWorkspace. */
 study-student-layout #student-learning-workspace {
-  --ocean-primary: #2149c7;
-  --ocean-hover: #173baf;
-  --ocean-deep: #142744;
-  --ocean-soft: #edf2ff;
-  --page-background: #f5f7fb;
-  --surface: #fff;
-  --text-primary: #142744;
-  --text-muted: #596b83;
-  --border: #d6deea;
-  --success: #176b4b;
-  --warning: #7a4b0b;
-  --danger: #b42318;
-  --st-canvas: #f5f7fb;
-  --st-border: #d6deea;
-  --st-soft-border: #e8edf4;
+  --ocean-primary: var(--study-accent);
+  --ocean-hover: var(--study-accent-hover);
+  --ocean-deep: var(--study-ink);
+  --ocean-soft: var(--study-accent-soft);
+  --page-background: var(--study-canvas);
+  --surface: var(--study-surface);
+  --text-primary: var(--study-ink);
+  --text-muted: var(--study-muted);
+  --border: var(--study-border);
+  --success: var(--study-success);
+  --warning: var(--study-warning);
+  --danger: var(--study-danger);
+  --st-canvas: var(--study-canvas);
+  --st-border: var(--study-border);
+  --st-soft-border: var(--study-divider);
   min-height: 100vh;
   padding-left: 248px;
   color: var(--text-primary);
@@ -36,7 +36,7 @@ study-student-layout #student-learning-workspace {
   flex-direction: column;
   padding: 24px 16px;
   border-right: 1px solid var(--st-border);
-  background: #fff;
+  background: var(--study-surface);
 }
 #student-learning-workspace .workspace-brand {
   display: flex;
@@ -79,17 +79,17 @@ study-student-layout #student-learning-workspace {
   padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: #344763;
+  color: var(--study-secondary);
   font-size: 14px;
   text-decoration: none;
 }
 #student-learning-workspace .workspace-nav a:hover {
-  background: #f5f7fb;
+  background: var(--study-canvas);
 }
 #student-learning-workspace .workspace-nav a.is-current {
-  border-color: #d6e0ff;
-  background: #edf2ff;
-  color: #2149c7;
+  border-color: var(--study-accent-soft);
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
   font-weight: 600;
 }
 #student-learning-workspace .workspace-nav study-icon {
@@ -109,7 +109,7 @@ study-student-layout #student-learning-workspace {
 }
 #student-learning-workspace .workspace-sidebar-foot study-icon {
   width: 20px;
-  color: #2149c7;
+  color: var(--study-accent);
 }
 #student-learning-workspace .workspace-header {
   position: sticky;
@@ -122,7 +122,7 @@ study-student-layout #student-learning-workspace {
   gap: 20px;
   padding: 12px 32px;
   border-bottom: 1px solid var(--st-border);
-  background: #fff;
+  background: var(--study-surface);
 }
 #student-learning-workspace .workspace-header-title {
   margin: 0;
@@ -142,7 +142,7 @@ study-student-layout #student-learning-workspace {
   place-items: center;
   border: 1px solid var(--st-border);
   border-radius: 8px;
-  color: #344763;
+  color: var(--study-secondary);
 }
 #student-learning-workspace .workspace-notifications study-icon {
   width: 20px;
@@ -162,10 +162,10 @@ study-student-layout #student-learning-workspace {
   height: 36px;
   flex: 0 0 36px;
   place-items: center;
-  border: 1px solid #d6e0ff;
+  border: 1px solid var(--study-accent-soft);
   border-radius: 50%;
-  background: #edf2ff;
-  color: #2149c7;
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
   font-weight: 600;
 }
 #student-learning-workspace .workspace-profile-copy strong {
@@ -186,15 +186,15 @@ study-student-layout #student-learning-workspace {
   padding: 8px 14px;
   border: 1px solid var(--st-border);
   border-radius: 8px;
-  background: #fff;
-  color: #344763;
+  background: var(--study-surface);
+  color: var(--study-secondary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 #student-learning-workspace .workspace-logout:hover {
-  border-color: #2149c7;
-  color: #2149c7;
+  border-color: var(--study-accent);
+  color: var(--study-accent);
 }
 #student-learning-workspace > .student-main {
   width: 100%;
@@ -350,7 +350,7 @@ study-student-layout #student-learning-workspace {
   padding: 24px;
   border: 1px solid var(--st-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--study-surface);
   box-shadow: none;
 }
 #student-learning-workspace :is(.student-overview__heading, .course-overview__banner) h1 {
@@ -377,7 +377,7 @@ study-student-layout #student-learning-workspace {
   ) {
   border: 1px solid var(--st-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--study-surface);
   color: var(--text-primary);
   box-shadow: none;
 }
@@ -390,16 +390,16 @@ study-student-layout #student-learning-workspace {
   padding: 18px;
   border: 1px solid var(--st-soft-border);
   border-radius: 8px;
-  background: #f8faff;
-  color: #344763;
+  background: var(--study-accent-soft);
+  color: var(--study-secondary);
   text-align: left;
 }
 #student-learning-workspace .api-error {
   padding: 16px;
-  border: 1px solid #efc8c4;
+  border: 1px solid var(--study-danger-border);
   border-radius: 8px;
-  background: #fff5f4;
-  color: #b42318;
+  background: var(--study-danger-soft);
+  color: var(--study-danger);
 }
 #student-learning-workspace .api-error p {
   color: inherit;
@@ -432,9 +432,9 @@ study-student-layout #student-learning-workspace {
     .checkout-return-button,
     .payment-return-button
   ) {
-  border: 1px solid #2149c7;
-  background: #2149c7;
-  color: #fff;
+  border: 1px solid var(--study-accent);
+  background: var(--study-accent);
+  color: var(--study-surface);
 }
 #student-learning-workspace
   :is(
@@ -445,8 +445,8 @@ study-student-layout #student-learning-workspace {
     .checkout-return-button,
     .payment-return-button
   ):hover:not(:disabled) {
-  background: #173baf;
-  color: #fff;
+  background: var(--study-accent-hover);
+  color: var(--study-surface);
 }
 #student-learning-workspace
   :is(
@@ -456,8 +456,8 @@ study-student-layout #student-learning-workspace {
     .my-courses__catalog-link
   ) {
   border: 1px solid var(--st-border);
-  background: #fff;
-  color: #2149c7;
+  background: var(--study-surface);
+  color: var(--study-accent);
 }
 #student-learning-workspace
   :is(
@@ -466,32 +466,32 @@ study-student-layout #student-learning-workspace {
     .enrollment-return-button,
     .my-courses__catalog-link
   ):hover:not(:disabled) {
-  border-color: #2149c7;
-  background: #edf2ff;
-  color: #2149c7;
+  border-color: var(--study-accent);
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
 }
 #student-learning-workspace
   :is(.payment-return-button, .checkout-return-button)
   + :is(.payment-return-button, .checkout-return-button) {
   border-color: var(--st-border);
-  background: #fff;
-  color: #2149c7;
+  background: var(--study-surface);
+  color: var(--study-accent);
 }
 #student-learning-workspace
   :is(input:not([type='radio']):not([type='checkbox']):not([type='file']), textarea, select) {
   min-height: 44px;
-  border: 1px solid #74859e;
+  border: 1px solid var(--study-control-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--study-surface);
   color: var(--text-primary);
   font: inherit;
 }
 #student-learning-workspace :is(input, textarea)::placeholder {
-  color: #596b83;
+  color: var(--study-muted);
   opacity: 1;
 }
 #student-learning-workspace :is(a, button, input, textarea, select, summary):focus-visible {
-  outline: 3px solid #2149c7;
+  outline: 3px solid var(--study-accent);
   outline-offset: 3px;
 }
 #student-learning-workspace :is(button:disabled, .api-button[aria-disabled='true']) {
@@ -499,11 +499,11 @@ study-student-layout #student-learning-workspace {
   opacity: 0.65;
 }
 #student-learning-workspace ::selection {
-  background: #d6e0ff;
-  color: #142744;
+  background: var(--study-accent-soft);
+  color: var(--study-ink);
 }
 #student-learning-workspace :is(input, textarea) {
-  caret-color: #2149c7;
+  caret-color: var(--study-accent);
 }
 #student-learning-workspace
   :is(
@@ -512,10 +512,10 @@ study-student-layout #student-learning-workspace {
     .lesson-entitlement__badge,
     .course-overview__verified
   ) {
-  border: 1px solid #d6e0ff;
+  border: 1px solid var(--study-accent-soft);
   border-radius: 6px;
-  background: #edf2ff;
-  color: #2149c7;
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
   font-size: 12px;
 }
 #student-learning-workspace .student-overview {
@@ -548,8 +548,8 @@ study-student-layout #student-learning-workspace {
   padding: 10px 14px;
   border: 1px solid var(--st-border);
   border-radius: 8px;
-  background: #fff;
-  color: #2149c7;
+  background: var(--study-surface);
+  color: var(--study-accent);
   font-size: 13px;
   text-decoration: none;
 }
@@ -568,8 +568,8 @@ study-student-layout #student-learning-workspace {
 #student-learning-workspace .profile-gate__icon {
   margin: 0 0 16px;
   border-radius: 50%;
-  background: #edf2ff;
-  color: #2149c7;
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
 }
 #student-learning-workspace .profile-details {
   max-width: 760px;
@@ -583,8 +583,8 @@ study-student-layout #student-learning-workspace {
   display: none;
 }
 #student-learning-workspace .profile-edit-gate-banner__icon {
-  background: #edf2ff;
-  color: #2149c7;
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
 }
 #student-learning-workspace
   :is(
@@ -608,8 +608,8 @@ study-student-layout #student-learning-workspace {
   width: 52px;
   height: 52px;
   margin-bottom: 18px;
-  background: #edf2ff;
-  color: #2149c7;
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
 }
 #student-learning-workspace
   :is(.enrollment-return-button, .checkout-return-button, .payment-return-button) {
@@ -660,15 +660,15 @@ study-student-layout #student-learning-workspace {
   font-size: 13px;
 }
 #student-learning-workspace :is(.course-overview__progress-track, .my-course-card__progress-track) {
-  background: #e8edf4;
+  background: var(--study-divider);
 }
 #student-learning-workspace
   :is(.course-overview__progress-track, .my-course-card__progress-track)
   > span {
-  background: #2149c7;
+  background: var(--study-accent);
 }
 #student-learning-workspace .course-overview__progress-summary strong {
-  color: #2149c7;
+  color: var(--study-accent);
 }
 #student-learning-workspace .lesson-entitlement__heading-icon {
   display: none;
@@ -689,7 +689,7 @@ study-student-layout #student-learning-workspace {
 #student-learning-workspace .lesson-video {
   width: 100%;
   border-radius: 8px;
-  background: #142744;
+  background: var(--study-ink);
 }
 #student-learning-workspace .resource-row {
   gap: 16px;
@@ -833,17 +833,17 @@ study-student-layout #student-learning-workspace {
 }
 
 #student-learning-workspace a {
-  color: #2149c7;
+  color: var(--study-accent);
   text-underline-offset: 3px;
 }
 #student-learning-workspace .profile-edit-gate-banner__icon {
   display: none;
 }
 #student-learning-workspace .profile-edit-gate-banner__copy h1 {
-  color: #142744;
+  color: var(--study-ink);
 }
 #student-learning-workspace .profile-edit-field--blocked .profile-edit-warning {
-  color: #596b83;
+  color: var(--study-muted);
 }
 #student-learning-workspace .profile-edit-warning > span {
   display: none;
@@ -887,7 +887,7 @@ study-student-layout #student-learning-workspace {
   background: transparent;
 }
 #student-learning-workspace .profile-edit {
-  color: #fff;
+  color: var(--study-surface);
 }
 #student-learning-workspace .payment-status-card {
   gap: 14px;
@@ -901,11 +901,11 @@ study-student-layout #student-learning-workspace {
 #student-learning-workspace .payment-return-button[href*='/checkout/'],
 #student-learning-workspace .payment-return-button[href='/student/courses'] {
   border-color: var(--st-border);
-  background: #fff;
-  color: #2149c7;
+  background: var(--study-surface);
+  color: var(--study-accent);
 }
 #student-learning-workspace .payment-return-button[href*='/enroll/result/'] {
-  color: #fff;
+  color: var(--study-surface);
 }
 @media (max-width: 767px) {
   #student-learning-workspace .profile-gate:has(.profile-details) {
@@ -933,9 +933,9 @@ study-student-layout #student-learning-workspace {
 }
 #student-learning-workspace .payment-return-button[href*='/checkout/']:hover,
 #student-learning-workspace .payment-return-button[href='/student/courses']:hover {
-  border-color: #2149c7;
-  background: #edf2ff;
-  color: #2149c7;
+  border-color: var(--study-accent);
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
 }
 
 /* Shell-only workspace chrome for progress, achievements and notifications. */
@@ -943,8 +943,8 @@ study-student-layout #student-learning-workspace {
   display: block;
   min-height: 100vh;
   padding-left: 248px;
-  color: #142744;
-  background: #f5f7fb;
+  color: var(--study-ink);
+  background: var(--study-canvas);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -957,8 +957,8 @@ study-student-layout #student-learning-workspace {
   width: 248px;
   flex-direction: column;
   padding: 24px 16px;
-  border-right: 1px solid #d6deea;
-  background: #fff;
+  border-right: 1px solid var(--study-border);
+  background: var(--study-surface);
 }
 
 .workspace-chrome-only .workspace-brand {
@@ -966,8 +966,8 @@ study-student-layout #student-learning-workspace {
   align-items: center;
   gap: 10px;
   padding: 0 8px 22px;
-  border-bottom: 1px solid #e8edf4;
-  color: #142744;
+  border-bottom: 1px solid var(--study-divider);
+  color: var(--study-ink);
   text-decoration: none;
 }
 
@@ -983,13 +983,13 @@ study-student-layout #student-learning-workspace {
 }
 
 .workspace-chrome-only .workspace-brand small {
-  color: #596b83;
+  color: var(--study-muted);
   font-size: 11px;
 }
 
 .workspace-chrome-only .workspace-nav-label {
   margin: 24px 10px 8px;
-  color: #596b83;
+  color: var(--study-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1008,19 +1008,19 @@ study-student-layout #student-learning-workspace {
   padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: #344763;
+  color: var(--study-secondary);
   font-size: 14px;
   text-decoration: none;
 }
 
 .workspace-chrome-only .workspace-nav a:hover {
-  background: #f5f7fb;
+  background: var(--study-canvas);
 }
 
 .workspace-chrome-only .workspace-nav a.is-current {
-  border-color: #d6e0ff;
-  background: #edf2ff;
-  color: #2149c7;
+  border-color: var(--study-accent-soft);
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
   font-weight: 600;
 }
 
@@ -1036,14 +1036,14 @@ study-student-layout #student-learning-workspace {
   gap: 10px;
   margin-top: auto;
   padding: 16px 8px 0;
-  border-top: 1px solid #e8edf4;
-  color: #596b83;
+  border-top: 1px solid var(--study-divider);
+  color: var(--study-muted);
   font-size: 12px;
 }
 
 .workspace-chrome-only .workspace-sidebar-foot study-icon {
   width: 20px;
-  color: #2149c7;
+  color: var(--study-accent);
 }
 
 .workspace-chrome-only .workspace-header {
@@ -1056,8 +1056,8 @@ study-student-layout #student-learning-workspace {
   justify-content: space-between;
   gap: 20px;
   padding: 10px 24px;
-  border-bottom: 1px solid #d6deea;
-  background: #fff;
+  border-bottom: 1px solid var(--study-border);
+  background: var(--study-surface);
 }
 
 .workspace-chrome-only .workspace-header-title {
@@ -1078,16 +1078,16 @@ study-student-layout #student-learning-workspace {
   width: 44px;
   height: 44px;
   place-items: center;
-  border: 1px solid #d6deea;
+  border: 1px solid var(--study-border);
   border-radius: 8px;
-  color: #344763;
+  color: var(--study-secondary);
 }
 
 .workspace-chrome-only .workspace-notifications:hover,
 .workspace-chrome-only .workspace-notifications.is-active {
-  border-color: #2149c7;
-  background: #edf2ff;
-  color: #2149c7;
+  border-color: var(--study-accent);
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
 }
 
 .workspace-chrome-only .workspace-notifications study-icon {
@@ -1100,7 +1100,7 @@ study-student-layout #student-learning-workspace {
   min-width: 0;
   align-items: center;
   gap: 10px;
-  color: #142744;
+  color: var(--study-ink);
   text-decoration: none;
 }
 
@@ -1110,10 +1110,10 @@ study-student-layout #student-learning-workspace {
   height: 36px;
   flex: 0 0 36px;
   place-items: center;
-  border: 1px solid #d6e0ff;
+  border: 1px solid var(--study-accent-soft);
   border-radius: 50%;
-  background: #edf2ff;
-  color: #2149c7;
+  background: var(--study-accent-soft);
+  color: var(--study-accent);
   font-weight: 600;
 }
 
@@ -1128,25 +1128,25 @@ study-student-layout #student-learning-workspace {
 
 .workspace-chrome-only .workspace-profile-copy small {
   display: block;
-  color: #596b83;
+  color: var(--study-muted);
   font-size: 11px;
 }
 
 .workspace-chrome-only .workspace-logout {
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid #d6deea;
+  border: 1px solid var(--study-border);
   border-radius: 8px;
-  background: #fff;
-  color: #344763;
+  background: var(--study-surface);
+  color: var(--study-secondary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .workspace-chrome-only .workspace-logout:hover {
-  border-color: #2149c7;
-  color: #2149c7;
+  border-color: var(--study-accent);
+  color: var(--study-accent);
 }
 
 .workspace-chrome-only > .student-main.portal-main {
@@ -1167,7 +1167,7 @@ study-student-layout #student-learning-workspace {
     width: 100%;
     padding: 16px 24px 0;
     border-right: 0;
-    border-bottom: 1px solid #d6deea;
+    border-bottom: 1px solid var(--study-border);
   }
 
   .workspace-chrome-only .workspace-brand {

@@ -10,8 +10,8 @@
   gap: 18px;
   min-width: 0;
   padding: 16px 20px;
-  color: #142744;
-  background: #fff;
+  color: var(--study-ink);
+  background: var(--study-surface);
 }
 
 .course-thumbnail {
@@ -20,10 +20,10 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   place-items: center;
-  border: 1px solid #e8edf4;
+  border: 1px solid var(--study-divider);
   border-radius: 8px;
-  color: #2149c7;
-  background: #edf2ff;
+  color: var(--study-accent);
+  background: var(--study-accent-soft);
   font-size: 32px;
   font-weight: 720;
   letter-spacing: -0.04em;
@@ -32,8 +32,8 @@
 }
 
 .course-thumbnail--empty {
-  border: 1px solid #d6deea;
-  background: #f5f7fb;
+  border: 1px solid var(--study-border);
+  background: var(--study-canvas);
 }
 
 .course-content {
@@ -46,7 +46,7 @@
 
 .course-content h3 {
   margin: 0;
-  color: #142744;
+  color: var(--study-ink);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -59,10 +59,10 @@
   min-height: 24px;
   align-items: center;
   padding: 3px 8px;
-  border: 1px solid #d6deea;
+  border: 1px solid var(--study-border);
   border-radius: 5px;
-  color: #344763;
-  background: #f7f9fc;
+  color: var(--study-secondary);
+  background: var(--study-surface-subtle);
   font-size: 11px;
   font-weight: 650;
   line-height: 1.35;
@@ -70,7 +70,7 @@
 
 .course-description {
   margin: 0;
-  color: #596b83;
+  color: var(--study-muted);
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -82,7 +82,7 @@
   align-items: center;
   gap: 10px;
   padding-left: 18px;
-  border-left: 1px solid #e8edf4;
+  border-left: 1px solid var(--study-divider);
 }
 
 .mentor-avatar {
@@ -92,15 +92,15 @@
   flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
-  border: 1px solid #d6deea;
+  border: 1px solid var(--study-border);
   border-radius: 50%;
-  color: #2149c7;
-  background: #edf2ff;
+  color: var(--study-accent);
+  background: var(--study-accent-soft);
   object-fit: cover;
 }
 
 .mentor-avatar--empty {
-  background: #f5f7fb;
+  background: var(--study-canvas);
 }
 
 .mentor-details {
@@ -110,14 +110,14 @@
 }
 
 .mentor-label {
-  color: #596b83;
+  color: var(--study-muted);
   font-size: 10px;
   font-weight: 600;
   line-height: 1.35;
 }
 
 .mentor-details strong {
-  color: #344763;
+  color: var(--study-secondary);
   font-size: 12px;
   font-weight: 680;
   line-height: 1.4;
@@ -138,7 +138,7 @@
   .course-mentor {
     grid-column: 2;
     padding: 10px 0 0;
-    border-top: 1px solid #e8edf4;
+    border-top: 1px solid var(--study-divider);
     border-left: 0;
   }
 }

@@ -60,7 +60,7 @@
   padding: 15px;
   border-radius: 11px;
   background: radial-gradient(circle at 55% 35%, var(--ocean-primary), var(--ocean-deep) 75%);
-  color: #fff;
+  color: var(--study-surface);
   font-weight: 750;
 }
 .cover-placeholder::before {

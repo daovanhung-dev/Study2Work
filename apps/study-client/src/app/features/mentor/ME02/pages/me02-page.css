@@ -97,7 +97,7 @@
   padding: 5px 8px;
   border-radius: 6px;
   background: rgb(17 39 59 / 78%);
-  color: #fff;
+  color: var(--study-surface);
   font-size: 11px;
   font-weight: 700;
 }
@@ -134,8 +134,8 @@
   margin: 0 0 10px;
   padding: 5px 9px;
   border-radius: 999px;
-  color: #0b5f8a;
-  background: #eaf4fa;
+  color: var(--study-accent);
+  background: var(--study-accent-soft);
   font-size: 11px;
   font-weight: 700;
 }

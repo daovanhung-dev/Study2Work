@@ -57,7 +57,7 @@
   } @else {
     @if (isLearningWorkspace) {
       <aside class="workspace-sidebar" aria-label="Không gian học viên">
-        <a class="workspace-brand" routerLink="/student" aria-label="Study2Work, tổng quan học tập">
+        <a class="workspace-brand" routerLink="/student">
           <img src="/brand/study2work-mark.png" alt="" />
           <span><strong>Study2Work</strong><small>Không gian học tập</small></span>
         </a>
@@ -110,7 +110,7 @@
           >
             <study-icon name="bell" />
           </a>
-          <a class="workspace-profile" routerLink="/student/profile" aria-label="Hồ sơ cá nhân">
+          <a class="workspace-profile" routerLink="/student/profile">
             <span class="workspace-avatar" aria-hidden="true">{{
               session.profile()?.full_name?.slice(0, 1) || 'H'
             }}</span>
@@ -192,11 +192,7 @@
             >
               <study-icon name="bell" />
             </a>
-            <a
-              class="portal-profile"
-              routerLink="/student/profile"
-              [attr.aria-label]="'Hồ sơ của ' + (session.profile()?.full_name || 'Học viên')"
-            >
+            <a class="portal-profile" routerLink="/student/profile">
               <span class="portal-avatar" aria-hidden="true">{{
                 session.profile()?.full_name?.slice(0, 1) || 'H'
               }}</span>
@@ -215,14 +211,14 @@
       <header class="blank-header"></header>
     }
 
-    <main
+    <div
       class="student-main"
       [class.portal-main]="shellMode === 'portal'"
       [class.focus-main]="shellMode === 'focus'"
       [class.custom-main]="shellMode === 'custom'"
     >
       <router-outlet (activate)="setShellMode()" />
-    </main>
+    </div>
 
     @if (shellMode === 'portal' && !isLearningWorkspace) {
       <footer class="portal-footer">

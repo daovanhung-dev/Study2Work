@@ -391,8 +391,8 @@ study-ad08-page .inline-message {
 }
 
 study-ad08-page .inline-message--success {
-  border-color: var(--success, #287a55);
-  color: var(--success, #287a55);
+  border-color: var(--success, var(--study-success));
+  color: var(--success, var(--study-success));
 }
 
 study-ad08-page .inline-message--warning {

@@ -55,7 +55,7 @@
   border: 1px solid var(--ocean-primary);
   border-radius: var(--radius-control);
   background: var(--ocean-primary);
-  color: #fff;
+  color: var(--study-surface);
   font: inherit;
   font-size: 13px;
   font-weight: 650;

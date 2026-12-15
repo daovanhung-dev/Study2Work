@@ -42,9 +42,9 @@ study-ad11-page .review-toolbar li:last-child {
 }
 
 study-ad11-page .review-lock--approved {
-  border-color: color-mix(in srgb, var(--success, #16804a) 26%, var(--border));
-  color: var(--success, #16804a);
-  background: color-mix(in srgb, var(--success, #16804a) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--success, var(--study-success)) 26%, var(--border));
+  color: var(--success, var(--study-success));
+  background: color-mix(in srgb, var(--success, var(--study-success)) 8%, var(--surface));
 }
 
 study-ad11-page .review-lock--rejected {
@@ -472,7 +472,7 @@ study-ad11-page .decision-reload {
 
 study-ad11-page .decision-confirm {
   border-color: var(--ocean-primary);
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-primary);
 }
 

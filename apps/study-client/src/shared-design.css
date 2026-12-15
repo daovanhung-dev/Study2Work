@@ -1,21 +1,21 @@
 .public-site--shared {
-  --admin-canvas: #f5f7fb;
-  --admin-surface: #fff;
-  --admin-ink: #142744;
-  --admin-secondary: #344763;
-  --admin-muted: #596b83;
-  --admin-border: #d6deea;
-  --admin-border-soft: #e8edf4;
-  --admin-blue-strong: #2149c7;
-  --admin-blue-soft: #edf2ff;
-  --admin-focus: #2149c7;
+  --admin-canvas: var(--study-canvas);
+  --admin-surface: var(--study-surface);
+  --admin-ink: var(--study-ink);
+  --admin-secondary: var(--study-secondary);
+  --admin-muted: var(--study-muted);
+  --admin-border: var(--study-border);
+  --admin-border-soft: var(--study-divider);
+  --admin-blue-strong: var(--study-accent);
+  --admin-blue-soft: var(--study-accent-soft);
+  --admin-focus: var(--study-focus);
   --page-background: var(--admin-canvas);
   --surface: var(--admin-surface);
   --text-primary: var(--admin-ink);
   --text-muted: var(--admin-muted);
   --border: var(--admin-border);
   --ocean-primary: var(--admin-blue-strong);
-  --ocean-hover: #173baf;
+  --ocean-hover: var(--study-accent-hover);
   --ocean-deep: var(--admin-ink);
   --ocean-soft: var(--admin-blue-soft);
   min-height: 100vh;
@@ -24,5 +24,5 @@
   background: var(--admin-canvas);
   accent-color: var(--admin-blue-strong);
   caret-color: var(--admin-ink);
-  scrollbar-color: #aebbd0 #f5f7fb;
+  scrollbar-color: var(--study-control-border) var(--study-canvas);
 }

@@ -88,7 +88,7 @@ study-ad19-page .compose-link {
   padding: 10px 16px;
   border: 1px solid var(--ocean-primary);
   border-radius: 10px;
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-primary);
   font-size: 14px;
   font-weight: 650;
@@ -287,7 +287,7 @@ study-ad19-page .filter-actions {
 
 study-ad19-page .filter-actions .apply-button {
   border-color: var(--ocean-primary);
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-primary);
 }
 

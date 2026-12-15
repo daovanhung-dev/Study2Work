@@ -1,4 +1,5 @@
 .static-page.st15-page { position: relative; display: flex; min-height: 100vh; align-items: center; justify-content: center; overflow: hidden; background: var(--ocean-soft); }
+.st15-page .crumbs a { color: var(--study-ink); }
 .st15-page .crumbs { position: absolute; z-index: 2; inset-block-start: 18px; inset-inline-start: clamp(16px, 3vw, 48px); }
 .st15-page .exam-header { position: relative; z-index: 1; }
 .exam-header { display: flex; min-height: 80px; align-items: center; gap: 28px; padding: 12px clamp(16px, 3vw, 48px); background: var(--surface); }

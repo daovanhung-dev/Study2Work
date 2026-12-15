@@ -9,8 +9,8 @@
 }
 
 .landing-page {
-  color: #142744;
-  background: #f5f7fb;
+  color: var(--text-primary);
+  background: var(--study-canvas);
 }
 
 .landing-page, .landing-page * {
@@ -25,8 +25,8 @@
   padding: 10px 14px;
   transform: translateY(-150%);
   border-radius: 8px;
-  color: #fff;
-  background: #142744;
+  color: var(--surface);
+  background: var(--text-primary);
   font-weight: 650;
   text-decoration: none;
 }
@@ -62,7 +62,7 @@
 
 .landing-page .sh01-heading h1 {
   margin: 0;
-  color: var(--admin-ink, #142744);
+  color: var(--study-ink);
   font-size: clamp(27px, 3vw, 34px);
   font-weight: 730;
   letter-spacing: -0.035em;
@@ -72,7 +72,7 @@
 .landing-page .sh01-heading p {
   max-width: 64ch;
   margin: 8px 0 0;
-  color: var(--admin-muted, #596b83);
+  color: var(--study-muted);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -90,10 +90,10 @@
   align-items: center;
   justify-content: center;
   padding: 0 15px;
-  border: 1px solid var(--admin-border, #d6deea);
+  border: 1px solid var(--study-border);
   border-radius: 7px;
-  color: var(--admin-ink, #142744);
-  background: #fff;
+  color: var(--study-ink);
+  background: var(--surface);
   font-size: 13px;
   font-weight: 650;
   text-decoration: none;
@@ -101,12 +101,12 @@
 }
 
 .landing-page .secondary-button:hover {
-  border-color: #9eacc0;
-  background: #f8faff;
+  border-color: var(--border-strong);
+  background: var(--ocean-soft);
 }
 
 .landing-page .secondary-button:focus-visible {
-  outline: 2px solid #2149c7;
+  outline: 2px solid var(--ocean-primary);
   outline-offset: 2px;
 }
 
@@ -115,9 +115,9 @@
   min-width: 0;
   gap: 8px;
   padding: 6px;
-  border: 1px solid var(--admin-border, #d6deea);
+  border: 1px solid var(--study-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 2px 8px rgb(20 39 68 / 4%);
 }
 
@@ -128,19 +128,19 @@
   padding: 9px 12px;
   border: 0;
   border-radius: 6px;
-  color: var(--admin-ink, #142744);
+  color: var(--study-ink);
   background: transparent;
   font: inherit;
   font-size: 14px;
 }
 
 .landing-page .search-form input::placeholder {
-  color: #596b83;
+  color: var(--text-muted);
   opacity: 1;
 }
 
 .landing-page .search-form input:focus-visible {
-  outline: 2px solid #2149c7;
+  outline: 2px solid var(--ocean-primary);
   outline-offset: -2px;
 }
 
@@ -152,10 +152,10 @@
   align-items: center;
   justify-content: center;
   padding: 0 16px;
-  border: 1px solid #2149c7;
+  border: 1px solid var(--ocean-primary);
   border-radius: 7px;
-  color: #fff;
-  background: #2149c7;
+  color: var(--surface);
+  background: var(--ocean-primary);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -165,8 +165,8 @@
 }
 
 .landing-page .primary-button:hover:not(:disabled) {
-  border-color: #173baf;
-  background: #173baf;
+  border-color: var(--ocean-hover);
+  background: var(--ocean-hover);
 }
 
 .landing-page .primary-button:active:not(:disabled) {
@@ -174,14 +174,14 @@
 }
 
 .landing-page .primary-button:disabled {
-  border-color: #d6deea;
-  color: #344763;
-  background: #e8edf4;
+  border-color: var(--border);
+  color: var(--text-secondary);
+  background: var(--border-subtle);
   cursor: not-allowed;
 }
 
 .landing-page .primary-button:focus-visible, .landing-page .text-button:focus-visible, .landing-page .text-link:focus-visible, .landing-page .category-list a:focus-visible {
-  outline: 3px solid #2149c7;
+  outline: 3px solid var(--ocean-primary);
   outline-offset: 2px;
 }
 
@@ -194,9 +194,9 @@
 
 .landing-page .category-panel, .landing-page .courses-panel {
   min-width: 0;
-  border: 1px solid var(--admin-border, #d6deea);
+  border: 1px solid var(--study-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 2px 8px rgb(20 39 68 / 4%);
 }
 
@@ -206,7 +206,7 @@
 
 .landing-page .category-panel__heading h2, .landing-page .courses-panel__heading h2 {
   margin: 0;
-  color: var(--admin-ink, #142744);
+  color: var(--study-ink);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.012em;
@@ -215,7 +215,7 @@
 
 .landing-page .category-panel__heading p, .landing-page .courses-panel__heading p {
   margin: 4px 0 0;
-  color: var(--admin-muted, #596b83);
+  color: var(--study-muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -235,7 +235,7 @@
   padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 7px;
-  color: var(--admin-secondary, #344763);
+  color: var(--study-secondary);
   font-size: 13px;
   font-weight: 560;
   line-height: 1.4;
@@ -244,9 +244,9 @@
 }
 
 .landing-page .category-list a:hover {
-  border-color: #e8edf4;
-  color: #142744;
-  background: #f7f9fc;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+  background: var(--surface-subtle);
 }
 
 .landing-page .text-link:hover {
@@ -265,7 +265,7 @@
   justify-content: space-between;
   gap: 18px;
   padding: 16px 20px;
-  border-bottom: 1px solid #e8edf4;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .landing-page .text-link {
@@ -273,7 +273,7 @@
   min-height: 40px;
   flex: 0 0 auto;
   align-items: center;
-  color: #2149c7;
+  color: var(--ocean-primary);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -284,7 +284,7 @@
 }
 
 .landing-page .course-list study-sh01-course-card:not(:last-child) {
-  border-bottom: 1px solid #e8edf4;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .landing-page .region-status {
@@ -295,23 +295,23 @@
   gap: 10px;
   margin: 0;
   padding: 22px;
-  color: var(--admin-secondary, #344763);
+  color: var(--study-secondary);
   font-size: 14px;
   line-height: 1.55;
   text-align: center;
 }
 
 .landing-page .region-status--error {
-  color: #b42318;
+  color: var(--danger);
 }
 
 .landing-page .text-button {
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid #d6deea;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  color: #2149c7;
-  background: #fff;
+  color: var(--ocean-primary);
+  background: var(--surface);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -319,8 +319,8 @@
 }
 
 .landing-page .text-button:hover {
-  border-color: #b9cbff;
-  background: #edf2ff;
+  border-color: var(--study-accent-border);
+  background: var(--ocean-soft);
 }
 
 .landing-page .category-skeletons {
@@ -334,7 +334,7 @@
 .landing-page .category-skeleton {
   height: 36px;
   border-radius: 7px;
-  background: linear-gradient(90deg, #f0f3f8, #f8f9fc, #f0f3f8);
+  background: linear-gradient(90deg, var(--surface-subtle), var(--surface-subtle), var(--surface-subtle));
   background-size: 200% 100%;
   animation: shared-skeleton 1.4s ease-in-out infinite;
 }
@@ -353,13 +353,13 @@
 }
 
 .landing-page .course-skeleton:not(:last-child) {
-  border-bottom: 1px solid #e8edf4;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .landing-page .course-skeleton__image, .landing-page .course-skeleton__content span {
   display: block;
   border-radius: 7px;
-  background: linear-gradient(90deg, #f0f3f8, #f8f9fc, #f0f3f8);
+  background: linear-gradient(90deg, var(--surface-subtle), var(--surface-subtle), var(--surface-subtle));
   background-size: 200% 100%;
   animation: shared-skeleton 1.4s ease-in-out infinite;
 }
@@ -468,7 +468,7 @@
   .landing-page .category-list a {
     min-height: 42px;
     padding: 8px;
-    border-color: #e8edf4;
+    border-color: var(--border-subtle);
     font-size: 12px;
   }
 

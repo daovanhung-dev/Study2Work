@@ -14,13 +14,13 @@ Khi người dùng yêu cầu review source một Study Web screen, load
 hiện tại; chỉ ghi report vào review folder và worklog, không sửa screen/DD hay
 chạy test.
 
-Shared visual status (2026-12-15): SH-01–SH-07 use the Admin palette inside a
-compact public shell; the scoped authority is
-[`shared-design.md`](shared-design.md), and the global design map is
-[`../../../DESIGN.md`](../../../DESIGN.md). Guest keeps the public shell's
-default variant. Local desktop/mobile captures cover all seven routes; the
-dev API proxy was unavailable during capture, so SH-01 showed its catalog
-error states and authenticated notification status was not available.
+Unified Study Web visual system (2026-12-15): `.agents/web-study/design.md`
+is the sole token, typography, surface, component and accessibility authority
+for Shared/Auth/System, Guest, Student, Mentor and Admin. Root `DESIGN.md` and
+[`shared-design.md`](shared-design.md) specify Admin and Shared composition
+only. Role shells remain separate. The all-screen visual/accessibility audit
+is recorded in the active task worklog; do not claim WCAG conformance until it
+passes.
 
 Shared behavior status (2026-11-21): SH-02–SH-07 are source-wired to the
 approved behavior and score 100% under the static UI/UX/logic/API rubric.
@@ -81,10 +81,11 @@ deployment remain unverified.
 Recheck the source tree for each task
 and do not infer feature behavior from design files or older snapshots.
 
-[`../../web-study/design.md`](../../web-study/design.md) is the visual,
-interaction and accessibility target for Guest, Student and Mentor.
-[`shared-design.md`](shared-design.md) is the Shared screen target; root
-[`../../../DESIGN.md`](../../../DESIGN.md) records the Admin and Shared system.
+[`../../web-study/design.md`](../../web-study/design.md) is the canonical
+visual, interaction and accessibility target for every Study Web role.
+[`shared-design.md`](shared-design.md) and root
+[`../../../DESIGN.md`](../../../DESIGN.md) describe Shared and Admin
+composition respectively; neither defines tokens.
 The app architecture is documented in
 [`../../../apps/study-client/gui/architech.md`](../../../apps/study-client/gui/architech.md).
 Neither document establishes that a business screen or behavior exists at

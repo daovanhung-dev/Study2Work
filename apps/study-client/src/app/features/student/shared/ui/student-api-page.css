@@ -99,7 +99,7 @@
   border: 1px solid var(--ocean-primary);
   border-radius: 8px;
   background: var(--ocean-primary);
-  color: #fff;
+  color: var(--study-surface);
   font: inherit;
   font-size: 12px;
   font-weight: 750;

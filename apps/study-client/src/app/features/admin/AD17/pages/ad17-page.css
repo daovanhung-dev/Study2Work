@@ -10,7 +10,7 @@ study-ad17-page .statistics-heading p:not(.statistics-eyebrow) { max-width: 860p
 study-ad17-page .statistics-eyebrow { margin: 0 0 7px; color: var(--admin-blue-strong); font-size: 10px; font-weight: 750; letter-spacing: .09em; }
 study-ad17-page .back-link, study-ad17-page .return-link { display: inline-flex; min-height: 44px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--admin-border); border-radius: 9px; color: var(--admin-blue-strong); background: var(--admin-surface); font-size: 12px; font-weight: 700; text-decoration: none; }
 study-ad17-page .back-link study-icon, study-ad17-page .return-link study-icon { transform: rotate(180deg); }
-study-ad17-page a:focus-visible { outline: 3px solid var(--admin-border); outline-offset: 3px; }
+study-ad17-page a:focus-visible { outline: 3px solid var(--study-focus); outline-offset: 3px; }
 study-ad17-page .statistics-card, study-ad17-page .statistics-state { padding: clamp(20px, 4vw, 34px); border: 1px solid var(--admin-blue-soft); border-radius: 17px; background: var(--admin-surface); box-shadow: 0 2px 8px rgb(15 23 42 / 5%); }
 study-ad17-page .statistics-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 study-ad17-page .statistics-card-heading h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; color: var(--admin-ink); font-size: clamp(20px, 2.5vw, 26px); }

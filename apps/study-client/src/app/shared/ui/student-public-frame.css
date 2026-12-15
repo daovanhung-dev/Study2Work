@@ -76,12 +76,12 @@
 
 .student-public-frame__account .register-link {
   padding-inline: 16px;
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-primary);
 }
 
 .student-public-frame__account .register-link:hover {
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-hover);
 }
 

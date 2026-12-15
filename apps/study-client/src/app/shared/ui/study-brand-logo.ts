@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
         class="study-brand"
         [class.study-brand--sm]="size === 'sm'"
         [routerLink]="route"
-        [attr.aria-label]="ariaLabel"
+        [attr.aria-label]="subtitle ? null : ariaLabel"
       >
         <span class="study-brand__mark" aria-hidden="true">
           <img src="/brand/study2work-mark.png" alt="" width="30" height="30" />
@@ -27,7 +27,7 @@ import { RouterLink } from '@angular/router';
         class="study-brand study-brand--static"
         [class.study-brand--sm]="size === 'sm'"
         role="img"
-        [attr.aria-label]="ariaLabel"
+        [attr.aria-label]="subtitle ? null : ariaLabel"
       >
         <span class="study-brand__mark" aria-hidden="true">
           <img src="/brand/study2work-mark.png" alt="" width="30" height="30" />
@@ -121,4 +121,5 @@ export class StudyBrandLogo {
   @Input() interactive = true;
   @Input() subtitle = '';
   @Input() ariaLabel = 'Study2Work — Trang chủ';
+
 }

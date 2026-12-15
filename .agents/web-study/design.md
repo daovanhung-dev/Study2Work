@@ -1,190 +1,105 @@
-# Study Web Design System
+# Study Web Education Design System
 
 ```text
-STATUS: INTENDED_DESIGN_TARGET
-THEME: LIGHT_FIRST
+STATUS: CANONICAL_VISUAL_AUTHORITY
 SCOPE: STUDY_WEB_ONLY
+ROUTES: SHARED_AUTH_SYSTEM, GUEST, STUDENT, MENTOR, ADMIN
+TARGET: WCAG_2_2_AA
+THEME: LIGHT
 ```
 
-## Scope and authority
+## Authority and scope
 
-<<<<<<< HEAD
-- Apply this guide to Study Web Student, Mentor and shared-role journeys. Guest
-  follows the approved visual override documented below.
-=======
-- Apply this guide to Study Web Guest, Student and Mentor journeys, except for
-  explicitly scoped visual authorities listed below. It remains their
-  canonical visual target for UI, UX, graphic design, layout, styling and
-  frontend implementation.
-- Shared SH-01–SH-07 use the Admin palette with a public, task-focused layout.
-  Read `.agents/web-work/study/shared-design.md` for that visual authority.
->>>>>>> origin/daovanhung-dev_update_UI_share
-- This guide does not govern `/admin` sign-in, the Admin shell or AD-01–AD-25.
-  Read the repository-root `DESIGN.md` for Admin and Shared visual decisions.
-- Read this page before planning or changing a Guest, Student or Mentor Study
-  Web visual feature. Follow its tokens and interaction rules within those
-  role boundaries.
-- This page defines intended design, not current runtime behavior. Recheck
-  current source and the relevant contract for route, data and interaction
-  behavior; a route or API descriptor does not establish behavior for another
-  screen.
-- `.agents/project/design.md` remains the design source for Work Web and Work
-<<<<<<< HEAD
-  Mobile. This guide defines the existing Study Web ocean-blue visual identity
-  for Student, Mentor and shared-role flows; it must not be applied to Admin or
-  Work apps by default.
-=======
-  Mobile. This guide keeps the role-specific Study Web ocean-blue identity for
-  Guest, Student and Mentor screens, except routes explicitly scoped to the
-  Admin palette. Do not apply it to Admin or Work apps by default.
->>>>>>> origin/daovanhung-dev_update_UI_share
-- Design decisions do not authorize new routes, features, API fields, data
-  flows, persistence or backend behavior.
+This is the single visual authority for all current Study Web routes and screens: Shared/Auth/System (SH-01–SH-07), Guest (GS-01–GS-07), Student (ST-01–ST-26), Mentor (ME-01–ME-18) and Admin (AD-01–AD-25). The current inventory is tracked in `apps/study-client/docs/list_screen.md` and `apps/study-client/docs/dd_screens/screen-index.md`.
 
-## Approved ST01–ST13 exception — 2026-12-13
+Use the semantic tokens implemented in `apps/study-client/src/study-design-system.css`. `styles.css`, role token adapters, page styles and reusable components consume that layer. Older variable names such as `--ocean-primary` and `--admin-blue-strong` are compatibility aliases only; they must resolve to canonical Study tokens and must not define another palette. Do not add a role-specific color authority.
 
-<<<<<<< HEAD
-The user explicitly approved aligning only ST01–ST13 with the existing Admin visual system: white surfaces, navy text, blue #2149c7 actions, a 248px sidebar and 68px header. `studentWorkspace: true` is set on those thirteen routes only. `apps/study-client/src/student-workspace.css` is gated by `#student-learning-workspace`, which StudentLayout renders only for an authenticated matching route. At the time of that decision, ST14–ST26, Shared, Guest, Mentor and Admin retained their existing appearance. The Guest direction has since been replaced by the separately approved override below. Existing API contracts, forms, payment LOCAL_TEST gating and lesson/quiz persistence are unchanged. The task worklog records runtime/screenshots and remaining prior DD limits; this exception does not certify every DD requirement.
+Role shells remain distinct because they serve different tasks:
 
-## Approved Guest visual override — 2026-12-14
+- Shared/Auth/System retains the compact public shell and focused recovery, authentication or operation surfaces.
+- Guest retains the public header, course/search navigation, account actions and footer. Make course discovery, comparison of returned facts and evaluation of course detail easy to scan.
+- Student retains its learning workspace navigation and its current public discovery aliases. Preserve the narrower workspace chrome/content modes already assigned by route metadata.
+- Mentor retains its teaching navigation and work-focused page layouts.
+- Admin retains its operational sidebar, top bar, data registers and task-specific page widths.
 
-The user approved redesigning all Guest views GS-01 through GS-07 to help visitors discover and evaluate courses. Guest adopts the Admin palette, typography, surfaces, borders, controls, and buttons from `apps/study-client/src/admin-design-system.css`, implemented under the Guest-only scope in `apps/study-client/src/guest-design-system.css`. Keep the public header, navigation, account actions, and footer on public Guest routes. GS-01 and GS-02 use a balanced course-card grid with three columns on desktop, two on tablet, and one on narrow phones. GS-03 keeps the overview, curriculum, public reviews, and public resources tabs; GS-07 keeps the existing access states and safe-link behavior. Use only API-backed fields and preserve existing public routes, requests, and permission states.
+Read the role composition guides [`DESIGN.md`](../../../../DESIGN.md) for Admin and [`shared-design.md`](../web-work/study/shared-design.md) for Shared. They may specify shell arrangement and task hierarchy, but may not redefine tokens. `.agents/project/design.md` remains authoritative for Work Web and Work Mobile; this guide does not apply to those products or to either server.
 
-## Approved Student discovery route override — 2026-12-15
+This guide sets visual intent only. Current Angular routes, templates, page components, API services, DD/API contracts and permission gates determine behavior. A redesign must preserve route identity, query state, data source, loading/empty/error/unsupported states, action availability, authorization and the meaning of each control. Do not invent content, values, features or endpoint behavior to fill a visual surface.
 
-The user approved keeping the Student shell through course catalog, search and course detail. Reuse GS-01–GS-03 at `/student/discovery`, `/student/discovery/search` and `/student/discovery/:courseId`; retain the public Guest routes and shell. Keep GS-02 `q`, `category` and `page` synchronized through the URL and restore results on route/history changes. Preserve these search parameters on result-to-detail links and while switching GS-03 tabs. This route override does not change API or backend contracts and does not extend Student shell continuity to standalone GS-07 resource viewing.
-=======
-ST01–ST13 use the Admin visual system: white surfaces, navy text, blue
-#2149c7 actions, a 248px sidebar and 68px header. `studentWorkspace: true` is
-set on those thirteen routes only. `apps/study-client/src/student-workspace.css`
-is gated by `#student-learning-workspace`, which StudentLayout renders only for
-an authenticated matching route. Shared SH-01–SH-07 now use the same palette
-inside a separate public shell. ST14–ST26, Guest and Mentor retain their
-role-specific appearance. Existing API contracts, forms, payment LOCAL_TEST
-gating and lesson/quiz persistence are unchanged. This visual exception does
-not certify every DD requirement.
->>>>>>> origin/daovanhung-dev_update_UI_share
-## Design direction
+## Educational experience
 
-Study Web should feel calm, polished and welcoming. Keep the learning content
-easy to scan, use generous whitespace and make the next useful action obvious.
-Use simple surfaces and restrained accents; avoid a childish look, dense
-decoration, glass effects, neon, heavy shadows and large gradients. Use the
-light theme as the baseline. Dark theme design is outside this guide's scope.
+Study Web should feel like a clear, calm place to learn and teach. Put the current task and its next available step first. Make course information, learning progress, teaching work and operational records easy to scan without turning unsupported values into KPIs. Use one strong action per task region, with secondary and recovery actions visually quieter. Empty, loading, error, unavailable and completed states must remain distinct and truthful.
 
-## Color tokens
+Keep reading areas comfortable, controls predictable and page patterns consistent across roles. Use color to support meaning, not to decorate entire screens. Avoid gamified decoration, excessive gradients, glass effects, dense all-caps labels, ornamental charts and nested card stacks.
 
-Use semantic tokens consistently instead of adding page-specific hex values.
-Primary and text colors below have been checked against white for WCAG AA
-normal-text contrast. The bright sky accent is decorative and must not carry
-essential text or status information.
+## Semantic color tokens
 
-| Token | Value | Use |
+The light palette is shared across roles. The following values are implemented in `study-design-system.css` and selected for clear contrast on their intended surfaces.
+
+| CSS token | Value | Use |
 |---|---|---|
-| `ocean-primary` | `#0B5F8A` | Primary actions, active navigation, links and focus ring |
-| `ocean-hover` | `#084968` | Hover and pressed emphasis for primary actions |
-| `ocean-deep` | `#073B57` | Strong headings and selected dark accents |
-| `sky-accent` | `#43A5C5` | Small decorative highlights only |
-| `ocean-soft` | `#E8F4FA` | Selected and informational backgrounds |
-| `page-background` | `#F6FAFC` | Main page background |
-| `surface` | `#FFFFFF` | Cards, inputs, menus and dialogs |
-| `text-primary` | `#17324D` | Headings and primary body text |
-| `text-muted` | `#536A7A` | Secondary text and metadata |
-| `border` | `#D4E2E9` | Dividers and quiet surface boundaries |
-| `success` | `#18794E` | Success state, paired with text or an icon |
-| `warning` | `#8A4B08` | Warning state, paired with text or an icon |
-| `danger` | `#B42318` | Error/destructive state, paired with text or an icon |
+| `--study-accent` | `#2149c7` | Primary actions, links, current navigation and focus indicators |
+| `--study-accent-hover` | `#173baf` | Hover and pressed states |
+| `--study-accent-strong` | `#315efb` | High-visibility decorative accent; do not use for small text |
+| `--study-accent-soft` | `#edf2ff` | Selected navigation, choice and low-emphasis information |
+| `--study-accent-border` | `#aebff5` | Boundaries on accent-tinted surfaces |
+| `--study-canvas` | `#f5f7fb` | Main page background |
+| `--study-surface` | `#ffffff` | Cards, controls, menus and dialogs |
+| `--study-ink` | `#142744` | Headings and primary text |
+| `--study-secondary` | `#344763` | Supporting text and secondary labels |
+| `--study-muted` | `#596b83` | Metadata and quiet descriptions |
+| `--study-border` | `#d6deea` | Card and section boundaries |
+| `--study-divider` | `#e8edf4` | Quiet separators within a surface |
+| `--study-control-border` | `#74859e` | Input and control boundaries on light surfaces |
+| `--study-success` | `#176b4b` | Verified success state |
+| `--study-warning` | `#7a4b0b` | Warning or attention state |
+| `--study-danger` | `#b42318` | Error and destructive state |
+| `--study-scrim` | `rgb(20 39 68 / 42%)` | Dialog backdrop over application content |
 
-Use white text on `ocean-primary` and `ocean-hover`; use `text-primary` or
-`text-muted` on light surfaces. Do not use `sky-accent` or `border` alone for
-small text, important control boundaries or focus indication. Do not encode
-success, warning or error through color alone.
+Pair state color with a label, icon or other text cue. Keep essential text and control boundaries at WCAG contrast. Do not use the decorative accent or a pale border as the only way to identify text, a selected state or an interactive boundary. Verify text and non-text contrast in the composed state, including hover, focus, disabled and validation states.
 
-## Typography
+## Typography and content
 
-- Use `Inter` when it is already available; otherwise use the system sans-serif
-  stack. Do not add a remote font import or package for this guide.
-- Use sentence case. Keep body text at 16px or larger where practical, with
-  line-height around 1.55–1.7. Use compact heading line-height around 1.15–1.3.
-- Use 600–700 weight for headings and key actions. Reserve bold weight for
-  emphasis; avoid long all-caps labels and overly light text on pale surfaces.
-- Keep long reading text near 65–75 characters per line on wide screens.
+Use the existing Inter and system sans-serif stack; do not add remote font dependencies. Use sentence case, plain Vietnamese copy and stable heading levels. Keep body copy at 14–16px or larger as the layout permits, with 1.5–1.7 line height. Use 25–34px page titles, 17–20px section titles and at least 12px for supporting labels. Avoid reducing text to fit a dense table; allow scrolling within a table region when needed. Keep long-form reading lines near 65–75 characters and break long IDs, URLs and user-provided values safely.
 
-## Layout and surfaces
+Headings describe the page task. Button and link labels state their destination or action. Status messages identify what happened and the next available step. Do not imply that an API action succeeded until the current source response confirms it.
 
-- Use a 4px spacing rhythm: `4, 8, 12, 16, 24, 32, 40, 48, 64`.
-- Use a content width up to about 1120px, centered with responsive gutters:
-  16px on narrow screens, 24px on tablet and 32px on desktop.
-- Reflow at mobile `<768px`, tablet `768–1023px` and desktop `>=1024px`;
-  retain access to primary content and actions at every width.
-- Prefer flat white surfaces, subtle borders and low, diffuse shadows. Use
-  8–12px radius for controls and 12–16px for cards. Avoid multiple competing
-  elevations or decorative gradients behind reading content.
-- Keep controls at least 44px high and icon-only controls at least 44×44px.
-  Use a consistent 20–24px line-icon size and stroke style; do not use emoji as
-  interface icons.
-- Keep the visual hierarchy consistent: page title, short supporting context,
-  main content, then secondary actions. Do not invent page-specific workflows
-  from this design guide.
+## Layout, spacing and surfaces
 
-## Interaction and motion
+Use a 4px spacing rhythm with common steps of 8, 12, 16, 24, 32, 40 and 48px. Keep reading content near 1120px maximum and wider operational registers near 1440px where the existing task needs them. Use responsive gutters that retain at least 16px on narrow screens, 24px on tablet and 32px on wide screens where space allows.
 
-| Motion token | Duration | Use |
-|---|---:|---|
-| `motion-quick` | 140ms | Hover, focus and pressed feedback |
-| `motion-standard` | 200ms | Menus, controls and surface-state changes |
-| `motion-enter` | 280ms | Short page or content transitions when they aid orientation |
+Use white surfaces on the shared cool canvas. Separate regions with a fine border and a restrained shadow; reserve elevation for overlays and dialogs. Use 8–10px control radii and 12–16px card radii. Do not change a role's information architecture simply to make pages look alike.
 
-Use `cubic-bezier(0.22, 1, 0.36, 1)` for these transitions. Prefer opacity,
-color and subtle shadow changes; any entrance translation should stay within
-4px. Keep state feedback immediate, do not shift surrounding layout, and avoid
-parallax, autoplay and looping decorative motion. Under
-`prefers-reduced-motion: reduce`, remove nonessential entrances and transforms
-while keeping clear immediate state feedback.
+Reflow at narrow widths, including 320 CSS pixels. Stack multi-column content when it no longer has a useful reading width. Keep primary actions visible, wrap navigation when possible, and place horizontal overflow inside the data region that needs it rather than around the entire page. Content must remain available at 200% text resize and 400% browser zoom without loss of function, except for content whose meaning inherently requires two-dimensional layout.
 
-Every interactive control must have appropriate hover, focus-visible, pressed,
-disabled and loading states. Use semantic buttons and links, preserve normal
-keyboard operation, and never make color or animation the only explanation of
-a state.
+## Components and interaction
 
-## Accessibility and content
+- Controls use semantic links, buttons, forms, labels and headings. Give every form control a visible label and associate help, validation and error text with the affected field.
+- Primary and secondary actions share a consistent 44px minimum height and clear hover, focus, pressed, disabled and loading states. Keep a visible reason when an action is unavailable if the current design already provides that explanation.
+- Icon-only controls have an accessible name and a touch target of at least 44×44px. Use the existing Study icon set; avoid emoji as interface icons.
+- Tables keep column headers associated with data and retain a usable scroll region on small screens. Do not remove source-backed data to avoid overflow.
+- Menus, dialogs, tabs and disclosure controls expose their current expanded, selected or pressed state and keep keyboard operation consistent with their native pattern.
+- Keep state changes close to the control or region they affect. Do not make color, motion or position the only state cue.
+- Use short color, opacity or shadow transitions. Under `prefers-reduced-motion: reduce`, remove nonessential movement while preserving immediate state feedback.
 
-- Meet WCAG AA contrast: at least 4.5:1 for normal text and 3:1 for large text,
-  meaningful icons and control boundaries. Recheck composed states rather than
-  assuming a token remains accessible on every background.
-- Show a clear keyboard focus indicator with sufficient contrast; keep tab
-  order aligned with task order and ensure sticky elements do not cover focus.
-- Associate visible labels and help/error text with form controls. Give
-  icon-only actions accessible names and expose expanded/selected/disabled
-  state where applicable.
-- Use headings in order, meaningful alt text for informative images and
-  hidden semantics for decorative graphics. Support reflow at 320 CSS pixels
-  and browser zoom without loss of content or actions.
-- Write concise, warm and direct copy. Prefer clear next steps over vague
-  encouragement; keep empty, loading and error states honest about whether an
-  action is available or has completed.
+## Accessibility target and review
 
-## Review checklist
+Use [WCAG 2.2](https://www.w3.org/TR/WCAG22/) Level AA as the acceptance target for new and updated Study Web presentation. This is a target, not a conformance claim. Claim conformance only after the complete relevant route and state audit passes.
 
-- The page feels calm, minimal and welcoming; the primary action is easy to
-  find without competing accents.
-- Semantic tokens are used consistently and text/control contrast is checked
-  on its actual surface.
-- Layout reflows without hiding primary content; controls meet the stated hit
-  area and keyboard-focus requirements.
-- Motion is short, stable and optional; reduced-motion preferences are
-  respected.
-- No new route, API behavior, data flow, dependency or backend claim was
-  introduced by visual design alone.
+Review at least these criteria in their actual rendered context: text contrast (1.4.3), resize text and reflow (1.4.4, 1.4.10), non-text contrast (1.4.11), keyboard access (2.1.1), no keyboard trap (2.1.2), focus order (2.4.3), visible and unobscured focus (2.4.7, 2.4.11), link purpose (2.4.4), target size (2.5.8), labels and instructions (3.3.2), error identification and suggestions (3.3.1, 3.3.3) and programmatic name/role/value (4.1.2).
 
-## Approved Student progress destination shell continuity — 2026-12-15
+Automated axe checks are one part of review. Manually inspect keyboard-only navigation, visible focus, focus visibility near sticky chrome, form labels and error announcements, tab/disclosure behavior, 320px reflow, 200% text resizing, 400% zoom and reduced motion across each role shell and screen family. Include available, empty, loading, error, unsupported and permission-gated states where source supports them. Record blocked states and environment limits. Passing an automated scan alone is not evidence of WCAG conformance.
 
-The user approved keeping ST20 progress, ST21 course progress, ST22
-achievements and ST26 notifications inside the Learning Workspace navigation.
-These routes use the existing workspace sidebar/header and keep their portal
-shell mode and portal content width. `studentWorkspaceChrome: true` enables
-only this shared chrome; it does not enable the broad `student-workspace.css`
-content overrides reserved for routes with `studentWorkspace: true`. The
-progress destination is active on ST20, ST21 and ST22; the notification bell
-is active on ST26. This shell decision does not settle the OPEN API #21 DD
-response contract.
+## Design change checklist
+
+Before changing a screen, confirm its role and current composition guide, inspect the source template and current CSS, and identify its route and supported states. Then:
+
+1. Use canonical Study semantic tokens and existing shared components.
+2. Keep the task-specific role shell and information hierarchy.
+3. Preserve all source-backed data and state distinctions.
+4. Preserve route, API, permissions and action behavior.
+5. Review narrow reflow, keyboard and focus states.
+6. Add or update automated accessibility coverage where it can exercise the route.
+7. Record manual review and any uncovered states in the task worklog.
+
+Do not change an API, route, data model, permission rule, business copy or workflow solely to satisfy this visual guide.

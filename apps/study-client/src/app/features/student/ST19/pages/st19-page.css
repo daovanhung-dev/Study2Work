@@ -4,7 +4,7 @@
 .submission-summary aside { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px; padding: 17px; border-radius: 11px; background: var(--success-soft); }
 .submission-summary aside small { grid-column: 1/-1; }
 .submission-summary aside b { color: var(--success); }
-.submission-summary aside strong { grid-row: 2/4; grid-column: 2; padding: 10px; border-radius: 8px; background: var(--success); color: #fff; font-size: 22px; }
+.submission-summary aside strong { grid-row: 2/4; grid-column: 2; padding: 10px; border-radius: 8px; background: var(--success); color: var(--study-surface); font-size: 22px; }
 .submission-columns { grid-template-columns: minmax(0, 1.55fr) minmax(270px, .9fr); margin-top: 18px; }
 .rubric-panel .section-title h2 { margin-top: 4px; }
 .grade-overview { display: grid; grid-template-columns: 86px 1fr 1fr; gap: 15px; align-items: center; padding: 17px; border-radius: 11px; background: var(--page-background); }

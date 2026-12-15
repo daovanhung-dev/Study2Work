@@ -11,7 +11,7 @@
 .assignment-layout { margin-top: 18px; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .7fr); }
 .assignment-content { display: grid; gap: 16px; }
 .assignment-content .panel > p { color: var(--text-muted); }
-.project-banner { position: relative; display: flex; min-height: 245px; flex-direction: column; justify-content: end; gap: 5px; overflow: hidden; padding: 20px; border-radius: 13px; background: linear-gradient(130deg,var(--text-primary),var(--ocean-primary) 55%,var(--text-primary)); color: #fff; }
+.project-banner { position: relative; display: flex; min-height: 245px; flex-direction: column; justify-content: end; gap: 5px; overflow: hidden; padding: 20px; border-radius: 13px; background: linear-gradient(130deg,var(--text-primary),var(--ocean-primary) 55%,var(--text-primary)); color: var(--study-surface); }
 .project-banner::after { position: absolute; inset: 52% 0 0; background: linear-gradient(transparent,rgb(8 23 41 / 90%)); content: ''; }
 .project-banner>span,.project-banner>b,.project-banner>small { position: relative; z-index: 2; }
 .project-monitor { position: absolute; top: 10px; left: 25%; width: 55%; height: 145px; padding: 5px; transform: perspective(600px) rotateY(-7deg); border: 7px solid var(--ocean-deep); border-radius: 8px; background: var(--page-background); box-shadow: 0 8px 20px var(--ocean-deep); color: var(--text-primary); }

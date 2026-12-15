@@ -138,8 +138,8 @@ study-ad20-page .channel-options span { display: grid; gap: 4px; }
 study-ad20-page .channel-options strong { color: var(--text-primary); font-size: 12px; }
 study-ad20-page .channel-options small { color: var(--text-muted); font-size: 10px; }
 
-study-ad20-page .form-error { margin: 0; padding: 12px 14px; border: 1px solid #efc1c2; border-radius: 9px; color: #8b272c; background: #fff4f4; font-size: 12px; line-height: 1.5; }
-study-ad20-page .form-success { margin: 0; padding: 12px 14px; border: 1px solid #b6dfcd; border-radius: 9px; color: #135d43; background: #effaf4; font-size: 12px; line-height: 1.5; }
+study-ad20-page .form-error { margin: 0; padding: 12px 14px; border: 1px solid var(--study-danger-border); border-radius: 9px; color: var(--study-danger); background: var(--study-danger-soft); font-size: 12px; line-height: 1.5; }
+study-ad20-page .form-success { margin: 0; padding: 12px 14px; border: 1px solid var(--study-success-border); border-radius: 9px; color: var(--study-success); background: var(--study-success-soft); font-size: 12px; line-height: 1.5; }
 study-ad20-page .compose-actions { display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--border); }
 study-ad20-page .primary-button,
 study-ad20-page .primary-link { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid var(--ocean-primary); border-radius: 9px; color: var(--surface); background: var(--ocean-primary); font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }

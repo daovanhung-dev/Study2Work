@@ -11,7 +11,7 @@
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: #f7f9fc;
+  background: var(--study-surface-subtle);
 }
 
 .trace-card__content {
@@ -20,14 +20,14 @@
 
 .trace-card h2 {
   margin: 0 0 6px;
-  color: #596b83;
+  color: var(--study-muted);
   font-size: 12px;
   font-weight: 650;
 }
 
 .trace-card__value {
   display: block;
-  color: #344763;
+  color: var(--study-secondary);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Consolas, monospace);
   font-size: 14px;
   line-height: 1.5;
@@ -39,28 +39,28 @@
   min-width: 44px;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid #b9cbff;
+  border: 1px solid var(--study-accent-border);
   border-radius: 7px;
-  color: #2149c7;
-  background: #fff;
+  color: var(--study-accent);
+  background: var(--study-surface);
   font: inherit;
   font-weight: 650;
   cursor: pointer;
 }
 
 .trace-card__copy:hover {
-  background: #edf2ff;
+  background: var(--study-accent-soft);
 }
 
 .trace-card__copy:focus-visible {
-  outline: 3px solid #2149c7;
+  outline: 3px solid var(--study-accent);
   outline-offset: 2px;
 }
 
 .trace-card__feedback {
   grid-column: 1 / -1;
   margin: 0;
-  color: #596b83;
+  color: var(--study-muted);
   font-size: 13px;
   line-height: 1.5;
 }

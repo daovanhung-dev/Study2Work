@@ -100,8 +100,8 @@ Study2Work/
 
 - [`AGENTS.md`](../AGENTS.md) ⇢ entry router, task classification, scope
   routing, expected/current behavior rules and mandatory verification.
-- [`DESIGN.md`](../DESIGN.md) ⇢ canonical Study Web Admin and Shared visual
-  authority.
+- [`DESIGN.md`](../DESIGN.md) ⇢ Study Web Admin composition guide; visual
+  tokens defer to `.agents/web-study/design.md`.
 - [`PRODUCT.md`](../PRODUCT.md) ⇢ Study Web users, capabilities and product
   constraints.
 - [`.agents/AGENTS.md`](AGENTS.md) ⇢ global context index, status vocabulary,
@@ -230,9 +230,9 @@ Study2Work/
 - Skill ⇢ `reviewcode-screen` for explicit Study Web screen source reviews;
   load it with generic `code-review` and the registered review workflow.
 - Pages:
-  - [`.agents/web-study/design.md`](web-study/design.md) — mandatory Study Web
-    visual, interaction and accessibility target for Guest, Student and Mentor.
-  - [`.agents/web-work/study/shared-design.md`](web-work/study/shared-design.md) — mandatory Shared SH-01–SH-07 visual and interaction target.
+  - [`.agents/web-study/design.md`](web-study/design.md) — canonical Study Web
+    visual tokens, components and accessibility target for every role.
+  - [`.agents/web-work/study/shared-design.md`](web-work/study/shared-design.md) — Shared shell and screen composition guide; tokens defer to the canonical guide.
   - [`.agents/web-study/frontend-rules.md`](web-study/frontend-rules.md) —
     mandatory screen groups, four-folder layout, routes/layouts and frontend
     layer rules.

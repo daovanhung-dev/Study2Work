@@ -63,7 +63,7 @@
   height: 38px;
   place-items: center;
   border-radius: 10px;
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-primary);
 }
 
@@ -133,7 +133,7 @@
   align-items: center;
   padding-inline: 16px;
   border-radius: 9px;
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-primary);
   font: inherit;
   font-weight: 600;
@@ -174,7 +174,7 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-primary);
   font-size: 14px;
   font-weight: 700;
@@ -290,13 +290,13 @@
 }
 
 .public-site--shared ::selection {
-  color: #142744;
-  background: #dce6ff;
+  color: var(--study-ink);
+  background: var(--study-accent-soft);
 }
 
 .public-site--shared .site-header {
   border-bottom-color: var(--admin-border);
-  background: #fff;
+  background: var(--study-surface);
 }
 
 .public-site--shared .header-content,
@@ -322,7 +322,7 @@
   border: 1px solid var(--admin-border);
   border-radius: 10px;
   color: var(--admin-blue-strong);
-  background: #fff;
+  background: var(--study-surface);
 }
 
 .public-site--shared .brand-mark study-icon {
@@ -350,12 +350,12 @@
 .public-site--shared .login-link:hover {
   border-color: var(--admin-border-soft);
   color: var(--admin-ink);
-  background: #f7f9fc;
+  background: var(--study-surface-subtle);
 }
 
 .public-site--shared .primary-nav a.is-active,
 .public-site--shared .login-link.is-active {
-  border-color: #d9e4ff;
+  border-color: var(--study-accent-soft);
   color: var(--admin-blue-strong);
   background: var(--admin-blue-soft);
   font-weight: 700;
@@ -370,7 +370,7 @@
   min-height: 42px;
   padding-inline: 14px;
   border-radius: 8px;
-  color: #fff;
+  color: var(--study-surface);
   background: var(--admin-blue-strong);
   font-size: 13px;
   font-weight: 700;
@@ -378,7 +378,7 @@
 
 .public-site--shared .register-link:hover,
 .public-site--shared .register-link.is-active {
-  background: #173baf;
+  background: var(--study-accent-hover);
 }
 
 .public-site--shared .account-profile {
@@ -386,12 +386,12 @@
   border-color: var(--admin-border);
   border-radius: 9px;
   color: var(--admin-ink);
-  background: #fff;
+  background: var(--study-surface);
   font-size: 12px;
 }
 
 .public-site--shared .account-profile:hover {
-  border-color: #b9cbff;
+  border-color: var(--study-accent-border);
   color: var(--admin-blue-strong);
   background: var(--admin-blue-soft);
 }
@@ -399,7 +399,7 @@
 .public-site--shared .account-avatar {
   width: 30px;
   height: 30px;
-  border: 1px solid #d3e0ff;
+  border: 1px solid var(--study-accent-soft);
   color: var(--admin-blue-strong);
   background: var(--admin-blue-soft);
 }
@@ -409,15 +409,15 @@
   border-color: var(--admin-border);
   border-radius: 8px;
   color: var(--admin-secondary);
-  background: #fff;
+  background: var(--study-surface);
   font-size: 12px;
   font-weight: 650;
 }
 
 .public-site--shared .logout-button:hover {
-  border-color: #b9c6d8;
+  border-color: var(--study-border);
   color: var(--admin-ink);
-  background: #f7f9fc;
+  background: var(--study-surface-subtle);
 }
 
 .public-site--shared :is(.primary-nav a, .site-footer a, .brand, .login-link, .register-link, .account-profile, .logout-button):focus-visible {
@@ -427,7 +427,7 @@
 
 .public-site--shared .site-footer {
   border-top-color: var(--admin-border);
-  background: #fff;
+  background: var(--study-surface);
 }
 
 .public-site--shared .footer-content {

@@ -59,7 +59,7 @@
   padding: 24px;
   border-radius: 11px;
   background: var(--ocean-deep);
-  color: #fff;
+  color: var(--study-surface);
   text-align: center;
 }
 .api-screen .lesson-player-placeholder > span {

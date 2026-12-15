@@ -29,20 +29,20 @@
   content: '';
 }
 .metric-card:nth-child(1) {
-  --metric-accent: #0b5f8a;
-  --metric-tint: #e8f4fa;
+  --metric-accent: var(--study-accent);
+  --metric-tint: var(--study-accent-soft);
 }
 .metric-card:nth-child(2) {
-  --metric-accent: #18794e;
-  --metric-tint: #e8f5ed;
+  --metric-accent: var(--study-accent);
+  --metric-tint: var(--study-accent-soft);
 }
 .metric-card:nth-child(3) {
-  --metric-accent: #7152a3;
-  --metric-tint: #f0ecf8;
+  --metric-accent: var(--study-accent);
+  --metric-tint: var(--study-accent-soft);
 }
 .metric-card:nth-child(4) {
-  --metric-accent: #87500b;
-  --metric-tint: #fff2df;
+  --metric-accent: var(--study-accent);
+  --metric-tint: var(--study-accent-soft);
 }
 .metric-card:hover {
   transform: translateY(-2px);

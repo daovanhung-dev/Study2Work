@@ -1,25 +1,25 @@
 study-admin-layout {
-  --admin-canvas: #f5f7fb;
-  --admin-surface: #ffffff;
-  --admin-ink: #142744;
-  --admin-secondary: #344763;
-  --admin-muted: #596b83;
-  --admin-border: #d6deea;
-  --admin-border-soft: #e8edf4;
-  --admin-control-border: #74859e;
-  --admin-blue: #315efb;
-  --admin-blue-strong: #2149c7;
-  --admin-blue-soft: #edf2ff;
-  --admin-focus: #2149c7;
-  --admin-danger: #b42318;
-  --admin-warning: #7a4b0b;
-  --admin-success: #176b4b;
-  --admin-radius: 12px;
-  --admin-shadow: 0 2px 8px rgb(20 39 68 / 4%);
+  --admin-canvas: var(--study-canvas);
+  --admin-surface: var(--study-surface);
+  --admin-ink: var(--study-ink);
+  --admin-secondary: var(--study-secondary);
+  --admin-muted: var(--study-muted);
+  --admin-border: var(--study-border);
+  --admin-border-soft: var(--study-divider);
+  --admin-control-border: var(--study-control-border);
+  --admin-blue: var(--study-accent-strong);
+  --admin-blue-strong: var(--study-accent);
+  --admin-blue-soft: var(--study-accent-soft);
+  --admin-focus: var(--study-focus);
+  --admin-danger: var(--study-danger);
+  --admin-warning: var(--study-warning);
+  --admin-success: var(--study-success);
+  --admin-radius: var(--study-radius-card);
+  --admin-shadow: var(--study-shadow-card);
   --ocean-primary: var(--admin-blue-strong);
-  --ocean-hover: #173baf;
+  --ocean-hover: var(--study-accent-hover);
   --ocean-deep: var(--admin-ink);
-  --sky-accent: #8ba9ff;
+  --sky-accent: var(--study-accent-strong);
   --ocean-soft: var(--admin-blue-soft);
   --page-background: var(--admin-canvas);
   --surface: var(--admin-surface);
@@ -226,7 +226,7 @@ study-admin-layout main[data-screen-id] :is(input:not([type="checkbox"]):not([ty
   border: 1px solid var(--admin-control-border) !important;
   border-radius: 8px !important;
   color: var(--admin-ink) !important;
-  background: #fff !important;
+  background: var(--study-surface) !important;
   font: inherit;
   font-size: 14px;
   line-height: 1.4;
@@ -238,14 +238,14 @@ study-admin-layout main[data-screen-id] textarea {
 }
 
 study-admin-layout main[data-screen-id] :is(input, select, textarea)::placeholder {
-  color: #65758c;
+  color: var(--study-muted);
   opacity: 1;
 }
 
 study-admin-layout main[data-screen-id] :is(input, select, textarea):disabled {
   border-color: var(--admin-border) !important;
   color: var(--admin-muted) !important;
-  background: #f2f4f8 !important;
+  background: var(--study-surface-subtle) !important;
   cursor: not-allowed;
   opacity: 1;
 }
@@ -253,7 +253,7 @@ study-admin-layout main[data-screen-id] :is(input, select, textarea):disabled {
 study-admin-layout main[data-screen-id] :is(input[readonly], textarea[readonly]) {
   border-color: var(--admin-border) !important;
   color: var(--admin-ink) !important;
-  background: #f8fafc !important;
+  background: var(--study-surface-subtle) !important;
   cursor: text;
 }
 
@@ -284,14 +284,14 @@ study-admin-layout main[data-screen-id] :is(.page-action, .catalog-actions butto
   padding: 8px 12px;
   border: 1px solid var(--admin-border) !important;
   color: var(--admin-secondary) !important;
-  background: #fff !important;
+  background: var(--study-surface) !important;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-study-admin-layout main[data-screen-id] :is(.page-action, .catalog-action--primary, .create-button, .add-lesson-button, .compose-link, .config-submit, .primary-button, .button--primary, .action-button--primary, .confirm-action, .primary-link, .apply-button, .activity-retry, .refresh-button:not(.empty-state-actions .refresh-button)) {
+study-admin-layout main[data-screen-id] :is(.page-action, .catalog-action--primary, .create-button, .add-lesson-button, .compose-link, .primary-button, .button--primary, .action-button--primary, .confirm-action, .primary-link, .apply-button, .activity-retry, .refresh-button:not(.empty-state-actions .refresh-button)) {
   border: 1px solid var(--admin-blue-strong) !important;
-  color: #fff !important;
+  color: var(--study-surface) !important;
   background: var(--admin-blue-strong) !important;
 }
 
@@ -301,21 +301,21 @@ study-admin-layout main[data-screen-id] :is(.page-action--secondary, .page-actio
 }
 
 study-admin-layout main[data-screen-id] :is(.page-action:not(:disabled), .catalog-actions button:not(:disabled), .apply-button:not(:disabled), .reset-button:not(:disabled), .filter-actions button:not(:disabled), .row-action:not(.row-action--disabled), .table-action, .query-state-action, .state-action, .pagination-controls button:not(:disabled), .back-link, .secondary-button:not(:disabled), .action-link, .action-button:not(:disabled), .primary-link, .footer-link, .return-link, .empty-refresh-button, .activity-refresh:not(:disabled), .activity-retry):hover {
-  border-color: #aab9d0 !important;
+  border-color: var(--study-control-border) !important;
   color: var(--admin-blue-strong) !important;
-  background: #f5f7fc !important;
+  background: var(--study-canvas) !important;
 }
 
-study-admin-layout main[data-screen-id] :is(.page-action--primary, .catalog-action--primary, .create-button, .add-lesson-button, .compose-link, .config-submit, .primary-button, .button--primary, .action-button--primary, .confirm-action, .primary-link, .apply-button, .activity-retry):hover:not(:disabled) {
-  border-color: #173baf !important;
-  color: #fff !important;
-  background: #173baf !important;
+study-admin-layout main[data-screen-id] :is(.page-action--primary, .catalog-action--primary, .create-button, .add-lesson-button, .compose-link, .primary-button, .button--primary, .action-button--primary, .confirm-action, .primary-link, .apply-button, .activity-retry):hover:not(:disabled) {
+  border-color: var(--study-accent-hover) !important;
+  color: var(--study-surface) !important;
+  background: var(--study-accent-hover) !important;
 }
 
 study-admin-layout main[data-screen-id] :is(.action-button--danger, .button--danger, .confirm-action) {
-  border-color: #e1b8b5 !important;
+  border-color: var(--study-danger-border) !important;
   color: var(--admin-danger) !important;
-  background: #fff8f7 !important;
+  background: var(--study-danger-soft) !important;
 }
 
 study-admin-layout main[data-screen-id] :is(.table-scroll, .table-scroller, .table-wrapper) {
@@ -339,8 +339,8 @@ study-admin-layout main[data-screen-id] th {
   min-height: 46px;
   padding: 12px 15px;
   border-bottom: 1px solid var(--admin-border);
-  color: #344763 !important;
-  background: #eef2f8 !important;
+  color: var(--study-secondary) !important;
+  background: var(--study-surface-subtle) !important;
   font-size: 11px !important;
   font-weight: 750 !important;
   letter-spacing: 0.045em;
@@ -357,7 +357,7 @@ study-admin-layout main[data-screen-id] td {
 }
 
 study-admin-layout main[data-screen-id] tbody tr:hover td {
-  background: #f8faff;
+  background: var(--study-accent-soft);
 }
 
 study-admin-layout main[data-screen-id] tbody tr:last-child td {
@@ -403,16 +403,16 @@ study-admin-layout main[data-screen-id] :is(.status-badge, .status-chip, .status
   border: 1px solid var(--admin-border);
   border-radius: 999px;
   color: var(--admin-secondary);
-  background: #f3f5f9;
+  background: var(--study-surface-subtle);
   font-size: 11px;
   font-weight: 650;
   line-height: 1.3;
 }
 
 study-admin-layout main[data-screen-id] :is(.locked-badge, .gate-badge, .mode-badge) {
-  border-color: #d8dfeb;
-  color: #596b83;
-  background: #f4f6f9;
+  border-color: var(--study-border);
+  color: var(--study-muted);
+  background: var(--study-surface-subtle);
 }
 
 study-admin-layout main[data-screen-id] :is(.notice-icon, .boundary-icon, .scope-note, .source-note, .source-status, .source-policy-note, .control-note, .filter-note, .filter-notice, .policy-note, .contract-note, .standards-note, .report-boundary, .data-boundary, .queue-note, .accepted-note) {
@@ -422,10 +422,10 @@ study-admin-layout main[data-screen-id] :is(.notice-icon, .boundary-icon, .scope
 }
 
 study-admin-layout main[data-screen-id] :is(.scope-note, .source-note, .source-status, .source-policy-note, .control-note, .filter-note, .filter-notice, .policy-note, .contract-note, .standards-note, .report-boundary, .data-boundary, .queue-note, .accepted-note, .snapshot-warning, .source-boundary) {
-  border: 1px solid #d7e1f4 !important;
+  border: 1px solid var(--study-border) !important;
   border-radius: 9px !important;
-  color: #344763 !important;
-  background: #f1f5fc !important;
+  color: var(--study-secondary) !important;
+  background: var(--study-surface-tint) !important;
 }
 
 study-admin-layout main[data-screen-id] :is(.scope-note, .source-note, .source-status, .source-policy-note, .control-note, .filter-note, .filter-notice, .policy-note, .contract-note, .standards-note, .report-boundary, .data-boundary, .queue-note, .accepted-note) {
@@ -433,25 +433,25 @@ study-admin-layout main[data-screen-id] :is(.scope-note, .source-note, .source-s
 }
 
 study-admin-layout main[data-screen-id] :is(.snapshot-warning, .filter-error, .report-error, .form-error, .inline-error, .state-notice--error, .review-state--error) {
-  border: 1px solid #e6c4c1;
+  border: 1px solid var(--study-danger-border);
   border-radius: 9px;
-  color: #7d2924;
-  background: #fff7f6;
+  color: var(--study-danger);
+  background: var(--study-danger-soft);
 }
 
 study-admin-layout main[data-screen-id] :is(.create-success, .form-success) {
   margin: 0;
   padding: 11px 14px;
-  border: 1px solid #b8dccc;
+  border: 1px solid var(--study-success-border);
   border-radius: 9px;
-  color: #145c3e;
-  background: #eff9f3;
+  color: var(--study-success);
+  background: var(--study-success-soft);
   font-size: 13px;
 }
 
 study-admin-layout main[data-screen-id] :is(.empty-state, .activity-state, .statistics-empty, .questions-empty, .comments-empty, .preview-empty, .download-placeholder) {
   color: var(--admin-muted);
-  background: #fafbfd;
+  background: var(--study-surface-subtle);
 }
 
 study-admin-layout main[data-screen-id] :is(.empty-state, .activity-state, .statistics-empty, .questions-empty, .comments-empty, .preview-empty) h3,
@@ -462,7 +462,7 @@ study-admin-layout main[data-screen-id] :is(.empty-title, .state-title) {
 study-admin-layout main[data-screen-id] :is(.metric-card, .summary-card, .statistics-card, .field-card, .field-group, .contract-row, .action-item, .action-card, .operation-card, .channel-status-card, .target-card, .question-editor) {
   border-color: var(--admin-border-soft);
   border-radius: 10px;
-  background: #fff;
+  background: var(--study-surface);
   box-shadow: none;
 }
 
@@ -477,7 +477,7 @@ study-admin-layout main[data-screen-id] :is(.summary-card, .metric-card, .statis
   padding: 17px 18px;
   border: 1px solid var(--admin-border) !important;
   border-radius: 10px !important;
-  background: #fff !important;
+  background: var(--study-surface) !important;
   box-shadow: none !important;
 }
 
@@ -519,7 +519,7 @@ study-admin-layout main[data-screen-id] :is(.field-card, .identity-item, .metada
   padding: 12px 14px;
   border: 1px solid var(--admin-border-soft);
   border-radius: 9px;
-  background: #fff;
+  background: var(--study-surface);
 }
 
 study-admin-layout main[data-screen-id] :is(.field-card dt, .identity-item dt, .metadata-item dt, .context-item dt, .notification-field dt, .field-label) {
@@ -552,12 +552,12 @@ study-admin-layout main[data-screen-id] :is(.action-card, .action-option, .actio
   padding: 14px;
   border: 1px solid var(--admin-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--study-surface);
 }
 
 study-admin-layout main[data-screen-id] :is(.action-card--danger, .action-option--danger, .action-card--danger .button--action) {
-  border-color: #e8cfcc;
-  background: #fffafa;
+  border-color: var(--study-danger-border);
+  background: var(--study-danger-soft);
 }
 
 study-admin-layout main[data-screen-id] :is(.filter-grid, .filters, .filter-fields, .form-grid, .field-grid, .lesson-fields, .builder-grid, .config-content) {
@@ -594,12 +594,12 @@ study-admin-layout :is(.dialog, dialog, .create-dialog, .create-user-dialog) {
   border: 1px solid var(--admin-border);
   border-radius: 14px;
   color: var(--admin-ink);
-  background: #fff;
-  box-shadow: 0 20px 60px rgb(20 39 68 / 20%);
+  background: var(--study-surface);
+  box-shadow: var(--study-shadow-overlay);
 }
 
 study-admin-layout :is(dialog, .create-dialog, .create-user-dialog)::backdrop {
-  background: rgb(20 39 68 / 42%);
+  background: var(--study-scrim);
 }
 
 study-admin-layout .admin-access-shell {
@@ -609,7 +609,7 @@ study-admin-layout .admin-access-shell {
 study-admin-layout .admin-access-card {
   border-color: var(--admin-border) !important;
   border-radius: 14px !important;
-  box-shadow: 0 12px 34px rgb(20 39 68 / 8%) !important;
+  box-shadow: var(--study-shadow-card) !important;
 }
 
 study-admin-layout .admin-access-card h1 {
@@ -622,15 +622,15 @@ study-admin-layout .admin-access-submit {
 }
 
 study-admin-layout .admin-access-submit:hover:not(:disabled) {
-  border-color: #173baf !important;
-  background: #173baf !important;
+  border-color: var(--study-accent-hover) !important;
+  background: var(--study-accent-hover) !important;
 }
 
 study-admin-layout .admin-restore-error,
 study-admin-layout .session-storage-warning {
-  border-color: #e4cc9e;
-  color: #67430c;
-  background: #fff9ed;
+  border-color: var(--study-warning-border);
+  color: var(--study-warning);
+  background: var(--study-warning-soft);
 }
 
 /* AD-01: existing work actions first, then the current system signals. */
@@ -650,7 +650,7 @@ study-admin-layout main[data-screen-id="AD01"] .hero {
   border: 1px solid var(--admin-border) !important;
   border-radius: 12px !important;
   color: var(--admin-ink) !important;
-  background: #fff !important;
+  background: var(--study-surface) !important;
   box-shadow: none !important;
 }
 
@@ -688,7 +688,7 @@ study-admin-layout main[data-screen-id="AD01"] .report-period {
   border: 1px solid var(--admin-border-soft);
   border-radius: 6px;
   color: var(--admin-secondary);
-  background: #f7f9fc;
+  background: var(--study-surface-subtle);
   font-size: 11px;
 }
 
@@ -697,7 +697,7 @@ study-admin-layout main[data-screen-id="AD01"] .period-control {
   padding: 3px;
   border-color: var(--admin-border);
   border-radius: 8px;
-  background: #f3f5f9;
+  background: var(--study-surface-subtle);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .period-control button {
@@ -712,25 +712,25 @@ study-admin-layout main[data-screen-id="AD01"] .period-control button {
 study-admin-layout main[data-screen-id="AD01"] .period-control button.is-selected {
   border-color: var(--admin-border);
   color: var(--admin-blue-strong);
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(20 39 68 / 8%);
+  background: var(--study-surface);
+  box-shadow: var(--study-shadow-card);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .refresh-button {
   min-height: 44px;
   border: 1px solid var(--admin-blue-strong) !important;
   border-radius: 8px;
-  color: #fff !important;
+  color: var(--study-surface) !important;
   background: var(--admin-blue-strong) !important;
 }
 
 study-admin-layout main[data-screen-id="AD01"] .report-scope-note {
   margin: -6px 0 0;
   padding: 10px 13px;
-  border: 1px solid #d7e1f4;
+  border: 1px solid var(--study-border);
   border-radius: 9px;
-  color: #344763;
-  background: #f1f5fc;
+  color: var(--study-secondary);
+  background: var(--study-surface-tint);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -764,14 +764,14 @@ study-admin-layout main[data-screen-id="AD01"] .shortcut-card {
 }
 
 study-admin-layout main[data-screen-id="AD01"] .shortcut-card:hover {
-  border-color: #aebff5;
-  background: #f8faff;
+  border-color: var(--study-accent-border);
+  background: var(--study-accent-soft);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .shortcut-icon {
   width: 42px;
   height: 42px;
-  border: 1px solid #d9e3ff;
+  border: 1px solid var(--study-accent-soft);
   border-radius: 9px;
   color: var(--admin-blue-strong);
   background: var(--admin-blue-soft);
@@ -1075,7 +1075,7 @@ study-admin-layout main[data-screen-id="AD01"] .insights-controls .period-contro
   padding: 3px;
   border: 1px solid var(--admin-border);
   border-radius: 8px;
-  background: #f3f5f9;
+  background: var(--study-surface-subtle);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .insights-grid {
@@ -1093,11 +1093,11 @@ study-admin-layout main[data-screen-id="AD01"] .insight-card {
   padding: 15px;
   border: 1px solid var(--admin-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--study-surface);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .insight-card--unavailable {
-  background: #f9fafc;
+  background: var(--study-surface-subtle);
 }
 
 study-admin-layout main[data-screen-id="AD01"] .insight-card-heading {
@@ -1114,7 +1114,7 @@ study-admin-layout main[data-screen-id="AD01"] .insight-icon {
   height: 34px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid #d9e3ff;
+  border: 1px solid var(--study-accent-soft);
   border-radius: 8px;
   color: var(--admin-blue-strong);
   background: var(--admin-blue-soft);
@@ -1160,7 +1160,7 @@ study-admin-layout main[data-screen-id] .field-value-empty {
   border: 1px dashed var(--admin-border);
   border-radius: 8px;
   color: var(--admin-muted);
-  background: #f8fafc;
+  background: var(--study-surface-subtle);
   font-size: 13px;
 }
 
@@ -1175,7 +1175,7 @@ study-admin-layout main[data-screen-id="AD01"] .report-details {
   overflow: hidden;
   border: 1px solid var(--admin-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--study-surface);
 }
 
 study-admin-layout main[data-screen-id="AD14"] .editor-grid--single {
@@ -1387,7 +1387,7 @@ study-ad02-page .refresh-button {
   padding: 10px 18px;
   border: 0;
   border-radius: 12px;
-  color: #fff;
+  color: var(--study-surface);
   background: var(--ocean-primary);
   font: inherit;
   font-size: 15px;
@@ -1456,7 +1456,7 @@ study-ad02-page .visually-hidden {
     overflow-wrap: anywhere;
   }
 study-ad02-page .filter-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-study-ad02-page .filters input:disabled { cursor: not-allowed; background: #f6f9fa; }
+study-ad02-page .filters input:disabled { cursor: not-allowed; background: var(--study-surface-subtle); }
 study-ad02-page td a { color: var(--ocean-primary); font-weight: 650; text-decoration: none; }
 study-ad02-page td a:hover { text-decoration: underline; }
 study-ad02-page .query-state { display: flex; min-height: 220px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 20px; color: var(--text-muted); text-align: center; }

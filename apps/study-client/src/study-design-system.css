@@ -1,0 +1,90 @@
+/* Canonical Study Web tokens. Role shells adapt composition, not the palette. */
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --study-accent: #2149c7;
+  --study-accent-hover: #173baf;
+  --study-accent-strong: #315efb;
+  --study-accent-soft: #edf2ff;
+  --study-accent-border: #aebff5;
+  --study-focus: #2149c7;
+
+  --study-canvas: #f5f7fb;
+  --study-surface: #ffffff;
+  --study-surface-subtle: #f3f5f9;
+  --study-surface-tint: #edf2ff;
+  --study-ink: #142744;
+  --study-secondary: #344763;
+  --study-muted: #596b83;
+  --study-border: #d6deea;
+  --study-divider: #e8edf4;
+  --study-control-border: #74859e;
+
+  --study-success: #176b4b;
+  --study-success-soft: #eaf5ef;
+  --study-success-border: #b7e4cc;
+  --study-warning: #7a4b0b;
+  --study-warning-soft: #fff8eb;
+  --study-warning-border: #f1d199;
+  --study-danger: #b42318;
+  --study-danger-soft: #fff4f2;
+  --study-danger-border: #e8b7b2;
+  --study-scrim: rgb(20 39 68 / 42%);
+
+  --study-radius-control: 8px;
+  --study-radius-card: 12px;
+  --study-radius-dialog: 16px;
+  --study-radius-pill: 999px;
+  --study-shadow-card: 0 2px 8px rgb(20 39 68 / 4%);
+  --study-shadow-overlay: 0 16px 40px rgb(20 39 68 / 14%);
+  --study-duration-fast: 150ms;
+  --study-duration-base: 200ms;
+  --study-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --study-container-reading: 1120px;
+  --study-container-workspace: 1280px;
+  --study-container-wide: 1440px;
+  --study-header-height: 68px;
+  --study-hit-min: 44px;
+
+  /* Compatibility aliases used by current role and screen styles. */
+  --ocean-primary: var(--study-accent);
+  --ocean-hover: var(--study-accent-hover);
+  --ocean-deep: var(--study-ink);
+  --sky-accent: var(--study-accent-strong);
+  --ocean-soft: var(--study-accent-soft);
+  --page-background: var(--study-canvas);
+  --surface: var(--study-surface);
+  --surface-subtle: var(--study-surface-subtle);
+  --surface-tint: var(--study-surface-tint);
+  --border: var(--study-border);
+  --border-subtle: var(--study-divider);
+  --border-strong: var(--study-control-border);
+  --text-primary: var(--study-ink);
+  --text-secondary: var(--study-secondary);
+  --text-muted: var(--study-muted);
+  --success: var(--study-success);
+  --success-soft: var(--study-success-soft);
+  --success-border: var(--study-success-border);
+  --warning: var(--study-warning);
+  --warning-soft: var(--study-warning-soft);
+  --warning-border: var(--study-warning-border);
+  --danger: var(--study-danger);
+  --danger-soft: var(--study-danger-soft);
+  --danger-border: var(--study-danger-border);
+  --radius-control: var(--study-radius-control);
+  --radius-card: var(--study-radius-card);
+  --radius-pill: var(--study-radius-pill);
+  --shadow-card: var(--study-shadow-card);
+  --shadow-overlay: var(--study-shadow-overlay);
+  --duration-fast: var(--study-duration-fast);
+  --duration-base: var(--study-duration-base);
+  --ease-standard: var(--study-ease-standard);
+  --container-reading: var(--study-container-reading);
+  --container-workspace: var(--study-container-workspace);
+  --header-height: var(--study-header-height);
+  --hit-min: var(--study-hit-min);
+}

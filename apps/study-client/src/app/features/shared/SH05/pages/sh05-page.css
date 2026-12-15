@@ -8,16 +8,16 @@
   flex: 1 0 auto;
   place-items: center;
   padding: 40px 24px 56px;
-  color: #142744;
-  background: var(--page-background, #f5f7fb);
+  color: var(--study-ink);
+  background: var(--page-background, var(--study-canvas));
 }
 
 .error-card {
   width: min(100%, 720px);
   padding: clamp(24px, 4vw, 36px);
-  border: 1px solid #d6deea;
+  border: 1px solid var(--study-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--study-surface);
   box-shadow: 0 8px 26px rgb(20 39 68 / 6%);
 }
 
@@ -26,10 +26,10 @@
   min-height: 30px;
   align-items: center;
   padding: 4px 9px;
-  border: 1px solid #e8b7b2;
+  border: 1px solid var(--study-danger-border);
   border-radius: 6px;
-  color: #b42318;
-  background: #fff4f2;
+  color: var(--study-danger);
+  background: var(--study-danger-soft);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
@@ -38,7 +38,7 @@
 .error-card h1 {
   max-width: 26ch;
   margin: 16px 0 0;
-  color: #142744;
+  color: var(--study-ink);
   font-size: clamp(25px, 4vw, 30px);
   font-weight: 730;
   letter-spacing: -0.03em;
@@ -50,7 +50,7 @@
 .error-card__message {
   max-width: 68ch;
   margin: 10px 0 0;
-  color: #344763;
+  color: var(--study-secondary);
   font-size: 15px;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -71,7 +71,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 16px;
-  border: 1px solid #d6deea;
+  border: 1px solid var(--study-border);
   border-radius: 8px;
   font: inherit;
   font-size: 13px;
@@ -82,30 +82,30 @@
 }
 
 .error-card__action {
-  border-color: #2149c7;
-  color: #fff;
-  background: #2149c7;
+  border-color: var(--study-accent);
+  color: var(--study-surface);
+  background: var(--study-accent);
 }
 
 .error-card__action:hover {
-  border-color: #173baf;
-  background: #173baf;
+  border-color: var(--study-accent-hover);
+  background: var(--study-accent-hover);
 }
 
 .error-card__back {
-  color: #344763;
-  background: #fff;
+  color: var(--study-secondary);
+  background: var(--study-surface);
 }
 
 .error-card__back:hover {
-  border-color: #b9cbff;
-  color: #2149c7;
-  background: #edf2ff;
+  border-color: var(--study-accent-border);
+  color: var(--study-accent);
+  background: var(--study-accent-soft);
 }
 
 .error-card__action:focus-visible,
 .error-card__back:focus-visible {
-  outline: 3px solid #2149c7;
+  outline: 3px solid var(--study-accent);
   outline-offset: 2px;
 }
 

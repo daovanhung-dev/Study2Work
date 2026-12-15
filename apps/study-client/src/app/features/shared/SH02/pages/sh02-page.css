@@ -8,22 +8,22 @@
   flex: 1 0 auto;
   place-items: center;
   padding: 40px 24px 56px;
-  color: #142744;
-  background: var(--page-background, #f5f7fb);
+  color: var(--study-ink);
+  background: var(--page-background, var(--study-canvas));
 }
 
 .login-card {
   width: min(100%, 470px);
   padding: clamp(24px, 4vw, 34px);
-  border: 1px solid #d6deea;
+  border: 1px solid var(--study-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--study-surface);
   box-shadow: 0 8px 26px rgb(20 39 68 / 6%);
 }
 
 .login-heading h1 {
   margin: 0;
-  color: #142744;
+  color: var(--study-ink);
   font-size: clamp(25px, 4vw, 30px);
   font-weight: 730;
   letter-spacing: -0.03em;
@@ -32,7 +32,7 @@
 
 .login-heading p {
   margin: 9px 0 0;
-  color: #596b83;
+  color: var(--study-muted);
   font-size: 14px;
   line-height: 1.55;
   text-wrap: pretty;
@@ -43,21 +43,21 @@
   gap: 4px;
   margin-top: 22px;
   padding: 13px 15px;
-  border: 1px solid #e8b7b2;
+  border: 1px solid var(--study-danger-border);
   border-radius: 8px;
-  color: #7f1d1d;
-  background: #fff4f2;
+  color: var(--study-danger);
+  background: var(--study-danger-soft);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .alert-box strong {
-  color: #7f1d1d;
+  color: var(--study-danger);
   font-weight: 700;
 }
 
 .alert-box span {
-  color: #7f1d1d;
+  color: var(--study-danger);
 }
 
 .login-form {
@@ -73,7 +73,7 @@
 }
 
 .field-group > label {
-  color: #344763;
+  color: var(--study-secondary);
   font-size: 13px;
   font-weight: 650;
 }
@@ -85,20 +85,22 @@
   align-items: center;
   gap: 9px;
   padding: 0 10px;
-  border: 1px solid #9ca9ba;
+  border: 1px solid var(--study-control-border);
   border-radius: 8px;
-  color: #596b83;
-  background: #fff;
+  color: var(--study-muted);
+  background: var(--study-surface);
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .field-control:focus-within {
-  border-color: #315efb;
-  box-shadow: 0 0 0 3px rgb(49 94 251 / 16%);
+  border-color: var(--study-focus);
+  outline: 3px solid var(--study-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .field-control--invalid {
-  border-color: #b42318;
+  border-color: var(--study-danger);
 }
 
 .field-icon {
@@ -106,7 +108,7 @@
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
-  color: #596b83;
+  color: var(--study-muted);
 }
 
 .field-control input {
@@ -116,14 +118,14 @@
   padding: 8px 0;
   border: 0;
   outline: 0;
-  color: #142744;
+  color: var(--study-ink);
   background: transparent;
   font: inherit;
   font-size: 14px;
 }
 
 .field-control input::placeholder {
-  color: #596b83;
+  color: var(--study-muted);
   opacity: 1;
 }
 
@@ -139,14 +141,14 @@
   place-items: center;
   border: 0;
   border-radius: 6px;
-  color: #596b83;
+  color: var(--study-muted);
   background: transparent;
   cursor: pointer;
 }
 
 .password-toggle:hover:not(:disabled) {
-  color: #2149c7;
-  background: #edf2ff;
+  color: var(--study-accent);
+  background: var(--study-accent-soft);
 }
 
 .password-toggle svg {
@@ -157,13 +159,13 @@
 .password-toggle:focus-visible,
 .submit-button:focus-visible,
 .registration-prompt a:focus-visible {
-  outline: 3px solid #2149c7;
+  outline: 3px solid var(--study-accent);
   outline-offset: 2px;
 }
 
 .field-error {
   margin: 0;
-  color: #b42318;
+  color: var(--study-danger);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -176,10 +178,10 @@
   justify-content: center;
   margin-top: 2px;
   padding: 10px 16px;
-  border: 1px solid #2149c7;
+  border: 1px solid var(--study-accent);
   border-radius: 8px;
-  color: #fff;
-  background: #2149c7;
+  color: var(--study-surface);
+  background: var(--study-accent);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -190,8 +192,8 @@
 }
 
 .submit-button:hover:not(:disabled) {
-  border-color: #173baf;
-  background: #173baf;
+  border-color: var(--study-accent-hover);
+  background: var(--study-accent-hover);
 }
 
 .submit-button:disabled,
@@ -207,15 +209,15 @@
   gap: 5px;
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid #e8edf4;
-  color: #596b83;
+  border-top: 1px solid var(--study-divider);
+  color: var(--study-muted);
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
 }
 
 .registration-prompt a {
-  color: #2149c7;
+  color: var(--study-accent);
   font-weight: 700;
   text-decoration: none;
 }

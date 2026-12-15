@@ -43,7 +43,7 @@ study-admin-layout .brand-logo {
   flex: 0 0 auto;
   border: 1px solid var(--admin-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--study-surface);
   object-fit: contain;
 }
 
@@ -123,17 +123,17 @@ study-admin-layout .nav-item {
 study-admin-layout .nav-item study-icon {
   display: inline-flex;
   flex: 0 0 auto;
-  color: #667a96;
+  color: var(--study-muted);
 }
 
 study-admin-layout .nav-item:hover {
   border-color: var(--admin-border-soft);
   color: var(--admin-ink);
-  background: #f7f9fc;
+  background: var(--study-surface-subtle);
 }
 
 study-admin-layout .nav-item--current {
-  border-color: #d9e4ff;
+  border-color: var(--study-accent-soft);
   color: var(--admin-blue-strong);
   background: var(--admin-blue-soft);
   box-shadow: inset 3px 0 0 var(--admin-blue);
@@ -161,7 +161,7 @@ study-admin-layout .sidebar-foot-icon {
   border: 1px solid var(--admin-border);
   border-radius: 9px;
   color: var(--admin-blue-strong);
-  background: #f5f8ff;
+  background: var(--study-accent-soft);
 }
 
 study-admin-layout .sidebar-foot > span:last-child {
@@ -256,14 +256,14 @@ study-admin-layout .icon-button {
   border: 1px solid var(--admin-border);
   border-radius: 8px;
   color: var(--admin-secondary);
-  background: #fff;
+  background: var(--study-surface);
   text-decoration: none;
 }
 
 study-admin-layout .icon-button:hover, study-admin-layout .icon-button--current {
-  border-color: #b9cbff;
+  border-color: var(--study-accent-border);
   color: var(--admin-blue-strong);
-  background: #f3f6ff;
+  background: var(--study-accent-soft);
 }
 
 study-admin-layout .profile-identity {
@@ -278,10 +278,10 @@ study-admin-layout .profile-avatar {
   height: 36px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid #d3e0ff;
+  border: 1px solid var(--study-accent-soft);
   border-radius: 50%;
   color: var(--admin-blue-strong);
-  background: #edf2ff;
+  background: var(--study-accent-soft);
 }
 
 study-admin-layout .profile-copy {
@@ -304,7 +304,7 @@ study-admin-layout .session-exit {
   border: 1px solid var(--admin-border);
   border-radius: 8px;
   color: var(--admin-secondary);
-  background: #fff;
+  background: var(--study-surface);
   font: inherit;
   font-size: 12px;
   font-weight: 650;
@@ -312,15 +312,15 @@ study-admin-layout .session-exit {
 }
 
 study-admin-layout .session-exit:hover {
-  border-color: #b9c6d8;
+  border-color: var(--study-border);
   color: var(--admin-ink);
-  background: #f7f9fc;
+  background: var(--study-surface-subtle);
 }
 
 study-admin-layout .page-footer {
   margin-top: auto;
   border-top: 1px solid var(--admin-border);
-  background: #fff;
+  background: var(--study-surface);
 }
 
 study-admin-layout .footer-content {
@@ -365,7 +365,7 @@ study-admin-layout .admin-access-brand {
   place-items: center;
   border: 1px solid var(--admin-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--study-surface);
 }
 
 study-admin-layout .admin-access-brand img {
@@ -420,12 +420,12 @@ study-admin-layout .admin-access-form input {
   border: 1px solid var(--admin-border);
   border-radius: 8px;
   color: var(--admin-ink);
-  background: #fff;
+  background: var(--study-surface);
   font: inherit;
 }
 
 study-admin-layout .admin-access-form input::placeholder {
-  color: #7b889a;
+  color: var(--study-muted);
 }
 
 study-admin-layout .admin-access-form input:focus-visible {
@@ -443,7 +443,7 @@ study-admin-layout .admin-access-submit {
   margin-top: 11px;
   border: 1px solid var(--admin-blue-strong);
   border-radius: 8px;
-  color: #fff;
+  color: var(--study-surface);
   background: var(--admin-blue-strong);
   font: inherit;
   font-size: 13px;
@@ -452,8 +452,8 @@ study-admin-layout .admin-access-submit {
 }
 
 study-admin-layout .admin-access-submit:hover:not(:disabled) {
-  border-color: #183b9d;
-  background: #183b9d;
+  border-color: var(--study-accent);
+  background: var(--study-accent);
 }
 
 study-admin-layout .admin-access-submit:disabled {
