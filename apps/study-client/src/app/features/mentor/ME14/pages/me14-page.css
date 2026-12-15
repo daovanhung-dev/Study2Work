@@ -18,7 +18,7 @@
 .me14-compose input[type="text"],.me14-compose textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font: inherit; }
 .me14-compose fieldset { display: flex; gap: 20px; padding: 12px; border: 1px solid var(--ocean-soft); border-radius: 8px; }
 .me14-compose fieldset legend { padding: 0 4px; }
-.me14-compose fieldset label { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.me14-compose fieldset label { display: flex; min-height: var(--hit-min); align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .me14-compose textarea { resize: vertical; }
 .me14-preview { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--ocean-soft); border-radius: 10px; background: var(--page-background); }
 .me14-preview h3,.me14-preview p { margin: 0; }

@@ -1,8 +1,7 @@
 <main class="mentor-page me10-page">
   <study-mentor-page-header
     title="Chấm điểm và phản hồi"
-    description="Bài nộp được đọc qua #55. Các thao tác ghi đang khóa cho tới khi rubric, thang điểm và attachment contract được duyệt."
-    apiLabel="#55 · #56 · #57"
+    description="Xem bài làm và thông tin chấm điểm. Việc lưu điểm hoặc nhận xét hiện tạm khóa."
   />
   <a class="me10-back" routerLink="/mentor/submissions">← Quay lại danh sách bài nộp</a>
 
@@ -17,13 +16,13 @@
   } @else if (notFound()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
       <h2>Không tìm thấy bài nộp</h2>
-      <p>Study Server không trả về Submission hiện hành cho ID này.</p>
+      <p>Không tìm thấy bài nộp theo đường dẫn này.</p>
       <a class="mentor-button mentor-button--light" routerLink="/mentor/submissions">Về danh sách bài nộp</a>
     </section>
   } @else if (forbidden()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
       <h2>Không có quyền xem bài nộp</h2>
-      <p>Study Server giới hạn dữ liệu theo vai trò Mentor và quyền sở hữu khóa học.</p>
+      <p>Bạn chỉ có thể xem bài nộp trong khóa học mình phụ trách.</p>
       <a class="mentor-button mentor-button--light" routerLink="/mentor/submissions">Về danh sách bài nộp</a>
     </section>
   } @else if (error()) {
@@ -45,7 +44,7 @@
           <p class="mentor-meta">Nộp {{ item.submitted_at | date:'medium' }}</p>
           <section class="me10-answer" aria-label="Nội dung bài làm">
             @if (item.content) { <p>{{ item.content }}</p> }
-            @else { <p class="mentor-meta">Không có nội dung văn bản trong response.</p> }
+            @else { <p class="mentor-meta">Bài làm không có nội dung văn bản.</p> }
           </section>
           <section class="me10-files" aria-label="Tệp đính kèm">
             <h3>Tệp đính kèm ({{ item.files.length }})</h3>
@@ -67,19 +66,24 @@
 
         <aside class="me10-forms" aria-label="Trạng thái chấm điểm và phản hồi">
           <section class="mentor-card me10-form">
-            <h2>Điểm số</h2>
-            <label for="me10-score">Điểm hiện tại từ hệ thống</label>
-            <input id="me10-score" type="text" readonly [value]="item.score ?? 'Chưa có điểm'" />
-            <p class="mentor-meta">#56 yêu cầu điểm nguyên nhưng #55 không trả `max_score`; rubric cũng chưa có persistence. Chưa gửi request chấm điểm.</p>
-            <button class="mentor-button" type="button" disabled aria-disabled="true">Lưu điểm (đang khóa)</button>
+            <div class="me10-form-heading">
+              <h2>Điểm số</h2>
+              <span class="mentor-status">Chỉ xem</span>
+            </div>
+            <div class="me10-score-value">
+              <span class="mentor-meta">Điểm hiện tại</span>
+              <strong>{{ item.score ?? 'Chưa có điểm' }}</strong>
+            </div>
+            <p class="mentor-meta">Chưa thể lưu điểm vì thang điểm tối đa và quy tắc chấm chưa được xác nhận.</p>
           </section>
 
           <section class="mentor-card me10-form">
-            <h2>Nhận xét</h2>
-            <label for="me10-feedback">Phản hồi hiện tại từ hệ thống</label>
-            <textarea id="me10-feedback" rows="6" readonly [value]="item.feedback ?? ''"></textarea>
-            <p class="mentor-meta">#57 yêu cầu chuỗi `attachments`; định dạng và persistence chưa được duyệt. Chưa gửi request feedback.</p>
-            <button class="mentor-button" type="button" disabled aria-disabled="true">Lưu nhận xét (đang khóa)</button>
+            <div class="me10-form-heading">
+              <h2>Nhận xét</h2>
+              <span class="mentor-status">Chỉ xem</span>
+            </div>
+            <div class="me10-feedback-value">{{ item.feedback || 'Chưa có nhận xét.' }}</div>
+            <p class="mentor-meta">Chưa thể lưu nhận xét vì định dạng đính kèm và cách lưu chưa được xác nhận.</p>
           </section>
         </aside>
       </div>

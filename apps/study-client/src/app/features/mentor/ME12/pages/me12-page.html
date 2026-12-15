@@ -1,34 +1,33 @@
 <main class="mentor-page me12-page">
   <study-mentor-page-header
-    title="Trao đổi và xử lý yêu cầu"
-    description="Thread, file metadata và trạng thái được đọc từ hệ thống; reply/resolve đi qua hệ thống hỗ trợ."
-    apiLabel="#59 · #60 · #61"
+    title="Trao đổi với học viên"
+    description="Xem tin nhắn và phản hồi khi yêu cầu còn mở."
   />
   <a class="me12-back" routerLink="/mentor/support">← Quay lại hộp thư</a>
 
   @if (invalidId()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
-      <h2>Request ID không hợp lệ</h2>
+      <h2>Đường dẫn yêu cầu hỗ trợ không hợp lệ</h2>
       <p>Đường dẫn cần có ID số nguyên dương trong giới hạn hệ thống.</p>
       <a class="mentor-button mentor-button--light" routerLink="/mentor/support">Về hộp thư</a>
     </section>
   } @else if (loading()) {
-    <section class="mentor-card mentor-state" role="status" aria-live="polite">Đang tải thread…</section>
+    <section class="mentor-card mentor-state" role="status" aria-live="polite">Đang tải nội dung trao đổi…</section>
   } @else if (notFound()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
       <h2>Không tìm thấy yêu cầu hỗ trợ</h2>
-      <p>Request không còn tồn tại hoặc không thuộc phạm vi truy cập hiện tại.</p>
+      <p>Yêu cầu hỗ trợ không còn tồn tại hoặc bạn không có quyền xem.</p>
       <a class="mentor-button mentor-button--light" routerLink="/mentor/support">Về hộp thư</a>
     </section>
   } @else if (forbidden()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
       <h2>Không có quyền xem yêu cầu này</h2>
-      <p>Study Server kiểm tra quyền Mentor theo course của request.</p>
+      <p>Yêu cầu này không thuộc các khóa học bạn phụ trách.</p>
       <a class="mentor-button mentor-button--light" routerLink="/mentor/support">Về hộp thư</a>
     </section>
   } @else if (error()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
-      <h2>Chưa thể tải thread</h2>
+      <h2>Chưa thể tải yêu cầu hỗ trợ</h2>
       <p>{{ error() }}</p>
       <button class="mentor-button mentor-button--light" type="button" (click)="load()">Thử lại</button>
       <a class="mentor-button mentor-button--light" routerLink="/mentor/support">Về hộp thư</a>
@@ -40,7 +39,7 @@
           <div>
             <span class="mentor-status">{{ item.status }}</span>
             <h2>{{ item.student.full_name }}</h2>
-            <span class="mentor-meta">Yêu cầu #{{ item.id }} · Course #{{ item.course_id }} · tạo {{ item.created_at | date:'medium' }}</span>
+            <span class="mentor-meta">Yêu cầu #{{ item.id }} · Khóa học #{{ item.course_id }} · tạo {{ item.created_at | date:'medium' }}</span>
           </div>
           @if (item.status === 'RESOLVED') {
             <span class="mentor-meta">Đã giải quyết {{ item.resolved_at | date:'medium' }}</span>
@@ -81,10 +80,10 @@
       @if (canReply()) {
         <form class="mentor-card me12-reply" (submit)="reply($event, message.value)">
           <label for="me12-message">Câu trả lời</label>
-          <textarea #message id="me12-message" rows="5" [value]="replyDraft()" (input)="replyDraft.set(message.value)" [disabled]="sending() || replyUncertain() || loading()" placeholder="Nhập phản hồi cho thread"></textarea>
-          <p class="mentor-meta">Hệ thống nhận nội dung và `attachment_refs`; yêu cầu không có tệp gửi mảng rỗng `[]` theo validator backend hiện tại.</p>
+          <textarea #message id="me12-message" rows="5" [value]="replyDraft()" (input)="replyDraft.set(message.value)" [disabled]="sending() || replyUncertain() || loading()" placeholder="Nhập phản hồi cho yêu cầu hỗ trợ"></textarea>
+          <p class="mentor-meta">Phản hồi hiện chỉ gửi nội dung văn bản. Bạn chưa thể đính kèm tệp tại đây.</p>
           @if (replyUncertain()) {
-            <button class="mentor-button mentor-button--light" type="button" (click)="load()">Tải lại thread</button>
+          <button class="mentor-button mentor-button--light" type="button" (click)="load()">Tải lại yêu cầu hỗ trợ</button>
           }
           <button class="mentor-button" type="submit" [disabled]="sending() || replyUncertain() || loading()">
             {{ sending() ? 'Đang gửi…' : 'Gửi câu trả lời' }}

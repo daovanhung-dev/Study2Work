@@ -58,6 +58,15 @@ export class ME15Page implements OnInit {
     if (this.notificationId()) this.reload$.next();
   }
 
+  statusLabel(status: MentorNotificationOperation['status']): string {
+    switch (status) {
+      case 'QUEUED': return 'Đã tiếp nhận · đang chờ xử lý';
+      case 'FAILED': return 'Không thể hoàn tất';
+      case 'SENT': return 'Đã hoàn tất';
+      default: return status;
+    }
+  }
+
   private resetRead(notificationId: string | null): void {
     this.notificationId.set(notificationId ?? '');
     this.operation.set(null);
@@ -77,12 +86,12 @@ export class ME15Page implements OnInit {
 
     const envelope: unknown = result.response;
     if (!isApiEnvelope(envelope)) {
-      this.error.set('Study Server trả về phản hồi trạng thái không hợp lệ.');
+      this.error.set('Dữ liệu trạng thái nhận được chưa đúng định dạng.');
       this.loading.set(false);
       return;
     }
     if (!envelope.success) {
-      this.error.set(envelope.message || 'Study Server không xác nhận trạng thái notification.');
+      this.error.set(envelope.message || 'Chưa xác nhận được trạng thái thông báo.');
       this.loading.set(false);
       return;
     }
@@ -90,7 +99,7 @@ export class ME15Page implements OnInit {
       envelope.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
       !isNotificationOperation(envelope.data)
     ) {
-      this.error.set('Study Server trả về trạng thái notification không hợp lệ.');
+      this.error.set('Dữ liệu trạng thái thông báo chưa hợp lệ.');
       this.loading.set(false);
       return;
     }

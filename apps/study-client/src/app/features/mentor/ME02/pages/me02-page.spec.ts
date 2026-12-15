@@ -53,7 +53,7 @@ describe('ME02Page', () => {
     expect(root.textContent).toContain('Chưa có ảnh xem trước');
     expect(root.textContent).not.toContain('10.00');
     expect(root.querySelector('input')).toBeNull();
-    expect(root.querySelector('a[href="/mentor/courses/7"]')?.textContent).toContain('Mở workspace');
+    expect(root.querySelector('a[href="/mentor/courses/7"]')?.textContent).toContain('Mở khóa học');
     expect(root.querySelector('[aria-label="Phân trang khóa học"]')).not.toBeNull();
   });
 

@@ -44,7 +44,7 @@ export class ME03Page implements OnInit {
   private readonly refresh$ = new Subject<void>();
 
   readonly courseId = signal('');
-  readonly courseTitle = signal('Workspace khóa học');
+  readonly courseTitle = signal('Khóa học');
   readonly content = signal<MentorContent[]>([]);
   readonly progress = signal<MentorCourseProgressRow[]>([]);
   readonly failedStudentAvatarIds = signal<ReadonlySet<string>>(new Set());
@@ -165,7 +165,7 @@ export class ME03Page implements OnInit {
 
   private resetForCourse(id: string | null): void {
     this.courseId.set(id ?? '');
-    this.courseTitle.set(id ? `Workspace khóa học #${id}` : 'Workspace khóa học');
+    this.courseTitle.set(id ? `Khóa học #${id}` : 'Khóa học');
     this.content.set([]);
     this.progress.set([]);
     this.failedStudentAvatarIds.set(new Set());
@@ -256,7 +256,7 @@ export class ME03Page implements OnInit {
   private failClosedForAccessError(error: unknown): boolean {
     if (!isWorkspaceAccessError(error)) return false;
     this.accessError.set(mentorApiErrorMessage(error));
-    this.courseTitle.set('Workspace khóa học');
+    this.courseTitle.set('Khóa học');
     this.content.set([]);
     this.progress.set([]);
     this.loadingContent.set(false);

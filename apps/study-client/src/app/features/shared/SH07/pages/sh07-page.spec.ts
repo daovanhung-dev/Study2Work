@@ -42,10 +42,16 @@ describe('SH07Page', () => {
 
   it('passes the producer role from navigation state to the operation service', async () => {
     const service = { getOperation: vi.fn(() => of(operationEnvelope())) };
-    const fixture = await createPage(service, operationId, { sh07OriginRole: 'mentor' });
+    const fixture = await createPage(service, operationId, {
+      sh07OriginRole: 'mentor',
+      sh07NotificationIds: [31],
+    });
     fixture.detectChanges();
 
     expect(service.getOperation).toHaveBeenCalledWith(operationId, 'mentor');
+    expect((fixture.nativeElement as HTMLElement)
+      .querySelector('a[href="/mentor/notifications/31/status"]')?.textContent)
+      .toContain('Theo dõi thông báo #31');
   });
 
   it('asks the sender to reopen the source when multiple sessions make the role ambiguous', async () => {

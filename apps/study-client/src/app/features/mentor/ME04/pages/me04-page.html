@@ -1,21 +1,20 @@
 <main class="mentor-page me04-page">
   <study-mentor-page-header
     title="Thêm bài giảng mới"
-    description="Tạo lecture bằng nội dung Markdown và các file đã tải lên cho khóa học Mentor sở hữu."
-    apiLabel="#46 · #34 · #47 · #48"
+    description="Soạn bài giảng và đính kèm tài liệu cho khóa học đã chọn."
   />
 
   <div class="mentor-breadcrumb">
     <a routerLink="/mentor/courses">Khóa học</a>
     <span aria-hidden="true">/</span>
-    <a [routerLink]="['/mentor/courses', courseId()]">Workspace</a>
+    <a [routerLink]="['/mentor/courses', courseId()]">Khóa học</a>
     <span aria-hidden="true">/</span>
     <span>Thêm bài giảng</span>
   </div>
 
   @if (invalidId()) {
     <section class="mentor-card mentor-state mentor-state--error" role="alert">
-      Course ID trên đường dẫn không phải số nguyên dương int64.
+      Mã khóa học trên đường dẫn không hợp lệ.
     </section>
   } @else if (loading()) {
     <section class="mentor-card mentor-state" role="status">Đang tải khóa học…</section>
@@ -27,15 +26,15 @@
       </button>
     </section>
   } @else {
-    <form #lectureForm="ngForm" class="me04-form" (ngSubmit)="createLecture()">
+    <form class="me04-form" (ngSubmit)="createLecture()">
       <section class="mentor-card me04-form-card">
         <div class="me04-section-heading">
           <div>
-            <p class="mentor-api-label">Course #{{ courseId() }}</p>
+            <p class="mentor-meta">Khóa học #{{ courseId() }}</p>
             <h2>Thông tin bài giảng</h2>
           </div>
-          <a class="mentor-button mentor-button--light" [routerLink]="['/mentor/courses', courseId()]">
-            Về workspace
+            <a class="mentor-button mentor-button--light" [routerLink]="['/mentor/courses', courseId()]">
+            Về khóa học
           </a>
         </div>
 
@@ -48,7 +47,7 @@
           [disabled]="creating() || uploadingKey() !== null || !!createdLectureId()"
         >
           @if (!courseListed()) {
-            <option [value]="courseId()">Course #{{ courseId() }} · không nằm trong trang đầu #46</option>
+          <option [value]="courseId()">Khóa học #{{ courseId() }} · không có trong danh sách hiện tại</option>
           }
           @for (course of courses(); track course.id) {
             <option [value]="course.id">{{ course.title }} · {{ course.status }}</option>
@@ -56,11 +55,11 @@
         </select>
         @if (!courseListed()) {
           <p class="mentor-meta">
-            Danh sách khóa học hiện chỉ tải trang đầu. Hệ thống sẽ tự xác thực quyền sở hữu trước khi ghi.
+            Bạn có thể tiếp tục với khóa học này. Quyền truy cập sẽ được kiểm tra trước khi tạo bài giảng.
           </p>
         }
 
-        <label for="me04-title">Tiêu đề bài giảng</label>
+        <label for="me04-title">Tiêu đề bài giảng <span aria-hidden="true">*</span></label>
         <input
           id="me04-title"
           name="title"
@@ -73,7 +72,7 @@
           autocomplete="off"
         />
 
-        <label for="me04-content">Nội dung Markdown</label>
+        <label for="me04-content">Nội dung Markdown <span aria-hidden="true">*</span></label>
         <div class="me04-markdown-tools" role="group" aria-label="Chèn định dạng Markdown">
           <span>Markdown</span>
           <button
@@ -161,13 +160,13 @@
           aria-describedby="me04-content-note me04-markdown-note"
         ></textarea>
         <p id="me04-content-note" class="mentor-meta">
-          Nội dung được gửi nguyên văn trong trường <code>content</code> của bài giảng.
+          Nội dung được gửi nguyên văn và chưa có bản xem trước trước khi tạo.
         </p>
         <p id="me04-markdown-note" class="mentor-meta">
-          Các nút chèn cú pháp Markdown vào dòng hoặc vùng chọn. Nội dung chưa có chế độ xem trước hay lưu tự động.
+          Dùng các nút bên dưới để chèn định dạng Markdown. Bản xem trước và lưu tự động hiện chưa có.
         </p>
 
-        <label for="me04-order">Thứ tự</label>
+        <label for="me04-order">Thứ tự <span aria-hidden="true">*</span></label>
         <input
           id="me04-order"
           name="order"
@@ -183,7 +182,7 @@
       <section class="mentor-card me04-form-card me04-upload-card">
         <div class="me04-section-heading">
           <div>
-            <p class="mentor-api-label">Tệp đính kèm bài giảng</p>
+            <p class="mentor-meta">Tệp đính kèm bài giảng</p>
             <h2>Tệp đính kèm</h2>
           </div>
         </div>
@@ -205,7 +204,7 @@
           aria-describedby="me04-upload-note"
         />
         <p id="me04-upload-note" class="mentor-meta">
-          Upload đã hoàn tất vẫn được lưu trên máy chủ nếu bạn bỏ tệp khỏi lecture hoặc rời trang.
+          Tệp đã tải lên vẫn được lưu nếu bạn bỏ tệp khỏi danh sách hoặc rời trang.
         </p>
 
         @if (selectedFiles().length === 0) {
@@ -259,8 +258,8 @@
 
       <aside class="mentor-card me04-submit-card" aria-label="Gửi bài giảng">
         <div class="mentor-notice" role="note">
-          <strong>Hệ thống xuất bản lecture ngay khi tạo.</strong>
-          <span>Không có lựa chọn lưu nháp hoặc guest preview trong body hiện tại; các chức năng đó chưa được bật.</span>
+          <strong>Bài giảng sẽ được xuất bản ngay khi tạo.</strong>
+          <span>Hãy kiểm tra nội dung và tệp đính kèm trước khi tiếp tục.</span>
         </div>
         @if (formError()) {
           <p class="mentor-alert" role="alert">{{ formError() }}</p>
@@ -287,14 +286,14 @@
             (click)="backToWorkspace()"
             [disabled]="creating() || uploadingKey() !== null"
           >
-            Quay lại workspace
+            Quay lại khóa học
           </button>
           <button
             class="mentor-button"
             type="submit"
-            [disabled]="lectureForm.invalid || creating() || uploadingKey() !== null || createOutcomeUnknown() || !!createdLectureId()"
+            [disabled]="creating() || uploadingKey() !== null || createOutcomeUnknown() || !!createdLectureId()"
           >
-            {{ creating() ? 'Đang tạo…' : 'Tạo bài giảng & mở ME-05' }}
+            {{ creating() ? 'Đang tạo…' : 'Tạo và xuất bản bài giảng' }}
           </button>
         </div>
       </aside>

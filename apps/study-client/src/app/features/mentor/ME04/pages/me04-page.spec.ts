@@ -112,7 +112,7 @@ describe('ME04Page', () => {
 
     expect(page.invalidId()).toBe(true);
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain(
-      'Course ID trên đường dẫn không phải số nguyên dương int64.',
+      'Mã khóa học trên đường dẫn không hợp lệ.',
     );
     http.expectNone('/api/v1/mentor/courses');
     http.expectNone('/api/v1/uploads');

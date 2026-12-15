@@ -1,8 +1,7 @@
 <main class="mentor-page me14-page">
   <study-mentor-page-header
     title="Soạn thông báo Mentor"
-    description="Kiểm tra người nhận và nhập nội dung thông báo."
-    apiLabel="#63 · gửi thông báo"
+    description="Kiểm tra danh sách học viên đã chọn rồi soạn thông báo."
   />
 
   @if (handoffError()) {
@@ -26,7 +25,7 @@
 
     <form class="mentor-card me14-compose" (submit)="submitNotification($event)">
       <div class="me14-section-heading">
-        <div><h2>Nội dung thông báo</h2><p class="mentor-meta">Bản nháp chỉ được giữ trong trang hiện tại.</p></div>
+        <div><h2>Nội dung thông báo</h2><p class="mentor-meta">Bạn có thể sửa người nhận mà không mất bản nháp. Nếu rời quy trình, nội dung chưa được lưu.</p></div>
         <span class="me14-required">* Bắt buộc</span>
       </div>
 
@@ -50,7 +49,7 @@
         <label><input type="checkbox" [checked]="channels().includes('PUSH')" [disabled]="isSubmitting() || !!acceptedOperationId() || submissionUncertain()" (change)="toggleChannel('PUSH', $any($event.target).checked)" /> Thông báo đẩy</label>
         <label><input type="checkbox" [checked]="channels().includes('EMAIL')" [disabled]="isSubmitting() || !!acceptedOperationId() || submissionUncertain()" (change)="toggleChannel('EMAIL', $any($event.target).checked)" /> Email</label>
       </fieldset>
-      <small id="me14-channel-help" class="mentor-meta">Kênh được gửi theo lựa chọn PUSH hoặc EMAIL.</small>
+      <small id="me14-channel-help" class="mentor-meta">Chọn thông báo đẩy, email hoặc cả hai.</small>
 
       <label for="me14-content">Nội dung <span aria-hidden="true">*</span></label>
       <textarea
@@ -77,14 +76,14 @@
 
       <div class="mentor-notice" role="note">
         <strong>Yêu cầu được xác nhận sau khi lưu vào hàng đợi.</strong>
-        <span>Hệ thống kiểm tra người nhận trong danh sách học viên thuộc phạm vi Mentor và ghi nhận trạng thái QUEUED. Điều này chưa xác nhận email hoặc thông báo đẩy đã được gửi.</span>
+        <span>Yêu cầu được xếp vào hàng đợi sau khi lưu. Trạng thái này chỉ xác nhận đã tiếp nhận, chưa xác nhận email hoặc thông báo đẩy đã được gửi.</span>
       </div>
 
       @if (submissionError()) {
         <p class="mentor-alert" role="alert">{{ submissionError() }}</p>
       }
       @if (submissionUncertain()) {
-        <p class="mentor-meta" role="note">Không gửi lại trong phiên này vì hệ thống không có khóa chống trùng và kết quả lần gửi chưa xác định.</p>
+        <p class="mentor-meta" role="note">Không gửi lại trong phiên này vì chưa thể xác nhận kết quả lần gửi trước.</p>
       }
       @if (acceptedOperationId()) {
         <p class="mentor-success" role="status">Yêu cầu đã được tiếp nhận. Có thể mở trang theo dõi trạng thái.</p>
@@ -95,13 +94,13 @@
         <h3>Người nhận</h3>
         <ul>
           @for (recipient of recipients(); track recipient.id) {
-            <li><span>{{ recipient.full_name }}</span><small class="mentor-meta">Student #{{ recipient.id }}</small></li>
+            <li><span>{{ recipient.full_name }}</span><small class="mentor-meta">Học viên #{{ recipient.id }}</small></li>
           }
         </ul>
       </div>
 
       <div class="me14-actions">
-        <a class="mentor-button mentor-button--light" routerLink="/mentor/notifications/new/recipients">Sửa người nhận</a>
+        <button class="mentor-button mentor-button--light" type="button" [disabled]="submissionUncertain() || !!acceptedOperationId()" (click)="editRecipients()">Sửa người nhận</button>
         <button class="mentor-button" type="submit" [disabled]="!canSubmit()">
           {{ isSubmitting() ? 'Đang gửi…' : 'Gửi thông báo' }}
         </button>

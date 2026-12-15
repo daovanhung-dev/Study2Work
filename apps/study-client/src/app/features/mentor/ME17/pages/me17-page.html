@@ -1,17 +1,16 @@
 <main class="mentor-page me17-page">
   <study-mentor-page-header
-    title="Snapshot tiến độ học viên"
-    description="Hệ thống trả trạng thái hiện tại của lesson đã xuất bản, không phải lịch sử sự kiện."
-    apiLabel="#67 · GET"
+    title="Chi tiết tiến độ học viên"
+    description="Theo dõi tiến độ từng bài giảng của học viên."
   />
 
   @if (invalidRoute()) {
-    <section class="mentor-card mentor-state mentor-state--error" role="alert">Course ID hoặc Student ID trên đường dẫn không hợp lệ.</section>
+    <section class="mentor-card mentor-state mentor-state--error" role="alert">Mã khóa học hoặc học viên trên đường dẫn không hợp lệ.</section>
   } @else {
     <a class="me17-back" [routerLink]="['/mentor/courses', courseId(), 'progress']">← Quay lại tiến độ toàn khóa</a>
 
     @if (loading()) {
-      <section class="mentor-card mentor-state" role="status" aria-live="polite" aria-busy="true">Đang tải snapshot…</section>
+      <section class="mentor-card mentor-state" role="status" aria-live="polite" aria-busy="true">Đang tải tiến độ…</section>
     } @else if (error()) {
       <section class="mentor-card mentor-state mentor-state--error" role="alert">
         <p>{{ error() }}</p>
@@ -32,31 +31,31 @@
             }
             <span>{{ studentInitials(item.student.full_name) }}</span>
           </span>
-          <div><h2 id="me17-student-heading">{{ item.student.full_name }}</h2><span class="mentor-meta">Student #{{ item.student.id }} · Course #{{ item.course_id }}</span></div>
+          <div><h2 id="me17-student-heading">{{ item.student.full_name }}</h2><span class="mentor-meta">Học viên #{{ item.student.id }} · Khóa học #{{ item.course_id }}</span></div>
         </div>
         <div class="me17-metrics">
           <div><strong>{{ item.summary.progress_percent }}%</strong><span>Tiến độ hiện tại</span></div>
-          <div><strong>{{ item.summary.completed_lessons }} / {{ item.summary.total_lessons }}</strong><span>Lesson hoàn thành</span></div>
+          <div><strong>{{ item.summary.completed_lessons }} / {{ item.summary.total_lessons }}</strong><span>Bài giảng hoàn thành</span></div>
         </div>
-        <h3>Trạng thái lesson đã xuất bản</h3>
+        <h3>Tiến độ bài giảng đã xuất bản</h3>
         @if (!item.lessons.length) {
-          <p class="mentor-state">Hệ thống không trả lesson đã xuất bản trong snapshot này.</p>
+          <p class="mentor-state">Chưa có bài giảng đã xuất bản trong khóa học này.</p>
         } @else {
           <ol class="me17-lessons">
             @for (lesson of item.lessons; track safeLessonId(lesson.lesson_id)) {
               <li>
                 <div class="me17-lesson-order">{{ lesson.order }}</div>
-                <div class="me17-lesson-title"><strong>{{ lesson.title }}</strong><span class="mentor-meta">Lesson #{{ lesson.lesson_id }}</span></div>
-                <span class="mentor-status">{{ lesson.progress_status }}</span>
-                <div class="me17-progress" role="progressbar" [attr.aria-valuenow]="lesson.progress_percent" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="lesson.progress_percent"></span></div>
+                <div class="me17-lesson-title"><strong>{{ lesson.title }}</strong><span class="mentor-meta">Bài giảng #{{ lesson.lesson_id }}</span></div>
+                <span class="mentor-status">{{ progressStatusLabel(lesson.progress_status) }}</span>
+                <div class="me17-progress" role="progressbar" [attr.aria-label]="'Tiến độ bài giảng ' + lesson.title" [attr.aria-valuenow]="lesson.progress_percent" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="lesson.progress_percent"></span></div>
                 <strong>{{ lesson.progress_percent }}%</strong>
                 <time class="mentor-meta" [attr.datetime]="lesson.last_accessed_at">{{ lesson.last_accessed_at ? (lesson.last_accessed_at | date:'medium') : 'Chưa có lần truy cập' }}</time>
               </li>
             }
           </ol>
         }
-        <div class="mentor-notice" role="note">Snapshot này không bao gồm bài tập, quiz, thời gian tự học hoặc event timeline.</div>
-        <button class="mentor-button mentor-button--light" type="button" [disabled]="loading()" (click)="load()">Tải lại snapshot</button>
+        <div class="mentor-notice" role="note">Tiến độ này phản ánh việc học bài giảng; chưa bao gồm bài tập, bài kiểm tra hoặc thời gian tự học.</div>
+        <button class="mentor-button mentor-button--light" type="button" [disabled]="loading()" (click)="load()">Tải lại tiến độ</button>
       </section>
     }
   }

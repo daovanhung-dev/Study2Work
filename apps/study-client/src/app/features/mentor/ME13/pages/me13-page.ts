@@ -16,6 +16,20 @@ type ME13CourseResult =
 type ME13StudentResult =
   | { courseId: string; response: ApiEnvelope<MentorStudentSummary[]> }
   | { courseId: string; error: unknown };
+type NotificationChannel = 'PUSH' | 'EMAIL';
+
+interface NotificationComposeDraft {
+  title: string;
+  content: string;
+  channels: NotificationChannel[];
+}
+
+interface RecipientReturnHandoff {
+  courseId: string;
+  coursePage: number;
+  recipientIds: string[];
+  draft: NotificationComposeDraft;
+}
 
 @Component({
   imports: [MentorPageHeader],
@@ -36,12 +50,14 @@ export class ME13Page implements OnInit {
   readonly courseId = signal('');
   readonly students = signal<MentorStudentSummary[]>([]);
   readonly selectedIds = signal<Set<string>>(new Set());
+  readonly notificationDraft = signal<NotificationComposeDraft | null>(null);
   readonly failedStudentAvatarIds = signal<ReadonlySet<string>>(new Set());
   readonly coursesLoading = signal(true);
   readonly studentsLoading = signal(false);
   readonly error = signal<string | null>(null);
   readonly studentError = signal<string | null>(null);
   readonly studentForbidden = signal(false);
+  private pendingRecipientRestore: Pick<RecipientReturnHandoff, 'courseId' | 'recipientIds'> | null = null;
 
   ngOnInit(): void {
     this.coursePage$
@@ -71,7 +87,19 @@ export class ME13Page implements OnInit {
       )
       .subscribe((result) => this.applyStudentResult(result));
 
-    this.loadCourses();
+    const routeState: unknown = typeof history === 'undefined' ? null : history.state;
+    const returnHandoff = readRecipientReturnHandoff(routeState);
+    consumeRecipientReturnHandoff(routeState);
+    if (returnHandoff) {
+      this.notificationDraft.set(returnHandoff.draft);
+      this.pendingRecipientRestore = {
+        courseId: returnHandoff.courseId,
+        recipientIds: returnHandoff.recipientIds,
+      };
+      this.loadCourses(returnHandoff.coursePage);
+    } else {
+      this.loadCourses();
+    }
   }
 
   loadCourses(page = this.coursePage()): void {
@@ -90,6 +118,7 @@ export class ME13Page implements OnInit {
 
   chooseCourse(id: string): void {
     const safeId = toSafeMentorId(id);
+    if (safeId !== this.pendingRecipientRestore?.courseId) this.pendingRecipientRestore = null;
     this.courseId.set(safeId ?? '');
     this.students.set([]);
     this.selectedIds.set(new Set());
@@ -169,7 +198,12 @@ export class ME13Page implements OnInit {
     const recipients = this.selectedStudents();
     if (!courseId || !recipients.length || recipients.some((item) => !toSafeMentorId(item.id))) return;
     void this.router.navigate(['/mentor/notifications/new'], {
-      state: { courseId, recipients },
+      state: {
+        courseId,
+        recipients,
+        coursePage: this.coursePage(),
+        composeDraft: this.notificationDraft(),
+      },
     });
   }
 
@@ -213,6 +247,11 @@ export class ME13Page implements OnInit {
     this.courses.set(envelope.data.items);
     this.coursePage.set(envelope.data.pagination.page);
     this.courseTotalPages.set(envelope.data.pagination.total_pages);
+    const restore = this.pendingRecipientRestore;
+    if (restore && this.courses().some((course) => toSafeMentorId(course.id) === restore.courseId)) {
+      this.courseId.set(restore.courseId);
+      this.rosterCourse$.next(restore.courseId);
+    }
   }
 
   private resetRosterRead(hasCourse: boolean): void {
@@ -248,8 +287,56 @@ export class ME13Page implements OnInit {
     }
     this.students.set(envelope.data);
     const ids = new Set(envelope.data.map((student) => toSafeMentorId(student.id)).filter((id): id is string => id !== null));
-    this.selectedIds.update((selected) => new Set([...selected].filter((id) => ids.has(id))));
+    const restore = this.pendingRecipientRestore;
+    if (restore?.courseId === result.courseId) {
+      this.selectedIds.set(new Set(restore.recipientIds.filter((id) => ids.has(id))));
+      this.pendingRecipientRestore = null;
+    } else {
+      this.selectedIds.update((selected) => new Set([...selected].filter((id) => ids.has(id))));
+    }
   }
+}
+
+function readRecipientReturnHandoff(value: unknown): RecipientReturnHandoff | null {
+  if (!isRecord(value)) return null;
+  const courseId = toSafeMentorId(value['mentorReturnCourseId']);
+  const coursePage = readPageNumber(value['mentorReturnCoursePage']);
+  const rawRecipientIds = value['mentorReturnRecipientIds'];
+  const draft = readNotificationComposeDraft(value['mentorNotificationDraft']);
+  if (!courseId || coursePage === null || !Array.isArray(rawRecipientIds) || !draft) return null;
+
+  const recipientIds = [...new Set(rawRecipientIds.map(toSafeMentorId).filter((id): id is string => id !== null))];
+  return { courseId, coursePage, recipientIds, draft };
+}
+
+function readNotificationComposeDraft(value: unknown): NotificationComposeDraft | null {
+  if (!isRecord(value) || typeof value['title'] !== 'string' || typeof value['content'] !== 'string') {
+    return null;
+  }
+  const channels = Array.isArray(value['channels'])
+    ? [...new Set(value['channels'].filter(isNotificationChannel))]
+    : [];
+  return { title: value['title'], content: value['content'], channels };
+}
+
+function readPageNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 2 ** 31 - 1
+    ? value
+    : null;
+}
+
+function isNotificationChannel(value: unknown): value is NotificationChannel {
+  return value === 'PUSH' || value === 'EMAIL';
+}
+
+function consumeRecipientReturnHandoff(value: unknown): void {
+  if (!isRecord(value) || typeof history === 'undefined' || typeof location === 'undefined') return;
+  const remainingState = { ...value };
+  delete remainingState['mentorReturnCourseId'];
+  delete remainingState['mentorReturnCoursePage'];
+  delete remainingState['mentorReturnRecipientIds'];
+  delete remainingState['mentorNotificationDraft'];
+  history.replaceState(remainingState, '', location.href);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

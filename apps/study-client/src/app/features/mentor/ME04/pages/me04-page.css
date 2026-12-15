@@ -209,6 +209,14 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: start;
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+}
+
+@media (max-width: 960px) {
+  .me04-submit-card {
+    position: static;
+  }
 }
 
 .me04-submit-card p {
@@ -236,6 +244,7 @@
   .me04-form-card:first-child,
   .me04-upload-card,
   .me04-submit-card {
+    position: static;
     grid-column: 1;
     grid-row: auto;
   }
