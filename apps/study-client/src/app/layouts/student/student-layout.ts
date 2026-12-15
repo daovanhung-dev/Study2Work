@@ -39,12 +39,17 @@ export class StudentLayout {
 
   shellMode: StudentShellMode = 'portal';
   isLearningWorkspace = false;
+  isWorkspaceDesign = false;
+  isWorkspaceChromeOnly = false;
 
-  get workspaceSection(): 'overview' | 'courses' | 'discovery' | 'profile' {
+  get workspaceSection(): 'overview' | 'courses' | 'discovery' | 'progress' | 'profile' | null {
     const path = this.router.url.split('?')[0];
     if (path === '/student') return 'overview';
     if (path.startsWith('/student/profile')) return 'profile';
     if (path.startsWith('/student/discovery')) return 'discovery';
+    if (path.startsWith('/student/progress') || path === '/student/achievements') return 'progress';
+    if (path === '/student/notifications') return null;
+    if (path.startsWith('/student/discussions')) return null;
     return 'courses';
   }
 
@@ -60,7 +65,9 @@ export class StudentLayout {
   setShellMode(): void {
     const routeData = this.route.firstChild?.snapshot.data;
     const shell = routeData?.['shell'];
-    this.isLearningWorkspace = routeData?.['studentWorkspace'] === true;
+    this.isWorkspaceDesign = routeData?.['studentWorkspace'] === true;
+    this.isWorkspaceChromeOnly = routeData?.['studentWorkspaceChrome'] === true;
+    this.isLearningWorkspace = this.isWorkspaceDesign || this.isWorkspaceChromeOnly;
 
     if (shell === 'focus' || shell === 'exam') {
       this.shellMode = 'focus';

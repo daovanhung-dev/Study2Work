@@ -6,35 +6,127 @@
     <div>
       <p class="api-eyebrow">Tiến độ học tập</p>
       <h1>Tổng quan tiến độ</h1>
-      <p>Theo dõi các khóa học và thành tích đã được ghi nhận.</p>
+      <p>Theo dõi tiến độ từng khóa học và thành tích đã được hệ thống ghi nhận.</p>
     </div>
   </header>
-  <section class="api-card progress-api-gate">
-    <p class="api-eyebrow">Tổng quan tiến độ</p>
-    <h2>Dữ liệu tiến độ học tập chưa khả dụng</h2>
-    <p>Tiến độ tổng hợp hiện chưa khả dụng.</p>
-    <a class="api-button secondary" routerLink="/student/courses">Khóa học của tôi</a>
+
+  <section class="api-card progress-overview" aria-labelledby="st20-progress-title">
+    <div class="progress-overview__heading">
+      <div>
+        <p class="api-eyebrow">Tiến độ theo khóa học</p>
+        <h2 id="st20-progress-title">Tiến độ học tập</h2>
+      </div>
+      <a class="api-button secondary" routerLink="/student/courses">Khóa học của tôi</a>
+    </div>
+
+    @if (progressLoading()) {
+      <section class="api-message" role="status"><strong>Đang tải tiến độ…</strong></section>
+    }
+    @if (progressError()) {
+      <section class="api-error" role="alert">
+        <p>{{ progressError() }}</p>
+        <button class="api-button secondary" type="button" (click)="retryProgress()">
+          Tải lại tiến độ
+        </button>
+      </section>
+    }
+    @if (!progressLoading() && !progressError() && progressDataWarning()) {
+      <section class="api-message" role="status">{{ progressDataWarning() }}</section>
+    }
+    @if (
+      !progressLoading() &&
+      !progressError() &&
+      !courseNamesLoading() &&
+      (needsCourseNameWarning() || courseNamesWarning())
+    ) {
+      <section class="api-message" role="status">
+        <p>Một số tên khóa học chưa đồng bộ được; mã khóa học được giữ lại từ dữ liệu tiến độ.</p>
+        @if (courseNamesWarning()) {
+          <p>{{ courseNamesWarning() }}</p>
+        }
+        <button class="api-button secondary" type="button" (click)="retryCourseNames()">
+          Đồng bộ lại tên khóa học
+        </button>
+      </section>
+    }
+    @if (
+      !progressLoading() &&
+      !progressError() &&
+      !progressDataWarning() &&
+      courseProgress().length === 0
+    ) {
+      <section class="api-message progress-empty">
+        <strong>Chưa có dữ liệu tiến độ khóa học.</strong>
+        <p>Các khóa học có tiến độ được máy chủ ghi nhận sẽ xuất hiện tại đây.</p>
+      </section>
+    }
+    @if (!progressLoading() && !progressError() && courseProgress().length > 0) {
+      <div class="progress-course-list">
+        @for (progress of courseProgress(); track progress.course_id) {
+          <article class="progress-course-card">
+            <div class="progress-course-card__content">
+              <div class="progress-course-card__title">
+                <h3>{{ courseName(progress.course_id) }}</h3>
+                @if (!courseNames()[progress.course_id] && !courseNamesLoading()) {
+                  <span class="progress-course-card__id">Mã khóa học: {{ progress.course_id }}</span>
+                }
+              </div>
+
+              @if (progress.has_content) {
+                <p class="progress-course-card__percent">{{ progress.progress_percent }}% hoàn thành</p>
+                <progress
+                  max="100"
+                  [value]="progress.progress_percent"
+                  [attr.aria-label]="'Tiến độ ' + courseName(progress.course_id)"
+                ></progress>
+              } @else {
+                <p class="progress-course-card__empty">Khóa học chưa có nội dung để tính tiến độ.</p>
+              }
+
+              <dl class="progress-course-card__counts">
+                <div>
+                  <dt>Bài học</dt>
+                  <dd>{{ progress.completed_lessons }} / {{ progress.total_lessons }}</dd>
+                </div>
+                <div>
+                  <dt>Bài kiểm tra</dt>
+                  <dd>{{ progress.completed_quizzes }} / {{ progress.total_quizzes }}</dd>
+                </div>
+                <div>
+                  <dt>Bài tập</dt>
+                  <dd>{{ progress.completed_assignments }} / {{ progress.total_assignments }}</dd>
+                </div>
+              </dl>
+            </div>
+            <a class="api-button secondary" [routerLink]="['/student/progress', progress.course_id]">
+              Xem tiến độ chi tiết
+            </a>
+          </article>
+        }
+      </div>
+    }
   </section>
-  <section class="api-card achievements-summary">
+
+  <section class="api-card achievements-summary" aria-labelledby="st20-achievements-title">
     <div class="api-heading">
       <div>
         <p class="api-eyebrow">Thành tích</p>
-        <h2>Thành tích đã được hệ thống ghi nhận</h2>
+        <h2 id="st20-achievements-title">Thành tích đã được hệ thống ghi nhận</h2>
       </div>
       <a routerLink="/student/achievements">Xem danh sách</a>
     </div>
-    @if (loading()) {
+    @if (achievementsLoading()) {
       <section class="api-message" role="status"><strong>Đang tải thành tích…</strong></section>
     }
-    @if (error()) {
+    @if (achievementsError()) {
       <section class="api-error" role="alert">
-        <p>{{ error() }}</p>
+        <p>{{ achievementsError() }}</p>
         <button class="api-button secondary" type="button" (click)="retryAchievements()">
           Tải lại thành tích
         </button>
       </section>
     }
-    @if (!loading() && !error() && snapshotMismatch()) {
+    @if (!achievementsLoading() && !achievementsError() && achievementsSnapshotMismatch()) {
       <section class="api-message" role="status">
         <p>Số lượng tổng và bản ghi thành tích chưa khớp ở lần tải này.</p>
         <button class="api-button secondary" type="button" (click)="retryAchievements()">
@@ -42,7 +134,12 @@
         </button>
       </section>
     }
-    @if (!loading() && !error() && !snapshotMismatch() && achievements().length === 0) {
+    @if (
+      !achievementsLoading() &&
+      !achievementsError() &&
+      !achievementsSnapshotMismatch() &&
+      achievements().length === 0
+    ) {
       <section class="api-message">
         <div>
           <strong>Chưa có thành tích được ghi nhận.</strong>
@@ -50,14 +147,12 @@
         </div>
       </section>
     }
-    @if (!loading() && achievements().length) {
+    @if (!achievementsLoading() && achievements().length) {
       <ul class="api-list">
         @for (achievement of achievements(); track achievement.id) {
           <li>
             <strong>{{ achievement.title }}</strong>
-            <p class="api-meta">
-              {{ achievement.awarded_at | date: 'medium' }}
-            </p>
+            <p class="api-meta">{{ achievement.awarded_at | date: 'medium' }}</p>
           </li>
         }
       </ul>

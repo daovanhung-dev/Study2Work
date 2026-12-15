@@ -147,17 +147,17 @@ export const studentRoutes: Routes = [
       {
         path: 'progress/:courseId',
         component: ST21Page,
-        data: { apiIds: [37], shell: 'portal' },
+        data: { apiIds: [37], shell: 'portal', studentWorkspaceChrome: true },
       },
       {
         path: 'progress',
         component: ST20Page,
-        data: { apiIds: [21, 38], shell: 'portal' },
+        data: { apiIds: [20, 21, 38], shell: 'portal', studentWorkspaceChrome: true },
       },
       {
         path: 'achievements',
         component: ST22Page,
-        data: { apiIds: [38], shell: 'portal' },
+        data: { apiIds: [38], shell: 'portal', studentWorkspaceChrome: true },
       },
       {
         path: 'discussions/new',
@@ -177,7 +177,7 @@ export const studentRoutes: Routes = [
       {
         path: 'notifications',
         component: ST26Page,
-        data: { apiIds: [43, 44, 45], shell: 'portal' },
+        data: { apiIds: [43, 44, 45], shell: 'portal', studentWorkspaceChrome: true },
       },
       {
         path: 'quizzes/:quizId',

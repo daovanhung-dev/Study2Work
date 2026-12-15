@@ -2,29 +2,29 @@
 
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
-## Current caller status — 2026-11-21
+## Current caller status — 2026-12-15
 
-ST-20 calls #38 through the Student API wrapper and validates exact business
-code, page metadata, unique award IDs, fields, and `awarded_at DESC, id DESC`
-order using the shared #38 guard. Because #38 reads COUNT and LIST separately,
-the presentation layer compares item count to `total`; a mismatch preserves
-returned rows, suppresses false empty copy and offers the existing retry. This
-comparison is not part of the shared response guard. #21 remains gated because its
-handler returns `UserProfile`, not progress data. Current source is in
-`ST20/pages` and `ST20/data-access`, plus Study Server API #21/#38. Excerpts
-below predate the checked-in route/API source.
+ST20 requests #21 with `aggregate=true`, validates its returned course rows,
+loads #20 ACTIVE course-summary pages to join names and reads recorded #38
+awards independently. A missing or failed #20 name match leaves the #21 row
+visible by course ID with a synchronization notice. Progress, course names and
+awards can retry independently. The UI displays only source fields and does
+not calculate an overall KPI. The current #21 aggregate handler and the Draft
+API DD/catalog response projection differ; this source use does not close the
+OPEN contract. Live API/database behavior is not verified.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
 |---|---|---|---|---|
 | `ST-20-API-001` | #21 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
-| `ST-20-API-002` | #38 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
+| `ST-20-API-002` | #20 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
+| `ST-20-API-003` | #38 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
 
 ## 2. Contract / source detail
 
-- API refs trong inventory: #21, #38
-- Orchestration/data notes: GET #21 và #38 độc lập; render từng widget theo trạng thái API riêng.
-- BE/source status và gate: #21 `SOURCE_PARTIAL` (handler returns `UserProfile`, so no progress projection); #38 `SOURCE_WIRED` for recorded rows (fixed page 1). AC-18 orchestration and populated dashboard target remain open.
+- API refs in current caller source: #20, #21, #38; catalog/DD excerpts below preserve the older #21 contract.
+- Orchestration/data notes: #21 aggregate, paginated #20 name join and #38 awards load independently; no client-wide KPI is computed.
+- Current source: #20 paginated course summaries, #21 aggregate per-course rows, and #38 recorded awards have callers and route/module/query/test source. API #21 catalog/DD projection and AC-18 orchestration remain OPEN; browser/live API/DB runtime is not verified.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: Nguồn truy vết
@@ -48,7 +48,7 @@ below predate the checked-in route/API source.
 | Headers / body | Authorization Bearer theo thiết kế; không khai báo request body hoặc header nghiệp vụ khác. |
 | Success | HTTP 200, `DESIGN_RESOURCE_RETRIEVED`, `ApiEnvelope<UserProfile>`. Không có progress fields trong `UserProfile` đã tra cứu; mapping đang bị chặn. |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 500 `DESIGN_INTERNAL_ERROR`. Catalog không khai báo 404/422. |
-| Source status | `DECLARED_NOT_RUNNABLE`: Student route/module/query/test không tìm thấy trong source hiện hành. API DD Draft. |
+| Current source status | Route/module/query/test exist; aggregate is the current handler default and `aggregate=false` is the legacy profile branch. The API DD remains Draft/Needs Confirmation; runtime is not verified. |
 
 | Thuộc tính | API #38 — achievements |
 |---|---|
@@ -58,9 +58,9 @@ below predate the checked-in route/API source.
 | Headers / body | Authorization Bearer theo thiết kế; không khai báo request body hoặc header nghiệp vụ khác. |
 | Success | HTTP 200, `DESIGN_RESOURCE_RETRIEVED`, `ApiEnvelope<Page<Achievement>>`. Shape Page chi tiết và page defaults chưa được đặc tả tại request. |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 500 `DESIGN_INTERNAL_ERROR`. Catalog không khai báo 404/422. |
-| Source status | `DECLARED_NOT_RUNNABLE`: Student route/module/query/test không tìm thấy trong source hiện hành. API DD Draft; award rule/source chưa xác nhận. |
+| Current source status | Route/module/query/test exist for recorded awards. API DD remains Draft/Needs Confirmation; award policy/source is unconfirmed and runtime is not verified. |
 
-Không có bằng chứng về retry, timeout, cache TTL, deduplication hoặc parse-error business code cho hai API; không thêm hành vi mặc định vào contract.
+Retry is implemented in the current screen source. Timeout, cache TTL, deduplication and new parse-error business codes remain unspecified by the API DD; no new API behavior is inferred.
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

@@ -1,30 +1,38 @@
 # ST-20 — Navigation
 
-## Current source route and handoff — 2026-11-20
+## Current source route and handoff — 2026-12-15
 
-`/student/progress` is registered in `student.route.ts` under Student access. The page links to the course list and ST-22; it does not select a course or navigate to ST-21 because #21 has no progress payload. Runtime navigation is not verified.
+`/student/progress`, `/student/progress/:courseId`, `/student/achievements` and
+`/student/notifications` are registered under Student access. These destinations
+use `studentWorkspaceChrome` while retaining portal content sizing. ST20 course
+rows link to ST21 by the returned `course_id`; its course-list and ST22 links
+remain available. Progress/achievements share the progress active state, and
+the notification bell is active on ST26. Browser navigation is not verified.
+
+The source excerpts below preserve the older OPEN API/screen-DD assumptions;
+their `UNWIRED` statements are not current route evidence.
 
 ## 1. Route definition
 - Current route in inventory: `/student/progress`
 - Status: current route is source-wired; runtime not verified.
-- Route params/types: Không có route param được biểu diễn trong inventory string; route runtime vẫn chưa xác minh.
+- Route params/types: `/student/progress/:courseId` is the linked per-course detail route; browser runtime remains unverified.
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: authenticated Student route group; API calls use the Student Bearer wrapper.
 
 ## 2. Điểm vào
 | From screen/route | Trigger | Params | Guard / fallback |
 |---|---|---|---|
-| [ST-01](../ST-01-TongQuanHocVien/00-overview.md), [ST-08](../ST-08-KhoaHocCuaToi/00-overview.md), [ST-16](../ST-16-KetQuaBaiKiemTra/00-overview.md), [ST-19](../ST-19-BaiDaNopVaPhanHoi/00-overview.md), [ST-21](../ST-21-TienDoTheoKhoaHoc/00-overview.md), [ST-22](../ST-22-ThanhTichVaChungNhan/00-overview.md) | Theo DD nguồn/inventory | Theo source; không suy diễn | Xem source DD; route chưa xác nhận runtime |
+| [ST-01](../ST-01-TongQuanHocVien/00-overview.md), [ST-08](../ST-08-KhoaHocCuaToi/00-overview.md), [ST-16](../ST-16-KetQuaBaiKiemTra/00-overview.md), [ST-19](../ST-19-BaiDaNopVaPhanHoi/00-overview.md), [ST-21](../ST-21-TienDoTheoKhoaHoc/00-overview.md), [ST-22](../ST-22-ThanhTichVaChungNhan/00-overview.md) | Theo DD nguồn/inventory | Theo source; không suy diễn | Student routes are source-wired; browser handoff unverified |
 
 ## 3. Điểm ra
 | Destination | Trigger | Params | Điều kiện |
 |---|---|---|---|
-| [ST-21](../ST-21-TienDoTheoKhoaHoc/00-overview.md), [ST-22](../ST-22-ThanhTichVaChungNhan/00-overview.md) | Source event/inventory navigation | Theo source DD | Expected links; runtime chưa verify |
+| [ST-21](../ST-21-TienDoTheoKhoaHoc/00-overview.md), [ST-22](../ST-22-ThanhTichVaChungNhan/00-overview.md) | Progress course card or achievements link | `course_id` only for ST-21; ST-22 filter remains open | Links/routes are source-wired; browser handoff unverified |
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
 - Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
-- Refresh/direct URL: route trong inventory không chứng minh runtime.
+- Refresh/direct URL: route is source-registered; browser/deployed runtime is unverified.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
 
@@ -43,7 +51,7 @@ flowchart LR
 
 | State | Điều kiện | UI / hành động được phép |
 |---|---|---|
-| Route/runtime chưa wire | Current Study Web không có ST-20 route | Không khẳng định trang mở được; status current `UNWIRED`. |
+| Browser runtime chưa xác minh | Current Study Web route is source-wired | Source metadata/tests do not prove browser or deployed runtime. |
 | Loading | Expected request #21/#38 đang chờ | Inventory ghi `loading`; skeleton/layout và request ordering chưa được duyệt. |
 | Progress success | #21 trả contract progress đã xác nhận | Hiện đúng field được cấp phép; hiện chưa có response schema để đạt. |
 | Achievement success | #38 trả Page/Achievement được xác nhận | Chỉ hiển thị award do backend xác nhận; chưa có award rule/source. |
@@ -59,17 +67,17 @@ flowchart LR
 
 | From / action | Target | Data dependency | Current status |
 |---|---|---|---|
-| ST-01 dashboard widget/link | ST-20 | Student session; course context optional nhưng chưa được nêu là route param | Inventory relation; route absent. |
-| ST-08 course list/progress | ST-20 | User/session context; exact navigation state chưa xác định | Inventory relation; route absent. |
-| ST-19 result page | ST-20 | Không có data handoff contract riêng; route có thể được mở từ link thiết kế | Inventory relation; route absent. |
-| Empty-state CTA | ST-08 `/student/courses` | Không truyền course ID | Prototype href + inventory route; runtime absent. |
-| Chọn course progress | ST-21 `/student/progress/:courseId` | Course ID từ progress response đã xác nhận | Expected inventory link; loaded UI/source absent. |
-| Xem tất cả achievements | ST-22 `/student/achievements` | Optional course filter chỉ khi được chốt | Expected inventory link; route/source absent. |
-| Header/footer/breadcrumb | Global/Student pages | Route destinations/session guard | Static prototype; current router absent. |
+| ST-01 dashboard widget/link | ST-20 | Student session; course context optional | Student route source is registered; browser handoff unverified. |
+| ST-08 course list/progress | ST-20 | User/session context | Student route source is registered; browser handoff unverified. |
+| ST-19 result page | ST-20 | No separate data handoff contract | Student route source is registered; browser handoff unverified. |
+| Empty-state CTA | ST-08 `/student/courses` | No course ID | Route target exists in Student source; browser transition unverified. |
+| Chọn course progress | ST-21 `/student/progress/:courseId` | Course ID from valid #21 row | Link and route source exist; browser handoff unverified. |
+| Xem tất cả achievements | ST-22 `/student/achievements` | Optional course filter remains open | Route source exists; browser handoff unverified. |
+| Header/footer/breadcrumb | Global/Student pages | Route destinations/session guard | Current layout/router source exists; browser behavior unverified. |
 
 ### E.3. Quyền và phiên
 
-- Bearer Student theo API design; xác thực thực tế và route guard chưa có Study Web source.
+- Bearer Student transport and authenticated route source exist; live authentication is not verified.
 - `/me` không được phép nhận user identity tùy chọn từ client; server phải lấy principal từ token.
 - 401/403 phải được giữ đúng business code catalog; không tự suy ra redirect/reauth pattern ở ST-20.
 - Không trả/giữ progress hoặc achievement đã từ chối; không đưa token, user identity hoặc thông tin riêng vào route query.

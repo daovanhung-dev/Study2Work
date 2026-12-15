@@ -85,7 +85,7 @@ def test_user_progress_success(
 def test_user_progress_missing_auth(client: TestClient) -> None:
     """Kiểm tra khi thiếu header Authorization trả về HTTP 401."""
     response = client.get(
-        "/api/v1/users/me/progress?aggregate=false",
+        "/api/v1/users/me/progress",
         headers={"X-Trace-Id": "00000000-0000-0000-0000-000000000002"},
     )
     assert response.status_code == 401
@@ -108,13 +108,104 @@ def test_user_progress_forbidden_role(
     )
 
     response = client.get(
-        "/api/v1/users/me/progress?aggregate=false",
+        "/api/v1/users/me/progress",
         headers={"Authorization": "Bearer mentor-token"},
     )
     assert response.status_code == 403
     payload = response.json()
     assert payload["success"] is False
     assert payload["businessCode"] == "DESIGN_ACCESS_DENIED"
+
+
+# Kiểm tra API #21 trả các bản ghi tiến độ theo từng khóa học.
+def test_user_progress_aggregate_success(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Kiểm tra aggregate trả từng dòng tiến độ từ bộ truy vấn khóa học."""
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: valid_claims())
+    monkeypatch.setattr(
+        view_module,
+        "query_many",
+        lambda db, query, params: [{"id": 12}, {"id": 34}],
+    )
+    monkeypatch.setattr(
+        view_module,
+        "get_course_progress",
+        lambda **kwargs: {
+            "data": {"course_id": kwargs["course_id_raw"], "progress_percent": 50}
+        },
+    )
+
+    response = client.get(
+        "/api/v1/users/me/progress",
+        headers={"Authorization": "Bearer valid-token"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["success"] is True
+    assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
+    assert payload["data"]["courses"] == [
+        {"course_id": "12", "progress_percent": 50},
+        {"course_id": "34", "progress_percent": 50},
+    ]
+
+
+# Kiểm tra aggregate giữ phản hồi hợp lệ khi học viên chưa có khóa học.
+def test_user_progress_aggregate_empty(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Kiểm tra aggregate trả danh sách rỗng khi không có khóa học đang học."""
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: valid_claims())
+    monkeypatch.setattr(view_module, "query_many", lambda db, query, params: [])
+    monkeypatch.setattr(
+        view_module,
+        "get_course_progress",
+        lambda **kwargs: pytest.fail("Không gọi API #37 khi danh sách khóa học rỗng."),
+    )
+
+    response = client.get(
+        "/api/v1/users/me/progress",
+        headers={"Authorization": "Bearer valid-token"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"] == {"courses": []}
+
+
+# Kiểm tra API #21 chuyển lỗi truy vấn aggregate thành response có rollback.
+def test_user_progress_aggregate_db_failure(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Kiểm tra lỗi đọc danh sách aggregate trả HTTP 500 và rollback session."""
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    monkeypatch.setattr(auth_utils, "decode_access_token", lambda token: valid_claims())
+
+    # Giả lập lỗi đọc danh sách khóa học trong nhánh aggregate.
+    def raise_query_error(db, query, params):
+        """Giả lập lỗi truy vấn danh sách khóa học."""
+        raise RuntimeError("DB connection failure")
+
+    monkeypatch.setattr(view_module, "query_many", raise_query_error)
+
+    response = client.get(
+        "/api/v1/users/me/progress",
+        headers={"Authorization": "Bearer valid-token"},
+    )
+
+    assert response.status_code == 500
+    payload = response.json()
+    assert payload["success"] is False
+    assert payload["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert session.rollback_count == 1
 
 
 def test_user_progress_user_not_found(

@@ -1,15 +1,24 @@
 # ST-20 — Events (đặc tả xử lý)
 
-## Current-source reconciliation — 2026-11-21
+## Current-source reconciliation — 2026-12-15
 
-ST-20 independently gates #21's incompatible `UserProfile` progress shape and
-loads recorded awards from #38. The #38 response now uses the shared guard for
-business code, fixed one-page metadata, unique IDs, award fields and descending
-source order; retry remains available. Since COUNT/LIST are separate reads, the
-page compares `total` and item count only to avoid asserting a false empty
-result, while preserving any returned rows and exposing the existing retry.
-The shared guard does not enforce cross-query cardinality. No progress or
-certificate metrics are synthesized.
+Study Web now routes ST-20, ST-21, ST-22 and notifications through the Student
+Learning Workspace chrome. ST-20 requests API #21 with `aggregate=true`, maps
+valid course progress rows, and pages API #20 with `status=ACTIVE` to resolve
+course names by `course_id`. Unmatched rows remain visible by ID with a sync
+warning. It displays only server-returned progress fields and does not derive
+an overall KPI. Awards load independently through #38 with their own validation,
+error and retry state. A failure or malformed row preserves valid data from the
+same source; a #38 failure does not erase progress and a #21 failure does not
+erase awards.
+
+This source behavior does not close the canonical API #21 discrepancy: the
+client endpoint catalog still declares `ApiEnvelope<UserProfile>`, while the
+current server aggregate branch returns `{courses}`. Query grammar, response
+contract, aggregate semantics and the award policy remain OPEN in the DD. Source
+tests and a successful local build do not verify browser, live API, database or
+deployed runtime behavior. The event definitions below retain the DD's expected
+contract where it differs from current source.
 
 ## 1. Event index
 | Event ID trong package | Source Event ID / heading | Chi tiết |
@@ -36,72 +45,72 @@ certificate metrics are synthesized.
 
 - **Trigger / điều kiện:** điều hướng tới route đề xuất `/student/progress`; chỉ Student đã xác thực theo inventory/API design.
 - **Element kích hoạt / loại:** page lifecycle route `/student/progress` (không có marker UI riêng) / `Page Load`.
-- **Input:** route không có path param; session/token là input của ứng dụng nhưng Study Web source hiện không có route/auth guard cho màn hình này.
-- **Xử lý:** (1) nhận route; (2) kiểm tra session/role theo cơ chế auth của ứng dụng sau khi được wire; (3) server vẫn phải kiểm tra quyền với mỗi `/me` request; (4) không suy ra auth thành công từ việc prototype render được.
-- **Output:** route/UI đầu vào chỉ được xem là thiết kế; chưa có current runtime result. Redirect khi 401, copy khi 403 và return URL policy chưa xác định.
+- **Input:** route không có path param; Student session được dùng bởi route/layout/API client.
+- **Xử lý:** (1) route Student hiện được wire trong Study Web; (2) giữ Student Learning Workspace chrome cho ST-20/ST-21/ST-22; (3) server vẫn phải kiểm tra quyền với mỗi `/me` request; (4) browser/live session chưa được xác minh trong task này.
+- **Output:** source route và shell metadata đã được kiểm tra bằng Angular tests; browser runtime và redirect/copy policy theo từng API error chưa được xác minh.
 - **Ngoại lệ:** API catalog có 401/403; không có route-level behavior hoặc code ngoài catalog được thêm vào.
 
 ### ST20-EV-02 — Tải dữ liệu tiến độ qua API #21
 
 - **Trigger / điều kiện:** page entry sau khi có session Student; inventory yêu cầu request độc lập cho progress widget.
 - **Element kích hoạt / loại:** page lifecycle ST-20 / `API Request (GET)`; precondition là Student session theo design contract.
-- **Input:** `GET /api/v1/users/me/progress`; Bearer token; query catalog ghi `course_id list hoặc aggregate?:string`; không có body.
-- **Xử lý:** (1) chuẩn hóa query chỉ sau khi query grammar được chốt; (2) hiện chưa thể xác định cách encode list/aggregate; (3) gửi request có auth theo API design; (4) chỉ coi 200 + `DESIGN_RESOURCE_RETRIEVED` là success; (5) response type catalog `ApiEnvelope<UserProfile>` không chứa progress schema; không map bằng suy đoán; (6) không thêm retry/dedup/cache behavior chưa được xác nhận.
-- **Output:** status/result của progress widget chưa thể triển khai; API #21 hiện `DECLARED_NOT_RUNNABLE`.
+- **Input:** `GET /api/v1/users/me/progress`; Bearer token; client gửi `aggregate=true`; không có body.
+- **Xử lý:** (1) service gọi API #21 qua Study Web API client; (2) page kiểm tra response aggregate `{courses}` bằng guard; (3) nếu có progress rows, page đọc tiếp các trang #20 với `status=ACTIVE` để ghép tên theo `course_id`; (4) catalog vẫn ghi `ApiEnvelope<UserProfile>`, vì vậy implementation hiện theo server source chứ chưa được phản ánh trong canonical client contract; (5) retry chỉ áp dụng cho widget tiến độ.
+- **Output:** progress rows hợp lệ từ #21 được render. Nếu tên không ghép được, card giữ `course_id` và hiện cảnh báo đồng bộ. Contract mismatch vẫn OPEN.
 - **Lỗi:** catalog chỉ khai báo 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 500 `DESIGN_INTERNAL_ERROR`. Query parse, timeout và network failures chưa có response/business-code contract. Catalog không khai báo 404/422.
 
 ### ST20-EV-03 — Tải achievement qua API #38
 
 - **Trigger / điều kiện:** page entry; inventory yêu cầu độc lập với #21.
 - **Element kích hoạt / loại:** page lifecycle ST-20 / `API Request (GET)`; precondition là Student session theo design contract.
-- **Input:** `GET /api/v1/users/me/achievements`; Bearer token; optional `course_id:int64`; không có body. Overview không truyền `course_id` trừ khi product xác nhận scope/nguồn lựa chọn.
-- **Xử lý:** (1) kiểm tra có course filter hợp lệ hay không; (2) không suy ra filter/default; (3) gửi GET; (4) đọc response chỉ với HTTP 200 + `DESIGN_RESOURCE_RETRIEVED`; (5) response là `ApiEnvelope<Page<Achievement>>`; page metadata/request parameters chưa rõ; (6) không tự sinh locked/earned badges.
-- **Output:** danh sách server xác nhận chỉ được map sau khi award projection và page shape được chốt. API #38 hiện `DECLARED_NOT_RUNNABLE`.
+- **Input:** `GET /api/v1/users/me/achievements`; Bearer token; overview không truyền `course_id`.
+- **Xử lý:** (1) ST-20 gọi #38 độc lập với progress widget; (2) page kiểm tra award response bằng shared guard; (3) hiển thị dữ liệu server trả về, không tự sinh locked/earned badges; (4) giữ retry/error state riêng cho awards.
+- **Output:** awards hợp lệ được render. Chi tiết award policy, pagination/order và canonical response projection vẫn OPEN trong DD.
 - **Lỗi:** catalog chỉ khai báo 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 500 `DESIGN_INTERNAL_ERROR`; không khai báo 404/422, parse failure hoặc transport policy.
 
 ### ST20-EV-04 — Tổng hợp và map progress widget
 
-- **Trigger / điều kiện:** API #21 success với schema tiến độ đã được phê duyệt; điều kiện hiện chưa thể đạt theo contract đang có.
-- **Element kích hoạt / loại:** API #21 success response / `Response Mapping` nội bộ; precondition là HTTP 200, `DESIGN_RESOURCE_RETRIEVED` và progress DTO được chốt.
-- **Input:** cần tổng lesson, tiến độ theo course, course identifier và/hoặc aggregate theo inventory; catalog hiện trả `UserProfile` và query grammar mơ hồ.
-- **Xử lý:** (1) kiểm tra response schema/required fields; (2) xác nhận owner/user scope từ server response/context; (3) chỉ thực hiện merge theo course key và công thức khi được định nghĩa; (4) không tính tỷ lệ, denominator, rounding, trạng thái completed hoặc thời điểm từ candidate `lesson_progress`; (5) không coi profile thiếu field là zero progress.
-- **Output:** không có phép tính hay mapping được xác nhận ở thời điểm này; progress widget giữ trạng thái chưa khả dụng theo implementation blocker, không hiển thị số liệu bịa.
-- **Ngoại lệ:** no-enrollment, empty-progress, partially populated course và malformed response chưa phân biệt được.
+- **Trigger / điều kiện:** API #21 trả response aggregate.
+- **Element kích hoạt / loại:** API #21 response / `Response Mapping` nội bộ.
+- **Input:** danh sách course progress từ server; tên khóa học được tra từ các trang ACTIVE của #20.
+- **Xử lý:** (1) guard loại bỏ record không hợp lệ và giữ các record hợp lệ; (2) nối tên bằng `course_id`; (3) không cộng thành KPI tổng; (4) chỉ render các count/percentage do server trả về và chỉ dùng percentage server trả khi record cho phép; (5) nếu join không đầy đủ, giữ row bằng ID và cảnh báo đồng bộ.
+- **Output:** progress cards theo course cùng trạng thái loading/empty/error/retry của source; không suy ra số liệu từ lesson history hay client.
+- **Ngoại lệ:** response sai shape giữ widget ở error state; record sai định dạng được bỏ qua và cảnh báo, không làm mất record hợp lệ khác.
 
 ### ST20-EV-05 — Map danh sách achievement
 
-- **Trigger / điều kiện:** API #38 success với Page/Achievement schema và award policy được duyệt.
-- **Element kích hoạt / loại:** API #38 success response / `Response Mapping` nội bộ; precondition là schema `Page<Achievement>` và award projection được duyệt.
-- **Input:** `Page<Achievement>`; logical candidate fields `id`, `code`, `title`, `awarded_at`, `course_id?` chưa được xác nhận làm runtime DTO.
-- **Xử lý:** (1) xác nhận response item là award đã cấp; (2) không tự tính điều kiện từ lessons/quizzes/assignments; (3) hiển thị chỉ các field được phép; (4) không tạo locked state, chứng nhận, link tải hoặc badge action nếu không có contract; (5) không suy ra thứ tự/paging khi chưa có Page request semantics.
-- **Output:** chỉ hiển thị award do backend xác nhận sau khi schema/rule được chốt; nếu không thì không dựng nội dung từ mockup.
+- **Trigger / điều kiện:** API #38 trả response được shared guard chấp nhận.
+- **Element kích hoạt / loại:** API #38 response / `Response Mapping` nội bộ.
+- **Input:** record awards từ API #38.
+- **Xử lý:** (1) chỉ hiển thị record nguồn hợp lệ; (2) không tự tính điều kiện từ lessons/quizzes/assignments; (3) không tạo locked state, chứng nhận, link tải hoặc badge action; (4) giữ award policy và paging semantics ở trạng thái OPEN.
+- **Output:** awards từ server được hiển thị với trạng thái tải/lỗi/thử lại riêng.
 - **Ngoại lệ:** empty Page, unknown achievement code, duplicate award và course filter behavior chưa có policy.
 
 ### ST20-EV-06 — Render empty/partial/error state của widget
 
-- **Trigger / điều kiện:** có kết quả riêng từ #21 và/hoặc #38; inventory yêu cầu widget state độc lập, AC-18 lại mô tả chuỗi tuần tự.
+- **Trigger / điều kiện:** có kết quả riêng từ progress (#21 và #20 lookup) và awards (#38); mỗi widget có state riêng.
 - **Element kích hoạt / loại:** kết quả success/empty/error của từng request / `Widget State Transition` nội bộ; precondition là request tương ứng đã có outcome.
-- **Input:** mỗi request có loading/success/empty/error outcome; response contracts và timing chưa được wire.
-- **Xử lý:** (1) giữ status riêng cho từng widget theo inventory; (2) nếu một API success và API kia lỗi, chỉ render widget có data đã xác nhận khi contract UI được bổ sung; (3) không coi error/no-enrollment/no-progress đồng nghĩa; (4) không dùng HTML empty card làm chuẩn empty condition; (5) không tự chọn chạy song song hay tuần tự vì conflict inventory/AC-18 chưa được giải quyết.
-- **Output:** expected state names gồm `loading`, `partial`, `empty`, `error`; các nhánh con của empty và thông điệp lỗi chưa đủ contract. Current runtime không có state nào được xác minh.
+- **Input:** progress, course-name lookup và awards có loading/success/empty/error outcome riêng.
+- **Xử lý:** (1) progress và awards có lỗi/retry riêng; (2) #20 lookup chỉ bắt đầu sau khi #21 có progress rows; (3) một nguồn lỗi không xoá dữ liệu hợp lệ từ nguồn kia; (4) không coi lỗi hoặc malformed rows là empty thành công.
+- **Output:** loading, partial, empty, error và retry state được triển khai trong source; browser runtime chưa được xác minh. Các khác biệt với thứ tự AC-18 vẫn là discrepancy cần chốt trong DD.
 - **Ngoại lệ:** late response, race, refresh, stale cache và cancellation behavior chưa có nguồn.
 
 ### ST20-EV-07 — Chọn course để mở ST-21
 
-- **Trigger / điều kiện:** Student chọn course item/progress link sau khi loaded-state UI và course ID đã có source. Element này chưa tồn tại trong HTML.
-- **Element kích hoạt / loại:** course card/link ở loaded-state tương lai (chưa có marker vì không có trong source asset) / `Click`; precondition là course ID đến từ response được duyệt.
+- **Trigger / điều kiện:** Student chọn course progress card có course ID từ #21.
+- **Element kích hoạt / loại:** progress course detail link / `Click`.
 - **Input:** course ID từ response #21 hoặc nguồn được duyệt; kiểu/API #37 cần được xác nhận với ST-21.
 - **Xử lý:** (1) kiểm tra ID đến từ data được xác nhận, không parse từ copy; (2) không gửi user ID; (3) route dự kiến `/student/progress/:courseId`; (4) ST-21 cần gọi #37 theo course_id và phải áp dụng access policy phía server; (5) giữ link back về ST-20 nếu router được wire.
-- **Output:** chuyển ST-21 chỉ là expected flow; route/course handoff chưa hoạt động trong Study Web source.
+- **Output:** link điều hướng tới `/student/progress/:courseId`; route dùng Learning Workspace chrome. Browser handoff chưa được xác minh.
 - **Ngoại lệ:** course không tồn tại/không thuộc user, route parse và lỗi #37 cần theo contract ST-21/#37; không thêm status cho #21.
 
 ### ST20-EV-08 — Mở ST-22 Thành tích và chứng nhận
 
-- **Trigger / điều kiện:** Student chọn link xem achievements sau khi loaded-state UI được thiết kế; hiện link này không có trong HTML prototype.
-- **Element kích hoạt / loại:** action/link xem tất cả achievements ở loaded-state tương lai (chưa có marker) / `Click`; precondition là đích ST-22 được wire.
+- **Trigger / điều kiện:** Student mở route achievements.
+- **Element kích hoạt / loại:** route `/student/achievements` / `Navigation`.
 - **Input:** course filter chỉ nếu user chọn course và policy #38 xác nhận truyền filter; nếu không, danh sách overview scope chưa được định nghĩa.
 - **Xử lý:** (1) không tự thêm query parameter; (2) route đề xuất `/student/achievements`; (3) ST-22 dùng API #38 theo contract chung; (4) không cấp/chứng nhận tại client; (5) truyền selected course chỉ khi route/handoff được chốt.
-- **Output:** navigation tới ST-22 là expected inventory link, chưa có route source.
+- **Output:** ST-22 route tồn tại và chia sẻ Learning Workspace chrome; browser navigation chưa được xác minh.
 - **Ngoại lệ:** không tạo badge detail/download action vì #38 không khai báo.
 
 ### ST20-EV-09 — Empty-state CTA tới ST-08
@@ -109,8 +118,8 @@ certificate metrics are synthesized.
 - **Trigger / điều kiện:** người dùng bấm “Xem khóa học của tôi” trong HTML empty-state prototype.
 - **Element kích hoạt / loại:** `ST20-EL-09` / `Click`; precondition là static empty-state anchor hiển thị.
 - **Input:** anchor `/student/courses`; không có course ID.
-- **Xử lý:** (1) prototype anchor chỉ biểu thị ý định; (2) inventory route của ST-08 là `/student/courses`; (3) hiện Study Web không có router để thực hiện; (4) không mang theo fabricated progress/course payload.
-- **Output:** ST-08 là target dự kiến; current route transition chưa xác minh.
+- **Xử lý:** (1) CTA điều hướng tới `/student/courses`; (2) không mang theo fabricated progress/course payload.
+- **Output:** ST-08 là route Student hiện hành; browser transition chưa được xác minh.
 - **Ngoại lệ:** nếu ST-08 không khả dụng hoặc session hết hạn, handling thuộc route/auth contract chưa có.
 
 ### ST20-EV-10 — Header, breadcrumb và footer navigation

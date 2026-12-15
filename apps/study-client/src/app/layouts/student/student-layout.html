@@ -1,7 +1,8 @@
 <div
   class="student-shell"
-  [attr.id]="isLearningWorkspace && session.isAuthenticated() ? 'student-learning-workspace' : null"
+  [attr.id]="isWorkspaceDesign && session.isAuthenticated() ? 'student-learning-workspace' : null"
   [class.learning-workspace]="isLearningWorkspace && session.isAuthenticated()"
+  [class.workspace-chrome-only]="isWorkspaceChromeOnly && session.isAuthenticated()"
   [class.portal-shell]="shellMode === 'portal'"
   [class.focus-shell]="shellMode === 'focus'"
 >
@@ -80,7 +81,10 @@
             [attr.aria-current]="workspaceSection === 'discovery' ? 'page' : null"
             ><study-icon name="search" /><span>Khám phá khóa học</span></a
           >
-          <a routerLink="/student/progress"
+          <a
+            routerLink="/student/progress"
+            [class.is-current]="workspaceSection === 'progress'"
+            [attr.aria-current]="workspaceSection === 'progress' ? 'page' : null"
             ><study-icon name="chart" /><span>Tiến độ học tập</span></a
           >
           <a
@@ -97,7 +101,13 @@
       <header class="workspace-header">
         <p class="workspace-header-title">Không gian học tập</p>
         <div class="workspace-header-account">
-          <a class="workspace-notifications" routerLink="/student/notifications" aria-label="Thông báo">
+          <a
+            class="workspace-notifications"
+            routerLink="/student/notifications"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+            aria-label="Thông báo"
+          >
             <study-icon name="bell" />
           </a>
           <a class="workspace-profile" routerLink="/student/profile" aria-label="Hồ sơ cá nhân">

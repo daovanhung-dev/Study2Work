@@ -29,9 +29,14 @@ verify API-origin routing.
 SH-01–SH-07 now use the Admin palette in a compact public shell. The per-role
 visual rules are in [`shared-design.md`](shared-design.md); `DESIGN.md` is the
 root palette and component authority. The Guest wrapper keeps its default
-public variant. The Shared focused suite passes 13 spec files / 61 tests, and
-the Study Web production build passes. Local screenshots cover all seven
-routes at 1440×900 and 390×844. The development proxy could not reach the API
+public variant. Confirmed Student, Mentor and Admin sessions are redirected
+from SH-01–SH-04 and public Guest discovery; Students continue through the
+existing `/student/discovery` aliases, while Mentor/Admin go to their workspace
+home. Public course search context is retained for Students. SH-05, SH-06 and
+SH-07 remain directly accessible. Unauthenticated visitors still use the
+public Shared and Guest routes. The Shared focused suite passes 13 spec files /
+61 tests, and the Study Web production build passes. Local screenshots cover
+all seven routes at 1440×900 and 390×844. The development proxy could not reach the API
 on `127.0.0.1:3003`, so SH-01 captures show catalog error/retry states and the
 authenticated SH-07 status remains unavailable. Direct SH-05 entry shows its
 safe empty-handoff state; the 401/403 handoff states remain covered by focused
@@ -347,8 +352,13 @@ deployment runtime. Behaviors without a safe source-backed contract remain
 explicitly gated.
 
 ST-01 calls #20 with `status=ACTIVE`, #38 and #43 independently, validates each
-projection and preserves valid rows when COUNT/LIST totals disagree; #21 is not
-used because its handler returns `UserProfile`, not aggregate progress. ST-02
+projection and preserves valid rows when COUNT/LIST totals disagree; its
+per-course progress calls #21 with `course_id` and `aggregate=true`, which the
+current handler delegates to #37. ST-20 now calls #21 aggregate, joins course
+names from paginated #20 ACTIVE summaries, and reads awards independently from
+#38. The current #21 source supports aggregate mode by default and keeps
+`aggregate=false` as a profile compatibility branch; the catalog/DD response
+shape remains discrepant and OPEN. ST-02
 reads #04. ST-03 uses #04/#13/#14 for supported name, phone and avatar fields;
 Bio stays disabled because #14 does not persist it. Avatar upload and profile
 update are separate effects. ST-04 calls #08/#15, calls #19 only for a verified
@@ -594,7 +604,7 @@ under the static DD-safe rubric.
 
 ### ST01–ST13 functional continuation — 2026-12-12
 
-ST01 now reads #37 for up to three displayed ACTIVE courses; progress loading/error/retry is independent per course. It does not use the profile-shaped #21 as aggregate progress. ST08 reads #37 for each ACTIVE course on its current page, keeps course cards available on progress failure, cancels stale reads on list/filter changes, and supports the source-backed COMPLETED status filter. Completed enrollment is never inferred to mean 100 percent progress. ST05 validates route/course identity and the #08 page projection, shows course/mentor/VND price, routes free courses back to ST04, and keeps paid order/payment creation unavailable. ST13 accepts source-supported SINGLE_CHOICE, MULTIPLE_CHOICE and TRUE_FALSE; it still protects against stale attempt-create callbacks.
+ST01 and ST08 request #21 with a course ID and `aggregate=true`, so the current handler delegates each call to #37; progress loading/error/retry is independent from course-list state. ST20 uses the no-course-ID #21 aggregate branch and displays only returned course fields; #20 is used for paginated active-course names and #38 for recorded awards. No overall KPI is computed. ST05 validates route/course identity and the #08 page projection, shows course/mentor/VND price, routes free courses back to ST04, and keeps paid order/payment creation unavailable. ST13 accepts source-supported SINGLE_CHOICE, MULTIPLE_CHOICE and TRUE_FALSE; it still protects against stale attempt-create callbacks.
 
 Current focused verification: 21 spec files / 101 tests passed; production build passed with bundle/CSS budget warnings. A separate local BIGINT QA schema supported 16 real headless API/DB checks (registration/login/free enrollment/progress/profile/resources/video/quiz attempt plus Mentor course read). The existing local study/study_dev0 schema is UUID-based and incompatible with the current BIGINT server; no migration or existing-data modification was performed. The owned QA schema was dropped and original counts (users7/courses5/lessons12) were preserved. Payment provider, Bio, video-position persistence and complete attempt-history/recovery contracts remain unavailable. Screenshots using fixtures and real DB evidence are recorded separately in the task workspace package.
 
@@ -609,3 +619,18 @@ Verified: 126 focused frontend tests, 120 backend tests including shared Admin p
 ## Scoped DD closeout — 2026-12-12
 ST01/ST08 now call API21 aggregate progress (default returns courses; aggregate=false is explicit legacy mode). API37 adds owned published lesson checkpoints/resume; ST09 shows per-lesson progress/continue, ST11 curriculum, API23 records last access without resetting completion/position. ST02 self-profile permissions/current DB role-status check and per-identity in-flight GET coalescing; Admin UserProfile remains unchanged. ST05/06/10 return links preserve courseId; ST13 has course review CTA. Explicit local/test avatar filesystem provider uses immutable UUID keys; production S3 remains selected outside local flags.
 Verified134 focused frontend tests,164 backend incl Admin profile regression, mypy576 files, build with size warnings. Actual HTTP/DB/headless checks include avatar partial failure, lost enrollment/start/payment response after real commit, aggregate/resume, graded quiz result reload, expired JWT and current role/status. Final13 main-screen axe automated audits zero violations and responsive390/768/1440, keyboard/navigation smoke passed. External S3/private-media expiry, real-money gateways, human WCAG/captions and unsupported prototype/proctor/certificate claims remain outside selected criterion; do not infer full literal-DD certification. See .agents/worklog/2026-12-12/st-dd-closeout.md.
+
+## Student progress destination shell and source sync — 2026-12-15
+
+ST20, ST21, ST22 and ST26 opt into `studentWorkspaceChrome` while retaining
+their existing portal shell mode. StudentLayout renders the shared sidebar and
+header without enabling the broad ST01–ST13 workspace stylesheet, so each
+destination keeps portal content width and padding. Progress and achievements
+highlight the progress destination; notifications highlight only the bell.
+ST20 reads #21 aggregate, paginates #20 ACTIVE course summaries for names, and
+reads #38 independently. Valid #21 rows remain visible by course ID if a name
+cannot be joined; the UI does not synthesize an overall KPI. The current #21
+aggregate handler source is newer than the open API #21 DD/catalog projection;
+this source-backed implementation does not approve or rewrite that contract.
+See `.agents/worklog/2026-12-15/student-progress-navigation-sync.md` for tests
+and verification limits.

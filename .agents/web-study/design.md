@@ -176,3 +176,15 @@ a state.
   respected.
 - No new route, API behavior, data flow, dependency or backend claim was
   introduced by visual design alone.
+
+## Approved Student progress destination shell continuity — 2026-12-15
+
+The user approved keeping ST20 progress, ST21 course progress, ST22
+achievements and ST26 notifications inside the Learning Workspace navigation.
+These routes use the existing workspace sidebar/header and keep their portal
+shell mode and portal content width. `studentWorkspaceChrome: true` enables
+only this shared chrome; it does not enable the broad `student-workspace.css`
+content overrides reserved for routes with `studentWorkspace: true`. The
+progress destination is active on ST20, ST21 and ST22; the notification bell
+is active on ST26. This shell decision does not settle the OPEN API #21 DD
+response contract.

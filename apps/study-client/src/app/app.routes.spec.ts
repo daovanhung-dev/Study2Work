@@ -10,6 +10,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AdminSessionService } from './core/auth/admin-session.service';
+import {
+  redirectAuthenticatedGuestCourses,
+  redirectAuthenticatedGuestResource,
+  redirectAuthenticatedSharedRoute,
+} from './core/auth/public-session-redirect.guard';
 import type { ApiEnvelope } from './core/http/api-envelope';
 import { AD01Page } from './features/admin/AD01/pages/ad01-page';
 import { GS01Page } from './features/guest/GS01/pages/gs01-page';
@@ -86,6 +91,27 @@ describe('Study app routes', () => {
     expect(resourceChildren[0]?.component).toBe(GS07Page);
   });
 
+  it('redirects authenticated public screens and keeps Shared exception routes open', () => {
+    const sharedChildren = sharedRoutes.find(
+      (route) => route.component === SharedLayout,
+    )?.children ?? [];
+    for (const path of ['', 'login', 'register', 'register/verification']) {
+      const route = sharedChildren.find((candidate) => candidate.path === path);
+      expect(route?.canActivate).toContain(redirectAuthenticatedSharedRoute);
+    }
+
+    for (const path of ['forbidden', 'not-found', 'operations/:operationId']) {
+      const route = sharedChildren.find((candidate) => candidate.path === path);
+      expect(route?.canActivate ?? []).not.toContain(redirectAuthenticatedSharedRoute);
+    }
+
+    const guestRoute = guestRoutes.find((route) => route.component === GuestLayout);
+    expect(guestRoute?.canActivate).toContain(redirectAuthenticatedGuestCourses);
+
+    const resourceRoute = guestResourceRoutes.find((route) => route.component === GuestLayout);
+    expect(resourceRoute?.canActivate).toContain(redirectAuthenticatedGuestResource);
+  });
+
   it('aliases catalog, search and detail beneath the Student discovery workspace', async () => {
     const studentChildren = studentRoutes.find(
       (route) => route.component === StudentLayout,
@@ -104,6 +130,28 @@ describe('Study app routes', () => {
       discoveryScreens.map((route) => route.loadComponent?.()),
     );
     expect(loadedPages).toEqual([GS02Page, GS03Page, GS01Page]);
+  });
+
+  it('keeps Student progress, achievements and notifications in the workspace chrome', () => {
+    const studentChildren = studentRoutes.find(
+      (route) => route.component === StudentLayout,
+    )?.children ?? [];
+    const chromeRoutes = [
+      { path: 'progress', apiIds: [20, 21, 38] },
+      { path: 'progress/:courseId', apiIds: [37] },
+      { path: 'achievements', apiIds: [38] },
+      { path: 'notifications', apiIds: [43, 44, 45] },
+    ];
+
+    for (const expected of chromeRoutes) {
+      const route = studentChildren.find((candidate) => candidate.path === expected.path);
+      expect(route?.data).toMatchObject({
+        apiIds: expected.apiIds,
+        shell: 'portal',
+        studentWorkspaceChrome: true,
+      });
+      expect(route?.data?.['studentWorkspace']).not.toBe(true);
+    }
   });
 
   it('routes unknown URLs to SH-06 without carrying the original path or query', async () => {

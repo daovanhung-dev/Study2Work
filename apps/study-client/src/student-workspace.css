@@ -937,3 +937,294 @@ study-student-layout #student-learning-workspace {
   background: #edf2ff;
   color: #2149c7;
 }
+
+/* Shell-only workspace chrome for progress, achievements and notifications. */
+.student-shell.workspace-chrome-only {
+  display: block;
+  min-height: 100vh;
+  padding-left: 248px;
+  color: #142744;
+  background: #f5f7fb;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.workspace-chrome-only .workspace-sidebar {
+  position: fixed;
+  z-index: 30;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 248px;
+  flex-direction: column;
+  padding: 24px 16px;
+  border-right: 1px solid #d6deea;
+  background: #fff;
+}
+
+.workspace-chrome-only .workspace-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 22px;
+  border-bottom: 1px solid #e8edf4;
+  color: #142744;
+  text-decoration: none;
+}
+
+.workspace-chrome-only .workspace-brand img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.workspace-chrome-only .workspace-brand strong {
+  display: block;
+  font-size: 16px;
+}
+
+.workspace-chrome-only .workspace-brand small {
+  color: #596b83;
+  font-size: 11px;
+}
+
+.workspace-chrome-only .workspace-nav-label {
+  margin: 24px 10px 8px;
+  color: #596b83;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.workspace-chrome-only .workspace-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workspace-chrome-only .workspace-nav a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #344763;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.workspace-chrome-only .workspace-nav a:hover {
+  background: #f5f7fb;
+}
+
+.workspace-chrome-only .workspace-nav a.is-current {
+  border-color: #d6e0ff;
+  background: #edf2ff;
+  color: #2149c7;
+  font-weight: 600;
+}
+
+.workspace-chrome-only .workspace-nav study-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.workspace-chrome-only .workspace-sidebar-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 16px 8px 0;
+  border-top: 1px solid #e8edf4;
+  color: #596b83;
+  font-size: 12px;
+}
+
+.workspace-chrome-only .workspace-sidebar-foot study-icon {
+  width: 20px;
+  color: #2149c7;
+}
+
+.workspace-chrome-only .workspace-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 24px;
+  border-bottom: 1px solid #d6deea;
+  background: #fff;
+}
+
+.workspace-chrome-only .workspace-header-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.workspace-chrome-only .workspace-header-account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.workspace-chrome-only .workspace-notifications {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #d6deea;
+  border-radius: 8px;
+  color: #344763;
+}
+
+.workspace-chrome-only .workspace-notifications:hover,
+.workspace-chrome-only .workspace-notifications.is-active {
+  border-color: #2149c7;
+  background: #edf2ff;
+  color: #2149c7;
+}
+
+.workspace-chrome-only .workspace-notifications study-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.workspace-chrome-only .workspace-profile {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: #142744;
+  text-decoration: none;
+}
+
+.workspace-chrome-only .workspace-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid #d6e0ff;
+  border-radius: 50%;
+  background: #edf2ff;
+  color: #2149c7;
+  font-weight: 600;
+}
+
+.workspace-chrome-only .workspace-profile-copy strong {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-chrome-only .workspace-profile-copy small {
+  display: block;
+  color: #596b83;
+  font-size: 11px;
+}
+
+.workspace-chrome-only .workspace-logout {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #d6deea;
+  border-radius: 8px;
+  background: #fff;
+  color: #344763;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-chrome-only .workspace-logout:hover {
+  border-color: #2149c7;
+  color: #2149c7;
+}
+
+.workspace-chrome-only > .student-main.portal-main {
+  width: min(calc(100% - 32px), var(--container-workspace));
+  max-width: var(--container-workspace);
+  min-height: calc(100vh - 56px);
+  margin-inline: auto;
+  padding: 24px 0 40px;
+}
+
+@media (max-width: 1100px) {
+  .student-shell.workspace-chrome-only {
+    padding-left: 0;
+  }
+
+  .workspace-chrome-only .workspace-sidebar {
+    position: static;
+    width: 100%;
+    padding: 16px 24px 0;
+    border-right: 0;
+    border-bottom: 1px solid #d6deea;
+  }
+
+  .workspace-chrome-only .workspace-brand {
+    width: fit-content;
+    padding: 0 0 12px;
+    border: 0;
+  }
+
+  .workspace-chrome-only .workspace-nav-label,
+  .workspace-chrome-only .workspace-sidebar-foot {
+    display: none;
+  }
+
+  .workspace-chrome-only .workspace-nav {
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+
+  .workspace-chrome-only .workspace-nav a {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .workspace-chrome-only .workspace-header {
+    position: static;
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .workspace-chrome-only .workspace-sidebar {
+    padding: 14px 16px 0;
+  }
+
+  .workspace-chrome-only .workspace-header {
+    min-height: 64px;
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .workspace-chrome-only .workspace-header-title,
+  .workspace-chrome-only .workspace-profile-copy {
+    display: none;
+  }
+
+  .workspace-chrome-only .workspace-header-account {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .workspace-chrome-only .workspace-profile {
+    margin-right: auto;
+  }
+
+  .workspace-chrome-only > .student-main.portal-main {
+    width: calc(100% - 32px);
+  }
+}
