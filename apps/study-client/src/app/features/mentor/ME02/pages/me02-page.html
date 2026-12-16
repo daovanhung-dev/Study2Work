@@ -4,7 +4,7 @@
     description="Quản lý khóa học bạn phụ trách và tạo khóa học mới."
   />
 
-  <div class="mentor-actions">
+  <div class="mentor-actions me02-page-actions">
     <button class="mentor-button" type="button" (click)="showCreate.set(true)">Tạo khóa học</button>
   </div>
   @if (createdCourse(); as created) {
@@ -19,41 +19,44 @@
   }
   @if (showCreate()) {
     <section class="mentor-card me02-create" aria-labelledby="me02-create-title">
-      <h2 id="me02-create-title">Tạo khóa học mới</h2>
-      <p>Khóa học được lưu dưới dạng bản nháp và thuộc tài khoản giảng viên đang đăng nhập.</p>
+      <header class="me02-create-heading">
+        <h2 id="me02-create-title">Tạo khóa học mới</h2>
+        <p>Thông tin sẽ được lưu thành bản nháp trong tài khoản giảng viên của bạn.</p>
+      </header>
       <form (ngSubmit)="createCourse()">
-        <label for="me02-title">Tên khóa học</label>
-        <input
-          id="me02-title"
-          name="title"
-          maxlength="200"
-          required
-          [ngModel]="newTitle()"
-          (ngModelChange)="newTitle.set($event)"
-          [disabled]="creating()"
-        />
-        <label for="me02-description">Mô tả</label>
-        <textarea
-          id="me02-description"
-          name="description"
-          rows="4"
-          [ngModel]="newDescription()"
-          (ngModelChange)="newDescription.set($event)"
-          [disabled]="creating()"
-        ></textarea>
-        <label for="me02-price">Học phí (VND)</label>
-        <input
-          id="me02-price"
-          name="price"
-          inputmode="decimal"
-          [ngModel]="newPrice()"
-          (ngModelChange)="newPrice.set($event)"
-          [disabled]="creating()"
-        />
+        <div class="me02-form-field me02-title-field">
+          <label for="me02-title">Tên khóa học <span>Bắt buộc</span></label>
+          <input
+            id="me02-title"
+            name="title"
+            maxlength="200"
+            required
+            aria-describedby="me02-title-help"
+            placeholder="Nhập tên khóa học"
+            [ngModel]="newTitle()"
+            (ngModelChange)="newTitle.set($event)"
+            [disabled]="creating()"
+          />
+          <small id="me02-title-help">Tối đa 200 ký tự.</small>
+        </div>
+        <div class="me02-form-field me02-description-field">
+          <label for="me02-description">Mô tả <span>Tùy chọn</span></label>
+          <textarea
+            id="me02-description"
+            name="description"
+            rows="5"
+            aria-describedby="me02-description-help"
+            placeholder="Mô tả ngắn về nội dung khóa học"
+            [ngModel]="newDescription()"
+            (ngModelChange)="newDescription.set($event)"
+            [disabled]="creating()"
+          ></textarea>
+          <small id="me02-description-help">Không bắt buộc.</small>
+        </div>
         @if (createError()) {
-          <p role="alert">{{ createError() }}</p>
+          <p class="me02-create-error" role="alert">{{ createError() }}</p>
         }
-        <div class="mentor-actions">
+        <div class="mentor-actions me02-create-actions">
           <button class="mentor-button" type="submit" [disabled]="creating()">
             {{ creating() ? 'Đang tạo…' : 'Lưu bản nháp' }}
           </button>
@@ -72,7 +75,7 @@
 
   <section class="mentor-card me02-filter" aria-label="Lọc khóa học">
     <div class="me02-filter-control">
-      <label for="me02-status">Trạng thái khóa học</label>
+      <label for="me02-status">Lọc theo trạng thái</label>
       <select
         #statusSelect
         id="me02-status"
@@ -89,9 +92,10 @@
     @if (loading()) {
       <span class="mentor-meta" aria-live="polite">Đang tải khóa học…</span>
     } @else if (!error()) {
-      <span class="mentor-meta" aria-live="polite"
-        >{{ total() }} khóa học theo bộ lọc hiện tại</span
-      >
+      <p class="me02-result-count" aria-live="polite">
+        <strong>{{ total() }} khóa học</strong>
+        <span>theo bộ lọc hiện tại</span>
+      </p>
     }
   </section>
 
@@ -106,10 +110,23 @@
         </button>
       </div>
     } @else if (!courses().length) {
-      <div class="mentor-card mentor-state me02-empty">
-        <span class="mentor-empty-icon" aria-hidden="true"><study-icon name="search" /></span>
-        <h2>Chưa có khóa học</h2>
-        <p>Không có khóa học phù hợp với trạng thái đã chọn.</p>
+      <div class="mentor-card mentor-state me02-empty" role="status">
+        <span class="me02-empty-mark" aria-hidden="true">+</span>
+        <div class="me02-empty-copy">
+          @if (status()) {
+            <h2>Chưa có khóa học ở trạng thái này</h2>
+            <p>Thử xem tất cả khóa học để tìm khóa học bạn cần.</p>
+            <button class="mentor-button mentor-button--light" type="button" (click)="filter('')">
+              Xem tất cả khóa học
+            </button>
+          } @else {
+            <h2>Bắt đầu với khóa học đầu tiên</h2>
+            <p>Tạo khóa học mới để bắt đầu xây dựng nội dung giảng dạy của bạn.</p>
+            <button class="mentor-button" type="button" (click)="showCreate.set(true)">
+              Tạo khóa học đầu tiên
+            </button>
+          }
+        </div>
       </div>
     } @else {
       <div class="me02-course-list">

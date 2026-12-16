@@ -14,7 +14,6 @@ class CreateAdminCourseRequest(BaseModel):
     title: StrictStr
     description: StrictStr | None = None
     thumbnail_url: StrictStr | None = None
-    price: StrictStr
     mentor_id: StrictInt
     category_id: StrictInt | None = None
 

@@ -1,5 +1,10 @@
 # ST-07 — Kết quả đăng ký khóa học · Tổng quan
 
+## Current Course policy update — 2026-12-16
+
+ST-07 is a read-only enrollment status check through authenticated API #15. It does not show a payment result or mutate enrollment.
+
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `ST-07` |

@@ -159,6 +159,29 @@ def test_directory_csv_allowlists_columns_and_neutralizes_formulas() -> None:
     assert content_type == "text/csv; charset=utf-8"
 
 
+# Xác minh dữ liệu giá lịch sử không xuất hiện trong file danh mục khóa học mới.
+def test_course_directory_csv_excludes_archived_price() -> None:
+    file_bytes, content_type = render_admin_directory_csv(
+        "courses",
+        [
+            {
+                "id": 42,
+                "title": "Lập trình căn bản",
+                "mentor_name": "Mentor One",
+                "price": "125.00",
+                "status": "PUBLISHED",
+                "category_name": "Công nghệ",
+                "created_at": "2026-12-16T08:00:00Z",
+            }
+        ],
+    )
+
+    assert file_bytes.startswith(b"\xef\xbb\xbf")
+    assert b"id,title,mentor_name,status,category_name,created_at" in file_bytes
+    assert b"125.00" not in file_bytes
+    assert content_type == "text/csv; charset=utf-8"
+
+
 def test_worker_claims_renders_uploads_and_completes_one_operation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -57,6 +57,55 @@ describe('ME02Page', () => {
     expect(root.querySelector('[aria-label="Phân trang khóa học"]')).not.toBeNull();
   });
 
+  it('creates a draft with only the community course fields', async () => {
+    signInAsMentor();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/mentor/courses', ME02Page);
+    expectCoursesRequest({ page: '1', size: '20' }).flush(
+      successEnvelope(coursePage([], 1, 0, 0)),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>(
+      '.me02-page-actions button',
+    )?.click();
+    harness.fixture.detectChanges();
+
+    const form = harness.routeNativeElement?.querySelector<HTMLFormElement>('.me02-create form');
+    if (!form) throw new Error('ME-02 create form is missing.');
+    page.newTitle.set('Lập trình cộng đồng');
+    page.newDescription.set('Chia sẻ kiến thức cộng đồng.');
+    harness.fixture.detectChanges();
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    const create = http.expectOne('/api/v1/mentor/courses');
+    expect(create.request.method).toBe('POST');
+    expect(create.request.headers.get('Authorization')).toBe('Bearer mentor-access-token');
+    expect(create.request.body).toEqual({
+      title: 'Lập trình cộng đồng',
+      description: 'Chia sẻ kiến thức cộng đồng.',
+    });
+    create.flush(
+      successEnvelope(
+        {
+          ...course(42),
+          title: 'Lập trình cộng đồng',
+          description: 'Chia sẻ kiến thức miễn phí.',
+        },
+        'DESIGN_RESOURCE_CREATED',
+      ),
+    );
+    const refresh = expectCoursesRequest({ page: '1', size: '20' });
+    refresh.flush(successEnvelope(coursePage([], 1, 0, 0)));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(harness.routeNativeElement?.textContent).toContain('Đã tạo bản nháp');
+    expect(harness.routeNativeElement?.querySelector('input[name="price"]')).toBeNull();
+    expect(harness.routeNativeElement?.textContent?.toLowerCase()).not.toContain('học phí');
+  });
+
   it('resets pagination and sends only the approved status filter to API #46', async () => {
     signInAsMentor();
     const harness = await RouterTestingHarness.create();
@@ -141,8 +190,9 @@ describe('ME02Page', () => {
 
     expect(page.page()).toBe(1);
     expect(page.total()).toBe(0);
-    expect(harness.routeNativeElement?.textContent).toContain('Chưa có khóa học');
-    expect(harness.routeNativeElement?.textContent).toContain('0 khóa học theo bộ lọc hiện tại');
+    expect(harness.routeNativeElement?.textContent).toContain('Bắt đầu với khóa học đầu tiên');
+    expect(harness.routeNativeElement?.textContent).toContain('0 khóa học');
+    expect(harness.routeNativeElement?.textContent).toContain('theo bộ lọc hiện tại');
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')).toBeNull();
   });
 
@@ -271,7 +321,6 @@ function course(id = 7, status: 'DRAFT' | 'PENDING_REVIEW' | 'REJECTED' | 'PUBLI
     title: 'English Basics',
     description: 'Owned course description.',
     thumbnail_url: null,
-    price: '10.00',
     status,
     category: { id: 3, name: 'Software Engineering', slug: 'software-engineering' },
     mentor: { id: 5, full_name: 'Mentor One', avatar_url: null },

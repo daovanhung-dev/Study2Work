@@ -205,7 +205,8 @@ Current error contract:
   Mentor role enforcement, status/page/size validation, owner-scoped query
   predicates, malformed integer mapping, orphaned Mentor projections, DB
   failure rollback, invalid aggregate count mapping and successful response/trace
-  mapping.
+  mapping. They also verify the count/page SQL excludes `DELETED` course
+  tombstones and that an owner with no visible courses receives an empty page.
 - Password tests cover legacy bcrypt verification, malformed hash rejection
   and safe rejection of passwords longer than the bcrypt limit.
 

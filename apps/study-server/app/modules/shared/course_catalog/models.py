@@ -25,8 +25,7 @@ class CourseCategorySummary(BaseModel):
 
 
 class Course(BaseModel):
-    """Định nghĩa các trường công khai của một khóa học đã xuất bản, bao gồm giá dạng chuỗi và phần
-    tóm tắt mentor."""
+    """Định nghĩa các trường công khai của khóa học cùng phần tóm tắt mentor."""
 
     model_config = ConfigDict(extra="ignore")
 
@@ -34,7 +33,6 @@ class Course(BaseModel):
     title: str
     description: str | None = None
     thumbnail_url: str | None = None
-    price: str
     status: str
     mentor: MentorSummary
     category: CourseCategorySummary | None = None

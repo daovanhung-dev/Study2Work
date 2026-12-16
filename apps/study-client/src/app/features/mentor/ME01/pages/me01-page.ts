@@ -158,7 +158,6 @@ function isCoursePreview(value: unknown): value is MentorCourse {
     typeof value['title'] === 'string' &&
     isOptionalNullableString(value, 'description') &&
     isOptionalNullableString(value, 'thumbnail_url') &&
-    typeof value['price'] === 'string' &&
     (value['status'] === 'DRAFT' || value['status'] === 'PUBLISHED') &&
     toSafeMentorId(value['mentor']['id']) !== null &&
     typeof value['mentor']['full_name'] === 'string' &&

@@ -1,5 +1,5 @@
 LOCK_ENROLLMENT_COURSE = """
-SELECT id, price, status
+SELECT id, status
 FROM courses
 WHERE id = :course_id
 FOR UPDATE
@@ -8,13 +8,6 @@ FOR UPDATE
 FIND_ACTIVE_ENROLLMENT = """
 SELECT id FROM enrollments
 WHERE user_id = :user_id AND course_id = :course_id AND status = 'ACTIVE'
-LIMIT 1
-"""
-
-FIND_PAID_ORDER = """
-SELECT id FROM orders
-WHERE user_id = :user_id AND course_id = :course_id AND status = 'PAID'
-ORDER BY created_at DESC, id DESC
 LIMIT 1
 """
 

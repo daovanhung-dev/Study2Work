@@ -73,7 +73,6 @@ def render_admin_directory_csv(
             "id",
             "title",
             "mentor_name",
-            "price",
             "status",
             "category_name",
             "created_at",

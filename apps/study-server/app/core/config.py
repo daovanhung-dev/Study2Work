@@ -38,7 +38,6 @@ DATABASE_ENV_FIELDS = (
     "DATABASE_MAX_OVERFLOW",
 )
 PROCESS_ENV_FIELDS = (
-    "LOCAL_TEST_PAYMENTS_ENABLED",
     "APP_ENV",
     "ENABLE_DOCS",
     "CORS_ORIGINS",
@@ -137,10 +136,6 @@ class Settings(BaseModel):
     enable_docs: bool = Field(
         default=constants.ENABLE_DOCS,
         validation_alias=AliasChoices("ENABLE_DOCS", "enable_docs"),
-    )
-    local_test_payments_enabled: bool = Field(
-        default=False,
-        validation_alias=AliasChoices("LOCAL_TEST_PAYMENTS_ENABLED", "local_test_payments_enabled"),
     )
     cors_origins: list[str] = Field(
         default_factory=lambda: list(constants.CORS_ORIGINS),

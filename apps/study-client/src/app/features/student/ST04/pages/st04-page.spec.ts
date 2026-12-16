@@ -22,7 +22,7 @@ describe('ST04Page', () => {
   };
 
   beforeEach(async () => {
-    courseDetail = { getCourse: vi.fn(() => of(courseEnvelope('0.00'))) };
+    courseDetail = { getCourse: vi.fn(() => of(courseEnvelope())) };
     enrollment = {
       enrollmentStatus: vi.fn(() =>
         of(
@@ -55,7 +55,7 @@ describe('ST04Page', () => {
             items: [
               {
                 course_id: 42,
-                name: 'Khóa học miễn phí',
+                name: 'Khóa học lập trình',
                 enrollment_status: 'ACTIVE',
                 enrolled_at: '2026-11-20T09:00:00Z',
               },
@@ -72,7 +72,6 @@ describe('ST04Page', () => {
         provideRouter([
           { path: 'student/enroll/:courseId', component: ST04Page },
           { path: 'student/courses', component: EmptyRoute },
-          { path: 'student/checkout/:courseId', component: EmptyRoute },
           { path: 'courses', component: EmptyRoute },
           { path: 'login', component: EmptyRoute },
         ]),
@@ -94,7 +93,7 @@ describe('ST04Page', () => {
     expect(enrollment.enrollmentStatus).toHaveBeenCalledWith('42');
   });
 
-  it('enrolls a free course only after a not-enrolled response and confirms it in my courses', async () => {
+  it('enrolls an eligible course directly through API #19 and confirms it in my courses', async () => {
     enrollment.enrollmentStatus.mockReturnValueOnce(
       throwError(() => new HttpErrorResponse({ status: 404, statusText: 'Not Found' })),
     );
@@ -104,7 +103,7 @@ describe('ST04Page', () => {
 
     const root = harness.routeNativeElement as HTMLElement;
     const button = Array.from(root.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Đăng ký miễn phí'),
+      item.textContent?.includes('Ghi danh ngay'),
     );
     expect(button).toBeTruthy();
     button!.click();
@@ -113,21 +112,6 @@ describe('ST04Page', () => {
     expect(enrollment.enroll).toHaveBeenCalledWith(42);
     expect(enrollment.courses).toHaveBeenCalledOnce();
     expect(TestBed.inject(Router).url).toBe('/student/courses');
-  });
-
-  it('keeps paid courses out of enrollment and routes to the gated checkout screen', async () => {
-    courseDetail.getCourse.mockReturnValueOnce(of(courseEnvelope('25.00')));
-    enrollment.enrollmentStatus.mockReturnValueOnce(
-      throwError(() => new HttpErrorResponse({ status: 404, statusText: 'Not Found' })),
-    );
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/student/enroll/42', ST04Page);
-    harness.fixture.detectChanges();
-
-    const root = harness.routeNativeElement as HTMLElement;
-    expect(root.textContent).toContain('Khóa học này có học phí');
-    expect(root.querySelector('a[href="/student/checkout/42"]')).not.toBeNull();
-    expect(enrollment.enroll).not.toHaveBeenCalled();
   });
 
   it('finds the new enrollment beyond page one without submitting enrollment again', async () => {
@@ -154,7 +138,7 @@ describe('ST04Page', () => {
             items: [
               {
                 course_id: 42,
-                name: 'Khóa học miễn phí',
+                name: 'Khóa học lập trình',
                 enrollment_status: 'ACTIVE',
                 enrolled_at: '2026-11-20T09:00:00Z',
               },
@@ -165,7 +149,7 @@ describe('ST04Page', () => {
       );
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/student/enroll/42', ST04Page);
-    page.enrollForFree();
+    page.enroll();
     await harness.fixture.whenStable();
     expect(enrollment.courses).toHaveBeenNthCalledWith(1, 1);
     expect(enrollment.courses).toHaveBeenNthCalledWith(2, 2);
@@ -194,21 +178,19 @@ describe('ST04Page', () => {
       expect(root.textContent).toContain('Đăng nhập để tiếp tục');
       expect(root.querySelector('.enrollment-status-card a[href="/login"]')).not.toBeNull();
       expect(root.querySelector('button')).toBeNull();
-      expect(root.querySelector('a[href="/student/checkout/42"]')).toBeNull();
       expect(enrollment.enroll).not.toHaveBeenCalled();
     },
   );
 });
 
-function courseEnvelope(price: string) {
+function courseEnvelope() {
   return envelope({
     items: [
       {
         id: 42,
-        title: 'Khóa học miễn phí',
+        title: 'Khóa học lập trình',
         description: null,
         thumbnail_url: null,
-        price,
         status: 'PUBLISHED',
         mentor: { id: 2, full_name: 'Mentor', avatar_url: null },
       },

@@ -10,7 +10,6 @@ export const AD06_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
     "Mã định danh",
     "Tên khóa học",
     "Giảng viên hướng dẫn",
-    "Học phí",
     "Trạng thái"
   ],
   "filters": [

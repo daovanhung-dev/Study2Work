@@ -8,7 +8,6 @@ SET
     name = :title,
     description = :description,
     thumbnail_url = :thumbnail_url,
-    price = :price,
     category_id = CASE WHEN :category_supplied THEN :category_id ELSE category_id END,
     updated_at = CURRENT_TIMESTAMP
 WHERE id = :course_id

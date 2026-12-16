@@ -154,7 +154,7 @@ def get_admin_courses(
         logger.error("Admin courses page projection failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)
 
-    # Map qua Course response allowlist dùng chung để giữ decimal price chính xác.
+    # Chỉ trả metadata khóa học hiện hành qua Course response allowlist dùng chung.
     items = []
     for row in rows:
         if not isinstance(row, Mapping):

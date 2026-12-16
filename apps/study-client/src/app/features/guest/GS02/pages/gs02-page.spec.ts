@@ -637,7 +637,6 @@ function course(id: number, title: string): GS02Course {
     title,
     description: 'Fundamentals of React',
     thumbnail_url: null,
-    price: '49.90',
     status: 'PUBLISHED',
     mentor: { id: 7, full_name: 'Nguyen Van Mentor', avatar_url: null },
   };

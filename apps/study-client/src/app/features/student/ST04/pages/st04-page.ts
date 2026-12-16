@@ -8,6 +8,7 @@ import {
   combineLatest,
   distinctUntilChanged,
   map,
+  type Observable,
   of,
   startWith,
   switchMap,
@@ -35,9 +36,8 @@ type EnrollmentGateState =
   | 'error'
   | 'login-required'
   | 'already-enrolled'
+  | 'ready'
   | 'enrollment-unresolved'
-  | 'free'
-  | 'paid'
   | 'submitting'
   | 'refresh-error';
 
@@ -87,10 +87,10 @@ export class ST04Page {
     this.retryCheck$.next();
   }
 
-  enrollForFree(): void {
+  enroll(): void {
     const course = this.course();
     const courseId = course ? toSafeCourseId(course.id) : null;
-    if (this.state() !== 'free' || courseId === null) return;
+    if (this.state() !== 'ready' || courseId === null) return;
 
     const routeGeneration = this.routeGeneration;
     this.state.set('submitting');
@@ -129,7 +129,7 @@ export class ST04Page {
     }
   }
 
-  private loadEnrollmentView(courseId: string) {
+  private loadEnrollmentView(courseId: string): Observable<EnrollmentView> {
     const safeId = toSafeCourseId(courseId);
     if (safeId === null) return of<EnrollmentView>({ state: 'not-found', course: null });
 
@@ -150,7 +150,7 @@ export class ST04Page {
           map((enrollment) => this.mapEnrollmentResponse(enrollment, course)),
           catchError((error: unknown) => {
             if (error instanceof HttpErrorResponse && error.status === 404) {
-              return of({ state: this.coursePriceState(course), course });
+              return of<EnrollmentView>({ state: 'ready', course });
             }
             return of({ state: mapStudentRequestError(error), course });
           }),
@@ -184,12 +184,6 @@ export class ST04Page {
           : 'enrollment-unresolved',
       course,
     };
-  }
-
-  private coursePriceState(course: GuestPublicCourse): EnrollmentGateState {
-    const amount = Number(course.price);
-    if (!Number.isFinite(amount) || amount < 0) return 'error';
-    return amount === 0 ? 'free' : 'paid';
   }
 
   private refreshMyCourses(courseId: number, conflict: boolean, routeGeneration: number, page = 1): void {

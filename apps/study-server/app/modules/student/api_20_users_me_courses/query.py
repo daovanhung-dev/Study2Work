@@ -8,7 +8,7 @@ WHERE e.user_id = :user_id AND (CAST(:status AS VARCHAR) IS NULL OR e.status = C
 """
 
 LIST_USER_COURSES = """
-SELECT c.id AS course_id, c.name, c.description, c.thumbnail_url, c.price,
+SELECT c.id AS course_id, c.name, c.description, c.thumbnail_url,
        c.status AS course_status, e.status AS enrollment_status, e.enrolled_at,
        CASE WHEN category.id IS NULL THEN NULL ELSE jsonb_build_object(
            'id', category.id,

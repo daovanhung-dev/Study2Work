@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS courses (
     name VARCHAR(200) NOT NULL,
     description TEXT NULL,
     thumbnail_url TEXT NULL,
-    price NUMERIC(12,2) DEFAULT 0,
+    price NUMERIC(12,2),
     status VARCHAR(20) DEFAULT 'DRAFT',
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL

@@ -220,13 +220,6 @@
   line-height: 1.6;
 }
 
-:host .enrollment-status-card .enrollment-price {
-  margin-top: -3px;
-  color: var(--text-primary);
-  font-size: var(--study-type-body-large);
-  font-weight: 700;
-}
-
 :host .enrollment-return-button {
   display: inline-flex;
   min-height: 48px;

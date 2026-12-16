@@ -4,8 +4,6 @@ import { StudentLayout } from '../../layouts/student/student-layout';
 import { ST02Page } from './ST02/pages/st02-page';
 import { ST03Page } from './ST03/pages/st03-page';
 import { ST04Page } from './ST04/pages/st04-page';
-import { ST05Page } from './ST05/pages/st05-page';
-import { ST06Page } from './ST06/pages/st06-page';
 import { ST01Page } from './ST01/pages/st01-page';
 import { ST07Page } from './ST07/pages/st07-page';
 import { ST08Page } from './ST08/pages/st08-page';
@@ -76,32 +74,6 @@ describe('studentRoutes', () => {
     });
   });
 
-  it('maps ST-05 to course, local provider and order APIs', () => {
-    const layoutRoute = studentRoutes.find((route) => route.component === StudentLayout);
-    const checkoutRoute = layoutRoute?.children?.find(
-      (route) => route.path === 'checkout/:courseId',
-    );
-
-    expect(checkoutRoute?.component).toBe(ST05Page);
-    expect(checkoutRoute?.data).toEqual({
-      apiIds: [8, 16, 108],
-      shell: 'custom',
-      studentWorkspace: true,
-    });
-  });
-
-  it('maps ST-06 to owned order and synchronous local payment APIs', () => {
-    const layoutRoute = studentRoutes.find((route) => route.component === StudentLayout);
-    const paymentRoute = layoutRoute?.children?.find((route) => route.path === 'pay/:orderId');
-
-    expect(paymentRoute?.component).toBe(ST06Page);
-    expect(paymentRoute?.data).toEqual({
-      apiIds: [17, 109],
-      shell: 'custom',
-      studentWorkspace: true,
-    });
-  });
-
   it('maps the Student enrollment result to its assigned APIs without claiming enrollment', () => {
     const layoutRoute = studentRoutes.find((route) => route.component === StudentLayout);
     const resultRoute = layoutRoute?.children?.find(
@@ -145,7 +117,7 @@ describe('studentRoutes', () => {
     });
   });
 
-  it('registers all 26 Student screens with their page, API, and shell metadata', () => {
+  it('registers all 24 Student screens with their page, API, and shell metadata', () => {
     const layoutRoute = studentRoutes.find((route) => route.component === StudentLayout);
     const children = layoutRoute?.children ?? [];
     const screens = [
@@ -153,8 +125,6 @@ describe('studentRoutes', () => {
       { path: 'profile', page: ST02Page, apiIds: [4], shell: 'custom' },
       { path: 'profile/edit', page: ST03Page, apiIds: [4, 13, 14], shell: 'custom' },
       { path: 'enroll/:courseId', page: ST04Page, apiIds: [8, 15, 19, 20], shell: 'custom' },
-      { path: 'checkout/:courseId', page: ST05Page, apiIds: [8, 16, 108], shell: 'custom' },
-      { path: 'pay/:orderId', page: ST06Page, apiIds: [17, 109], shell: 'custom' },
       { path: 'enroll/result/:courseId', page: ST07Page, apiIds: [15], shell: 'custom' },
       { path: 'courses', page: ST08Page, apiIds: [20, 21], shell: 'custom' },
       {
@@ -199,6 +169,7 @@ describe('studentRoutes', () => {
 
     const screenRoutes = children.filter((route) => route.component || route.loadComponent);
     expect(screenRoutes).toHaveLength(screens.length);
+    expect(children.some((route) => route.path === 'checkout/:courseId' || route.path === 'pay/:orderId')).toBe(false);
     for (const screen of screens) {
       const matches = children.filter((route) => route.path === screen.path);
       expect(matches).toHaveLength(1);
@@ -208,8 +179,6 @@ describe('studentRoutes', () => {
         ST02Page,
         ST03Page,
         ST04Page,
-        ST05Page,
-        ST06Page,
         ST07Page,
         ST08Page,
         ST09Page,

@@ -40,7 +40,9 @@ describe('AD09Page', () => {
     expect(root.textContent).toContain('Course title');
     expect(root.textContent).toContain('PUBLISHED');
     expect(root.textContent).toContain('Mentor Example');
-    expect(root.textContent).toContain('4850000.00');
+    expect(root.textContent).not.toContain('4850000.00');
+    expect(root.textContent?.toLowerCase()).not.toContain('học phí');
+    expect(root.textContent).not.toContain('VND');
     expect(root.textContent).toContain('Mã khóa học: 9007199254740993');
     expect(root.querySelectorAll('a[href="/admin/courses/9007199254740993"]')).toHaveLength(2);
     expect(root.textContent).toContain('được giữ lại và từ chối thao tác');
@@ -198,7 +200,6 @@ function course(overrides: Partial<AdminCourse> = {}): AdminCourse {
     title: 'Course title',
     description: 'Course description',
     thumbnail_url: 'https://media.example.test/course.jpg',
-    price: '4850000.00',
     status: 'PUBLISHED',
     mentor: { id: 91, full_name: 'Mentor Example', avatar_url: null },
     category_id: null,

@@ -318,7 +318,6 @@ function course(): MentorCourse {
     title: 'English Basics',
     description: 'Course description.',
     thumbnail_url: null,
-    price: '10.00',
     status: 'PUBLISHED',
     mentor: { id: 5, full_name: 'Mentor One', avatar_url: null },
   };

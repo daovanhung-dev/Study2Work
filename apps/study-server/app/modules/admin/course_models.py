@@ -6,7 +6,6 @@ from collections.abc import Mapping
 from typing import Any
 
 from app.core.responses import ErrorDetail
-from app.modules.shared.course_catalog.helpers import decimal_string
 from app.modules.shared.course_catalog.models import CourseCategorySummary, MentorSummary, Pagination
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -18,7 +17,6 @@ class AdminCourse(BaseModel):
     title: str
     description: str | None = None
     thumbnail_url: str | None = None
-    price: str
     status: str
     mentor: MentorSummary | None
     category_id: int | None = None
@@ -56,10 +54,6 @@ def map_admin_course(row: Mapping[str, Any]) -> AdminCourse | ErrorDetail:
                 code="INVALID_PROJECTION",
                 message="Invalid category.",
             )
-        price = decimal_string(row.get("price"))
-        if isinstance(price, ErrorDetail):
-            return price
-
         mentor = None
         if mentor_id is not None and mentor_name is not None:
             mentor = MentorSummary(
@@ -97,7 +91,6 @@ def map_admin_course(row: Mapping[str, Any]) -> AdminCourse | ErrorDetail:
                 "title": row.get("title"),
                 "description": row.get("description"),
                 "thumbnail_url": row.get("thumbnail_url"),
-                "price": price,
                 "status": row.get("status"),
                 "mentor": mentor,
                 "category_id": category_id,

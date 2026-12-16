@@ -1,5 +1,10 @@
 # ST-06 — Thực hiện thanh toán · Tổng quan
 
+## Current Course policy update — 2026-12-16
+
+Retired on 2026-12-16. This payment package is a historical design reference; no active component, route, or new payment flow exists.
+
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `ST-06` |

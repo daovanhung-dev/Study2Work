@@ -14,7 +14,6 @@ import { AD08_SCREEN } from '../models/ad08-screen.model';
 interface CourseDraft {
   readonly title: string;
   readonly description: string;
-  readonly price: string;
   readonly thumbnailUrl: string;
   readonly categoryId: string;
 }
@@ -28,7 +27,6 @@ type CategoryLoadState = 'loading' | 'loaded' | 'error';
 type SaveFeedback = { readonly kind: 'success' | 'error' | 'warning'; readonly message: string };
 
 const LOADING_STATE: AD08PageState = { status: 'loading' };
-const COURSE_PRICE_PATTERN = /^-?[0-9]{1,10}(?:\.[0-9]{1,2})?$/;
 
 @Component({
   imports: [RouterLink, StudyIcon],
@@ -133,7 +131,6 @@ export class AD08Page {
     if (!course || !draft) return false;
     return draft.title !== course.title
       || draft.description !== (course.description ?? '')
-      || draft.price !== course.price
       || draft.thumbnailUrl !== (course.thumbnail_url ?? '')
       || this.categoryChanged();
   });
@@ -143,7 +140,7 @@ export class AD08Page {
     if (!draft || !course || !this.isDirty() || this.saving() || this.reconciling() || this.uncertainSave()) {
       return false;
     }
-    if (!draft.title.trim() || draft.title.trim().length > 200 || !COURSE_PRICE_PATTERN.test(draft.price.trim())) {
+    if (!draft.title.trim() || draft.title.trim().length > 200) {
       return false;
     }
     if (this.categoryChanged()) {
@@ -196,7 +193,7 @@ export class AD08Page {
   saveCourse(event: Event): void {
     event.preventDefault();
     if (!this.canSave()) {
-      this.saveFeedback.set({ kind: 'error', message: 'Kiểm tra tiêu đề, học phí và danh mục trước khi lưu.' });
+      this.saveFeedback.set({ kind: 'error', message: 'Kiểm tra tiêu đề và danh mục trước khi lưu.' });
       return;
     }
 
@@ -209,7 +206,6 @@ export class AD08Page {
       title: draft.title.trim(),
       description: draft.description.trim() ? draft.description : null,
       thumbnail_url: draft.thumbnailUrl.trim() ? draft.thumbnailUrl.trim() : null,
-      price: draft.price.trim(),
       ...(this.categoryChanged()
         ? { category_id: draft.categoryId === '' ? null : Number(draft.categoryId) }
         : {}),
@@ -301,7 +297,6 @@ function toDraft(course: AdminCourse): CourseDraft {
   return {
     title: course.title,
     description: course.description ?? '',
-    price: course.price,
     thumbnailUrl: course.thumbnail_url ?? '',
     categoryId: course.category_id === null ? '' : String(course.category_id),
   };
@@ -313,18 +308,7 @@ function matchesUpdate(course: AdminCourse, body: AdminCourseUpdateRequest): boo
   return course.title === body.title
     && course.description === body.description
     && course.thumbnail_url === body.thumbnail_url
-    && normalizeDecimal(course.price) === normalizeDecimal(body.price)
     && categoryMatches;
-}
-
-function normalizeDecimal(value: string): string {
-  const negative = value.startsWith('-');
-  const unsigned = negative ? value.slice(1) : value;
-  const [integerPart = '0', fractionPart = ''] = unsigned.split('.');
-  const integer = integerPart.replace(/^0+(?=\d)/, '');
-  const fraction = fractionPart.replace(/0+$/, '');
-  const normalized = fraction ? `${integer}.${fraction}` : integer;
-  return negative && normalized !== '0' ? `-${normalized}` : normalized;
 }
 
 function toPageError(error: unknown): AD08PageState {

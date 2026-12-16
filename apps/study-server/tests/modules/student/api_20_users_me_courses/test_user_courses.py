@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.student.api_20_users_me_courses.view as courses_view
@@ -59,7 +58,6 @@ def test_user_courses_returns_category_summary(
                 "name": "Software Engineering Basics",
                 "description": None,
                 "thumbnail_url": None,
-                "price": Decimal("1000.00"),
                 "course_status": "PUBLISHED",
                 "enrollment_status": "ACTIVE",
                 "enrolled_at": "2026-12-14T10:00:00+00:00",

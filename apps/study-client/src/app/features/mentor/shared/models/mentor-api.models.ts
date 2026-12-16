@@ -10,7 +10,6 @@ export interface MentorCourse {
   title: string;
   description?: string | null;
   thumbnail_url?: string | null;
-  price: string;
   status: string;
   category?: MentorCourseCategorySummary | null;
   mentor: { id: MentorApiId; full_name: string; avatar_url?: string | null };

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.admin.api_75_admin_course_update.view as course_view
@@ -64,13 +63,12 @@ def allow_admin_token(
 
 
 def update_body(**overrides: Any) -> dict[str, Any]:
-    """Tạo body full-replacement DERIVED với bốn field metadata."""
+    """Tạo body full-replacement DERIVED với các field metadata được hỗ trợ."""
 
     return {
         "title": "Linear Algebra II",
         "description": "Updated course description",
         "thumbnail_url": "https://example.test/course.png",
-        "price": "199.00",
         **overrides,
     }
 
@@ -83,7 +81,6 @@ def course_row(**overrides: Any) -> dict[str, Any]:
         "title": "Linear Algebra II",
         "description": "Updated course description",
         "thumbnail_url": "https://example.test/course.png",
-        "price": Decimal("199.00"),
         "status": "SUSPENDED",
         "mentor_id": 501,
         "mentor_full_name": "Ada Lovelace",
@@ -147,14 +144,13 @@ def test_put_admin_course_updates_only_metadata_and_returns_course_page(
         detail_row=course_row(
             description=None,
             thumbnail_url=None,
-            price=Decimal("199.90"),
         ),
     )
 
     response = put_course_response(
         client,
         "11",
-        update_body(description=None, thumbnail_url=None, price="199.90"),
+        update_body(description=None, thumbnail_url=None),
     )
 
     assert response.status_code == 200
@@ -172,7 +168,6 @@ def test_put_admin_course_updates_only_metadata_and_returns_course_page(
             "title": "Linear Algebra II",
             "description": None,
             "thumbnail_url": None,
-            "price": "199.90",
             "status": "SUSPENDED",
             "category_id": None,
             "category": None,
@@ -188,12 +183,12 @@ def test_put_admin_course_updates_only_metadata_and_returns_course_page(
         "title": "Linear Algebra II",
         "description": None,
         "thumbnail_url": None,
-        "price": Decimal("199.90"),
         "category_id": None,
         "category_supplied": False,
     }
     update_sql = captured[0][0]
     assert "name = :title" in update_sql
+    assert "price" not in update_sql.lower()
     assert "updated_at = CURRENT_TIMESTAMP" in update_sql
     assert "status =" not in update_sql
     assert "mentor_id =" not in update_sql
@@ -294,12 +289,8 @@ def test_put_admin_course_maps_invalid_int64_to_catalog_422_without_query(
     "body",
     [
         update_body(title="T" * 201),
-        update_body(price="1.234"),
-        update_body(price="1e2"),
-        update_body(price="NaN"),
-        update_body(price="10000000000.00"),
-        update_body(price=199),
-        {"title": "Course", "description": None, "thumbnail_url": None},
+        update_body(price="199.00"),
+        {"description": None, "thumbnail_url": None},
         update_body(extra_field="unsupported"),
     ],
 )
@@ -327,20 +318,22 @@ def test_put_admin_course_rejects_invalid_body_without_query(
     assert response.json()["data"] is None
 
 
-def test_put_admin_course_accepts_negative_decimal_candidate_without_rounding(
+def test_put_admin_course_does_not_mutate_or_return_legacy_price(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Bind decimal âm theo đúng input vì DDL candidate không cấm giá âm."""
+    """Giữ giá lịch sử ngoài request, câu UPDATE và response API #75."""
 
     client.app.dependency_overrides[get_db] = override_db(FakeSession())
     allow_admin_token(monkeypatch)
     captured = install_update_queries(monkeypatch)
 
-    response = put_course_response(client, "11", update_body(price="-12.30"))
+    response = put_course_response(client, "11")
 
     assert response.status_code == 200
-    assert captured[0][1]["price"] == Decimal("-12.30")
+    assert "price" not in captured[0][1]
+    assert "price" not in captured[0][0].lower()
+    assert "price" not in response.json()["data"]["items"][0]
 
 
 def test_put_admin_course_returns_404_when_update_has_no_row(
@@ -453,7 +446,7 @@ def test_put_admin_course_rejects_wrong_update_identity_and_rolls_back(
         course_row(id=12),
         course_row(mentor_id=None),
         course_row(mentor_full_name=None),
-        course_row(price=None),
+        course_row(title=None),
     ],
 )
 def test_put_admin_course_rolls_back_when_response_projection_is_invalid(

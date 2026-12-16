@@ -76,7 +76,7 @@ def _map_updated_course(
         return None
 
     try:
-        # Giữ response allowlist và decimal serialization chung với Course catalog.
+        # Giữ response allowlist chung với Course catalog.
         course = map_admin_course(row)
     except (TypeError, ValidationError):
         return None
@@ -105,7 +105,7 @@ def update_admin_course(
     )
     if isinstance(validation, JSONResponse):
         return validation
-    course_id, price, category_supplied = validation
+    course_id, category_supplied = validation
 
     if category_supplied and course_data.category_id is not None:
         try:
@@ -138,7 +138,7 @@ def update_admin_course(
                 ],
             )
 
-    # Chỉ cập nhật bốn field metadata được chọn cùng timestamp; status và owner giữ nguyên.
+    # Chỉ cập nhật metadata được chọn cùng timestamp; giá lịch sử, status và owner giữ nguyên.
     try:
         updated_row = query_one(
             db,
@@ -148,7 +148,6 @@ def update_admin_course(
                 "title": course_data.title,
                 "description": course_data.description,
                 "thumbnail_url": course_data.thumbnail_url,
-                "price": price,
                 "category_supplied": category_supplied,
                 "category_id": course_data.category_id,
             },
@@ -184,7 +183,7 @@ def update_admin_course(
         logger.error("Admin course update projection missing; trace_id=%s", trace_id)
         return _internal_error(trace_id)
 
-    # Từ chối projection thiếu mentor/price hoặc lệch identity trước khi commit.
+    # Từ chối projection thiếu mentor hoặc lệch identity trước khi commit.
     course = _map_updated_course(course_row, requested_course_id=course_id)
     if course is None:
         _rollback_safely(db, trace_id=trace_id)

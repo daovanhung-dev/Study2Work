@@ -1,5 +1,10 @@
 # AD-09 — Thay đổi trạng thái/xóa khóa · Tổng quan
 
+## Current Course policy update — 2026-12-16
+
+Status and delete actions do not display or use historical Course price values.
+
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `AD-09` |

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.admin.api_119_admin_course_review_detail.view as review_view
@@ -60,7 +59,6 @@ def course_row(**overrides: Any) -> dict[str, Any]:
         "title": "Python nhập môn cho người mới",
         "description": "Từ cú pháp cơ bản đến dự án nhỏ.",
         "thumbnail_url": None,
-        "price": Decimal("490000.00"),
         "status": "PENDING_REVIEW",
         "review_reason": None,
         "category_id": None,

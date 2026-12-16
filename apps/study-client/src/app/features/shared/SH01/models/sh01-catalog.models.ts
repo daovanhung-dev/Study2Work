@@ -20,7 +20,6 @@ export interface SH01PublicCourse {
   title: string;
   description?: string | null;
   thumbnail_url?: string | null;
-  price: string;
   status: string;
   category?: SH01CourseCategorySummary | null;
   mentor: {
@@ -116,7 +115,6 @@ function isPublicCourse(value: unknown): value is SH01PublicCourse {
     && typeof value['title'] === 'string'
     && isOptionalNullableString(value['description'])
     && isOptionalNullableString(value['thumbnail_url'])
-    && typeof value['price'] === 'string'
     && typeof value['status'] === 'string'
     && (value['category'] === undefined || value['category'] === null || isCourseCategory(value['category']))
     && isPositiveInteger(mentor['id'])

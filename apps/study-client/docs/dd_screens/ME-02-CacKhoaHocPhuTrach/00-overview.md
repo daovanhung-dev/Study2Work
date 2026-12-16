@@ -11,6 +11,10 @@
 | Version / last updated | 0.3 / 2026-11-27 |
 | Nguồn đối chiếu | [ME-02.md](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/ME-02.md), [ME-02_PLAN.md](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/ME-02_PLAN.md), [ME-02_markers.json](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/ME-02_markers.json), [list_screen.md](../../list_screen.md) |
 
+## Current source update — 2026-12-16
+
+The Mentor create form uses API #107 with `title` and optional `description`; it no longer asks for or stores a course price. Active #46 Course cards do not receive or display a price. Existing stored values are historical only.
+
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Course list theo ownership/assignment, status/page/size, action manage.
 - In-scope: GET #46; mentor chỉ thao tác course hợp quyền từ server, không tự suy ownership ở client.
@@ -56,7 +60,7 @@
 
 - `/mentor/courses` is registered in `apps/study-client/src/app/features/mentor/mentor.route.ts` under `MentorLayout`; `ME02Page` calls `ME02CoursesService.list`, which uses `MentorApiService` and API #46. The route/session/deployment was not exercised at runtime.
 - The page sends page/size 20 and optional exact `DRAFT|PUBLISHED`; validates the success envelope, business code, Course projection, requested pagination metadata and status filter; cancels stale requests; and recovers an empty out-of-range page by refetching the last valid page (or page 1 for an empty collection).
-- Cards render the #46 title, description, optional safe thumbnail, source status and numeric ID; the Workspace CTA links to the registered ME-03 route. Search, level, semester and sort filters, aggregate KPIs, grading/content/report actions, assigned-course scope and currency-formatted price remain unavailable or unresolved.
+- Cards render the #46 title, description, optional safe thumbnail, source status and numeric ID; the Workspace CTA links to the registered ME-03 route. Search, level, semester and sort filters, aggregate KPIs, grading/content/report actions, assigned-course scope and price is removed from active Course API/UI and retained stored values are not displayed.
 - Five routed client tests use the real Mentor session/API transport with an HTTP test backend. They verify the authenticated #46 GET and supported fields, loading/status filtering, out-of-range recovery/empty state, invalid Course rejection, and HTTP error/retry. The focused spec passes 5/5 and the Study Web suite passes 103 spec files/370 tests. This is mocked client coverage, not full AC-21 acceptance, browser, live API/database or deployment verification.
 - The DD-source excerpt below preserves the earlier design-time snapshot; where its old `UNWIRED` statements conflict with the current source, use this reconciliation for current behavior. The AC-21 assignment expectation remains unresolved against #46's direct-owner-only query.
 
@@ -92,7 +96,7 @@
 | Status | Có filter status theo UI/contract. | #46 chỉ nhận `DRAFT` hoặc `PUBLISHED`; nếu bỏ `status`, query trả cả hai. Current select sends those exact enums and displays `Bản nháp` / `Đã xuất bản`; prototype labels `Đang tuyển sinh & giảng dạy / Chuẩn bị mở / Đã lưu trữ` remain unmapped. |
 | Search | UI tìm tên/mã course. | #46 không có `q`, course code hoặc trường code trong Course response. |
 | Level/sort/term | UI lọc cấp độ, kỳ học và sắp xếp theo học viên/tiến độ/cập nhật. | #46 không nhận các filter đó; sort hiện cố định `created_at DESC, id ASC`. |
-| Course cards | Render Course data đã được server trả và quyền quản lý đã kiểm tra. | #46 trả `id/title/description?/thumbnail_url?/price/status/mentor`; current cards use title/description/optional safe thumbnail/status/numeric ID/mentor name, while omitting price because no currency is supplied. It does not return rating, course code, level, Student/lesson counts, pending submissions or progress. |
+| Course cards | Render Course data đã được server trả và quyền quản lý đã kiểm tra. | #46 trả `id/title/description?/thumbnail_url?/status/mentor`; current cards use title/description/optional safe thumbnail/status/numeric ID/mentor name, and does not receive a price field. It does not return rating, course code, level, Student/lesson counts, pending submissions or progress. |
 | KPI | Tổng course/learner, completion, Capstone theo định nghĩa rõ. | #46 chỉ có pagination count và Course fields. #62 là active roster mỗi course, #65 là progress từng Student, #66 là activity proxy; không API nào trực tiếp trả các KPI như mẫu. |
 | Pagination | Page/size; state trang và kích thước phù hợp với kết quả server. | #46 service sends page and fixed size 20; controls use response `total_pages` with first/previous/next/last. If an empty result is beyond the current last page, the client refetches that last page (page 1 when total is zero). Other page sizes are not exposed. |
 | CTA | Mỗi action có screen/route, data handoff và access check được xác nhận. | HTML dùng `href="#"`; inventory links ME-03/04/16, trong khi card có thêm ME-06/09 và report tổng thể chưa có destination. |

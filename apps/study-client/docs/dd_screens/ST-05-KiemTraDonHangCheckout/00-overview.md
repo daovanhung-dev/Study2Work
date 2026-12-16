@@ -1,5 +1,10 @@
 # ST-05 — Kiểm tra đơn hàng / checkout · Tổng quan
 
+## Current Course policy update — 2026-12-16
+
+Retired on 2026-12-16. This checkout package is a historical design reference; no active component, route, or new order flow exists.
+
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `ST-05` |

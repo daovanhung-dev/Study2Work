@@ -65,7 +65,6 @@ export class AD07Page {
       { label: 'ID khóa học', value: this.route.snapshot.paramMap.get('courseId') ?? '—' },
       { label: 'Giảng viên phụ trách', value: values.get('Chủ khóa học') ?? '—' },
       { label: 'Danh mục', value: values.get('Danh mục') ?? 'Chưa phân loại' },
-      { label: 'Học phí', value: values.get('Giá') ?? '—' },
       { label: 'Trạng thái phát hành', value: values.get('Trạng thái') ?? '—' },
       { label: 'URL ảnh bìa', value: values.get('Ảnh đại diện') ?? '—' },
     ];

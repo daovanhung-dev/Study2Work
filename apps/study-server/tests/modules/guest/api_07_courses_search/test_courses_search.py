@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.guest.api_07_courses_search.view as courses_view
@@ -43,7 +42,6 @@ def course_rows() -> list[dict[str, Any]]:
             "title": "Introduction to Programming",
             "description": "Fundamentals of programming",
             "thumbnail_url": "https://cdn.example.test/courses/101.png",
-            "price": Decimal("49.90"),
             "status": "PUBLISHED",
             "mentor_id": 7,
             "mentor_full_name": "Nguyen Van Mentor",
@@ -54,12 +52,12 @@ def course_rows() -> list[dict[str, Any]]:
 
 def test_course_search_validator_normalizes_keyword_and_uses_fixed_defaults() -> None:
     """Kiểm tra validator chuẩn hóa q và model giữ page mặc định cùng sort."""
-    query = CourseSearchQuery(q="  Programming ", sort="price:asc")
+    query = CourseSearchQuery(q="  Programming ", sort="created_at:asc")
 
     assert query.q == "  Programming "
     assert query.category is None
     assert query.page == 1
-    assert query.sort == "price:asc"
+    assert query.sort == "created_at:asc"
     validated = validate_course_search_query(query, trace_id="trace-id")
     assert isinstance(validated, CourseSearchQuery)
     assert validated.q == "programming"
@@ -71,6 +69,7 @@ def test_course_search_validator_normalizes_keyword_and_uses_fixed_defaults() ->
         {"q": 101},
         {"page": 0},
         {"sort": "unknown:asc"},
+        {"sort": "price:asc"},
         {"sort": "price:descending"},
         {"sort": "price"},
         {"category": "not-an-int"},
@@ -104,7 +103,7 @@ def test_find_published_courses_search_uses_parameterized_keyword_and_fixed_page
         object(),  # type: ignore[arg-type]
         q="programming",
         page=2,
-        sort="price:asc",
+        sort="created_at:asc",
         category=None,
     )
 
@@ -118,7 +117,7 @@ def test_find_published_courses_search_uses_parameterized_keyword_and_fixed_page
     }
     assert "LOWER(c.name) LIKE CAST(:q_pattern AS TEXT)" in captured["query"]
     assert "CAST(:q_pattern AS TEXT) IS NULL" in captured["query"]
-    assert "ORDER BY c.price ASC, c.id ASC" in captured["query"]
+    assert "ORDER BY c.created_at ASC, c.id ASC" in captured["query"]
 
 
 def test_count_published_courses_search_uses_same_keyword_predicate(
@@ -221,7 +220,7 @@ def test_course_search_http_success_maps_result_and_trace(
         params={
             "q": "  PROGRAMMING ",
             "page": "2",
-            "sort": "price:asc",
+            "sort": "created_at:asc",
             "size": "5",
             "category": "7",
         },
@@ -230,10 +229,9 @@ def test_course_search_http_success_maps_result_and_trace(
 
     assert response.status_code == 200
     payload = response.json()
-    assert captured == {"q": "programming", "page": 2, "sort": "price:asc", "category": 7}
+    assert captured == {"q": "programming", "page": 2, "sort": "created_at:asc", "category": 7}
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
     assert payload["message"] == "Courses search completed."
-    assert payload["data"]["items"][0]["price"] == "49.90"
     assert payload["data"]["items"][0]["category"] is None
     assert payload["data"]["pagination"] == {
         "page": 2,
@@ -333,7 +331,7 @@ def test_course_search_accepts_category_without_keyword(
 
 @pytest.mark.parametrize(
     "query_string",
-    ["category=not-an-int", "page=0", "sort=unknown:asc", "sort=price:descending"],
+    ["category=not-an-int", "page=0", "sort=unknown:asc", "sort=price:asc"],
 )
 def test_course_search_http_validation_uses_design_error_code(
     client: TestClient,

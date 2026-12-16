@@ -9,7 +9,6 @@ export const AD08_UI: Pick<AdminScreenDefinition, 'id' | 'title' | 'eyebrow' | '
   "fields": [
     "Tiêu đề",
     "Mô tả",
-    "Học phí",
     "Thumbnail URL",
     "Mentor",
     "Trạng thái"

@@ -14,7 +14,6 @@ class AdminCourseUpdateRequest(BaseModel):
     title: str
     description: str | None
     thumbnail_url: str | None
-    price: str
     category_id: int | None = None
 
     model_config = ConfigDict(extra="forbid", strict=True)

@@ -489,7 +489,6 @@ function course(id: number): GuestPublicCourse {
     title: 'Kiến thức nền tảng',
     description: 'Mô tả khóa học.',
     thumbnail_url: null,
-    price: '59.90',
     status: 'PUBLISHED',
     mentor: { id: 7, full_name: 'Nguyen Van Mentor', avatar_url: null },
   };

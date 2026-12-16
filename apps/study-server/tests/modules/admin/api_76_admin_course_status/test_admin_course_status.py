@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.admin.api_76_admin_course_status.view as status_view
@@ -75,7 +74,6 @@ def course_row(status: str = "PUBLISHED", **overrides: Any) -> dict[str, Any]:
         "title": "Linear Algebra II",
         "description": "Course description",
         "thumbnail_url": "https://example.test/course.png",
-        "price": Decimal("199.00"),
         "status": status,
         "mentor_id": 501,
         "mentor_full_name": "Ada Lovelace",

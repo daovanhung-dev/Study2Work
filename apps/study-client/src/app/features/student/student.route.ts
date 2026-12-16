@@ -4,8 +4,6 @@ import { StudentLayout } from '../../layouts/student/student-layout';
 import { ST02Page } from './ST02/pages/st02-page';
 import { ST03Page } from './ST03/pages/st03-page';
 import { ST04Page } from './ST04/pages/st04-page';
-import { ST05Page } from './ST05/pages/st05-page';
-import { ST06Page } from './ST06/pages/st06-page';
 import { ST01Page } from './ST01/pages/st01-page';
 import { ST07Page } from './ST07/pages/st07-page';
 import { ST08Page } from './ST08/pages/st08-page';
@@ -53,16 +51,6 @@ export const studentRoutes: Routes = [
         path: 'enroll/:courseId',
         component: ST04Page,
         data: { apiIds: [8, 15, 19, 20], shell: 'custom', studentWorkspace: true },
-      },
-      {
-        path: 'checkout/:courseId',
-        component: ST05Page,
-        data: { apiIds: [8, 16, 108], shell: 'custom', studentWorkspace: true },
-      },
-      {
-        path: 'pay/:orderId',
-        component: ST06Page,
-        data: { apiIds: [17, 109], shell: 'custom', studentWorkspace: true },
       },
       {
         path: 'enroll/result/:courseId',

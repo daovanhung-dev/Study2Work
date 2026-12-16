@@ -1,34 +1,62 @@
+.me02-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin: -4px 0 16px;
+}
+
 .me02-filter {
   display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  padding: 16px 18px;
-  margin-bottom: 18px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
 }
 
 .me02-filter-control {
   display: grid;
-  gap: 7px;
+  width: min(100%, 300px);
+  gap: 8px;
 }
 
 .me02-filter label {
-  color: var(--ocean-primary);
-  font-size: var(--study-type-compact);
+  color: var(--text-secondary);
+  font-size: var(--study-type-caption);
   font-weight: 700;
 }
 
 .me02-filter select {
-  min-width: 220px;
+  width: 100%;
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text-primary);
 }
 
-.me02-filter > .mentor-meta {
-  margin: 0 0 12px auto;
+.me02-result-count {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--study-type-body);
+  font-weight: 650;
+  text-align: right;
+}
+
+.me02-result-count strong {
+  color: var(--ocean-primary);
+  font-size: var(--study-type-section);
+  line-height: 1.2;
+}
+
+.me02-result-count span {
+  color: var(--text-muted);
+  font-size: var(--study-type-caption);
+  font-weight: 400;
 }
 
 .me02-course-list {
@@ -168,28 +196,48 @@
 }
 
 .me02-empty {
-  padding: 54px 20px;
+  display: grid;
+  min-height: 260px;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.me02-empty-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--ocean-soft);
+  color: var(--ocean-primary);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.me02-empty-copy {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 52ch;
 }
 
 .me02-empty h2 {
   margin: 0;
   color: var(--text-primary);
+  font-size: var(--study-type-section);
+  line-height: var(--study-line-heading);
 }
 
 .me02-empty p {
-  max-width: 46ch;
-}
-
-.mentor-empty-icon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  margin: 0 auto 12px;
-  border-radius: 50%;
-  background: var(--page-background);
-  color: var(--ocean-primary);
-  font-size: var(--study-type-page);
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: var(--study-type-compact);
+  line-height: var(--study-line-body);
 }
 
 .me02-pagination {
@@ -224,14 +272,16 @@
   .me02-filter {
     align-items: stretch;
     flex-direction: column;
+    gap: 16px;
   }
 
-  .me02-filter select {
+  .me02-filter-control {
     width: 100%;
   }
 
-  .me02-filter > .mentor-meta {
-    margin: 0;
+  .me02-result-count {
+    justify-items: start;
+    text-align: left;
   }
 
   .me02-course-content {
@@ -258,17 +308,113 @@
 
 .me02-create form {
   display: grid;
-  gap: 12px;
-  max-width: 720px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(100%, 720px);
+  margin-top: 20px;
 }
-.me02-create input,
-.me02-create textarea {
+
+.me02-create {
   width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font: inherit;
+  max-width: 768px;
+  box-sizing: border-box;
+  padding: 24px;
+}
+
+.me02-create-heading {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.me02-create-heading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--study-type-section);
+  line-height: var(--study-line-heading);
+}
+
+.me02-create-heading p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--study-type-compact);
+  line-height: var(--study-line-body);
+}
+
+.me02-form-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.me02-title-field,
+.me02-create-error,
+.me02-create-actions {
+  grid-column: 1 / -1;
+}
+
+.me02-form-field label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: var(--study-type-compact);
+  font-weight: 700;
+}
+
+.me02-form-field label span,
+.me02-form-field small {
+  color: var(--text-muted);
+  font-size: var(--study-type-caption);
+  font-weight: 400;
+}
+
+.me02-form-field input,
+.me02-form-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.me02-form-field textarea {
+  min-height: 132px;
+  resize: vertical;
+  line-height: var(--study-line-body);
+}
+
+.me02-create-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--study-type-compact);
+  line-height: var(--study-line-body);
+}
+
+.me02-create-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 720px) {
+  .me02-create form { width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .me02-create {
+    padding: 18px;
+  }
+
+  .me02-create form {
+    gap: 18px;
+  }
+
+  .me02-create-actions > button {
+    flex: 1 1 auto;
+  }
 }
 .me02-create label {
   font-weight: 650;

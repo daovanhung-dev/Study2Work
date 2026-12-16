@@ -1,5 +1,14 @@
 # Study Server module index
 
+## Current Course community policy — 2026-12-16
+
+Course creation and updates no longer accept or assign a price; active Course
+responses and directory exports omit the historical value. API #19 enrolls an
+eligible Student directly without order/payment checks. The #16/#17 routes and
+new checkout/payment UI are retired. Existing course prices and transaction
+rows remain internal history; the forward migration removes the price default
+for newly created courses without rewriting stored values.
+
 ## Module layout
 
 ```text
@@ -81,7 +90,7 @@ folders remain role-local. Existing test package paths follow actor ownership.
 | `guest/api_09_courses_curriculum` | `SOURCE_BACKED` | API #09 public published-course curriculum; signed-int64 path validation; 11 focused tests and Ruff pass (2026-11-16) |
 | `guest/api_10_courses_reviews` | `SOURCE_BACKED` | API #10 public course reviews; signed-int64 path validation; 22 focused tests and Ruff pass (2026-11-16) |
 | `guest/api_11_courses_resources` | `SOURCE_BACKED` | API #11 returns all PUBLIC resources ordered by ID as `Resource[]`; valid empty collection returns `200 []`. Eight focused fake-session cases pass (2026-11-21); live schema/deployment remain unverified. |
-| `mentor/api_46_mentor_courses` | `SOURCE_BACKED` | API #46 Mentor-owned course list with optional status and pagination; numeric `sub`/`MENTOR` authorization |
+| `mentor/api_46_mentor_courses` | `SOURCE_BACKED` | API #46 Mentor-owned course list with optional status and pagination; numeric `sub`/`MENTOR` authorization; count/page queries exclude API #77 `DELETED` course tombstones |
 | `mentor/api_47_mentor_lectures_create` | `SOURCE_BACKED` | API #47 Mentor direct-owner lecture creation; validates ordered uploads metadata, stores/returns T041-approved Markdown string unchanged and inserts `PUBLISHED` lesson |
 | `mentor/api_48_mentor_lecture_detail` | `SOURCE_BACKED` | API #48 Mentor direct-owner lecture read; resolves ordered assets from `lesson_uploads` and `uploads`, preserves nullable content, and uses catalog errors |
 | `mentor/api_49_mentor_content_list` | `SOURCE_BACKED` | API #49 Mentor direct-owner content list; reads active `contents` rows, preserves hierarchy with `parent_id`, validates tree integrity and uses catalog errors |
@@ -308,7 +317,7 @@ used by APIs #6–#8.
 ## API #73 Admin course list
 
 - `admin/api_73_admin_courses_list` composes `GET /api/v1/admin/courses` with a typed Page<Course> envelope. The route passes raw query strings; shared ADMIN auth precedes parsing and DB access.
-- `query.py` holds count/page SQL constants over legacy `courses LEFT JOIN users`, with identical optional status/mentor predicates, missing-mentor count and stable `c.id ASC`; `view.py` maps decimal price through the shared Course mapper and never commits.
+- `query.py` holds count/page SQL constants over legacy `courses LEFT JOIN users`, with identical optional status/mentor predicates, missing-mentor count and stable `c.id ASC`; `view.py` maps only active Course fields through the shared mapper and never commits; the historical price is not selected or exposed.
 - Valid category IDs return 422 before DB because no physical relation is available. This reuses API #06's unsupported-category precedent as a DERIVED fallback; the catalog's filter is not yet implemented. Page size/order, ADMIN-to-permission mapping and missing-mentor policy are also DERIVED.
 - Focused API #73 tests: 24 passed. Linked #06/#68/#73 regression: 60 passed; full Study suite: 830 passed. Fake DB tests do not verify live schema/deployment; DD stays Draft.
 
@@ -505,7 +514,10 @@ within its 24-hour retention. These paths are covered by focused fake-source
 tests; the local bootstrap remains unapplied and DB/storage/deployment remain
 unverified. See each API DD `PLAN_RESULT.md`.
 
-## APIs #16-20, #31, #35-45 implementation source (2026-11-15)
+## Historical APIs #16-20, #31, #35-45 implementation checkpoint (2026-11-15)
+
+The #16/#17 and paid-enrollment details below describe the old local flow. They
+were retired on 2026-12-16; use the current Course community policy above.
 
 - #16 `student/api_16_orders`: creates a PENDING Order from a PUBLISHED Course
   price snapshot in VND. Migration 015 adds schema-qualified `orders`.
@@ -567,7 +579,10 @@ decisions and verification boundaries.
 - `query.py` unions only existing course, content-review and lesson status audit sources, with a rolling 24-hour bound, newest-first deterministic ordering and `LIMIT 10`. `view.py` runs shared ADMIN auth before the read, validates the complete projection, returns an empty list when there are no rows, and never returns the content-review reason or writes/commits.
 - Focused API #106 route tests: 7 passed on 2026-12-12 using fake DB sessions. The active local audit tables and selected columns were verified on 2026-12-12; course targets use `courses.name` (the local schema has no `courses.title`). No new table or migration was added; deployment schema remains unverified.
 
-## Verified local learning extensions — 2026-12-12
+## Historical verified local learning extensions — 2026-12-12
+
+Payment-related entries in this checkpoint were retired on 2026-12-16. The
+#107 course-creation route remains active without a price field.
 
 User-authorized extension on tvduc-fix-st01-st13-dd: #107 POST /mentor/courses creates an owned DRAFT; #108 GET /payments/providers advertises LOCAL_TEST only with LOCAL_TEST_PAYMENTS_ENABLED=true and APP_ENV local/test; #109 GET /orders/{order_id} reads owned orders; #110 GET /quizzes/{quiz_id}/attempts lists own history (20/page); #111 GET /attempts/{attempt_id} restores own saved choices without correctness fields. #16 creates/reuses pending orders; #17 synchronously commits local-test payment/enrollment (HTTP 200), with replay and concurrent duplicate protection. No real-money gateway is implemented.
 

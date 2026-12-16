@@ -57,29 +57,18 @@
         <button class="enrollment-return-button" type="button" (click)="retryCheck()">
           Kiểm tra lại
         </button>
-      } @else if (state() === 'free') {
-        <h1 id="enrollment-title">Khóa học miễn phí</h1>
+      } @else if (state() === 'ready') {
+        <h1 id="enrollment-title">Sẵn sàng học tập</h1>
         @if (course(); as currentCourse) {
           <h2>{{ currentCourse.title }}</h2>
         }
-        <p>Ghi danh miễn phí để thêm khóa học vào danh sách học tập của bạn.</p>
-        <button class="enrollment-return-button" type="button" (click)="enrollForFree()">
-          Đăng ký miễn phí
+        <p>Ghi danh để thêm khóa học vào danh sách học tập của bạn.</p>
+        <button class="enrollment-return-button" type="button" (click)="enroll()">
+          Ghi danh ngay
         </button>
-      } @else if (state() === 'paid') {
-        <h1 id="enrollment-title">Kiểm tra ghi danh</h1>
-        @if (course(); as currentCourse) {
-          <h2>{{ currentCourse.title }}</h2>
-        }
-        <p>Khóa học này có học phí và cần thanh toán trước khi ghi danh.</p>
-        @if (course(); as currentCourse) {
-          <a class="enrollment-return-button" [routerLink]="['/student/checkout', currentCourse.id]">
-            Tiếp tục thanh toán
-          </a>
-        }
       } @else if (state() === 'submitting') {
         <h1 id="enrollment-title">Đang ghi danh</h1>
-        <p aria-live="polite">Đang tạo quyền học miễn phí…</p>
+        <p aria-live="polite">Đang thêm khóa học vào danh sách học tập…</p>
       } @else if (state() === 'refresh-error') {
         <h1 id="enrollment-title">Chưa thể tải danh sách khóa học</h1>
         <p>Yêu cầu ghi danh đã được gửi. Hãy tải lại danh sách để xác nhận trạng thái hiện tại.</p>

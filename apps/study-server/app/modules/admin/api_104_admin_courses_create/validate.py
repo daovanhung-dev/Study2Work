@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import re
-from decimal import Decimal, InvalidOperation
-
 from app.core.responses import ErrorDetail, error_response
 from app.modules.admin.api_104_admin_courses_create.models import CreateAdminCourseRequest
 from pydantic import ValidationError
@@ -12,8 +9,6 @@ from starlette.responses import JSONResponse
 
 MAX_INT64 = 2**63 - 1
 MAX_COURSE_TITLE_LENGTH = 200
-MAX_COURSE_PRICE_INTEGER_DIGITS = 10
-_DECIMAL_STRING_PATTERN = re.compile(r"-?[0-9]+(?:\.[0-9]{1,2})?\Z")
 
 
 def _field_errors(exc: ValidationError) -> list[ErrorDetail]:
@@ -46,25 +41,11 @@ def _validation_response(trace_id: str, errors: list[ErrorDetail]) -> JSONRespon
     )
 
 
-def _parse_course_price(value: str) -> Decimal | None:
-    """Parse decimal price theo precision NUMERIC(12,2) đã dùng bởi API #75."""
-
-    if len(value) > 14 or _DECIMAL_STRING_PATTERN.fullmatch(value) is None:
-        return None
-    try:
-        price = Decimal(value)
-    except InvalidOperation:
-        return None
-    if not price.is_finite() or abs(price) >= Decimal(10**MAX_COURSE_PRICE_INTEGER_DIGITS):
-        return None
-    return price
-
-
 def validate_create_admin_course_request(
     raw_body: bytes,
     *,
     trace_id: str,
-) -> tuple[CreateAdminCourseRequest, Decimal] | JSONResponse:
+) -> CreateAdminCourseRequest | JSONResponse:
     """Parse body, chuẩn hóa tên và kiểm tra field constraints trước mọi query."""
 
     try:
@@ -109,17 +90,7 @@ def validate_create_admin_course_request(
             )
         )
 
-    price = _parse_course_price(request.price)
-    if price is None:
-        errors.append(
-            ErrorDetail(
-                field="price",
-                code="DECIMAL_CONSTRAINT",
-                message="Học phí phải phù hợp NUMERIC(12,2).",
-            )
-        )
-
-    if errors or price is None:
+    if errors:
         return _validation_response(trace_id, errors)
 
-    return request.model_copy(update={"title": title}), price
+    return request.model_copy(update={"title": title})

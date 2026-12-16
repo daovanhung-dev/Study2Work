@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.admin.api_104_admin_courses_create.view as courses_view
@@ -72,7 +71,6 @@ def post_course(
             "title": "Khóa học minh họa",
             "description": "Mô tả khóa học",
             "thumbnail_url": "https://example.test/course.png",
-            "price": "250000.00",
             "mentor_id": 801,
         }
     if isinstance(body, bytes):
@@ -110,7 +108,6 @@ def install_create_queries(
                 "title": inserted["title"],
                 "description": inserted["description"],
                 "thumbnail_url": inserted["thumbnail_url"],
-                "price": inserted["price"],
                 "status": "DRAFT",
                 "mentor_id": inserted["mentor_id"],
                 "mentor_full_name": "Giảng viên A",
@@ -150,7 +147,6 @@ def test_create_admin_course_persists_draft_and_returns_course(
         "title": "Khóa học minh họa",
         "description": "Mô tả khóa học",
         "thumbnail_url": "https://example.test/course.png",
-        "price": "250000.00",
         "status": "DRAFT",
         "category_id": None,
         "category": None,
@@ -167,8 +163,7 @@ def test_create_admin_course_persists_draft_and_returns_course(
         "title": "Khóa học minh họa",
         "description": "Mô tả khóa học",
         "thumbnail_url": "https://example.test/course.png",
-        "price": Decimal("250000.00"),
-            "category_id": None,
+        "category_id": None,
     }
     assert "FOR SHARE" in SELECT_ACTIVE_ADMIN_COURSE_MENTOR
     assert "'DRAFT'" in INSERT_ADMIN_COURSE
@@ -188,7 +183,7 @@ def test_create_admin_course_uses_null_for_omitted_optional_fields(
     allow_admin_token(monkeypatch)
     captured = install_create_queries(monkeypatch)
 
-    response = post_course(client, body={"title": "Tối giản", "price": "0", "mentor_id": 801})
+    response = post_course(client, body={"title": "Tối giản", "mentor_id": 801})
 
     assert response.status_code == 201
     assert captured[1][1]["description"] is None
@@ -214,7 +209,7 @@ def test_create_admin_course_rejects_invalid_fields_before_database(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Từ chối tên trống, học phí sai precision và mentor ID sai kiểu."""
+    """Từ chối tên trống và mentor ID sai kiểu."""
 
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
@@ -223,11 +218,29 @@ def test_create_admin_course_rejects_invalid_fields_before_database(
 
     response = post_course(
         client,
-        body={"title": "  ", "price": "1.234", "mentor_id": "801"},
+        body={"title": "  ", "mentor_id": "801"},
     )
 
     assert response.status_code == 422
     assert response.json()["businessCode"] == "DESIGN_VALIDATION_ERROR"
+    assert captured == []
+    assert session.commit_count == 0
+
+
+def test_create_admin_course_rejects_legacy_price_request_field(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Không nhận lại price trong request tạo Course."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_create_queries(monkeypatch)
+
+    response = post_course(client, body={"title": "Tối giản", "mentor_id": 801, "price": "0"})
+
+    assert response.status_code == 422
     assert captured == []
     assert session.commit_count == 0
 

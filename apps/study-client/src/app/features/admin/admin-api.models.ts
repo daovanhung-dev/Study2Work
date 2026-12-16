@@ -55,7 +55,6 @@ export interface AdminCourse {
   readonly title: string;
   readonly description: string | null;
   readonly thumbnail_url: string | null;
-  readonly price: string;
   readonly status: string;
   readonly mentor: AdminMentorSummary | null;
   readonly category_id: number | null;
@@ -108,7 +107,6 @@ export interface AdminCourseCreateRequest {
   readonly title: string;
   readonly description: string | null;
   readonly thumbnail_url: string | null;
-  readonly price: string;
   readonly mentor_id: number;
   readonly category_id?: number | null;
 }
@@ -117,7 +115,6 @@ export interface AdminCourseUpdateRequest {
   readonly title: string;
   readonly description: string | null;
   readonly thumbnail_url: string | null;
-  readonly price: string;
   readonly category_id?: number | null;
 }
 

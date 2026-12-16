@@ -8,7 +8,6 @@ SELECT
     c.name AS title,
     c.description,
     c.thumbnail_url,
-    c.price,
     c.status,
     c.review_reason,
     c.category_id,

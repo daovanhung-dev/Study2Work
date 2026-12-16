@@ -486,14 +486,13 @@ export class AD06Page implements OnInit, OnDestroy {
     }
 
     const title = this.createForm.title.trim();
-    const price = this.createForm.price.trim();
     const mentorId = Number(this.createForm.mentorId);
     const categoryId = this.createForm.categoryId ? Number(this.createForm.categoryId) : null;
-    if (!title || !price || !Number.isSafeInteger(mentorId) || mentorId <= 0
+    if (!title || !Number.isSafeInteger(mentorId) || mentorId <= 0
       || !this.mentors().some((mentor) => mentor.id === mentorId)
       || (categoryId !== null && (!Number.isSafeInteger(categoryId) || categoryId <= 0
         || !this.categories().some((category) => category.id === categoryId)))) {
-      this.createError.set('Kiểm tra tên, học phí, giảng viên và danh mục đã chọn.');
+      this.createError.set('Kiểm tra tên, giảng viên và danh mục đã chọn.');
       return;
     }
 
@@ -501,7 +500,6 @@ export class AD06Page implements OnInit, OnDestroy {
       title,
       description: this.createForm.description.trim() || null,
       thumbnail_url: this.createForm.thumbnailUrl.trim() || null,
-      price,
       mentor_id: mentorId,
       category_id: categoryId,
     };
@@ -577,7 +575,7 @@ export class AD06Page implements OnInit, OnDestroy {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 401) return 'Phiên Admin đã hết hiệu lực. Hãy đăng nhập lại.';
       if (error.status === 403) return 'Tài khoản không được phép thực hiện thao tác này.';
-      if (error.status === 422 && isCreate) return 'Một hoặc nhiều thông tin chưa hợp lệ. Hãy kiểm tra tên, học phí và giảng viên.';
+      if (error.status === 422 && isCreate) return 'Một hoặc nhiều thông tin chưa hợp lệ. Hãy kiểm tra tên và giảng viên.';
       if (error.status === 0) return 'Không thể kết nối. Hãy thử lại.';
     }
     return isCreate
@@ -599,11 +597,10 @@ function emptyCreateForm(): {
   title: string;
   description: string;
   thumbnailUrl: string;
-  price: string;
   mentorId: string;
   categoryId: string;
 } {
-  return { title: '', description: '', thumbnailUrl: '', price: '', mentorId: '', categoryId: '' };
+  return { title: '', description: '', thumbnailUrl: '', mentorId: '', categoryId: '' };
 }
 
 function parseAD06Query(params: ParamMap): AD06Query {

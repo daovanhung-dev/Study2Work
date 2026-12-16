@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.guest.api_06_courses.view as courses_view
@@ -43,7 +42,6 @@ def course_rows() -> list[dict[str, Any]]:
             "title": "Introduction to Programming",
             "description": "Fundamentals of programming",
             "thumbnail_url": "https://cdn.example.test/courses/101.png",
-            "price": Decimal("49.90"),
             "status": "PUBLISHED",
             "mentor_id": 7,
             "mentor_full_name": "Nguyen Van Mentor",
@@ -54,12 +52,12 @@ def course_rows() -> list[dict[str, Any]]:
 
 def test_course_query_uses_defaults_and_validator_accepts_sort() -> None:
     """Kiểm tra model giữ sort thô và validator chấp nhận sort trong allowlist."""
-    query = CourseQuery(sort="price:asc")
+    query = CourseQuery(sort="created_at:asc")
 
     assert query.category is None
     assert query.page == 1
     assert query.size == 20
-    assert query.sort == "price:asc"
+    assert query.sort == "created_at:asc"
     validated = validate_course_query(query, trace_id="trace-id")
     assert isinstance(validated, CourseQuery)
 
@@ -71,6 +69,7 @@ def test_course_query_uses_defaults_and_validator_accepts_sort() -> None:
         {"size": 0},
         {"size": 101},
         {"sort": "unknown:asc"},
+        {"sort": "price:asc"},
         {"sort": "price:descending"},
         {"sort": "price"},
         {"category": "not-an-int"},
@@ -104,7 +103,7 @@ def test_find_published_courses_uses_parameterized_page_and_allowlisted_sort(
         object(),  # type: ignore[arg-type]
         page=2,
         size=10,
-        sort="price:asc",
+        sort="created_at:asc",
         category=None,
     )
 
@@ -115,13 +114,13 @@ def test_find_published_courses_uses_parameterized_page_and_allowlisted_sort(
         "limit": 10,
         "offset": 10,
     }
-    assert "ORDER BY c.price ASC, c.id ASC" in captured["query"]
+    assert "ORDER BY c.created_at ASC, c.id ASC" in captured["query"]
     assert ":status" in captured["query"]
     assert ":limit" in captured["query"]
     assert ":offset" in captured["query"]
 
 
-def test_courses_http_success_maps_price_mentor_and_pagination(
+def test_courses_http_success_maps_course_mentor_and_pagination(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -144,13 +143,13 @@ def test_courses_http_success_maps_price_mentor_and_pagination(
     monkeypatch.setattr(courses_view, "find_published_courses", fake_find_courses)
 
     response = client.get(
-        "/api/v1/courses?page=2&size=10&sort=price:asc",
+        "/api/v1/courses?page=2&size=10&sort=created_at:asc",
         headers={"X-Trace-Id": "00000000-0000-0000-0000-000000000001"},
     )
 
     assert response.status_code == 200
     payload = response.json()
-    assert captured == {"page": 2, "size": 10, "sort": "price:asc", "category": None}
+    assert captured == {"page": 2, "size": 10, "sort": "created_at:asc", "category": None}
     assert payload["success"] is True
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
     assert payload["data"]["items"] == [
@@ -159,7 +158,6 @@ def test_courses_http_success_maps_price_mentor_and_pagination(
             "title": "Introduction to Programming",
             "description": "Fundamentals of programming",
             "thumbnail_url": "https://cdn.example.test/courses/101.png",
-            "price": "49.90",
             "status": "PUBLISHED",
             "category": None,
             "mentor": {

@@ -375,7 +375,6 @@ function isCoursePage(value: unknown, requestedPage: number): value is MentorPag
       toSafeMentorId(course['id']) === null ||
       typeof course['title'] !== 'string' ||
       (course['status'] !== 'DRAFT' && course['status'] !== 'PUBLISHED') ||
-      typeof course['price'] !== 'string' ||
       !isOptionalString(course['description']) ||
       !isOptionalString(course['thumbnail_url']) ||
       !isRecord(course['mentor']) ||

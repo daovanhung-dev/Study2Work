@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from app.core.responses import ErrorDetail, error_response
@@ -34,9 +33,8 @@ def build_order_by(sort: str | None) -> str | ErrorDetail:
 
 
 def map_course(row: dict[str, Any]) -> Course | ErrorDetail:
-    """Ánh xạ một hàng SQL đã join thành model Course công khai, bao gồm mentor projection và giá
-    được tuần tự hóa thành chuỗi thập phân. Dữ liệu thiếu hoặc sai được trả thành ErrorDetail để
-    caller xử lý lỗi toàn vẹn."""
+    """Ánh xạ một hàng SQL đã join thành model Course công khai cùng mentor projection. Dữ liệu thiếu
+    hoặc sai được trả thành ErrorDetail để caller xử lý lỗi toàn vẹn."""
 
     mentor_id = row.get("mentor_id")
     mentor_name = row.get("mentor_full_name")
@@ -45,10 +43,6 @@ def map_course(row: dict[str, Any]) -> Course | ErrorDetail:
             code="COURSE_MAPPING_ERROR",
             message="Course mentor information is incomplete.",
         )
-
-    price = decimal_string(row.get("price"))
-    if isinstance(price, ErrorDetail):
-        return price
 
     category_id = row.get("category_id")
     category_name = row.get("category_name")
@@ -73,7 +67,6 @@ def map_course(row: dict[str, Any]) -> Course | ErrorDetail:
             title=row.get("title"),
             description=row.get("description"),
             thumbnail_url=row.get("thumbnail_url"),
-            price=price,
             status=row.get("status"),
             category=category,
             mentor=MentorSummary(
@@ -87,17 +80,6 @@ def map_course(row: dict[str, Any]) -> Course | ErrorDetail:
             code="COURSE_MAPPING_ERROR",
             message="Course row is incomplete or invalid.",
         )
-
-
-def decimal_string(value: Any) -> str | ErrorDetail:
-    """Chuyển giá sang chuỗi decimal chính xác hoặc trả ErrorDetail nếu giá thiếu/sai."""
-
-    if value is None:
-        return ErrorDetail(code="COURSE_MAPPING_ERROR", message="Course price is missing.")
-    try:
-        return format(Decimal(str(value)), "f")
-    except InvalidOperation:
-        return ErrorDetail(code="COURSE_MAPPING_ERROR", message="Course price is invalid.")
 
 
 def normalize_course_count(value: Any) -> int | ErrorDetail:

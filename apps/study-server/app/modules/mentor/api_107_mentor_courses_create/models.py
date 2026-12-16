@@ -9,4 +9,3 @@ class CreateMentorCourseRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str
     description: str | None = None
-    price: str = "0"

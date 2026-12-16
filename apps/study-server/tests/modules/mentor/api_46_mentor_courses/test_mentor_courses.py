@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.mentor.api_46_mentor_courses.view as mentor_courses_view
@@ -30,7 +29,6 @@ def course_rows() -> list[dict[str, Any]]:
             "title": "Draft course",
             "description": None,
             "thumbnail_url": None,
-            "price": Decimal("0.00"),
             "status": "DRAFT",
             "mentor_id": 1001,
             "mentor_full_name": "Nguyen Van Mentor",
@@ -41,7 +39,6 @@ def course_rows() -> list[dict[str, Any]]:
             "title": "Published course",
             "description": "Public course description",
             "thumbnail_url": "https://cdn.example.test/courses/102.png",
-            "price": Decimal("49.90"),
             "status": "PUBLISHED",
             "mentor_id": 1001,
             "mentor_full_name": "Nguyen Van Mentor",
@@ -112,7 +109,6 @@ def test_mentor_courses_returns_owner_scoped_page_and_preserves_trace(
     payload = response.json()
     assert captured == {"mentor_id": 1001, "page": 2, "size": 10, "status": "PUBLISHED"}
     assert payload["businessCode"] == "DESIGN_RESOURCE_RETRIEVED"
-    assert payload["data"]["items"][0]["price"] == "49.90"
     assert payload["data"]["items"][0]["mentor"] == {
         "id": 1001,
         "full_name": "Nguyen Van Mentor",
@@ -193,6 +189,34 @@ def test_mentor_courses_empty_and_out_of_range_page_returns_success(
     assert response.json()["data"] == {
         "items": [],
         "pagination": {"page": 5, "size": 1, "total": 2, "total_pages": 2},
+    }
+
+
+def test_mentor_courses_with_only_deleted_courses_returns_empty_success(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Xác nhận Mentor không còn course hiển thị nhận trang rỗng thành công."""
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_mentor_token(monkeypatch)
+    monkeypatch.setattr(
+        mentor_courses_view,
+        "count_owned_courses",
+        lambda db, **kwargs: {"total": 0, "missing_mentor_count": 0},
+    )
+    monkeypatch.setattr(mentor_courses_view, "find_owned_courses", lambda db, **kwargs: [])
+
+    response = client.get(
+        "/api/v1/mentor/courses",
+        headers={"Authorization": "Bearer valid-token"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["message"] == "No courses found."
+    assert response.json()["data"] == {
+        "items": [],
+        "pagination": {"page": 1, "size": 20, "total": 0, "total_pages": 0},
     }
 
 
@@ -408,6 +432,7 @@ def test_mentor_course_queries_bind_same_owner_and_status_predicates(
     assert len(captured) == 2
     for query, params in captured:
         assert "c.mentor_id = :mentor_id" in query
+        assert "c.status IS DISTINCT FROM 'DELETED'" in query
         assert "c.status = :status" in query
         assert params["mentor_id"] == 1001
         assert params["status"] == "DRAFT"
@@ -449,6 +474,9 @@ def test_mentor_course_queries_omit_status_predicate_when_status_missing(
 
     assert len(captured) == 2
     assert all("c.mentor_id = :mentor_id" in query for query, _params in captured)
+    assert all(
+        "c.status IS DISTINCT FROM 'DELETED'" in query for query, _params in captured
+    )
     assert all("c.status = :status" not in query for query, _params in captured)
     assert all("status" not in params for _query, params in captured)
 
@@ -553,7 +581,6 @@ def test_mentor_courses_maps_invalid_count_row_to_internal_error(
         {
             "id": 101,
             "title": "Unsupported status",
-            "price": Decimal("5.00"),
             "status": "ARCHIVED",
             "mentor_id": 1001,
             "mentor_full_name": "Nguyen Van Mentor",

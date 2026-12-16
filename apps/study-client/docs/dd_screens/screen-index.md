@@ -2,6 +2,8 @@
 
 > 83 package theo scope người dùng đã chốt. Route là giá trị từ inventory; xem DD nguồn để biết status/gate và chi tiết.
 
+> Course community update (2026-12-16): active Course models and screens no longer include tuition. Student enrollment is direct through #19 after checking #08/#15, with #20 confirmation. ST-05/ST-06 and #16/#17 are retired; their packages and prototypes are historical references only.
+
 > Current source update (2026-11-17): SH-01 is mounted at `/` in Shared and calls public APIs #05/#06 independently. Local desktop/mobile route rendering is verified; the dev API proxy returned 502 for both calls, so live data/DB and deployment remain unverified. DD and API approval gates remain open.
 >
 > Shared/Auth update (2026-11-27): SH-03 calls #01 and, after a created response, offers an explicit action that passes the returned user ID/email through a one-use in-memory handoff to `/register/verification`; the values are not placed in the URL or persistent browser storage. SH-04 calls public API #02 only after an explicit click. Current #02 uses a stub provider that accepts the request without sending email or creating a verification token/link. The Study Web automated suite passes, while live API/DB and deployment behavior remain unverified.
@@ -10,9 +12,9 @@
 >
 > Student update (2026-11-17): ST-03 is source-wired at `/student/profile/edit`; it calls API #04 read-only and displays `full_name`/`email`. Gate G-03 still blocks #13/#14, upload/save and phone/bio changes. Authenticated browser/live API/DB runtime is unverified.
 
-> Student update (2026-11-17): ST-04 is source-wired at `/student/enroll/:courseId`; it calls public API #08 and renders an enrollment gate. Route metadata assigns #08/#15, but the screen does not call #15 because current server source can return another user's enrollment when Authorization is absent or invalid. Student auth/guard and enrollment/payment branches remain blocked; browser runtime is unverified.
+> Historical Student note (2026-11-17; superseded 2026-12-16): ST-04 now loads #08, checks the authenticated Student through #15, calls #19 directly for an eligible published course, and confirms through #20. Enrollment and payment behavior described in earlier package snapshots is superseded.
 
-> Student update (2026-11-17): ST-05 is source-wired at `/student/checkout/:courseId`; it revalidates through #08 and renders the Stitch unavailable checkout state. Route metadata assigns #08/#16, but the screen does not call #16: the client descriptor is `UNWIRED`, checked-in DDL lacks `orders`, dedicated #16 tests were not found, and live persistence is unverified.
+> Student update (2026-12-16): ST-05 checkout and ST-06 payment screens have been removed from the active route graph. Their DD packages and Stitch prototypes are retained as historical design artifacts.
 
 > Student update (2026-11-17): ST-01 and ST-06–ST-10 now have route/page surfaces with API-ID metadata. They render sign-in, unavailable, empty, enrollment-result, or entitlement gates and do not issue private requests because no Student session/token provider exists. ST-06 #17 currently fails closed and #18 is notification-only; ST-10 #22–#24 have current server route/module/test source, but no client caller. ST-08/#20, ST-09/#20/#37 and ST-01/#20/#21/#38/#43 remain gated pending Student auth and accurate field mapping. Runtime is unverified.
 
@@ -45,8 +47,8 @@
 | `ST-02` | Hồ sơ cá nhân | Page | `/student/profile` | [ST-02-HoSoCaNhan](ST-02-HoSoCaNhan/00-overview.md) | [source](../screen_stitch/03_student/ST-02_ho-so-ca-nhan/ST-02.md) |
 | `ST-03` | Chỉnh sửa hồ sơ/avatar | Page | `/student/profile/edit` | [ST-03-ChinhSuaHoSoAvatar](ST-03-ChinhSuaHoSoAvatar/00-overview.md) | [source](../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/ST-03.md) |
 | `ST-04` | Kiểm tra ghi danh trước đăng ký | Page | `/student/enroll/:courseId` | [ST-04-KiemTraGhiDanhTruocDangKy](ST-04-KiemTraGhiDanhTruocDangKy/00-overview.md) | [source](../screen_stitch/03_student/ST-04_kiem-tra-ghi-danh-truoc-dang-ky/ST-04.md) |
-| `ST-05` | Kiểm tra đơn hàng / checkout | Page | `/student/checkout/:courseId` | [ST-05-KiemTraDonHangCheckout](ST-05-KiemTraDonHangCheckout/00-overview.md) | [source](../screen_stitch/03_student/ST-05_kiem-tra-don-hang-checkout/ST-05.md) |
-| `ST-06` | Thực hiện thanh toán | Page | `/student/pay/:orderId` | [ST-06-ThucHienThanhToan](ST-06-ThucHienThanhToan/00-overview.md) | [source](../screen_stitch/03_student/ST-06_thuc-hien-thanh-toan/ST-06.md) |
+| `ST-05` | Checkout — retired | Historical screen | Removed from current route graph | [ST-05-KiemTraDonHangCheckout](ST-05-KiemTraDonHangCheckout/00-overview.md) | [source](../screen_stitch/03_student/ST-05_kiem-tra-don-hang-checkout/ST-05.md) |
+| `ST-06` | Thanh toán — retired | Historical screen | Removed from current route graph | [ST-06-ThucHienThanhToan](ST-06-ThucHienThanhToan/00-overview.md) | [source](../screen_stitch/03_student/ST-06_thuc-hien-thanh-toan/ST-06.md) |
 | `ST-07` | Kết quả đăng ký khóa học | Page | `/student/enroll/result/:courseId` | [ST-07-KetQuaDangKyKhoaHoc](ST-07-KetQuaDangKyKhoaHoc/00-overview.md) | [source](../screen_stitch/03_student/ST-07_ket-qua-dang-ky-khoa-hoc/ST-07.md) |
 | `ST-08` | Khóa học của tôi | Page | `/student/courses` | [ST-08-KhoaHocCuaToi](ST-08-KhoaHocCuaToi/00-overview.md) | [source](../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/ST-08.md) |
 | `ST-09` | Tổng quan khóa đang học | Page | `/student/courses/:courseId` | [ST-09-TongQuanKhoaDangHoc](ST-09-TongQuanKhoaDangHoc/00-overview.md) | [source](../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/ST-09.md) |

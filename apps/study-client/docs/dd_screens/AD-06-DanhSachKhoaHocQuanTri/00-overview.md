@@ -1,5 +1,10 @@
 # AD-06 — Danh sách khóa học quản trị · Tổng quan
 
+## Current Course policy update — 2026-12-16
+
+Course create/list UI and active Course APIs omit price; new courses are created without a price. Existing database values are historical and are not displayed.
+
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `AD-06` |

@@ -32,13 +32,13 @@ describe('Admin detail pages', () => {
 
   afterEach(() => http.verify());
 
-  it('renders API #74 course fields and keeps unsupported course claims/actions unavailable', async () => {
+  it('renders the API #119 course review fields without exposing historical tuition', async () => {
     await signIn();
     const fixture = TestBed.createComponent(AD07Page);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const request = http.expectOne('/api/v1/admin/courses/42');
+    const request = http.expectOne('/api/v1/admin/courses/42/review');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
     request.flush(successEnvelope({
       items: [{
@@ -47,9 +47,10 @@ describe('Admin detail pages', () => {
         title: 'Biology Foundations',
         description: 'A source-backed course description.',
         thumbnail_url: 'https://media.example.test/biology.png',
-        price: '250000',
         status: 'PUBLISHED',
         mentor: { id: 8, full_name: 'An Nguyen', avatar_url: null },
+        review_reason: null,
+        lessons: [],
       }],
       pagination: { page: 1, size: 1, total: 1, total_pages: 1 },
     }));
@@ -62,10 +63,12 @@ describe('Admin detail pages', () => {
     expect(text).toContain('Biology Foundations');
     expect(text).toContain('A source-backed course description.');
     expect(text).toContain('An Nguyen');
-    expect(text).toContain('250000');
+    expect(text).not.toContain('250000');
+    expect(text.toLowerCase()).not.toContain('học phí');
+    expect(text).not.toContain('VND');
     expect(text).toContain('PUBLISHED');
     expect(text).toContain('https://media.example.test/biology.png');
-    expect(text).toContain('Danh sách chương và bài giảng chưa được hỗ trợ ở màn hình này.');
+    expect(text).toContain('Khóa học chưa có bài giảng');
     expect(text).not.toContain('ISO-29990');
     expect(root.querySelector('a[href="/admin/courses/42/edit"]')?.textContent).toContain('Chỉnh sửa thông tin khóa học');
     expect(root.querySelector('a[href="/admin/courses/42/actions"]')?.textContent).toContain('Quản lý trạng thái và xóa');
@@ -81,16 +84,17 @@ describe('Admin detail pages', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    http.expectOne('/api/v1/admin/courses/42').flush(successEnvelope({
+    http.expectOne('/api/v1/admin/courses/42/review').flush(successEnvelope({
       items: [{
         id: 43,
         category_id: null,
         title: 'Different course',
         description: null,
         thumbnail_url: null,
-        price: '0',
         status: 'DRAFT',
         mentor: { id: 8, full_name: 'An Nguyen', avatar_url: null },
+        review_reason: null,
+        lessons: [],
       }],
       pagination: { page: 1, size: 1, total: 1, total_pages: 1 },
     }));
@@ -108,16 +112,17 @@ describe('Admin detail pages', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    http.expectOne('/api/v1/admin/courses/42').flush(successEnvelope({
+    http.expectOne('/api/v1/admin/courses/42/review').flush(successEnvelope({
       items: [{
         id: 42,
         category_id: null,
         title: 'Draft without mentor',
         description: null,
         thumbnail_url: null,
-        price: '0',
         status: 'DRAFT',
         mentor: null,
+        review_reason: null,
+        lessons: [],
       }],
       pagination: { page: 1, size: 1, total: 1, total_pages: 1 },
     }));

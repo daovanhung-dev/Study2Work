@@ -10,7 +10,6 @@ import type { MentorCourse, MentorPage } from '../../shared/models/mentor-api.mo
 import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { mentorApiErrorMessage, mentorEnvelopeError } from '../../shared/models/mentor-api-errors';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
-import { StudyIcon } from '../../../../shared/ui/study-icon';
 
 const ME02_PAGE_SIZE = 20;
 const COURSE_STATUSES = ['DRAFT', 'PENDING_REVIEW', 'REJECTED', 'PUBLISHED'] as const;
@@ -21,7 +20,7 @@ type ME02LoadResult =
   | { page: number; status: string; error: unknown };
 
 @Component({
-  imports: [RouterLink, MentorPageHeader, FormsModule, StudyIcon],
+  imports: [RouterLink, MentorPageHeader, FormsModule],
   selector: 'study-me02-page',
   styleUrls: ['./me02-page.css', '../../shared/ui/mentor-pages.css'],
   templateUrl: './me02-page.html',
@@ -45,23 +44,19 @@ export class ME02Page implements OnInit {
   readonly createdCourse = signal<MentorCourse | null>(null);
   readonly newTitle = signal('');
   readonly newDescription = signal('');
-  readonly newPrice = signal('0');
 
   createCourse(): void {
     if (this.creating()) return;
     const title = this.newTitle().trim();
-    const price = this.newPrice().trim();
-    if (!title || title.length > 200 || !/^\d{1,10}(?:\.\d{1,2})?$/.test(price)) {
-      this.createError.set(
-        'Nhập tên khóa học tối đa 200 ký tự và học phí không âm, tối đa 2 chữ số thập phân.',
-      );
+    if (!title || title.length > 200) {
+      this.createError.set('Nhập tên khóa học từ 1 đến 200 ký tự.');
       return;
     }
     this.creating.set(true);
     this.createError.set(null);
     this.createdCourse.set(null);
     this.data
-      .create({ title, description: this.newDescription().trim() || null, price })
+      .create({ title, description: this.newDescription().trim() || null })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -81,7 +76,6 @@ export class ME02Page implements OnInit {
           this.showCreate.set(false);
           this.newTitle.set('');
           this.newDescription.set('');
-          this.newPrice.set('0');
           this.load(1, '');
         },
         error: (error) => {
@@ -265,7 +259,6 @@ function isMentorCourse(value: unknown, requestedStatus: string): value is Mento
     isOptionalNullableString(value, 'description') &&
     isOptionalNullableString(value, 'thumbnail_url') &&
     (value['category'] === undefined || value['category'] === null || isMentorCourseCategory(value['category'])) &&
-    typeof value['price'] === 'string' &&
     COURSE_STATUSES.includes(status as (typeof COURSE_STATUSES)[number]) &&
     (!requestedStatus || status === requestedStatus) &&
     Number.isSafeInteger(mentor['id']) &&

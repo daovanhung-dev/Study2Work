@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.admin.api_74_admin_course_detail.view as course_view
@@ -64,7 +63,6 @@ def course_row(**overrides: Any) -> dict[str, Any]:
         "title": "Linear Algebra",
         "description": None,
         "thumbnail_url": None,
-        "price": Decimal("125.50"),
         "status": "SUSPENDED",
         "mentor_id": 501,
         "mentor_full_name": "Ada Lovelace",
@@ -109,7 +107,7 @@ def test_get_admin_course_returns_singleton_page_and_preserves_projection(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Trả CoursePage singleton, giữ null/decimal/status và không query counters."""
+    """Trả CoursePage singleton, giữ null/status và không query counters."""
 
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
@@ -133,7 +131,6 @@ def test_get_admin_course_returns_singleton_page_and_preserves_projection(
             "title": "Linear Algebra",
             "description": None,
             "thumbnail_url": None,
-            "price": "125.50",
             "status": "SUSPENDED",
             "category_id": None,
             "category": None,
@@ -324,7 +321,6 @@ def test_get_admin_course_maps_query_error_to_safe_500_and_rolls_back(
     [
         {"mentor_id": None},
         {"mentor_full_name": None},
-        {"price": None},
         {"id": 12},
     ],
 )
@@ -333,7 +329,7 @@ def test_get_admin_course_rejects_incomplete_or_mismatched_projection(
     monkeypatch: pytest.MonkeyPatch,
     overrides: dict[str, Any],
 ) -> None:
-    """Thiếu mentor/price hoặc sai identity row trả 500 an toàn."""
+    """Thiếu mentor hoặc sai identity row trả 500 an toàn."""
 
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)

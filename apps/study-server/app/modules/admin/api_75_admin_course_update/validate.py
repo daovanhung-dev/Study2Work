@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from decimal import Decimal
 
 from app.core.responses import ErrorDetail, error_response
 from app.modules.admin.api_75_admin_course_update.models import AdminCourseUpdateRequest
@@ -13,9 +12,7 @@ from starlette.responses import JSONResponse
 INT64_MIN = -(2**63)
 INT64_MAX = 2**63 - 1
 MAX_COURSE_TITLE_LENGTH = 200
-MAX_COURSE_PRICE_INTEGER_DIGITS = 10
 _SIGNED_INTEGER_PATTERN = re.compile(r"[+-]?[0-9]+\Z")
-_DECIMAL_STRING_PATTERN = re.compile(r"-?[0-9]+(?:\.[0-9]+)?\Z")
 
 
 def parse_admin_course_update_id(value: str) -> int | None:
@@ -29,28 +26,14 @@ def parse_admin_course_update_id(value: str) -> int | None:
     return course_id
 
 
-def parse_course_price(value: str) -> Decimal | None:
-    """Parse decimal string không exponent, tối đa 2 số lẻ và 10 chữ số nguyên."""
-
-    if _DECIMAL_STRING_PATTERN.fullmatch(value) is None:
-        return None
-    price = Decimal(value)
-    exponent = price.as_tuple().exponent
-    if not isinstance(exponent, int) or max(0, -exponent) > 2:
-        return None
-    if abs(price) >= Decimal(10**MAX_COURSE_PRICE_INTEGER_DIGITS):
-        return None
-    return price
-
-
 def validate_admin_course_update_request(
     authorization: str | None,
     course_id_value: str,
     course_data: AdminCourseUpdateRequest,
     *,
     trace_id: str,
-) -> tuple[int, Decimal, bool] | JSONResponse:
-    """Yêu cầu ADMIN rồi validate path, title và decimal price trước mutation."""
+) -> tuple[int, bool] | JSONResponse:
+    """Yêu cầu ADMIN rồi validate path, title và category trước mutation."""
 
     authentication = validate_current_user_request(
         authorization,
@@ -97,17 +80,7 @@ def validate_admin_course_update_request(
             )
         )
 
-    price = parse_course_price(course_data.price)
-    if price is None:
-        errors.append(
-            ErrorDetail(
-                field="price",
-                code="DECIMAL_CONSTRAINT",
-                message="Price must fit the legacy NUMERIC(12,2) candidate without rounding",
-            )
-        )
-
-    if errors or price is None:
+    if errors:
         return error_response(
             status_code=422,
             business_code="DESIGN_VALIDATION_ERROR",
@@ -116,4 +89,4 @@ def validate_admin_course_update_request(
             errors=errors,
         )
 
-    return course_id, price, "category_id" in course_data.model_fields_set
+    return course_id, "category_id" in course_data.model_fields_set

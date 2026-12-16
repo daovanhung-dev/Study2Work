@@ -333,14 +333,6 @@ from app.modules.student.api_13_users_me_avatar.models import AvatarUploadReques
 from app.modules.student.api_13_users_me_avatar.view import upload_avatar
 from app.modules.student.api_14_users_me_profile.models import ProfileUpdateRequest
 from app.modules.student.api_14_users_me_profile.view import update_profile
-from app.modules.student.api_16_orders.models import CreateOrderRequest
-from app.modules.student.api_16_orders.view import (
-    create_order,
-    get_order_detail,
-    get_payment_providers,
-)
-from app.modules.student.api_17_payments.models import CreatePaymentRequest
-from app.modules.student.api_17_payments.view import create_payment
 from app.modules.student.api_19_courses_enrollments.models import CreateEnrollmentRequest
 from app.modules.student.api_19_courses_enrollments.view import create_enrollment
 from app.modules.student.api_20_users_me_courses.view import get_user_courses
@@ -2507,13 +2499,12 @@ def get_admin_courses_endpoint(
                 "application/json": {
                     "schema": {
                         "type": "object",
-                        "required": ["title", "price", "mentor_id"],
+                        "required": ["title", "mentor_id"],
                         "additionalProperties": False,
                         "properties": {
                             "title": {"type": "string", "minLength": 1, "maxLength": 200},
                             "description": {"type": ["string", "null"]},
                             "thumbnail_url": {"type": ["string", "null"]},
-                            "price": {"type": "string", "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"},
                             "mentor_id": {"type": "integer", "format": "int64", "minimum": 1},
                         },
                     }
@@ -4082,36 +4073,6 @@ def update_admin_lesson_status_endpoint(
     )
 
 
-# API #16 orders
-@router.post("/orders", status_code=status.HTTP_201_CREATED, response_model=dict[str, Any])
-def create_order_endpoint(
-    payload: CreateOrderRequest,
-    request: Request,
-    db: Session = db_dependency,
-) -> dict[str, Any] | JSONResponse:
-    return create_order(
-        authorization=request.headers.get("Authorization"),
-        payload=payload,
-        db=db,
-        trace_id=get_trace_id(request),
-    )
-
-
-# API #17 payments — 202 when accepted; currently fail-closed with 503 before persistence.
-@router.post("/payments", status_code=status.HTTP_200_OK, response_model=dict[str, Any])
-def create_payment_endpoint(
-    payload: CreatePaymentRequest,
-    request: Request,
-    db: Session = db_dependency,
-) -> dict[str, Any] | JSONResponse:
-    return create_payment(
-        authorization=request.headers.get("Authorization"),
-        payload=payload,
-        db=db,
-        trace_id=get_trace_id(request),
-    )
-
-
 # API #18 operations
 @router.get(
     "/operations/{operation_id}",
@@ -4704,28 +4665,6 @@ def submit_mentor_course_for_review_endpoint(
     return submit_mentor_course_for_review(
         authorization=request.headers.get("Authorization"),
         course_id_value=request.path_params["course_id"],
-        db=db,
-        trace_id=get_trace_id(request),
-    )
-
-
-@router.get("/payments/providers", response_model=dict[str, Any])
-def payment_providers_endpoint(request: Request) -> dict[str, Any] | JSONResponse:
-    """Trả provider local/test chỉ khi được cấu hình tường minh."""
-    return get_payment_providers(
-        authorization=request.headers.get("Authorization"),
-        trace_id=get_trace_id(request),
-    )
-
-
-@router.get("/orders/{order_id}", response_model=dict[str, Any])
-def order_detail_endpoint(
-    order_id: str, request: Request, db: Session = db_dependency
-) -> dict[str, Any] | JSONResponse:
-    """Đọc đơn của chính Student đã xác thực."""
-    return get_order_detail(
-        authorization=request.headers.get("Authorization"),
-        order_id_raw=order_id,
         db=db,
         trace_id=get_trace_id(request),
     )

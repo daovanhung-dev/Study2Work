@@ -1,5 +1,10 @@
 # AD-07 — Chi tiết khóa học quản trị · Tổng quan
 
+## Current Course policy update — 2026-12-16
+
+The active Admin Course detail API/model omits price; historical stored values are not read or displayed.
+
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `AD-07` |

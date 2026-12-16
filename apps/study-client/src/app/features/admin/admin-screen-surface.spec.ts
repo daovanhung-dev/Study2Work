@@ -83,7 +83,7 @@ describe('AdminScreenSurface', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const text = root.textContent ?? '';
-    expect(root.querySelectorAll('thead th')).toHaveLength(6);
+    expect(root.querySelectorAll('thead th')).toHaveLength(5);
     expect(text).toContain('Phiên Admin không còn hiệu lực');
     expect(text).not.toContain('Không có kết quả phù hợp');
     http.expectNone('/api/v1/admin/courses');

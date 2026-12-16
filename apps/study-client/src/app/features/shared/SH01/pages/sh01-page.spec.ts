@@ -269,7 +269,6 @@ function course(
     title,
     description: 'Mô tả do API trả về',
     thumbnail_url: thumbnailUrl,
-    price: '59.90',
     status,
     category,
     mentor: { id: 7, full_name: 'Nguyen Van Mentor', avatar_url: avatarUrl },

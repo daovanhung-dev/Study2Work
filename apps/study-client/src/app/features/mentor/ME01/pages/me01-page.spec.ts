@@ -71,7 +71,6 @@ const courses = Array.from({ length: 4 }, (_, index) => ({
   title: `Khóa ${index + 1}`,
   description: null,
   thumbnail_url: null,
-  price: '0.00',
   status: 'PUBLISHED',
   mentor: { id: 9, full_name: 'Mentor', avatar_url: null },
 }));

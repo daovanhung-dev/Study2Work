@@ -31,7 +31,6 @@ describe('AD07Page', () => {
                   title: 'Created course',
                   description: null,
                   thumbnail_url: null,
-                  price: '250000.00',
                   status,
                   mentor: { id: 8, full_name: 'Active Mentor', avatar_url: null },
                   category_id: null,

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from decimal import Decimal
 from typing import Any
 
 import app.modules.guest.api_08_courses_detail.view as detail_view
@@ -35,7 +34,6 @@ def sample_course_row() -> dict[str, Any]:
         "title": "Introduction to Programming",
         "description": "Fundamentals of programming",
         "thumbnail_url": "https://cdn.example.test/courses/101.png",
-        "price": Decimal("49.90"),
         "status": "PUBLISHED",
         "mentor_id": 7,
         "mentor_full_name": "Nguyen Van Mentor",

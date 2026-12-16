@@ -13,14 +13,16 @@ describe('Study Server API registry', () => {
     const entries = Object.values(STUDY_SERVER_APIS);
     const catalogIds = entries.flatMap((api) => (typeof api.id === 'number' ? [api.id] : []));
 
-    expect(entries).toHaveLength(118);
+    expect(entries).toHaveLength(117);
     expect(catalogIds.sort((first, second) => first - second)).toEqual(
-      Array.from({ length: 117 }, (_value, index) => index + 1),
+      Array.from({ length: 120 }, (_value, index) => index + 1)
+        .filter((id) => ![16, 17, 108, 109].includes(id)),
     );
-    expect(entries.filter((api) => api.status === 'WIRED')).toHaveLength(116);
+    expect(entries.filter((api) => api.status === 'WIRED')).toHaveLength(115);
     expect(entries.filter((api) => api.status === 'STUB')).toHaveLength(1);
     expect(entries.some((api) => String(api.status) === 'UNWIRED')).toBe(false);
     expect(entries.filter((api) => api.status === 'SOURCE_ONLY')).toHaveLength(1);
+    expect(catalogIds).not.toEqual(expect.arrayContaining([16, 17, 108, 109]));
 
     expect(STUDY_SERVER_APIS.API_010).toMatchObject({
       id: 10,

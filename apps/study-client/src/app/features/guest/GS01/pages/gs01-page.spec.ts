@@ -476,7 +476,6 @@ function course(id: number, title: string): GuestPublicCourse {
     title,
     description: 'Nội dung khóa học',
     thumbnail_url: null,
-    price: '59.90',
     status: 'PUBLISHED',
     mentor: { id: 7, full_name: 'Nguyen Van Mentor', avatar_url: null },
   };

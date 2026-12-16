@@ -22,7 +22,6 @@ export interface GuestPublicCourse {
   title: string;
   description?: string | null;
   thumbnail_url?: string | null;
-  price: string;
   status: string;
   mentor: GuestMentorSummary;
   category?: GuestCourseCategorySummary | null;
@@ -114,7 +113,6 @@ function isGuestPublicCourse(value: unknown): value is GuestPublicCourse {
     typeof value['title'] === 'string' &&
     isOptionalNullableString(value['description']) &&
     isOptionalNullableString(value['thumbnail_url']) &&
-    typeof value['price'] === 'string' &&
     typeof value['status'] === 'string' &&
     (value['category'] === undefined || value['category'] === null || isGuestCourseCategorySummary(value['category'])) &&
     isPositiveInteger(mentor['id']) &&

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from decimal import Decimal
 from typing import Any
 
 from app.core.database import query_one
@@ -115,7 +114,7 @@ def create_admin_course(
     validated_request = validate_create_admin_course_request(raw_body, trace_id=trace_id)
     if isinstance(validated_request, JSONResponse):
         return validated_request
-    request, price = validated_request
+    request = validated_request
 
     try:
         # Khóa dòng Mentor đến khi hoàn tất để role/status không đổi giữa kiểm tra và insert.
@@ -165,7 +164,6 @@ def create_admin_course(
                 "title": request.title,
                 "description": request.description,
                 "thumbnail_url": request.thumbnail_url,
-                "price": price,
                 "category_id": request.category_id,
             },
         )
@@ -213,7 +211,6 @@ def create_admin_course(
         or course.mentor is None
         or course.mentor.id != request.mentor_id
         or course.category_id != request.category_id
-        or Decimal(course.price) != price
     ):
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Admin course response differs from its create request; trace_id=%s", trace_id)

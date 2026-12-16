@@ -1,9 +1,8 @@
 # Study declared API surface
 
-Global status (2026-12-15): current source wires numbered API modules #01–#107,
-#112–#120 through `app/api/v1.py`; #108–#111 are absent. The API router has
-104 path templates / 123 operations. The composed FastAPI app has 107 paths /
-126 operations including `/`, `/health/live`, and `/health/ready`. The last full
+Global status (2026-12-16): current source wires numbered API modules #01–#107
+except retired #16/#17, plus #112–#120 through `app/api/v1.py`; #108–#111 are
+absent. Regenerate route counts from source before reporting them. The last full
 Study Server suite before Course review changes passed 1,692 tests with one
 upstream Starlette/httpx TestClient deprecation warning. New Course review
 modules pass 79 focused tests; a local API/DB/browser E2E was also completed.
@@ -12,7 +11,7 @@ state remains unverified. API #18 serves notification status and
 community-export operation reads. Historical counts below remain checkpoints.
 
 Role module ownership follows the actor mapping: Guest #01–#03/#05–#12/#15;
-Student #04/#13–#14/#16–#17/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67,
+Student #04/#13–#14/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67,
 #107 and #118; Admin #68–#106, #112–#117 and #119–#120. APIs #34/#47/#48 and
 #54–#60 serialize UploadAsset IDs as decimal text. API #47 derives lesson
 `video_url` from the first attached video asset and permits lesson creation only
@@ -25,7 +24,7 @@ source-wired but live-schema-unverified.
 
 ### `POST /api/v1/admin/courses` — API #104 (user-approved extension)
 
-Mounted in `app/api/v1.py` through `admin/api_104_admin_courses_create`. The route passes raw request bytes to the view on the thread pool so the shared `ADMIN` JWT guard runs before body parsing or DB access. Request: required `title`, decimal-string `price`, positive signed-int64 `mentor_id`; optional nullable `description` and `thumbnail_url`. The view verifies the selected user has exact `role='MENTOR'` and `status='ACTIVE'`, inserts a `DRAFT` row into the existing courses relation, reads the shared Course projection, then commits. Success is HTTP 201 `DESIGN_RESOURCE_CREATED`; input errors are 422 `DESIGN_VALIDATION_ERROR`; shared auth failures are 401/403; unexpected DB/projection failures are safe 500 with rollback. Focused route/module tests: 6 passed on 2026-11-22 using fake DB sessions. This user-approved API extends beyond AC-32/AC_UNICA; checked-in DDL is candidate evidence only and live schema/deployment remain unverified.
+Mounted in `app/api/v1.py` through `admin/api_104_admin_courses_create`. The route passes raw request bytes to the view on the thread pool so the shared `ADMIN` JWT guard runs before body parsing or DB access. Request: required `title` and positive signed-int64 `mentor_id`; optional nullable `description` and `thumbnail_url`. The view verifies the selected user has exact `role='MENTOR'` and `status='ACTIVE'`, inserts a `DRAFT` row without a price, reads the shared Course projection, then commits. Success is HTTP 201 `DESIGN_RESOURCE_CREATED`; input errors are 422 `DESIGN_VALIDATION_ERROR`; shared auth failures are 401/403; unexpected DB/projection failures are safe 500 with rollback. Focused route/module tests use fake DB sessions; live schema/deployment remain unverified.
 
 ### `POST /api/v1/admin/users` — API #105 (user-approved extension)
 
@@ -144,11 +143,11 @@ Implemented through `app.modules.guest.api_06_courses.view.get_courses(...)`. Th
 is public and accepts optional `category`, `page`, `size` and `sort` query
 parameters. `page` defaults to `1`; `size` defaults to `20` and is limited to
 `1..100`. `sort` accepts one allow-listed `field:direction` pair over `id`,
-`name`, `price` or `created_at`; the default order is `created_at DESC, id ASC`.
+`name` or `created_at`; the default order is `created_at DESC, id ASC`.
 
 The query reads only `courses.status = 'PUBLISHED'`, joins the public mentor
-projection from `users`, and returns `CoursePage` items with decimal-string
-prices. `category` is parsed but returns `422 DESIGN_VALIDATION_ERROR` until a
+projection from `users`, and returns CoursePage items without a price field.
+`category` is parsed but returns `422 DESIGN_VALIDATION_ERROR` until a
 course-category relation is source-backed. A published course with a missing
 mentor, query/mapping failure or database failure maps to safe
 `500 DESIGN_INTERNAL_ERROR`. Empty and out-of-range pages return HTTP `200`;
@@ -161,7 +160,7 @@ Implemented through `app.modules.guest.api_07_courses_search.view.search_courses
 route is public and accepts optional `q`, `category`, `page` and `sort` query
 parameters. `q` is trimmed/lowercased; blank input removes the text predicate.
 `page` defaults to `1`, page size is fixed at `20`, and `sort` uses the
-allow-listed `field:direction` format over `id`, `name`, `price` and
+allow-listed `field:direction` format over `id`, `name` and
 `created_at`, with default order `created_at DESC, c.id ASC`.
 
 The query selects only `PUBLISHED` courses, searches `LOWER(c.name)` with a
@@ -277,12 +276,10 @@ Student Bearer and 401/403/404 semantics. The focused API #15 suite passes 11
 tests; duplicate-enrollment selection remains unresolved and live DB/deployment
 behavior is not verified.
 
-API #16 now has route/module/model/query source, but no focused test package is
-present. It validates Student Bearer auth and a nonempty provider string,
-derives positive amount from `courses.price`, hardcodes currency `VND`, and
-attempts to insert into `orders` with `PENDING` status. The checked-in DDL has
-no `orders` table, so live persistence is not established. Client descriptor
-#16 remains `UNWIRED`; do not infer a usable Order endpoint from route presence.
+APIs #16 and #17 were retired on 2026-12-16: their route registrations and
+handlers are removed, so new order/payment requests are unavailable. Existing
+order/payment records remain internal history. Legacy Course price values are
+not exposed by active Course APIs or used by enrollment.
 
 ### `GET /api/v1/quizzes/{quiz_id}` — API #28
 
@@ -326,7 +323,7 @@ optional status predicate. The query reads `courses` and its public mentor
 projection from `users`; assigned courses are not included.
 
 Success is `200 DESIGN_RESOURCE_RETRIEVED` with the shared `CoursePage` shape,
-decimal-string prices, and no category field. Empty and out-of-range pages are
+no price field and no category field. Empty and out-of-range pages are
 successful. Invalid status/pagination returns `422 DESIGN_VALIDATION_ERROR`;
 SQL errors or required course/mentor mapping failures return safe
 `500 DESIGN_INTERNAL_ERROR`. Error envelopes use `data: null`. Local route tests
@@ -584,11 +581,11 @@ The route passes raw status/mentor/category/page/header values to the view, docu
 
 ### `GET /api/v1/admin/courses/{course_id}` — API #74
 
-The route authenticates with the shared `ADMIN` JWT guard before parsing the raw signed-int64 path or querying. Malformed/out-of-range IDs and missing rows map to catalog 404. A bound read uses the checked-in legacy BIGINT `courses LEFT JOIN users` candidate with no status filter; the shared Course mapper enforces the required mentor/price projection and decimal formatting. The endpoint returns a singleton `Page<Course>` and never commits; query/projection failures return safe 500 with rollback. The dynamic FastAPI route template is registered in `DESIGN_CONTRACT_PATHS`. Focused tests pass with fake DB rows; dedicated course-management permission, counters, live schema and deployment remain unverified, and the DD stays Draft.
+The route authenticates with the shared `ADMIN` JWT guard before parsing the raw signed-int64 path or querying. Malformed/out-of-range IDs and missing rows map to catalog 404. A bound read uses the checked-in legacy BIGINT `courses LEFT JOIN users` candidate with no status filter; the shared Course mapper returns active metadata only and does not select or expose the historical price. The endpoint returns a singleton `Page<Course>` and never commits; query/projection failures return safe 500 with rollback. The dynamic FastAPI route template is registered in `DESIGN_CONTRACT_PATHS`. Focused tests pass with fake DB rows; dedicated course-management permission, counters, live schema and deployment remain unverified, and the DD stays Draft.
 
 ### `PUT /api/v1/admin/courses/{course_id}` — API #75
 
-The route shares the #74 path template and declares `course_id:int64`, Authorization, a strict four-field JSON body, and catalog errors 401/403/404/422/500. The shared `ADMIN` guard runs before raw path/field validation and mutation. It updates only `name`, `description`, `thumbnail_url`, `price` and `updated_at` on the checked-in legacy BIGINT `courses` candidate, then reads the Course/mentor projection in the same transaction. The shared Course mapper and singleton `CoursePage` are validated before commit; absent UPDATE rows return 404, while query/projection/commit failures return safe 500 with rollback. Body semantics, bounds, schema choice and Page cardinality are DERIVED; live schema, deployment and a separate course-management permission remain unverified. Focused tests: 27 passed; linked regression: 113 passed; full Study suite: 872 passed. DD remains Draft — Needs Confirmation.
+The route shares the #74 path template and declares `course_id:int64`, Authorization, and a strict metadata-only JSON body with catalog errors 401/403/404/422/500. The shared `ADMIN` guard runs before raw path/field validation and mutation. It updates course metadata (`title`, `description`, `thumbnail_url`, optional category) and timestamp on the checked-in legacy BIGINT `courses` candidate. Any historical price value is left untouched and is not read or returned. The shared Course mapper and singleton `CoursePage` are validated before commit; absent UPDATE rows return 404, while query/projection/commit failures return safe 500 with rollback. Live schema, deployment and a separate course-management permission remain unverified; DD remains Draft — Needs Confirmation.
 
 ### `PATCH /api/v1/admin/courses/{course_id}/status`
 
@@ -719,7 +716,10 @@ schema, timestamp interpretation, deployment and production API acceptance
 remain unverified. The API DD remains Draft, so preserve the source/contract
 discrepancy.
 
-## APIs #16-20, #31, #35-45 added on 2026-11-15
+## Historical APIs #16-20, #31, #35-45 checkpoint — 2026-11-15
+
+The #16/#17 behavior in this dated checkpoint was retired on 2026-12-16 and
+does not describe active routes or product flows.
 
 The current source wires the requested routes through `app/api/v1.py`; source
 route declarations are not evidence that migrations are deployed or handlers
@@ -735,8 +735,8 @@ wrong-role is 403 and missing/non-owner is 404. Export results receive a new
 results for other producer kinds remain unresolved. Supporting local tables
 are in the unapplied bootstrap.
 
-API #19 creates an Enrollment and initial lesson progress in one transaction;
-paid courses require a PAID Order. API #30 stores selected choice IDs and
+API #19 creates an Enrollment and initial lesson progress directly in one
+transaction, without checking Course price or Order. API #30 stores selected choice IDs and
 rejects multiple selections for `SINGLE_CHOICE` and `TRUE_FALSE` before choice
 lookup/write. API #31 grades the supported objective types and updates the
 attempt to GRADED; API #32 groups selected choices by question. API #38 reads explicit award records;
@@ -768,7 +768,7 @@ verification.
 
 - **#20 `GET /users/me/courses`** requires Student Bearer auth and queries the
   current `enrollments`/`courses` relations. It returns a paged `CourseSummary`
-  projection (`course_id`, name/description/thumbnail/price, course and
+  projection (`course_id`, name/description/thumbnail, course and
   enrollment status, enrolled_at). Its `items` + `pagination` response matches
   the current catalog `ApiEnvelope<Page<CourseSummary>>` and ST-24 client
   projection. No focused #20 test package was found; deployment remains

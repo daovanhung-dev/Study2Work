@@ -107,27 +107,26 @@
       <table>
         <caption class="visually-hidden">Danh sách khóa học quản trị</caption>
         <thead>
-          <tr><th scope="col">Mã định danh</th><th scope="col">Tên khóa học</th><th scope="col">Giảng viên hướng dẫn</th><th scope="col">Học phí</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
+          <tr><th scope="col">Mã định danh</th><th scope="col">Tên khóa học</th><th scope="col">Giảng viên hướng dẫn</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
         </thead>
         <tbody>
           @if (viewState().status === 'loading') {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải danh sách khóa học…</strong><span>Vui lòng chờ trong giây lát.</span></td></tr>
+            <tr><td class="table-state" colspan="5" role="status"><span class="state-mark"><study-icon name="refresh" /></span><strong>Đang tải danh sách khóa học…</strong><span>Vui lòng chờ trong giây lát.</span></td></tr>
           } @else if (viewState().status === 'error') {
-            <tr><td class="table-state table-state--error" colspan="6" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải danh sách khóa học</strong><span>{{ viewState().message }}</span></td></tr>
+            <tr><td class="table-state table-state--error" colspan="5" role="alert"><span class="state-mark"><study-icon name="info" /></span><strong>Không thể tải danh sách khóa học</strong><span>{{ viewState().message }}</span></td></tr>
           } @else if (isOutOfRange) {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="search" /></span><strong>Trang này không có bản ghi</strong><span>Danh sách đã thay đổi; hãy quay lại trang đầu để xem dữ liệu hiện có.</span><button class="state-action" type="button" (click)="returnToFirstPage()">Về trang đầu</button></td></tr>
+            <tr><td class="table-state" colspan="5" role="status"><span class="state-mark"><study-icon name="search" /></span><strong>Trang này không có bản ghi</strong><span>Danh sách đã thay đổi; hãy quay lại trang đầu để xem dữ liệu hiện có.</span><button class="state-action" type="button" (click)="returnToFirstPage()">Về trang đầu</button></td></tr>
           } @else if (snapshotMismatch() && (viewState().rows?.length ?? 0) === 0) {
-            <tr><td class="table-state" colspan="6" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang chưa đồng bộ</strong><span>Tổng số và danh sách chưa khớp. Đây chưa được xem là kết quả rỗng.</span><button class="state-action" type="button" (click)="refreshCourses()">Làm mới danh sách</button></td></tr>
+            <tr><td class="table-state" colspan="5" role="status"><span class="state-mark"><study-icon name="info" /></span><strong>Trang chưa đồng bộ</strong><span>Tổng số và danh sách chưa khớp. Đây chưa được xem là kết quả rỗng.</span><button class="state-action" type="button" (click)="refreshCourses()">Làm mới danh sách</button></td></tr>
           } @else if (isEmpty) {
-            <tr><td class="table-state" colspan="6"><span class="state-mark"><study-icon name="book" /></span><strong>Chưa có khóa học phù hợp</strong><span>Danh sách hiện không có khóa học ở trang này.</span></td></tr>
+            <tr><td class="table-state" colspan="5"><span class="state-mark"><study-icon name="book" /></span><strong>Chưa có khóa học phù hợp</strong><span>Danh sách hiện không có khóa học ở trang này.</span></td></tr>
           } @else {
             @for (row of viewState().rows ?? []; track row.values[0]) {
               <tr>
                 <td class="course-id">{{ row.values[0] }}</td>
-                <td class="course-title"><strong>{{ row.values[1] }}</strong>@if (row.values[2] !== '—') { <span>{{ row.values[2] }}</span> }<small class="course-category-label">{{ row.values[6] }}</small></td>
+                <td class="course-title"><strong>{{ row.values[1] }}</strong>@if (row.values[2] !== '—') { <span>{{ row.values[2] }}</span> }<small class="course-category-label">{{ row.values[5] }}</small></td>
                 <td>{{ row.values[3] }}</td>
-                <td>{{ row.values[4] }}</td>
-                <td><span class="status-badge">{{ row.values[5] }}</span></td>
+                <td><span class="status-badge">{{ row.values[4] }}</span></td>
                 <td>
                   @if (row.route) {
                     <a class="row-action" [routerLink]="row.route" [attr.aria-label]="'Xem chi tiết ' + row.values[1]"><span>Xem chi tiết</span><study-icon name="chevron" /></a>
@@ -196,12 +195,6 @@
       <label class="create-field" for="create-course-thumbnail">
         <span>URL ảnh bìa</span>
         <input id="create-course-thumbnail" name="thumbnailUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://…" [(ngModel)]="createForm.thumbnailUrl" />
-      </label>
-
-      <label class="create-field" for="create-course-price">
-        <span>Học phí <strong aria-hidden="true">*</strong></span>
-        <input id="create-course-price" name="price" type="text" inputmode="decimal" pattern="-?[0-9]{1,10}([.][0-9]{1,2})?" maxlength="14" required placeholder="Ví dụ: 250000.00" [(ngModel)]="createForm.price" />
-        <small>Nhập số thập phân tối đa 2 chữ số sau dấu chấm.</small>
       </label>
 
       <label class="create-field" for="create-course-category">

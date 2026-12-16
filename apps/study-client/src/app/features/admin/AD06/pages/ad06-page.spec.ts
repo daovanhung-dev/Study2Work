@@ -47,7 +47,7 @@ describe('AD06Page', () => {
     request.flush(successEnvelope(coursePage(
       1,
       21,
-      course(42, 'Biology Foundations', 'A course description.', 'An Nguyen', '250000', 'PUBLISHED'),
+      course(42, 'Biology Foundations', 'A course description.', 'An Nguyen', 'PUBLISHED'),
     )));
     fixture.detectChanges();
 
@@ -59,7 +59,9 @@ describe('AD06Page', () => {
     expect(text).toContain('Biology Foundations');
     expect(text).toContain('A course description.');
     expect(text).toContain('An Nguyen');
-    expect(text).toContain('250000');
+    expect(text).not.toContain('250000');
+    expect(text.toLowerCase()).not.toContain('học phí');
+    expect(text).not.toContain('VND');
     expect(text).toContain('PUBLISHED');
     expect(text).toContain('21');
     expect(text).toContain('1 / 2');
@@ -74,7 +76,7 @@ describe('AD06Page', () => {
     await signIn();
     const fixture = await mountPage();
     const unassignedCourse: AdminCourse = {
-      ...course(1, 'Draft without mentor', null, 'Unused', '0', 'DRAFT'),
+      ...course(1, 'Draft without mentor', null, 'Unused', 'DRAFT'),
       mentor: null,
     };
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope(coursePage(1, 1, unassignedCourse)));
@@ -108,7 +110,7 @@ describe('AD06Page', () => {
     request.flush(successEnvelope(coursePage(
       1,
       1,
-      course(88, 'Course waiting for review', null, 'An Nguyen', '250000', 'PENDING_REVIEW'),
+      course(88, 'Course waiting for review', null, 'An Nguyen', 'PENDING_REVIEW'),
     )));
     fixture.detectChanges();
 
@@ -123,7 +125,7 @@ describe('AD06Page', () => {
     http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope(coursePage(
       1,
       21,
-      course(42, 'Biology Foundations', null, 'An Nguyen', '250000', 'PUBLISHED'),
+      course(42, 'Biology Foundations', null, 'An Nguyen', 'PUBLISHED'),
     )));
     fixture.detectChanges();
 
@@ -136,7 +138,7 @@ describe('AD06Page', () => {
     request.flush(successEnvelope(coursePage(
       2,
       21,
-      course(63, 'Cell Biology', null, 'An Nguyen', '300000', 'DRAFT'),
+      course(63, 'Cell Biology', null, 'An Nguyen', 'DRAFT'),
     )));
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('2 / 2');
@@ -185,7 +187,7 @@ describe('AD06Page', () => {
     await fixture.whenStable();
     const filtered = http.expectOne('/api/v1/admin/courses?page=1&q=Biology&status=PUBLISHED&mentor=8&category=17');
     filtered.flush(successEnvelope({
-      items: [course(42, 'Biology Foundations', null, 'An Nguyen', '250000', 'PUBLISHED')],
+      items: [course(42, 'Biology Foundations', null, 'An Nguyen', 'PUBLISHED')],
       pagination: { page: 1, size: 20, total: 1, total_pages: 1 },
     }));
     fixture.detectChanges();
@@ -279,7 +281,6 @@ describe('AD06Page', () => {
     setFormValue(root, '#create-course-name', 'Khóa học mới');
     setFormValue(root, '#create-course-description', 'Mô tả mới');
     setFormValue(root, '#create-course-thumbnail', 'https://example.test/new.png');
-    setFormValue(root, '#create-course-price', '250000.00');
     setFormValue(root, '#create-course-category', '17', 'change');
     setFormValue(root, '#create-course-mentor', '8', 'change');
     fixture.detectChanges();
@@ -293,12 +294,11 @@ describe('AD06Page', () => {
       title: 'Khóa học mới',
       description: 'Mô tả mới',
       thumbnail_url: 'https://example.test/new.png',
-      price: '250000.00',
       mentor_id: 8,
       category_id: 17,
     });
     createRequest.flush(successEnvelope(
-      course(77, 'Khóa học mới', 'Mô tả mới', 'Giảng viên A', '250000.00', 'DRAFT', 17),
+      course(77, 'Khóa học mới', 'Mô tả mới', 'Giảng viên A', 'DRAFT', 17),
       'DESIGN_RESOURCE_CREATED',
     ), { status: 201, statusText: 'Created' });
     await fixture.whenStable();
@@ -334,7 +334,6 @@ describe('AD06Page', () => {
     const page = fixture.componentInstance;
     const root = fixture.nativeElement as HTMLElement;
     setFormValue(root, '#create-course-name', 'Khóa học chưa tạo');
-    setFormValue(root, '#create-course-price', '0');
     setFormValue(root, '#create-course-mentor', '8', 'change');
     fixture.detectChanges();
     page.submitCreateCourse();
@@ -344,7 +343,7 @@ describe('AD06Page', () => {
         businessCode: 'DESIGN_VALIDATION_ERROR',
         message: 'invalid',
         data: null,
-        meta: { fieldErrors: [{ field: 'price', code: 'DECIMAL_CONSTRAINT' }] },
+        meta: { fieldErrors: [{ field: 'title', code: 'STRING_EMPTY' }] },
         traceId: 'test-trace',
       },
       { status: 422, statusText: 'Unprocessable Entity' },
@@ -404,7 +403,6 @@ describe('AD06Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     setFormValue(root, '#create-course-name', 'Khóa học mới');
-    setFormValue(root, '#create-course-price', '250000.00');
     setFormValue(root, '#create-course-mentor', '8', 'change');
     fixture.detectChanges();
     root.querySelector<HTMLButtonElement>('.mentor-more')!.click();
@@ -443,14 +441,13 @@ describe('AD06Page', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     setFormValue(root, '#create-course-name', 'Khóa học mới');
-    setFormValue(root, '#create-course-price', '250000.00');
     setFormValue(root, '#create-course-mentor', '8', 'change');
     fixture.detectChanges();
     const page = fixture.componentInstance;
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     page.submitCreateCourse();
     http.expectOne('/api/v1/admin/courses').flush(successEnvelope(
-      course(77, 'Khóa học mới', null, 'Giảng viên A', '250000.00', 'DRAFT'),
+      course(77, 'Khóa học mới', null, 'Giảng viên A', 'DRAFT'),
       'DESIGN_RESOURCE_CREATED',
     ), { status: 200, statusText: 'OK' });
     await fixture.whenStable();
@@ -484,7 +481,6 @@ function course(
   title: string,
   description: string | null,
   mentorName: string,
-  price: string,
   status: string,
   categoryId: number | null = null,
 ): AdminCourse {
@@ -493,7 +489,6 @@ function course(
     title,
     description,
     thumbnail_url: null,
-    price,
     status,
     mentor: { id: 8, full_name: mentorName, avatar_url: null },
     category_id: categoryId,
@@ -511,7 +506,6 @@ function coursePage(pageNumber: number, total: number, firstCourse?: AdminCourse
           `Course ${offset + index + 1}`,
           null,
           'An Nguyen',
-          '0',
           'DRAFT',
         )),
     pagination: {

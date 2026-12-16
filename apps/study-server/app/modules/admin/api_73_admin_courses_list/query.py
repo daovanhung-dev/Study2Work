@@ -31,7 +31,6 @@ SELECT
     c.name AS title,
     c.description,
     c.thumbnail_url,
-    c.price,
     c.status,
     c.category_id,
     category.name AS category_name,

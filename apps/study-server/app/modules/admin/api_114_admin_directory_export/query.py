@@ -44,7 +44,7 @@ WHERE (CAST(:status AS VARCHAR) IS NULL OR c.status = CAST(:status AS VARCHAR))
 """.format(category_slugs=IT_CATEGORY_SLUGS_SQL)
 
 LIST_ADMIN_EXPORT_COURSES = """
-SELECT c.id, c.name AS title, mentor.full_name AS mentor_name, c.price, c.status,
+SELECT c.id, c.name AS title, mentor.full_name AS mentor_name, c.status,
        category.name AS category_name, c.created_at
 FROM courses AS c
 LEFT JOIN users AS mentor ON mentor.id = c.mentor_id

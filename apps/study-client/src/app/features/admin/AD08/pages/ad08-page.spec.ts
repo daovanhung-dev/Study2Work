@@ -40,7 +40,8 @@ describe('AD08Page', () => {
     expect(root.querySelector<HTMLInputElement>('#course-id')?.value).toBe('9007199254740993');
     expect(root.querySelector<HTMLInputElement>('input[name="title"]')?.value).toBe('Course title');
     expect(root.querySelector<HTMLTextAreaElement>('textarea[name="description"]')?.value).toBe('Course description');
-    expect(root.querySelector<HTMLInputElement>('input[name="price"]')?.value).toBe('4850000.00');
+    expect(root.querySelector('input[name="price"]')).toBeNull();
+    expect(root.textContent).not.toContain('học phí');
     expect(root.querySelector<HTMLSelectElement>('select[name="category_id"]')?.value).toBe('');
     expect(root.textContent).toContain('Mentor Example');
     expect(root.textContent).toContain('PUBLISHED');
@@ -67,7 +68,6 @@ describe('AD08Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     input(root, 'input[name="title"]', '  Updated title  ');
     input(root, 'textarea[name="description"]', 'Updated description');
-    input(root, 'input[name="price"]', '4850000.75');
     submit(root);
 
     const request = http.expectOne({ url: '/api/v1/admin/courses/9007199254740993', method: 'PUT' });
@@ -75,9 +75,8 @@ describe('AD08Page', () => {
       title: 'Updated title',
       description: 'Updated description',
       thumbnail_url: 'https://media.example.test/course.jpg',
-      price: '4850000.75',
     });
-    request.flush(updatedEnvelope(coursePage(course({ title: 'Updated title', description: 'Updated description', price: '4850000.75' }))));
+    request.flush(updatedEnvelope(coursePage(course({ title: 'Updated title', description: 'Updated description' }))));
     fixture.detectChanges();
 
     expect(fixture.componentInstance.saving()).toBe(false);
@@ -260,7 +259,6 @@ function course(overrides: Partial<AdminCourse> = {}): AdminCourse {
     title: 'Course title',
     description: 'Course description',
     thumbnail_url: 'https://media.example.test/course.jpg',
-    price: '4850000.00',
     status: 'PUBLISHED',
     mentor: { id: 91, full_name: 'Mentor Example', avatar_url: null },
     category_id: null,

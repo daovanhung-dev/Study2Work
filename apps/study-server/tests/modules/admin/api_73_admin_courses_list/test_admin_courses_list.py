@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from typing import Any
 
 import app.modules.admin.api_73_admin_courses_list.view as courses_view
@@ -56,7 +55,6 @@ def course_row(**overrides: Any) -> dict[str, Any]:
         "title": "Linear Algebra",
         "description": "Vectors and matrices",
         "thumbnail_url": "https://example.test/course.png",
-        "price": Decimal("125.50"),
         "status": "DRAFT",
         "mentor_id": 501,
         "mentor_full_name": "Ada Lovelace",
@@ -111,7 +109,7 @@ def test_get_admin_courses_returns_default_page_and_uses_read_only_queries(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Trả Page<Course>, decimal price dạng chuỗi và count/list params mặc định."""
+    """Trả Page<Course> và count/list params mặc định."""
 
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
@@ -129,7 +127,6 @@ def test_get_admin_courses_returns_default_page_and_uses_read_only_queries(
         "total": 21,
         "total_pages": 2,
     }
-    assert payload["data"]["items"][0]["price"] == "125.50"
     assert payload["data"]["items"][0]["mentor"] == {
         "id": 501,
         "full_name": "Ada Lovelace",
@@ -494,4 +491,5 @@ def test_get_admin_courses_openapi_declares_query_page_course_and_errors(
     page = openapi["components"]["schemas"][page_ref.rsplit("/", 1)[-1]]
     course_ref = page["properties"]["items"]["items"]["$ref"]
     course = openapi["components"]["schemas"][course_ref.rsplit("/", 1)[-1]]
-    assert {"id", "title", "price", "status", "mentor"} <= set(course["properties"])
+    assert {"id", "title", "status", "mentor"} <= set(course["properties"])
+    assert "price" not in course["properties"]

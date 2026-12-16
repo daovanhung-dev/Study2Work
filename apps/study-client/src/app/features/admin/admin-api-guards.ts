@@ -38,7 +38,6 @@ export function isAdminCourse(value: unknown): value is AdminCourse {
     && typeof value['title'] === 'string'
     && (value['description'] === null || typeof value['description'] === 'string')
     && (value['thumbnail_url'] === null || typeof value['thumbnail_url'] === 'string')
-    && typeof value['price'] === 'string'
     && typeof value['status'] === 'string'
     && (value['category_id'] === null || Number.isSafeInteger(value['category_id']));
   if (!isCourseProjectionValid) return false;

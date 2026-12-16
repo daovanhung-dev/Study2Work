@@ -411,7 +411,6 @@ function course(id: number, title: string): AdminCourse {
     title,
     description: null,
     thumbnail_url: null,
-    price: '0',
     status: 'PUBLISHED',
     mentor: { id: 8, full_name: 'An Nguyen', avatar_url: null },
     category_id: null,

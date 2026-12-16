@@ -1,5 +1,10 @@
 # AD-08 — Chỉnh sửa khóa học · Tổng quan
 
+## Current Course policy update — 2026-12-16
+
+The active edit form does not load or edit price; API #75 updates metadata only and leaves any historical value untouched.
+
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `AD-08` |

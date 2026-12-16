@@ -31,7 +31,7 @@ def create_mentor_course(
     valid = validate_create(authorization, payload, trace_id=trace_id)
     if isinstance(valid, JSONResponse):
         return valid
-    mentor_id, payload, price = valid
+    mentor_id, payload = valid
     try:
         # Khóa tài khoản để role/status không đổi trong giao dịch tạo khóa.
         if query_one(db, LOCK_MENTOR, {"mentor_id": mentor_id}) is None:
@@ -49,7 +49,6 @@ def create_mentor_course(
                 "mentor_id": mentor_id,
                 "title": payload.title,
                 "description": payload.description,
-                "price": price,
             },
         )
         mentor = query_one(db, GET_MENTOR, {"mentor_id": mentor_id})

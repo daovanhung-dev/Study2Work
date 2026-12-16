@@ -1,5 +1,10 @@
 # ST-04 — Kiểm tra ghi danh trước đăng ký · Tổng quan
 
+## Current Course policy update — 2026-12-16
+
+Student enrollment is free for eligible published courses: #08/#15 check eligibility, #19 creates enrollment directly, and #20 confirms it. Historical Course price does not gate the flow.
+
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `ST-04` |
