@@ -68,7 +68,7 @@ sequenceDiagram
     M->>UI: Submit lecture
     UI->>L: POST /mentor/courses/{course_id}/lectures
     L->>L: Auth + direct-owner + resolve UploadAsset scope
-    L->>L: INSERT lessons(PUBLISHED) + lesson_uploads + commit
+    L->>L: INSERT lessons(PENDING_REVIEW) + lesson_uploads + root LESSON Content pointer + commit
     L-->>UI: 201 Lecture{id,...} hoặc 401/403/404/422/500
     UI->>D: Điều hướng ME-05, truyền lectureId
     D-->>UI: 200 Lecture detail hoặc 401/403/404/500
@@ -104,7 +104,7 @@ sequenceDiagram
 | `asset_refs` | string required chứa JSON array ordered unique signed-int64 IDs; `"[]"` hợp lệ | Resolve #34 uploads cùng owner, purpose `LECTURE`, course; response `assets` theo request order. |
 | `order` | signed int32 required; source không đặt positivity rule | `lessons.sort_order`; response `data.order` |
 
-- View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PUBLISHED` và `CURRENT_TIMESTAMP` → INSERT `lesson_uploads` theo thứ tự (nếu có) → commit → response `Lecture`.
+- View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT/lock course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PENDING_REVIEW` → INSERT `lesson_uploads` theo thứ tự (nếu có) → insert root `LESSON` Content pointer with matching status → commit atomically → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
 - API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.

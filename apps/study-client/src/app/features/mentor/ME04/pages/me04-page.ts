@@ -347,7 +347,7 @@ export class ME04Page implements OnInit {
               return;
             }
             this.createdLectureId.set(lectureId);
-            this.createMessage.set('Bài giảng đã được tạo và xuất bản.');
+            this.createMessage.set('Bài giảng đã được gửi Admin kiểm duyệt.');
             this.openLecture(lectureId);
             return;
           }
@@ -499,7 +499,7 @@ function isCreatedLecture(
     value['title'] !== payload.title ||
     value['content'] !== payload.content ||
     value['order'] !== payload.order ||
-    value['status'] !== 'PUBLISHED' ||
+    value['status'] !== 'PENDING_REVIEW' ||
     !Array.isArray(value['assets']) ||
     value['assets'].length !== files.length ||
     !value['assets'].every(isUploadAsset)

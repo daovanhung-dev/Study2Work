@@ -68,6 +68,7 @@ def content_row(**overrides: Any) -> dict[str, Any]:
         "status": "PUBLISHED",
         "parent_id": None,
         "order": 2,
+        "lesson_preview": None,
         **overrides,
     }
 
@@ -133,6 +134,7 @@ def test_get_admin_content_returns_current_content_projection_read_only(
         "status": "PUBLISHED",
         "parent_id": None,
         "order": 2,
+        "lesson_preview": None,
     }
     assert captured == [(detail_view.FIND_ADMIN_CONTENT, {"content_id": 901})]
     assert "WHERE id = :content_id" in captured[0][0]
@@ -141,6 +143,131 @@ def test_get_admin_content_returns_current_content_projection_read_only(
     assert payload["traceId"] == response.headers["X-Trace-Id"]
     assert session.commit_count == 0
     assert session.rollback_count == 0
+
+
+def test_get_admin_content_returns_lesson_text_and_ordered_assets_for_review(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """API #79 resolves LESSON pointer and returns video/files in asset order."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    captured = install_detail_query(
+        monkeypatch,
+        row=content_row(
+            content_type="LESSON",
+            title="Lesson One",
+            payload={"lecture_id": "42"},
+            status="PENDING_REVIEW",
+        ),
+    )
+    preview_queries: list[tuple[str, dict[str, Any]]] = []
+
+    def query_many(_db, query, params):
+        """Trả projection bài giảng và asset links theo thứ tự lưu."""
+
+        preview_queries.append((query, dict(params)))
+        assert query == detail_view.FIND_ADMIN_LESSON_PREVIEW
+        return [
+            {
+                "id": 42,
+                "course_id": 501,
+                "title": "Lesson One",
+                "content": "# Introduction",
+                "video_url": None,
+                "order": 0,
+                "status": "PENDING_REVIEW",
+                "asset_id": 8,
+                "asset_name": "lesson.mp4",
+                "asset_url": "https://cdn.example.test/lesson.mp4",
+                "asset_content_type": "video/mp4",
+                "asset_size_bytes": 400,
+                "asset_status": "UPLOADED",
+            },
+            {
+                "id": 42,
+                "course_id": 501,
+                "title": "Lesson One",
+                "content": "# Introduction",
+                "video_url": None,
+                "order": 0,
+                "status": "PENDING_REVIEW",
+                "asset_id": 9,
+                "asset_name": "notes.pdf",
+                "asset_url": "https://cdn.example.test/notes.pdf",
+                "asset_content_type": "application/pdf",
+                "asset_size_bytes": 100,
+                "asset_status": "UPLOADED",
+            },
+        ]
+
+    monkeypatch.setattr(detail_view, "query_many", query_many)
+    response = get_detail(client)
+
+    assert response.status_code == 200
+    assert response.json()["data"]["lesson_preview"] == {
+        "id": 42,
+        "course_id": 501,
+        "title": "Lesson One",
+        "content": "# Introduction",
+        "video_url": None,
+        "order": 0,
+        "status": "PENDING_REVIEW",
+        "assets": [
+            {
+                "id": "8",
+                "name": "lesson.mp4",
+                "url": "https://cdn.example.test/lesson.mp4",
+                "content_type": "video/mp4",
+                "size_bytes": 400,
+                "status": "UPLOADED",
+            },
+            {
+                "id": "9",
+                "name": "notes.pdf",
+                "url": "https://cdn.example.test/notes.pdf",
+                "content_type": "application/pdf",
+                "size_bytes": 100,
+                "status": "UPLOADED",
+            },
+        ],
+    }
+    assert captured == [(detail_view.FIND_ADMIN_CONTENT, {"content_id": 901})]
+    assert preview_queries == [
+        (detail_view.FIND_ADMIN_LESSON_PREVIEW, {"lecture_id": 42, "course_id": 501})
+    ]
+    assert session.commit_count == 0
+    assert session.rollback_count == 0
+
+
+def test_get_admin_content_fails_closed_when_lesson_pointer_is_malformed(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Admin không nhận Content LESSON preview khi pointer bị sai format."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    install_detail_query(
+        monkeypatch,
+        row=content_row(content_type="LESSON", payload={"lecture_id": "not-an-id"}),
+    )
+
+    def fail_query(*_args, **_kwargs):
+        """Bảo đảm pointer sai không được đưa vào query bài giảng."""
+
+        raise AssertionError("lesson preview should not be queried")
+
+    monkeypatch.setattr(detail_view, "query_many", fail_query)
+    response = get_detail(client)
+
+    assert response.status_code == 500
+    assert response.json()["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert session.rollback_count == 1
+    assert session.commit_count == 0
 
 
 def test_get_admin_content_authenticates_before_invalid_path_or_query(

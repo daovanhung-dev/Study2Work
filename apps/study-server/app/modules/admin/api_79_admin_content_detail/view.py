@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Mapping
 from typing import Any
 
-from app.core.database import query_one
+from app.core.database import query_many, query_one
 from app.core.responses import error_response, success_response
-from app.modules.admin.api_79_admin_content_detail.query import FIND_ADMIN_CONTENT
+from app.modules.admin.api_79_admin_content_detail.models import AdminLessonPreviewResponse
+from app.modules.admin.api_79_admin_content_detail.query import (
+    FIND_ADMIN_CONTENT,
+    FIND_ADMIN_LESSON_PREVIEW,
+)
 from app.modules.admin.api_79_admin_content_detail.validate import (
     parse_admin_content_id,
     validate_admin_request,
@@ -95,6 +100,115 @@ def _map_content(
         return None
 
 
+def _parse_lecture_id(payload: Mapping[str, Any]) -> int | None:
+    """Đọc payload.lecture_id dạng decimal text trong signed int64."""
+
+    value = payload.get("lecture_id")
+    if (
+        not isinstance(value, str)
+        or len(value) > 19
+        or re.fullmatch(r"[1-9][0-9]*", value) is None
+    ):
+        return None
+    lecture_id = int(value)
+    return lecture_id if lecture_id <= 2**63 - 1 else None
+
+
+def _map_lesson_preview(
+    rows: list[Mapping[str, Any]],
+    *,
+    requested_lecture_id: int,
+    requested_course_id: int,
+) -> AdminLessonPreviewResponse | None:
+    """Kiểm tra Lesson/asset projection rồi dựng preview theo asset_position."""
+
+    if not rows:
+        return None
+    first = rows[0]
+    required = {"id", "course_id", "title", "content", "video_url", "order", "status"}
+    if not required.issubset(first.keys()):
+        return None
+    if (
+        type(first.get("id")) is not int
+        or first.get("id") != requested_lecture_id
+        or type(first.get("course_id")) is not int
+        or first.get("course_id") != requested_course_id
+        or not isinstance(first.get("title"), str)
+        or (first.get("content") is not None and not isinstance(first.get("content"), str))
+        or (first.get("video_url") is not None and not isinstance(first.get("video_url"), str))
+        or type(first.get("order")) is not int
+        or not isinstance(first.get("status"), str)
+    ):
+        return None
+
+    assets: list[dict[str, Any]] = []
+    for row in rows:
+        # Mọi row phải thuộc cùng Lesson để không trộn asset giữa các nội dung.
+        if (
+            not isinstance(row, Mapping)
+            or row.get("id") != requested_lecture_id
+            or row.get("course_id") != requested_course_id
+            or row.get("title") != first.get("title")
+            or row.get("content") != first.get("content")
+            or row.get("video_url") != first.get("video_url")
+            or row.get("order") != first.get("order")
+            or row.get("status") != first.get("status")
+        ):
+            return None
+
+        asset_id = row.get("asset_id")
+        if asset_id is None:
+            if any(
+                row.get(field) is not None
+                for field in (
+                    "asset_name",
+                    "asset_url",
+                    "asset_content_type",
+                    "asset_size_bytes",
+                    "asset_status",
+                )
+            ):
+                return None
+            continue
+
+        # Chỉ nhận metadata asset đầy đủ đã được JOIN từ uploads.
+        if (
+            type(asset_id) is not int
+            or asset_id <= 0
+            or not isinstance(row.get("asset_name"), str)
+            or not isinstance(row.get("asset_url"), str)
+            or not isinstance(row.get("asset_content_type"), str)
+            or type(row.get("asset_size_bytes")) is not int
+            or row.get("asset_size_bytes") < 0
+            or not isinstance(row.get("asset_status"), str)
+        ):
+            return None
+        assets.append(
+            {
+                "id": str(asset_id),
+                "name": row.get("asset_name"),
+                "url": row.get("asset_url"),
+                "content_type": row.get("asset_content_type"),
+                "size_bytes": row.get("asset_size_bytes"),
+                "status": row.get("asset_status"),
+            }
+        )
+
+    try:
+        return AdminLessonPreviewResponse(
+            id=requested_lecture_id,
+            course_id=requested_course_id,
+            title=first.get("title"),
+            content=first.get("content"),
+            video_url=first.get("video_url"),
+            order=first.get("order"),
+            status=first.get("status"),
+            assets=assets,
+        )
+    except (TypeError, ValidationError):
+        return None
+
+
 # API #79 admin_content_detail
 def get_admin_content(
     *,
@@ -139,10 +253,47 @@ def get_admin_content(
         logger.error("Admin Content detail mapping failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)
 
-    # Trả Content hiện hành; version/author chưa có output contract và không được suy đoán.
+    lesson_preview = None
+    if content.content_type == "LESSON":
+        lecture_id = _parse_lecture_id(content.payload)
+        if lecture_id is None:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin Content lesson pointer was invalid; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+
+        # Đọc Lesson cùng course và ordered UploadAsset links cho Admin preview.
+        try:
+            rows = query_many(
+                db,
+                FIND_ADMIN_LESSON_PREVIEW,
+                {"lecture_id": lecture_id, "course_id": content.course_id},
+            )
+        except SQLAlchemyError:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin lesson preview query failed; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+
+        if not isinstance(rows, list) or not all(isinstance(row, Mapping) for row in rows):
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin lesson preview rows were malformed; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+        lesson_preview = _map_lesson_preview(
+            rows,
+            requested_lecture_id=lecture_id,
+            requested_course_id=content.course_id,
+        )
+        if lesson_preview is None:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin lesson preview projection failed; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+
+    # Trả Content và preview bài giảng; author/version chưa có output contract.
     return success_response(
         business_code="DESIGN_RESOURCE_RETRIEVED",
         message="Content retrieved.",
         trace_id=trace_id,
-        data=content.model_dump(mode="json"),
+        data={
+            **content.model_dump(mode="json"),
+            "lesson_preview": lesson_preview.model_dump(mode="json") if lesson_preview else None,
+        },
     )

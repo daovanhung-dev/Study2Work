@@ -6,6 +6,7 @@
 | Test ID | Type | Event | Rule/API | Priority |
 |---|---|---|---|---|
 | `AD-06-TC-001` | Planning ref / not run | `AC-32` | See source acceptance section | P1 |
+| `AD-06-TC-002` | Current-source regression | Pending Course review queue | API #73 | P1 |
 
 ## 2. Test planning references
 
@@ -20,6 +21,15 @@
 - **Expected API/data:** Theo [API Integration](04-api-integration.md); không phát sinh request trong lần tạo tài liệu.
 - **Failure / edge assertion:** Không đánh dấu pass cho `UNWIRED`, `IMPLEMENTATION BLOCKED` hoặc `RUNTIME NOT VERIFIED`.
 - **References:** `AC-32`, [Events](02-events.md), [Business Rules](05-business-rules.md), [source DD](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/AD-06.md).
+
+### AD-06-TC-002 — Current-source regression
+- **Mục tiêu:** Mở nhanh hàng đợi Course `PENDING_REVIEW` và tránh stale filters làm ẩn Course cần duyệt.
+- **Precondition:** AD-06 is loaded and a Course exists with status `PENDING_REVIEW`.
+- **Steps:** Set other list filters, activate “Khóa học chờ duyệt”, then inspect the API request and returned Course row.
+- **Expected UI/state:** q/mentor/category clear, status shows “Chờ duyệt”, Course row is visible and a safe ID links to AD-07.
+- **Expected API/data:** GET #73 uses only `status=PENDING_REVIEW&page=1`.
+- **Failure / edge assertion:** A missing result is not reported as a successful review submission; API errors remain visible.
+- **References:** API #73, [Navigation](06-navigation.md), [AD-07](../AD-07-ChiTietKhoaHocQuanTri/00-overview.md).
 
 ## 3. Source acceptance / test plan (not run)
 

@@ -533,7 +533,9 @@ The ST-26 component stylesheet is below its configured warning budget. These
 source-backed states and safeguards complete static screen coverage; runtime remains unverified. Mentor pages call
 their source-backed APIs; ME-03 follows changed course IDs, cancels stale
 requests, validates #46/#49/#65 response shapes and renders the #49 content
-tree and #65 aggregate roster independently. It renders optional #65 Student
+tree and #65 aggregate roster independently. A #47-created `LESSON` pointer
+routes to ME-05 using decimal-string `payload.lecture_id`; ordinary Content
+nodes retain their ME-07 route. It renders optional #65 Student
 avatars only for HTTPS/same-origin URLs with an initials fallback. #65 remains a local
 `Page<MentorStudentProgress>` projection that differs from the catalog, and
 direct-owner scope may differ from assigned-course expectations. Five routed
@@ -572,23 +574,26 @@ ME-05 is registered at `/mentor/lectures/:lectureId` and calls #48 through
 `MentorApiService`. The page cancels stale route reads, validates the success
 envelope/business code/lecture identity and response fields, provides loading,
 invalid/not-found/forbidden/error/retry states, renders T041 Markdown as escaped text,
-and lists asset metadata without opening an unverified URL. A #48 HTTP 403 is a
+and lists asset metadata. For playback it selects the first ordered `video/*`
+asset and uses native HTML5 controls only for an absolute HTTP(S) URL without
+embedded credentials; a #48 HTTP 403 is a
 non-revealing access-denied state with a course-list link and no retry; transient
 errors retain retry. It links to ME-03 and ME-06 with the validated course ID.
-The screen now scores 100% under the static DD-safe rubric; unsupported Stitch
-player/analytics/discussion/edit/status/file-open features and assigned-course
-authorization remain gated; browser/live-schema runtime is unverified.
+Unsupported Stitch transcript/chapter/custom player data, analytics/discussion,
+edit/status and non-video file-open features and assigned-course authorization
+remain gated; storage/browser/live-schema runtime is unverified.
 
 ME-06 is registered at `/mentor/courses/:courseId/content` and calls #49.
 Route ID changes cancel old reads; the page validates the success envelope,
 exact business code, course-scoped Content fields, unique IDs, parent
 existence and cycles before rendering. It builds the flat response into a
 parent-child list using server sibling order, exposes mutation links only after
-#49 confirms owner access, gives per-node actions at least 44px hit areas and
-wraps them on narrow layouts, and handles invalid/loading/empty/404/403/error-
+#49 confirms owner access. A valid `LESSON` pointer opens ME-05 and skips
+generic Content edit/action links; ordinary nodes retain those links. ME-06
+gives per-node actions at least 44px hit areas and wraps them on narrow layouts,
+and handles invalid/loading/empty/404/403/error-
 retry states. The screen now scores 100% under the static DD-safe rubric;
 Stitch filters, expand/collapse, reorder, KPI/audit panels, assigned-course
-policy and live/browser runtime remain open.
 
 ME-07 is route-reactive and calls #49 in create/edit mode, cancels stale reads,
 validates the exact success envelope/code and course-scoped Content records,
@@ -679,3 +684,9 @@ aggregate handler source is newer than the open API #21 DD/catalog projection;
 this source-backed implementation does not approve or rewrite that contract.
 See `.agents/worklog/2026-12-15/student-progress-navigation-sync.md` for tests
 and verification limits.
+
+## Scoped lecture review update — 2026-12-16
+
+This source snapshot supersedes earlier ME-04 notes that described API #47 as publishing on creation and AD-11 notes that described review actions as unwired. API #47 creates the Lesson and root LESSON Content pointer as `PENDING_REVIEW` in the same transaction; API #78 includes that pointer in the Admin queue. API #49 lists all active Content statuses, so the Mentor course tree still displays pending lessons. ME-04 confirms submission and ME-05 labels `PENDING_REVIEW`.
+
+AD-11 calls API #79 for linked Lesson Markdown and ordered uploads, shows safe links and a native video player, and calls #80/#81 after confirmation. #80 atomically publishes linked Lesson and Content as `PUBLISHED` (generic Content becomes `APPROVED`); #81 rejects both linked Lesson and Content. API #52 blocks Mentor status changes for LESSON; API #85 blocks direct publication while the linked review Content remains unapproved. Focused server tests: 184 passed; Ruff passed. Angular browser specs were not runnable because Node/npm are absent. Live schema/deployment and browser runtime remain unverified. See `.agents/worklog/2026-12-16/fix-lecture-admin-review-approval.md`.

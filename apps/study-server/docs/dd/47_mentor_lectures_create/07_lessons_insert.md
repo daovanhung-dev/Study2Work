@@ -44,7 +44,7 @@ status: "Draft — Needs Confirmation"
 | 4 | content | Lecture content | TEXT | N/A | N/A | No in DB; required in API |  | `request.content` Markdown text unchanged | Request content | 3.3 | T041 user decision: request and persisted/returned content are Markdown strings. |
 | 5 | video_url | Lecture video URL | TEXT | N/A | N/A | No |  | Omitted | N/A | 3.3 | No request field; nullable legacy column remains NULL. |
 | 6 | sort_order | Lecture order | INT | N/A | N/A | No in DB; required in API |  | Request order | Request body | 3.3 | Logical order → physical sort_order; no positivity rule inferred. |
-| 7 | status | Lesson status | VARCHAR | 20 | N/A | No in DB; explicit value supplied |  | `PUBLISHED` | User decision | 3.3 | Explicit INSERT value; does not use legacy default DRAFT. |
+| 7 | status | Lesson status | VARCHAR | 20 | N/A | No in DB; explicit value supplied |  | `PENDING_REVIEW` | Current review workflow | 3.3 | New lessons stay unavailable until Admin API #80 approves and publishes them. |
 | 8 | created_at | Creation time | TIMESTAMP | N/A | N/A | Yes |  | `CURRENT_TIMESTAMP` | Database clock | 3.3 | Legacy DDL has no default; live timezone/schema behavior is not verified. |
 | 9 | updated_at | Update time | TIMESTAMP | N/A | N/A | Yes |  | `CURRENT_TIMESTAMP` | Database clock | 3.3 | Same database timestamp expression as created_at. |
 

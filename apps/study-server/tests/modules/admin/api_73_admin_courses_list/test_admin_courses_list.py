@@ -196,14 +196,19 @@ def test_get_admin_courses_applies_exact_status_and_mentor_filters(
 
     client.app.dependency_overrides[get_db] = override_db(FakeSession())
     allow_admin_token(monkeypatch)
-    captured = install_query_rows(monkeypatch, rows=[course_row()], total=21)
+    captured = install_query_rows(
+        monkeypatch,
+        rows=[course_row(status="PENDING_REVIEW")],
+        total=21,
+    )
 
     response = get_courses_response(
         client,
-        params={"status": "SUSPENDED", "mentor": "501", "page": "2"},
+        params={"status": "PENDING_REVIEW", "mentor": "501", "page": "2"},
     )
 
     assert response.status_code == 200
+    assert response.json()["data"]["items"][0]["status"] == "PENDING_REVIEW"
     assert response.json()["data"]["pagination"] == {
         "page": 2,
         "size": 20,
@@ -211,14 +216,14 @@ def test_get_admin_courses_applies_exact_status_and_mentor_filters(
         "total_pages": 2,
     }
     assert captured[0][1] == {
-        "status": "SUSPENDED",
+        "status": "PENDING_REVIEW",
         "mentor": 501,
         "category": None,
         "q": None,
         "q_pattern": None,
     }
     assert captured[1][1] == {
-        "status": "SUSPENDED",
+        "status": "PENDING_REVIEW",
         "mentor": 501,
         "category": None,
         "q": None,

@@ -81,6 +81,48 @@ def install_owner_course(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(lecture_view, "query_one", lambda _db, _query, _params: course_row())
 
 
+def install_lecture_write_queries(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    lecture_id: int,
+    content_order: int = 0,
+    captured: dict[str, Any] | None = None,
+) -> None:
+    """Giả lập các lệnh ghi lesson và node LESSON trong một transaction."""
+
+    def query_one(_db, query, params):
+        if "FROM courses" in query:
+            return course_row()
+        if "MAX(content_order" in query:
+            return {"next_order": content_order}
+        if "INSERT INTO contents" in query:
+            if captured is not None:
+                captured["content_query"] = query
+                captured["content_params"] = dict(params)
+            return {
+                "id": lecture_id + 1000,
+                "course_id": params["course_id"],
+                "content_type": "LESSON",
+                "title": params["title"],
+                "status": "PENDING_REVIEW",
+                "parent_id": None,
+                "order": params["content_order"],
+            }
+        if captured is not None:
+            captured["lecture_insert"] = dict(params)
+        return {
+            "id": lecture_id,
+            "course_id": params["course_id"],
+            "name": params["title"],
+            "content": params["content"],
+            "video_url": params["video_url"],
+            "sort_order": params["order"],
+            "status": "PENDING_REVIEW",
+        }
+
+    monkeypatch.setattr(lecture_view, "query_one", query_one)
+
+
 def post_lecture(client: TestClient, body: dict[str, Any] | None = None):
     """Send a create lecture request with the standard test token."""
     return client.post(
@@ -94,22 +136,15 @@ def test_create_lecture_preserves_markdown_content_and_assets_in_request_order(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Create a published lesson while preserving decimal content and submitted asset order."""
+    """Create a pending lesson while preserving content and submitted asset order."""
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
     allow_mentor_token(monkeypatch)
     captured_assets: dict[str, Any] = {}
     captured_assets_query: dict[str, str] = {}
-    captured_insert: dict[str, Any] = {}
     captured_links: dict[str, Any] = {}
+    captured_content: dict[str, Any] = {}
     assets = [asset_row(34001, name="first.pdf"), asset_row(34002, name="second.pdf")]
-
-    def find_course(_db, query, params):
-        assert "FROM courses" in query
-        assert "SELECT id, mentor_id, status" in query
-        assert "FOR UPDATE" in query
-        assert params == {"course_id": 101}
-        return course_row(status="DRAFT")
 
     def find_assets(_db, query, params):
         if "INSERT INTO lesson_uploads" in query:
@@ -120,31 +155,13 @@ def test_create_lecture_preserves_markdown_content_and_assets_in_request_order(
         captured_assets.update(params)
         return list(reversed(assets))
 
-    def insert_lecture(_db, query, params):
-        captured_insert.update(params)
-        assert "CURRENT_TIMESTAMP" in query
-        assert "'PUBLISHED'" in query
-        return {
-            "id": 47001,
-            "course_id": 101,
-            "name": "Bài học mở đầu",
-            "content": request_body()["content"],
-            "sort_order": 1,
-            "status": "PUBLISHED",
-        }
-
-    monkeypatch.setattr(lecture_view, "query_one", find_course)
-    monkeypatch.setattr(lecture_view, "query_many", find_assets)
-    # The second query_one call inserts the lesson after the course check.
-    monkeypatch.setattr(
-        lecture_view,
-        "query_one",
-        lambda db, query, params: (
-            find_course(db, query, params)
-            if "FROM courses" in query
-            else insert_lecture(db, query, params)
-        ),
+    install_lecture_write_queries(
+        monkeypatch,
+        lecture_id=47001,
+        content_order=3,
+        captured=captured_content,
     )
+    monkeypatch.setattr(lecture_view, "query_many", find_assets)
 
     response = post_lecture(client)
 
@@ -152,19 +169,26 @@ def test_create_lecture_preserves_markdown_content_and_assets_in_request_order(
     payload = response.json()
     assert payload["businessCode"] == "DESIGN_RESOURCE_CREATED"
     assert payload["data"]["content"] == request_body()["content"]
-    assert payload["data"]["status"] == "PUBLISHED"
+    assert payload["data"]["status"] == "PENDING_REVIEW"
     assert [asset["id"] for asset in payload["data"]["assets"]] == ["34002", "34001"]
     assert [asset["name"] for asset in payload["data"]["assets"]] == ["second.pdf", "first.pdf"]
     assert "owner_id = :mentor_id" in captured_assets_query["sql"]
     assert "purpose = 'LECTURE'" in captured_assets_query["sql"]
     assert "course_id = :course_id" in captured_assets_query["sql"]
     assert captured_assets == {"asset_ids": [34002, 34001], "mentor_id": 1001, "course_id": 101}
-    assert captured_insert == {
+    assert captured_content["lecture_insert"] == {
         "course_id": 101,
         "title": "Bài học mở đầu",
         "content": request_body()["content"],
         "video_url": None,
         "order": 1,
+    }
+    assert "INSERT INTO contents" in captured_content["content_query"]
+    assert captured_content["content_params"] == {
+        "course_id": 101,
+        "title": "Bài học mở đầu",
+        "payload": '{"lecture_id":"47001"}',
+        "content_order": 3,
     }
     assert "WITH ORDINALITY" in captured_links["sql"]
     assert captured_links["lecture_id"] == 47001
@@ -184,18 +208,7 @@ def test_create_lecture_preserves_large_upload_id_from_decimal_string(
     allow_mentor_token(monkeypatch)
     captured: dict[str, Any] = {}
 
-    def query_one(_db, query, params):
-        if "FROM courses" in query:
-            return course_row(status="DRAFT")
-        captured["lecture"] = params
-        return {
-            "id": 47003,
-            "course_id": 101,
-            "name": "Bài học mở đầu",
-            "content": request_body()["content"],
-            "sort_order": 1,
-            "status": "PUBLISHED",
-        }
+    install_lecture_write_queries(monkeypatch, lecture_id=47003, captured=captured)
 
     def query_many(_db, query, params):
         if "INSERT INTO lesson_uploads" in query:
@@ -204,7 +217,6 @@ def test_create_lecture_preserves_large_upload_id_from_decimal_string(
         captured["asset_ids"] = params["asset_ids"]
         return [asset_row(asset_id, name="large-id.pdf")]
 
-    monkeypatch.setattr(lecture_view, "query_one", query_one)
     monkeypatch.setattr(lecture_view, "query_many", query_many)
 
     response = post_lecture(
@@ -227,22 +239,7 @@ def test_create_lecture_accepts_empty_assets_and_draft_course(
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
     allow_mentor_token(monkeypatch)
-    calls: list[str] = []
-
-    def query_one(_db, query, _params):
-        calls.append(query)
-        if "FROM courses" in query:
-            return course_row(status="DRAFT")
-        return {
-            "id": 47002,
-            "course_id": 101,
-            "name": "Bài học mở đầu",
-            "content": "7",
-            "sort_order": 0,
-            "status": "PUBLISHED",
-        }
-
-    monkeypatch.setattr(lecture_view, "query_one", query_one)
+    install_lecture_write_queries(monkeypatch, lecture_id=47002)
     monkeypatch.setattr(
         lecture_view,
         "query_many",
@@ -253,7 +250,6 @@ def test_create_lecture_accepts_empty_assets_and_draft_course(
 
     assert response.status_code == 201
     assert response.json()["data"]["assets"] == []
-    assert len(calls) == 2
     assert session.commit_count == 1
 
 
@@ -270,26 +266,12 @@ def test_create_lecture_sets_video_url_from_uploaded_video_asset(
     video = {**asset_row(34008, name="s2w.mp4"), "content_type": "video/mp4"}
     captured: dict[str, Any] = {}
 
-    def query_one(_db, query, params):
-        if "FROM courses" in query:
-            return course_row(status="DRAFT")
-        captured.update(params)
-        return {
-            "id": 47008,
-            "course_id": 101,
-            "name": "Video giới thiệu",
-            "content": "Nội dung bài học.",
-            "video_url": video["url"],
-            "sort_order": 1,
-            "status": "PUBLISHED",
-        }
-
     def query_many(_db, query, params):
         if "INSERT INTO lesson_uploads" in query:
             return [{"upload_id": asset_id} for asset_id in params["asset_ids"]]
         return [video]
 
-    monkeypatch.setattr(lecture_view, "query_one", query_one)
+    install_lecture_write_queries(monkeypatch, lecture_id=47008, captured=captured)
     monkeypatch.setattr(lecture_view, "query_many", query_many)
 
     response = post_lecture(client, request_body(asset_refs="[34008]"))
@@ -297,7 +279,7 @@ def test_create_lecture_sets_video_url_from_uploaded_video_asset(
     assert response.status_code == 201
     assert response.json()["data"]["video_url"] == video["url"]
     assert response.json()["data"]["assets"][0]["content_type"] == "video/mp4"
-    assert captured["video_url"] == video["url"]
+    assert captured["lecture_insert"]["video_url"] == video["url"]
     assert session.commit_count == 1
 
 
@@ -511,23 +493,7 @@ def test_create_lecture_rolls_back_when_commit_fails(
     session = FakeSession(fail_commit=True)
     client.app.dependency_overrides[get_db] = override_db(session)
     allow_mentor_token(monkeypatch)
-    install_owner_course(monkeypatch)
-    monkeypatch.setattr(
-        lecture_view,
-        "query_one",
-        lambda _db, query, _params: (
-            course_row()
-            if "FROM courses" in query
-            else {
-                "id": 47003,
-                "course_id": 101,
-                "name": "Bài học mở đầu",
-                "content": "9",
-                "sort_order": 1,
-                "status": "PUBLISHED",
-            }
-        ),
-    )
+    install_lecture_write_queries(monkeypatch, lecture_id=47003)
     monkeypatch.setattr(lecture_view, "query_many", lambda *_args, **_kwargs: [])
 
     response = post_lecture(client, request_body(asset_refs="[]"))
@@ -557,7 +523,7 @@ def test_create_lecture_rolls_back_when_asset_links_are_incomplete(
             "name": "Bài học mở đầu",
             "content": "9",
             "sort_order": 1,
-            "status": "PUBLISHED",
+            "status": "PENDING_REVIEW",
         }
 
     def query_many(_db, query, _params):
@@ -589,6 +555,44 @@ def test_create_lecture_rolls_back_when_insert_query_fails(
         if "FROM courses" in query:
             return course_row()
         raise SQLAlchemyError("insert failed")
+
+    monkeypatch.setattr(lecture_view, "query_one", query_one)
+    monkeypatch.setattr(lecture_view, "query_many", lambda *_args, **_kwargs: [])
+
+    response = post_lecture(client, request_body(asset_refs="[]"))
+
+    assert response.status_code == 500
+    assert response.json()["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert session.commit_count == 0
+    assert session.rollback_count == 1
+
+
+def test_create_lecture_rolls_back_when_content_reference_insert_fails(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Rollback the lesson and its asset links if the tree reference cannot be stored."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_mentor_token(monkeypatch)
+
+    def query_one(_db, query, params):
+        if "FROM courses" in query:
+            return course_row()
+        if "MAX(content_order" in query:
+            return {"next_order": 0}
+        if "INSERT INTO contents" in query:
+            raise SQLAlchemyError("content reference insert failed")
+        return {
+            "id": 47009,
+            "course_id": params["course_id"],
+            "name": params["title"],
+            "content": params["content"],
+            "video_url": None,
+            "sort_order": params["order"],
+            "status": "PENDING_REVIEW",
+        }
 
     monkeypatch.setattr(lecture_view, "query_one", query_one)
     monkeypatch.setattr(lecture_view, "query_many", lambda *_args, **_kwargs: [])

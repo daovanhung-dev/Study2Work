@@ -79,6 +79,19 @@ def content_row(**overrides: Any) -> dict[str, Any]:
     }
 
 
+def rejection_lock_row(**overrides: Any) -> dict[str, Any]:
+    """Tạo projection row đang chờ duyệt gồm Content type và Lesson pointer."""
+
+    return {
+        "id": 901,
+        "course_id": 501,
+        "content_type": "QUIZ",
+        "payload": {"question_count": 4},
+        "status": "PENDING_REVIEW",
+        **overrides,
+    }
+
+
 def install_rejection_queries(
     monkeypatch: pytest.MonkeyPatch,
     *,
@@ -86,6 +99,8 @@ def install_rejection_queries(
     update_row: Any = _DEFAULT_ROW,
     fail_lock: bool = False,
     fail_update: bool = False,
+    lesson_row: Any = _DEFAULT_ROW,
+    fail_lesson: bool = False,
     fail_decision: bool = False,
 ) -> tuple[list[tuple[str, dict[str, Any]]], list[dict[str, Any]]]:
     """Cài DB doubles và ghi nhận SQL/bindings cùng decision parameters."""
@@ -101,7 +116,11 @@ def install_rejection_queries(
         if query == reject_view.LOCK_ADMIN_CONTENT_FOR_REJECTION:
             if fail_lock:
                 raise SQLAlchemyError("private lock detail")
-            return {"id": 901, "status": "PENDING_REVIEW"} if lock_row is _DEFAULT_ROW else lock_row
+            return rejection_lock_row() if lock_row is _DEFAULT_ROW else lock_row
+        if query == reject_view.REJECT_ADMIN_LESSON:
+            if fail_lesson:
+                raise SQLAlchemyError("private lesson update detail")
+            return {"id": int(bound["lecture_id"])} if lesson_row is _DEFAULT_ROW else lesson_row
         if query == reject_view.REJECT_ADMIN_CONTENT:
             if fail_update:
                 raise SQLAlchemyError("private update detail")
@@ -326,7 +345,7 @@ def test_patch_admin_content_requires_pending_review_state(
     allow_admin_token(monkeypatch)
     queries, decisions = install_rejection_queries(
         monkeypatch,
-        lock_row={"id": 901, "status": current_status},
+        lock_row=rejection_lock_row(status=current_status),
     )
 
     response = patch_rejection(client)
@@ -337,6 +356,71 @@ def test_patch_admin_content_requires_pending_review_state(
     assert decisions == []
     assert session.rollback_count == 1
     assert session.commit_count == 0
+
+
+def test_patch_admin_lesson_rejection_keeps_lesson_and_content_rejected_atomically(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Admin từ chối LESSON đồng bộ trạng thái Lesson, Content và lý do audit."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    rejected_lesson = content_row(
+        content_type="LESSON",
+        title="Lesson One",
+        payload={"lecture_id": "42"},
+        status="REJECTED",
+    )
+    queries, decisions = install_rejection_queries(
+        monkeypatch,
+        lock_row=rejection_lock_row(content_type="LESSON", payload={"lecture_id": "42"}),
+        update_row=rejected_lesson,
+    )
+
+    response = patch_rejection(client)
+
+    assert response.status_code == 200
+    assert response.json()["data"]["status"] == "REJECTED"
+    assert [query for query, _ in queries] == [
+        reject_view.LOCK_ADMIN_CONTENT_FOR_REJECTION,
+        reject_view.REJECT_ADMIN_LESSON,
+        reject_view.REJECT_ADMIN_CONTENT,
+    ]
+    assert queries[1][1] == {"lecture_id": 42, "course_id": 501}
+    assert decisions[0]["new_status"] == "REJECTED"
+    assert decisions[0]["reason"] == "The answer key is incomplete."
+    assert session.commit_count == 1
+    assert session.rollback_count == 0
+
+
+def test_patch_admin_lesson_rejection_rolls_back_when_linked_lesson_is_missing(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Không từ chối Content nếu linked Lesson không còn pending trong khóa học."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    queries, decisions = install_rejection_queries(
+        monkeypatch,
+        lock_row=rejection_lock_row(content_type="LESSON", payload={"lecture_id": "42"}),
+        lesson_row=None,
+    )
+
+    response = patch_rejection(client)
+
+    assert response.status_code == 500
+    assert response.json()["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert [query for query, _ in queries] == [
+        reject_view.LOCK_ADMIN_CONTENT_FOR_REJECTION,
+        reject_view.REJECT_ADMIN_LESSON,
+    ]
+    assert decisions == []
+    assert session.commit_count == 0
+    assert session.rollback_count == 1
 
 
 @pytest.mark.parametrize(
@@ -452,7 +536,7 @@ def test_pending_detail_and_approval_routes_remain_reachable(
         approve_view,
         "query_one",
         lambda _db, query, _params: (
-            {"id": 901, "status": "PENDING_REVIEW"}
+            rejection_lock_row()
             if query == approve_view.LOCK_ADMIN_CONTENT_FOR_APPROVAL
             else content_row(status="APPROVED")
         ),

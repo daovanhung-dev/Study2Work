@@ -1,5 +1,10 @@
 # AD-06 — Business Rules
 
+## Course review queue source update — 2026-12-16
+
+- The user-approved Course review flow keeps Course review separate from Content/Lesson review. “Khóa học chờ duyệt” clears other list filters and loads `PENDING_REVIEW` Courses through API #73; Admin review remains on the Course detail flow.
+- This update resolves the former source note that the `PENDING_REVIEW` list filter was not available. Other status visibility and permission gates remain unchanged; browser/runtime is not verified.
+
 ## 1. Rule index
 | Rule ID (package alias) | Tên / source ID | Áp dụng | Thực thi | Tests |
 |---|---|---|---|---|

@@ -80,6 +80,8 @@ Runtime đọc đúng một active row từ checked-in legacy candidate `content
 | parent_id | `contents.parent_id` | Nullable; serializes null when absent. |
 | order | `contents.content_order` | Map physical column sang response field `order`. |
 
+For `content_type=LESSON`, `payload.lecture_id` must be a canonical decimal string pointing to a Lesson in the same course. API #79 reads that Lesson and its `lesson_uploads`/`uploads` rows ordered by `asset_position`, then returns a nullable `lesson_preview` with Markdown text, optional `video_url`, Lesson status/order and asset metadata. Missing or malformed pointers and incomplete preview projections fail closed with safe 500; non-LESSON Content returns `lesson_preview: null`.
+
 Không có status predicate ngoài active-row filter. API #78 chọn queue row theo `PENDING_REVIEW`, còn #79 trả trạng thái hiện tại; stale queue policy giữa detail và #80/#81 vẫn cần xác nhận.
 
 ### 2.2. Q2 — selected Content version
@@ -115,7 +117,7 @@ Không có status predicate ngoài active-row filter. API #78 chọn queue row t
 ### 3.1. Direct ApiEnvelope<Content>
 
 - `data` là một Content theo catalog; không bọc Page/list.
-- Map đúng tám field của reusable Content schema.
+- Map tám field reusable Content và thêm `lesson_preview` (null với non-LESSON; Lesson plus ordered assets với LESSON).
 - `data.status` phản ánh row hiện tại; không ép `PENDING_REVIEW`.
 - Không thêm version, author, review_reason, reviewer, decision history hoặc audit fields.
 - Diagram metadata-read intent và serialized response còn discrepancy; owner cần xác nhận metadata chỉ phục vụ xử lý nội bộ hay cần contract projection khác.
@@ -125,7 +127,7 @@ Không có status predicate ngoài active-row filter. API #78 chọn queue row t
 - Success: HTTP 200 `DESIGN_RESOURCE_RETRIEVED`.
 - Errors: đúng 401/403/404/500 và catalog business codes.
 - `meta={}`; API #79 không có pagination.
-- Runtime `error_response()` trả error `data:null`, phù hợp API guideline.
+- Runtime `error_response()` trả error `data:null`, phù hợp API guideline. Preview không render HTML; client hiển thị Markdown dưới dạng text và chỉ cho phép URL HTTP(S) không nhúng credentials để phát video/mở file.
 
 ### Request Usage Matrix
 

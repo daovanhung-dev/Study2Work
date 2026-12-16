@@ -19,6 +19,7 @@
         <study-icon name="file" />
         @if (exportBusy) { Đang tạo CSV… } @else { Xuất báo cáo CSV }
       </button>
+      <button type="button" class="catalog-action--review course-review-queue-action" (click)="openPendingReviewQueue()">Khóa học chờ duyệt</button>
       <button #addCourseButton class="catalog-action--primary" type="button" (click)="openCreateDialog()"><study-icon name="book" /> Thêm khóa học mới</button>
     </div>
   </header>

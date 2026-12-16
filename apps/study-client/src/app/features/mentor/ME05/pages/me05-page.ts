@@ -15,7 +15,7 @@ import {
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 
 import { ME05LectureDetailService } from '../data-access/me05-lecture-detail.service';
-import type { MentorLecture } from '../../shared/models/mentor-api.models';
+import type { MentorLecture, MentorUploadAsset } from '../../shared/models/mentor-api.models';
 import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { mentorApiErrorMessage } from '../../shared/models/mentor-api-errors';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
@@ -43,6 +43,7 @@ export class ME05Page implements OnInit {
   readonly invalidId = signal(false);
   readonly notFound = signal(false);
   readonly accessDenied = signal(false);
+  readonly videoFailed = signal(false);
 
   ngOnInit(): void {
     this.route.paramMap
@@ -72,12 +73,44 @@ export class ME05Page implements OnInit {
     if (this.lectureId()) this.retry$.next();
   }
 
+  videoAsset(): MentorUploadAsset | null {
+    return this.lecture()?.assets.find((asset) => asset.content_type.toLowerCase().startsWith('video/')) ?? null;
+  }
+
+  statusLabel(status: string): string {
+    switch (status) {
+      case 'PENDING_REVIEW':
+        return 'Chờ Admin duyệt';
+      case 'PUBLISHED':
+        return 'Đã xuất bản';
+      case 'REJECTED':
+        return 'Bị từ chối';
+      default:
+        return status;
+    }
+  }
+
+  videoUrl(): string | null {
+    const raw = this.videoAsset()?.url;
+    if (!raw || this.videoFailed()) return null;
+
+    try {
+      const url = new URL(raw);
+      return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
+        ? url.href
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
   private resetForLecture(id: string | null): void {
     this.lectureId.set(id);
     this.lecture.set(null);
     this.error.set(null);
     this.notFound.set(false);
     this.accessDenied.set(false);
+    this.videoFailed.set(false);
     this.invalidId.set(id === null);
     this.loading.set(id !== null);
   }
@@ -87,6 +120,7 @@ export class ME05Page implements OnInit {
     this.error.set(null);
     this.notFound.set(false);
     this.accessDenied.set(false);
+    this.videoFailed.set(false);
     this.loading.set(true);
   }
 

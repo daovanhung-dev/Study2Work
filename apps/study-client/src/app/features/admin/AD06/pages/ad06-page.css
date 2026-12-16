@@ -92,6 +92,18 @@ study-admin-layout study-ad06-page main.course-catalog.page-width[data-screen-id
   color: currentColor;
 }
 
+.catalog-actions .catalog-action--review {
+  border-color: var(--ocean-primary);
+  color: var(--ocean-primary);
+  background: var(--surface);
+}
+
+.catalog-actions .catalog-action--review:hover {
+  border-color: var(--ocean-hover);
+  color: var(--ocean-hover);
+  background: var(--page-background);
+}
+
 .catalog-actions button,
 .filter-actions button,
 .pagination-controls button {

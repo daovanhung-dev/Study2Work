@@ -516,6 +516,7 @@ def test_s3_provider_streams_content_and_builds_public_url(monkeypatch: pytest.M
         "OBJECT_STORAGE_ACCESS_KEY_ID": "test-access-key",
         "OBJECT_STORAGE_SECRET_ACCESS_KEY": "test-secret-key",
         "OBJECT_STORAGE_PUBLIC_BASE_URL": "https://cdn.example.test/assets/",
+        "OBJECT_STORAGE_ENDPOINT_URL": "http://127.0.0.1:9000",
     }.items():
         monkeypatch.setenv(key, value)
 
@@ -569,3 +570,4 @@ def test_s3_provider_streams_content_and_builds_public_url(monkeypatch: pytest.M
     ]
     assert client_options["service_name"] == "s3"
     assert client_options["aws_access_key_id"] == "test-access-key"
+    assert client_options["config"].s3["addressing_style"] == "path"

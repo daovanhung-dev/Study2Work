@@ -34,11 +34,49 @@ VALUES (
     :content,
     :video_url,
     :order,
-    'PUBLISHED',
+    'PENDING_REVIEW',
     CURRENT_TIMESTAMP,
     CURRENT_TIMESTAMP
 )
 RETURNING id, course_id, name, content, video_url, sort_order, status
+"""
+
+NEXT_ROOT_CONTENT_ORDER = """
+SELECT GREATEST(COALESCE(MAX(content_order::BIGINT) + 1, 0), 0) AS next_order
+FROM contents
+WHERE course_id = :course_id
+  AND parent_id IS NULL
+  AND deleted_at IS NULL
+"""
+
+INSERT_LECTURE_CONTENT = """
+INSERT INTO contents (
+    course_id,
+    content_type,
+    title,
+    payload,
+    status,
+    parent_id,
+    content_order
+)
+VALUES (
+    :course_id,
+    'LESSON',
+    :title,
+    CAST(:payload AS JSONB),
+    'PENDING_REVIEW',
+    NULL,
+    :content_order
+)
+RETURNING
+    id,
+    course_id,
+    content_type,
+    title,
+    payload,
+    status,
+    parent_id,
+    content_order AS "order"
 """
 
 INSERT_LECTURE_ASSET_LINKS = """

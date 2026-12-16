@@ -18,8 +18,10 @@ status: "Draft — Needs Confirmation"
 1. Validate path/body types and ranges; accept content as a required Markdown string; parse `asset_refs` JSON string containing canonical decimal-string IDs or legacy JSON integer elements into an ordered int64 array; allow [], reject duplicates and invalid values.
 2. Read course by path ID; return 404 if missing and 403 unless `courses.mentor_id` equals the authenticated Mentor. Do not filter course status.
 3. Resolve every non-empty asset ID from uploads where owner is the same Mentor, purpose is LECTURE and course_id matches path; any unresolved ID returns the same 404.
-4. Insert lessons with the Markdown content unchanged, status `PUBLISHED` and database `CURRENT_TIMESTAMP` for both required timestamps.
-5. For non-empty asset refs, insert `lesson_uploads` rows in request order in the same transaction; commit and return assets in input order.
+4. Insert lessons with Markdown content unchanged, status `PENDING_REVIEW` and database `CURRENT_TIMESTAMP` for both required timestamps.
+5. For non-empty asset refs, insert `lesson_uploads` rows in request order in the same transaction.
+6. Allocate the next active root `contents.content_order` while holding the course row lock; insert a `PENDING_REVIEW` `LESSON` node with the lecture title and JSONB pointer `{"lecture_id":"<decimal id>"}` so API #78 includes it in the Admin queue.
+7. Commit the pending lesson, upload links and Content pointer together; the API response remains the existing `LectureResponse` and returns assets in input order.
 ~~~
 
 The API route, module and HTTP tests are source-backed. Legacy BIGINT DDL and migration files remain checked-in artifacts; live schema and deployment are not verified.
@@ -48,9 +50,10 @@ Q2 must project `id`, `file_name`, `url`, `content_type`, `size_bytes` and `stat
 
 | Mutation ID | Operation | Target table | Record condition | Target column | Value source | Mapping file | Transaction | Failure behavior |
 |---|---|---|---|---|---|---|---|---|
-| M1 | INSERT | lessons | After auth, request validation, direct course ownership and full asset resolution | course_id, name, content, sort_order, status, created_at, updated_at | Path/request; content as submitted; fixed `PUBLISHED`; `CURRENT_TIMESTAMP` | 07_lessons_insert.md | Caller-owned transaction; commit after response mapping; rollback on DB/insert/commit failure | Live target schema not verified. |
-| M2 | INSERT | lesson_uploads | After lesson row and asset scope checks; only for non-empty refs | lesson_id, upload_id, asset_position | Generated lesson ID; validated IDs and zero-based original order | migration 005 / API #47 view | Same transaction as M1; require every requested ID returned; rollback on mismatch/error | Live migration not verified. |
-| M3 | N/A | uploads/resources | API #47 does not mutate upload metadata or legacy resources | N/A | Resolved IDs are read-only | N/A | No asset mutation | Do not create resource rows. |
+| M1 | INSERT | lessons | After auth, request validation, direct course ownership and full asset resolution | course_id, name, content, sort_order, status, created_at, updated_at | Path/request; content as submitted; fixed `PENDING_REVIEW`; `CURRENT_TIMESTAMP` | 07_lessons_insert.md | Same transaction as M2/M3; rollback on any write, projection or commit failure | Live target schema not verified. |
+| M2 | INSERT | lesson_uploads | After lesson row and asset scope checks; only for non-empty refs | lesson_id, upload_id, asset_position | Generated lesson ID; validated IDs and zero-based original order | migration 005 / API #47 view | Same transaction as M1/M3; require every requested ID returned | Live migration not verified. |
+| M3 | INSERT | contents | After lesson and optional upload links; course row remains locked | course_id, content_type, title, payload, status, parent_id, content_order | Course ID; `LESSON`; lecture title; decimal-string `lecture_id` pointer; `PENDING_REVIEW`; root; next active root order | API #47 view/query | Same transaction as M1/M2; rollback if order/projection/write/commit fails | API #78 selects this status; live schema not verified. |
+| M4 | N/A | uploads/resources | API #47 does not mutate upload metadata or legacy resources | N/A | Resolved IDs are read-only | N/A | No asset mutation | Do not create resource rows. |
 
 ## Response Source Matrix
 
@@ -90,8 +93,10 @@ Q2 must project `id`, `file_name`, `url`, `content_type`, `size_bytes` and `stat
 - Build an ID-to-row map and emit assets by iterating the original ID array, preserving its order.
 - Do not use resources rows for UploadAsset projection.
 - Insert each resolved asset ID into `lesson_uploads` with zero-based request position after the lesson INSERT; skip the relation INSERT for an empty array.
-- Insert lesson status as `PUBLISHED`; use database `CURRENT_TIMESTAMP` for both `created_at` and `updated_at`.
-- Commit lesson and asset links together only after response model construction; rollback if query, INSERT, relation mapping or commit fails.
+- Insert lesson status as `PENDING_REVIEW`; the root Content pointer has the same status, and API #80 publishes both rows after Admin approval.
+- Allocate the next active root Content order under the already-held course row lock, matching API #50 serialization.
+- Insert the `LESSON` reference with `payload.lecture_id` as decimal text; keep Markdown and assets canonical in `lessons`/`lesson_uploads`.
+- Commit lesson, asset links and Content reference together only after validating each write; rollback if any query, INSERT, mapping or commit fails.
 - Live schema/migration availability remains unverified and keeps this DD in Draft.
 
 ---

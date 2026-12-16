@@ -66,7 +66,9 @@
                 </span>
               </div>
               <div class="me06-node-actions">
-                @if (safeId(row.node.id); as id) {
+                @if (lectureId(row.node); as lectureId) {
+                  <a class="mentor-button mentor-button--light" [routerLink]="['/mentor/lectures', lectureId]">Xem bài giảng</a>
+                } @else if (safeId(row.node.id); as id) {
                   <a class="mentor-button mentor-button--light" [routerLink]="['/mentor/courses', courseId(), 'content', id]">Sửa</a>
                   <a class="mentor-button mentor-button--light" [routerLink]="['/mentor/content', id, 'actions']" [state]="{ courseId: courseId() }">Hành động</a>
                 }

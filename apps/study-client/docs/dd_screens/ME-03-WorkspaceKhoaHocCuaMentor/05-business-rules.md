@@ -39,7 +39,7 @@
 | ME03-B01 | Access scope | AC-21 assignment vs API #46/#49/#65 direct owner; AC-22 management vs AC-26 analytics permission; chốt owner/assignment and fine-grained permission. |
 | ME03-B02 | Course hero source | Chọn API/approved route-state for code, cohort, standard, enrolled count, update time, course status and title on direct entry/refresh. |
 | ME03-B03 | API #65 contract | Owner approve local `MentorStudentProgress` schema or update catalog; define bound/pagination, roster eligibility, progress denominator/rounding/missing row/empty lessons. |
-| ME03-B04 | Content structure | Define `ContentType`, `ContentStatus`, payload subtypes, revision selection and mapping to sections/lessons; current response flat and includes all statuses. |
+| ME03-B04 | Content structure | `LESSON` pointer mapping for API #47 is user-approved and source-backed via decimal-string `payload.lecture_id`; other ContentType/Status values, payload subtypes and revision selection remain open. |
 | ME03-B05 | Analytics/risk/feed/quality | Approved APIs or explicit removal of per-module, at-risk, activity, review/drop-off and cohort widgets; define formulas/period/permissions. |
 | ME03-B06 | Resource/AI/export | Resolve resource destinations and URL policy, AI product/data/consent contract, Excel format/API/download lifecycle. |
 | ME03-B07 | Interactions/destinations | Approve ME-09/ME-14 scheduling/activity/rubric navigation, courseId/state handoff and action enablement. |

@@ -6,15 +6,15 @@
 | Module | Admin |
 | Route | `/admin/content/:contentId/review` — đăng ký trong Angular router; runtime chưa xác minh |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: **Detailed Design:** `DD BLOCKED` · **Implementation:** `PARTIAL SOURCE; DECISION FLOW BLOCKED` · **Study Web runtime:** `NOT VERIFIED` |
+| DD status | Source status: **Detailed Design:** `DD BLOCKED` · **Implementation:** `REVIEW FLOW WIRED IN SOURCE` · **Study Web runtime/deployment:** `NOT VERIFIED` |
 | Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 (signed-int64 route guard) |
+| Version / last updated | 0.3 / 2026-12-16 (Lesson preview and Admin review flow source) |
 | Nguồn đối chiếu | [AD-11.md](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11.md), [AD-11_PLAN.md](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11_PLAN.md), [AD-11_markers.json](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11_markers.json), [list_screen.md](../../list_screen.md) |
 
 ## 1. Mục tiêu & phạm vi
-- Mục tiêu: Preview Content được chọn; metadata chỉ hiển thị field có contract; form reason theo #81 sau khi thống nhất validation.
-- In-scope: AD-10 link chuyển `Content.id` sang route AD-11; AD11Page validates the raw signed-int64 route ID before GET #79 and preserves valid raw text. UI hiển thị field có contract và payload dưới dạng JSON text. PATCH #80/#81 được tham chiếu trong expected flow nhưng hiện không có caller Web và controls vẫn khóa. #80 local đặt `APPROVED`, không publish; #79 không trả author/version.
-- Out-of-scope: Xem gate bên dưới; không tuyên bố quyết định kiểm duyệt, publish, media preview, rubric hoặc runtime đã được xác minh.
+- Mục tiêu: Admin xem nội dung, video và tệp của Lesson trước khi quyết định; Admin duyệt sẽ xuất bản bài giảng ngay.
+- In-scope: AD-10 link chuyển `Content.id` sang route AD-11; #79 trả Content và preview LESSON gồm Markdown text cùng ordered asset metadata. AD11Page gọi #80/#81 sau xác nhận, hiển thị quyết định và đối soát trạng thái khi response chưa rõ. #80 publishes Lesson + Content pointer atomically; #81 rejects cả hai.
+- Out-of-scope: Tác giả/phiên bản/rubric, thông báo Mentor và queue refresh/filter preservation chưa có contract; browser/live DB/deployment chưa được xác minh.
 
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
@@ -36,19 +36,19 @@
 ## 5. Luồng chính và hình ảnh
 - Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-11 source screen.png](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/screen.png))
 - Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/screen_annotated.png))
-- Luồng: Candidate `Content.id` từ AD-10 → GET #79 → PATCH #80 hoặc PATCH #81 với `{reason}` → reload #78. #80 local đặt `APPROVED`, không publish; #79 không trả author/version.
-- Priority: P1; Gate/source status: **R** local route/module/test source #79–#81 and Angular route/page/#79 caller; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE; DECISION FLOW BLOCKED:** AC `APPROVED/PUBLISHED` vs #80 `APPROVED`; reason required vs optional/disabled in prototype; author/version/media/rubric source thiếu; revision/stale policy, moderation permission và live schema/migration còn mở; **RUNTIME NOT VERIFIED**
+- Luồng: Candidate `Content.id` từ AD-10 → GET #79 (Lesson Markdown/assets/video preview) → PATCH #80 hoặc PATCH #81 với `{reason}`. #80 publishes LESSON rows; generic Content remains `APPROVED`; #81 rejects Lesson and pointer. Successful decision appears in AD-11; Mentor returns to queue to refresh.
+- Priority: P1; gate/source status: **local review flow wired and focused source tests pass**. Remaining DD blockers: author/version/rubric, moderation-specific permission, queue refresh semantics and live schema/migration; **BROWSER/DEPLOYMENT NOT VERIFIED**.
 
 ## 6. Open questions / Change log
 - `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
-- 2026-11-16 — Reconcile trạng thái theo checkout hiện tại: Angular route/page/GET #79 caller và tests tồn tại; controls #80/#81 vẫn disabled. Không xác minh browser runtime hoặc đóng các gate contract.
+- 2026-12-16 — Add Lesson preview, native video/file links, explicit review actions and status transitions. Focused source tests pass; browser/runtime, live schema and deployment were not verified.
 
 ## Trạng thái và ranh giới bằng chứng
 
 # AD-11 — Thẩm định và phê duyệt nội dung bài giảng
 
-> **Detailed Design:** `DD BLOCKED` · **Implementation:** `PARTIAL SOURCE; DECISION FLOW BLOCKED` · **Study Web runtime:** `NOT VERIFIED`<br>
+> **Detailed Design:** `DD BLOCKED` for unresolved metadata/permission/revision rules · **Implementation:** `REVIEW FLOW WIRED IN SOURCE` · **Study Web runtime:** `NOT VERIFIED`<br>
 > **Screen:** AD-11 · **Actor expected:** Admin theo AC-33; moderation-specific permission chưa xác nhận · **Route:** `/admin/content/:contentId/review` (Angular router source-present) · **AC:** AC-33 · **APIs:** #79, #80, #81<br>
 > **Assets:** [screen nguồn](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/screen.png) · [screen có marker](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/screen_annotated.png) · [marker map](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11_markers.json) · [kế hoạch](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11_PLAN.md) · [inventory](../../list_screen.md)
 
@@ -58,7 +58,7 @@
 
 ### Expected behavior
 
-Inventory row 69 mô tả AD-11 là màn hình thẩm định nội dung được chọn từ AD-10. Luồng AC-33 dự kiến lấy chi tiết qua #79, chọn một nhánh quyết định: #80 approve hoặc #81 reject với lý do, rồi làm mới queue #78. AC-33 gọi tới metadata tác giả/phiên bản; các quy tắc duyệt và publish cần được giải quyết trước khi UI/BE được triển khai.
+Inventory row 69 mô tả AD-11 là màn hình thẩm định nội dung được chọn từ AD-10. Luồng lấy chi tiết qua #79, chọn #80 approve hoặc #81 reject với lý do. Lesson được Admin duyệt sẽ xuất bản ngay; generic Content chuyển sang `APPROVED`. Queue refresh là thao tác quay lại và tải lại thủ công. AC-33 vẫn yêu cầu metadata tác giả/phiên bản chưa có nguồn.
 
 API catalog `docs/lists/list_api.md` quy định:
 
@@ -70,14 +70,14 @@ API catalog `docs/lists/list_api.md` quy định:
 
 ### Current behavior theo asset và source
 
-- **Angular source:** `admin.routes.ts` đăng ký `/admin/content/:contentId/review` → `AD11Page`; AD-10 tạo link an toàn từ `Content.id`; `AD11ApiService` gọi GET #79 bằng `AdminApiService`/Admin session. Page validates the complete raw `contentId` against #79 signed-int64 path rules before GET; invalid/missing/out-of-range values show an error without a request, while valid IDs are passed unchanged. It has loading/loaded/error state and displays fields supported by #79 và render `payload` thành JSON text trong `<pre>`. Spec xác nhận payload không được tạo thành HTML. Source tồn tại không chứng minh browser/runtime hoặc deployment; runtime vẫn `NOT VERIFIED`.
+- **Angular source:** `admin.routes.ts` đăng ký `/admin/content/:contentId/review` → `AD11Page`; AD-10 tạo link an toàn từ `Content.id`; `AD11ApiService` gọi GET #79 và quyết định #80/#81 bằng Admin session. Page validates the raw `contentId` before GET, shows loading/error states, and renders Lesson Markdown as escaped text with ordered files and native HTML5 video controls. Decision actions require confirmation, suppress duplicate submission, reconcile uncertain results and display the resulting status. Browser/runtime and deployment remain `NOT VERIFIED`.
 - **Stitch prototype:** `code.html` là trang tĩnh. Back link, navigation và footer anchors dùng `href="#"`; notification không có handler. Approve/reject buttons và textarea `#review-comments` disabled. Preview/metadata là placeholder; không có request/API client hoặc media decoder trong prototype.
-- **Preview và metadata trong Angular:** Content title và các field được contract hỗ trợ được lấy từ #79. Payload hiển thị như JSON text, không có video/SCORM/PDF renderer. Author, course title, submitted date, version/revision vẫn unavailable vì không có trong response.
-- **Decision panel:** Angular hiện khóa reason và cả hai decision buttons, không gọi #80/#81. CTA hiện ghi “Phê duyệt nội dung (Approve)” để không hàm ý publish. Stitch prototype vẫn ghi reason “Tùy chọn” và “Phê duyệt xuất bản”, trái với #81 field `reason` và #80 chỉ chuyển Content sang `APPROVED`, không `PUBLISHED`.
+- **Preview và metadata trong Angular:** API #79 returns linked Lesson Markdown and ordered upload metadata when Content is `LESSON`. Angular renders Markdown as text, uses safe absolute HTTP(S) links and native video controls. Author, course title, submitted date and revision/version remain unavailable.
+- **Decision panel:** For pending items, Admin can approve after confirmation or reject with a nonblank trimmed reason. API #80 publishes a linked Lesson and its Content pointer atomically; generic Content becomes `APPROVED`. API #81 rejects both linked Lesson and Content, and records the reason. The static Stitch prototype remains disabled and is not runtime behavior.
 - **Rubric:** Stitch prototype có ba criterion được đánh dấu check nhưng progress `0/3`; Angular hiển thị “Chưa có nguồn” và không kết luận tiêu chí đã được nạp. Không có API/model/rubric state được tìm thấy.
-- **API #79 local source:** đọc active logical Content row và trả direct projection đúng tám field: `id`, `course_id`, `content_type`, `title`, object `payload`, `status`, nullable `parent_id`, `order`. Không có author, course title, submitted date, revision/version hay signed media locator. Detail không lọc trạng thái `PENDING_REVIEW` và không đọc `content_versions`.
-- **API #80 local source:** shared `ADMIN` guard; khóa active Content row; chỉ cho phép `PENDING_REVIEW → APPROVED`; ghi một decision/audit candidate với actor JWT `sub`, trạng thái cũ/mới và reason `NULL`; commit sau khi response projection hợp lệ. Không ghi version, không phát notification, không publish.
-- **API #81 local source:** strict JSON body `{reason:string}`; shared `ADMIN` guard; khóa active pending row; chuyển `PENDING_REVIEW → REJECTED`; ghi một decision row với actor, trạng thái cũ/mới và reason nguyên văn; response Content không trả reason. Empty string hiện được chấp nhận; không có trim/min/max/blank-only rule trong catalog/source.
+- **API #79 local source:** trả Content và nullable `lesson_preview` cho LESSON: Lesson ID/course/title/Markdown/video URL/status/order và ordered upload metadata. Author, course title, submitted date and revision/version vẫn không có. Detail không lọc trạng thái `PENDING_REVIEW` và không đọc `content_versions`.
+- **API #80 local source:** shared `ADMIN` guard; khóa active pending Content; generic Content chuyển `PENDING_REVIEW → APPROVED`; LESSON kiểm tra pointer/Lesson cùng course rồi chuyển cả Lesson lẫn Content sang `PUBLISHED` cùng audit và transaction. Không ghi version hoặc phát notification.
+- **API #81 local source:** strict JSON body `{reason:string}`; shared `ADMIN` guard; khóa active pending row; chuyển Content sang `REJECTED` và, với LESSON, cập nhật Lesson cùng course sang `REJECTED` trong cùng transaction. Ghi actor/status/reason vào decision audit. UI trim và yêu cầu nonblank; API không tự áp dụng trim/blank policy.
 - **Error behavior local:** #79 sai định dạng/overflow path → 404; missing/soft-deleted → 404. #80/#81 sai/overflow path → 422; missing/deleted → 404; current status khác pending → 422; query/update/audit/projection/commit error → safe 500 + rollback. #81 body schema errors xảy ra tại FastAPI trước khi handler chạy.
 - **Persistence/auth limits:** Migration 011 là checked-in BIGINT audit candidate, không phải bằng chứng schema đã deploy. Legacy BIGINT `contents` và V1-PILOT UUID content/review model khác nhau; live DB chưa xác minh. Shared `ADMIN` không chứng minh moderation-specific permission. Local tests dùng fake DB và không xác nhận PostgreSQL hoặc live policy.
 
@@ -85,18 +85,18 @@ API catalog `docs/lists/list_api.md` quy định:
 
 | Chủ đề | Expected / design | Current source/prototype | Trạng thái và ảnh hưởng |
 |---|---|---|---|
-| Trạng thái sau approve | AC-33 diagram node #9 ghi `APPROVED/PUBLISHED + audit`; mockup nói “phê duyệt xuất bản”. | #80 catalog/source chuyển sang `APPROVED`; Angular CTA chỉ ghi “Phê duyệt nội dung” và đang disabled. | `DISCREPANCY` giữa AC/prototype và #80 vẫn mở; không được hiển thị success như đã publish nếu chỉ gọi #80. |
-| Reason từ chối | #81 yêu cầu field `reason:string!`. | Stitch ghi “Tùy chọn”; Angular textarea disabled. Local schema cho phép empty string, giữ nguyên whitespace. | `DISCREPANCY`: form chưa thể đáp ứng contract; required/blank/length/copy chưa thống nhất. |
-| Author/version và nội dung preview | AC #79 yêu cầu review metadata; preview cần render Content. | #79 chỉ có tám Content field, không author/version/course title/submitted time hoặc media URL. | `BLOCKER`: không dựng metadata, revision hoặc secure renderer từ placeholder. |
+| Trạng thái sau approve | AC-33 diagram node #9 ghi `APPROVED/PUBLISHED + audit`; mockup nói “phê duyệt xuất bản”. | #80 returns `PUBLISHED` for LESSON and `APPROVED` for generic Content; CTA/copy reflect that result. | Lesson approval behavior is source-wired; catalog-level semantics remain DERIVED. |
+| Reason từ chối | #81 requires `reason:string!`. | Angular requires nonblank input and sends the trimmed string; server stores the submitted value. | UI/API behavior is source-wired; length/format policy remains open. |
+| Author/version và nội dung preview | AC #79 asks for review metadata and content preview. | #79 returns Lesson Markdown/assets for LESSON, but no author/version/course title/submitted time or revision token. | Preview is source-wired; author and revision continuity remain unresolved. |
 | Revision/stale item | Handoff queue → detail → decision cần nhất quán. | #79/#80/#81 chỉ dùng logical `content_id`; không request version/expected-row token; #79 không lọc pending. | `OPEN`: quyết định có thể tác động logical row hiện hành, không bảo đảm revision Admin vừa xem; stale behavior chưa có 409 contract. |
 | Permission | AC actor Admin. | Current APIs kiểm tra role `ADMIN`. | Shared role chưa chứng minh permission kiểm duyệt cụ thể; owner cần chốt scope. |
 | Audit/schema | AC yêu cầu audit decision. | #80/#81 dùng migration 011 như local candidate; fake DB tests. | `DERIVED`; live schema, migration deployment, grants và retention/access chưa xác minh. |
-| Rubric/renderer/runtime | Mockup thể hiện rubric và secure player. | Angular route/page tồn tại; rubric báo “Chưa có nguồn”, payload chỉ là JSON text; không có secure renderer. | `UNWIRED` cho rubric/media; runtime chưa xác minh; không có scoring/publish gate. |
+| Rubric/renderer/runtime | Mockup thể hiện rubric và secure player. | Angular renders available Lesson text and uses browser video controls; rubric still reports no source. | Rubric/scoring remains unavailable; browser runtime is unverified. |
 
 ### Tác nhân, điều kiện vào và dữ liệu sở hữu
 
 - **Actor expected:** Admin theo AC-33/catalog. Request phải có Bearer JWT với role `ADMIN` theo current source. Không suy ra vai trò này cho phép mọi hành động moderation.
 - **Điều kiện vào expected/current:** AD-10 có link tới route AD-11 bằng `Content.id` an toàn; `AD11Page` validates the complete raw route ID as signed-int64 before #79 and passes valid strings unchanged; invalid IDs stop locally without a request. #79 local có thể trả một Content active ở status bất kỳ; không có status gate phía Web.
-- **Dữ liệu canonical local:** #79 `data` là Content hiện tại, các field mapping nằm trong C. `payload` là object nhưng không có media-specific schema/URL trong response contract dùng ở màn này.
-- **Dữ liệu không có:** author identity/display name, course name, submitted timestamp, review version, audit history, preview token/asset URL, rubric, rubric result, ownership grant hay moderator permission details.
+- **Dữ liệu canonical local:** #79 `data` là Content hiện tại; `lesson_preview` supplies the linked Lesson and upload metadata for LESSON rows. Markdown is rendered as text, never as HTML.
+- **Dữ liệu không có:** author identity/display name, course name, submitted timestamp, review version/audit history, rubric/result, ownership grant hay moderator permission details.
 - **Source of truth:** AC/index + API catalog cho expected flow; direct router/modules/query/models/tests cho current local behavior; screenshot/HTML chỉ cho presentation. API DD #79–#81 đều còn Draft/Needs Confirmation.

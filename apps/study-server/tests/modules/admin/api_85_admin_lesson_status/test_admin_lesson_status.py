@@ -109,6 +109,8 @@ def install_status_queries(
     """Cài DB doubles, giữ query order/bindings và audit insert parameters."""
 
     current_row = lesson_row("DRAFT") if current is ... else current
+    if isinstance(current_row, dict):
+        current_row = {"has_unapproved_content_review": False, **current_row}
     updated_row = lesson_row() if updated is ... else updated
     queries: list[tuple[str, dict[str, Any]]] = []
     audit_rows: list[dict[str, Any]] = []
@@ -213,6 +215,30 @@ def test_patch_admin_lesson_status_same_value_is_noop_without_duplicate_audit(
     assert audit_rows == []
     assert session.commit_count == 1
     assert session.rollback_count == 0
+
+
+def test_patch_admin_lesson_status_cannot_publish_lesson_with_unapproved_content(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """API #85 không xuất bản Lesson khi linked Content chưa được duyệt."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    queries, audit_rows = install_status_queries(
+        monkeypatch,
+        current=lesson_row("PENDING_REVIEW", has_unapproved_content_review=True),
+    )
+
+    response = patch_lesson_status(client, target_status="PUBLISHED")
+
+    assert response.status_code == 422
+    assert response.json()["businessCode"] == "DESIGN_VALIDATION_ERROR"
+    assert [query for query, _ in queries] == [LOCK_ADMIN_LESSON_STATUS]
+    assert audit_rows == []
+    assert session.commit_count == 0
+    assert session.rollback_count == 1
 
 
 @pytest.mark.parametrize(

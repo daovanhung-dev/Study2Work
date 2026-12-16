@@ -41,7 +41,7 @@ sequenceDiagram
     M->>UI: Submit lecture
     UI->>L: POST /mentor/courses/{course_id}/lectures
     L->>L: Auth + direct-owner + resolve UploadAsset scope
-    L->>L: INSERT lessons(PUBLISHED) + lesson_uploads + commit
+    L->>L: INSERT lessons(PENDING_REVIEW) + lesson_uploads + root LESSON Content pointer + commit
     L-->>UI: 201 Lecture{id,...} hoặc 401/403/404/422/500
     UI->>D: Điều hướng ME-05, truyền lectureId
     D-->>UI: 200 Lecture detail hoặc 401/403/404/500
@@ -77,7 +77,7 @@ sequenceDiagram
 | `asset_refs` | string required chứa JSON array ordered unique decimal-string IDs; `"[]"` hợp lệ | Client gửi string IDs; source chấp nhận thêm integer JSON elements cũ, chuẩn hóa trước khi resolve #34 uploads cùng owner, purpose `LECTURE`, course; response asset IDs là decimal strings theo request order. |
 | `order` | signed int32 required; source không đặt positivity rule | `lessons.sort_order`; response `data.order` |
 
-- View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PUBLISHED` và `CURRENT_TIMESTAMP` → INSERT `lesson_uploads` theo thứ tự (nếu có) → commit → response `Lecture`.
+- View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT/lock course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PENDING_REVIEW` → INSERT `lesson_uploads` theo thứ tự (nếu có) → insert root `LESSON` Content pointer with matching status → commit atomically → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
 - API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.
@@ -114,7 +114,7 @@ sequenceDiagram
     M->>UI: Submit lecture
     UI->>L: POST /mentor/courses/{course_id}/lectures
     L->>L: Auth + direct-owner + resolve UploadAsset scope
-    L->>L: INSERT lessons(PUBLISHED) + lesson_uploads + commit
+    L->>L: INSERT lessons(PENDING_REVIEW) + lesson_uploads + root LESSON Content pointer + commit
     L-->>UI: 201 Lecture{id,...} hoặc 401/403/404/422/500
     UI->>D: Điều hướng ME-05, truyền lectureId
     D-->>UI: 200 Lecture detail hoặc 401/403/404/500
@@ -150,7 +150,7 @@ sequenceDiagram
 | `asset_refs` | string required chứa JSON array ordered unique decimal-string IDs; `"[]"` hợp lệ | Client gửi string IDs; source chấp nhận thêm integer JSON elements cũ, chuẩn hóa trước khi resolve #34 uploads cùng owner, purpose `LECTURE`, course; response asset IDs là decimal strings theo request order. |
 | `order` | signed int32 required; source không đặt positivity rule | `lessons.sort_order`; response `data.order` |
 
-- View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PUBLISHED` và `CURRENT_TIMESTAMP` → INSERT `lesson_uploads` theo thứ tự (nếu có) → commit → response `Lecture`.
+- View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT/lock course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PENDING_REVIEW` → INSERT `lesson_uploads` theo thứ tự (nếu có) → insert root `LESSON` Content pointer with matching status → commit atomically → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
 - API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.
@@ -218,8 +218,8 @@ Sau visual review, marker #3 và #25 được chuyển khỏi vùng nhãn/marker
 | ME04-EL-47 | Radio “Hướng dẫn thực hành Lab” | Same unsupported type field. | EV-12 |
 | ME04-EL-48 | Guest Preview toggle | No API #47 field or guest-access policy. | EV-13 |
 | ME04-EL-49 | Prerequisite toggle | No prerequisite field, relationship, or validation endpoint. | EV-14 |
-| ME04-EL-50 | Radio “Lưu nháp” | #47 always persists `PUBLISHED`; no draft endpoint. | EV-15/16 |
-| ME04-EL-51 | Radio “Gửi duyệt (Publish)” | Label conflicts with #47 immediate `PUBLISHED` insertion; no review state in response. | EV-15/17 |
+| ME04-EL-50 | Radio “Lưu nháp” | #47 always submits both Lesson and tree pointer as `PENDING_REVIEW`; no draft endpoint. | EV-15/16 |
+| ME04-EL-51 | Radio “Gửi duyệt (Publish)” | New lessons automatically enter `PENDING_REVIEW`; Admin #80 publishes after approval. The radio itself is not persisted. | EV-15/17 |
 | ME04-EL-52 | QA panel heading | Mock quality panel, no QA API. | — |
 | ME04-EL-53 | “100% Đạt” badge | Unsupported calculated result; no rule/evidence source. | — |
 | ME04-EL-54 | QA explanatory copy | Claims conditions/policy not returned by #47. | — |
@@ -245,7 +245,7 @@ Sau visual review, marker #3 và #25 được chuyển khỏi vùng nhãn/marker
 | `upload-error` | #34 401/403/422/503/500 or transport failure | Show safe error; retry only with approved ambiguity policy. | No UI wiring; no idempotency/reconciliation. |
 | `creating` | #47 request in flight | Prevent concurrent duplicate request. | Expected; no UI wiring. |
 | `create-error` | #47 401/403/404/422/500 | Retain form values; distinguish field errors and safe summary. | API source-backed locally; uploaded assets remain committed. |
-| `created-published` | #47 returns 201 | Use returned ID and move to ME-05/#48. | API creates PUBLISHED; browser navigation unverified. |
+| `created-pending-review` | #47 returns 201 with `status=PENDING_REVIEW` | Confirm submission was sent to Admin and move to ME-05/#48. | Lesson and root Content enter #78 queue; #80 approval publishes them atomically. |
 | `draft` | User chooses Save Draft | No transition is supportable with current API. | BLOCKED. |
 | `preview` | User chooses Preview | No unsaved preview contract/route. | BLOCKED. |
 | `session-expired` | API returns 401 | Current MentorApiService ends the local Mentor session on 401; browser redirect behavior is unverified. |

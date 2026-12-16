@@ -40,6 +40,35 @@ describe('ME01Page', () => {
     expect(root.querySelectorAll('.me01-support .mentor-list li')).toHaveLength(4);
   });
 
+  it('accepts every course status returned by API #46', () => {
+    const statuses = ['DRAFT', 'PENDING_REVIEW', 'REJECTED', 'PUBLISHED'];
+    data.courses.mockReturnValueOnce(of(envelope(page(
+      statuses.map((status, index) => ({ ...courses[index], status })),
+      4,
+    ))));
+
+    const fixture = TestBed.createComponent(ME01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.me01-panel:nth-child(1) .mentor-list li')).toHaveLength(4);
+    expect(root.textContent).not.toContain('Study Server trả về danh sách khóa học không hợp lệ.');
+    for (const status of statuses) expect(root.textContent).toContain(status);
+  });
+
+  it('rejects a course status outside API #46 contract', () => {
+    data.courses.mockReturnValueOnce(of(envelope(page([
+      { ...courses[0], status: 'INVALID' },
+    ], 4))));
+
+    const fixture = TestBed.createComponent(ME01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('Study Server trả về danh sách khóa học không hợp lệ.');
+    expect(root.querySelectorAll('.me01-panel:nth-child(1) .mentor-list li')).toHaveLength(0);
+  });
+
   it('keeps a failed widget isolated and lets the user retry only that widget', () => {
     data.submissions
       .mockReturnValueOnce(throwError(() => new Error('temporary failure')))

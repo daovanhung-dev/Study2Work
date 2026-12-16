@@ -79,7 +79,7 @@ Behavior dưới đây tách biệt thiết kế mẫu với implementation. `co
 ### ME05-EV-07 — Change lecture status
 
 - **Trigger/input:** Click #14 and choose a status (choices not defined).
-- **Current source:** #48 GET only. API #47 creates `PUBLISHED`; #48 returns stored status (except `DELETED` is hidden). No Mentor status mutation endpoint was identified in this screen contract.
+- **Current source:** #48 GET only. API #47 creates `PENDING_REVIEW`; Admin #80 changes an approved Lesson to `PUBLISHED`, while #48 returns the stored state (except `DELETED` is hidden). ME-05 renders the supported state labels; it does not mutate status.
 - **Output:** No mutation can be submitted. Do not show selectable state or optimistic update.
 - **Status:** BLOCKED pending approved status state machine/API.
 
@@ -91,10 +91,10 @@ Behavior dưới đây tách biệt thiết kế mẫu với implementation. `co
 
 ### ME05-EV-09 — Media player controls
 
-- **Trigger/input:** Player buttons: play/pause, seek/progress, volume, speed, captions, watermark and fullscreen.
-- **Required data:** Media resource/stream URL, duration, subtitle/caption tracks, allowed speeds and playback policy. None appears in #48; the HTML has no `<video>` or media source.
-- **Output/error:** No playback state or media error behavior can be specified from current contract. No mock transcript/stream should be presented as server data.
-- **Status:** BLOCKED; define media API, source and access before implementation.
+- **Trigger/input:** Mentor thao tác controls chuẩn của trình duyệt: phát/tạm dừng, tua, âm lượng và fullscreen.
+- **Data/processing:** Page chọn asset `video/*` đầu tiên theo thứ tự `data.assets[]` từ #48. Chỉ URL tuyệt đối `http:`/`https:` không chứa user/password được gắn vào `<source>`; không thêm media API hoặc URL giả lập. Player dùng `controls`, `preload="metadata"`, `playsinline` và không autoplay.
+- **Output/error:** Lỗi tải/phát media hoặc URL không hợp lệ ẩn player và hiện thông báo truy cập được. Tệp vẫn xuất hiện trong danh sách metadata.
+- **CURRENT SOURCE:** Player HTML5 và fallback có trong ME-05; khả năng truy cập storage, seek/range và playback trên browser/deployment chưa được xác minh. Transcript, caption, chapter, tốc độ, watermark và duration tùy chỉnh vẫn BLOCKED vì #48 không trả dữ liệu tương ứng.
 
 ### ME05-EV-10 — Jump to chapter
 

@@ -44,12 +44,36 @@
 
       <header class="me05-heading">
         <div class="me05-top">
-          <span class="mentor-status">{{ item.status }}</span>
+          <span class="mentor-status">{{ statusLabel(item.status) }}</span>
           <span class="mentor-meta">Bài giảng #{{ item.id }}</span>
           <span class="mentor-meta">Thứ tự {{ item.order }}</span>
         </div>
         <h2 id="me05-title">{{ item.title }}</h2>
       </header>
+
+      @if (videoAsset(); as video) {
+        <section class="me05-video" aria-labelledby="me05-video-title">
+          <h3 id="me05-video-title">Video bài giảng</h3>
+          @if (videoUrl(); as url) {
+            <div class="me05-video-frame">
+              <video
+                controls
+                preload="metadata"
+                playsinline
+                [attr.aria-label]="'Video bài giảng: ' + video.name"
+                (error)="videoFailed.set(true)"
+              >
+                <source [src]="url" [attr.type]="video.content_type" />
+                Trình duyệt không hỗ trợ phát video.
+              </video>
+            </div>
+          } @else {
+            <p class="me05-video-error" role="alert">
+              Không thể phát video bài giảng này. Hãy kiểm tra đường dẫn video hoặc thử tải lại trang.
+            </p>
+          }
+        </section>
+      }
 
       <section class="me05-content" aria-labelledby="me05-content-title">
         <h3 id="me05-content-title">Nội dung bài giảng</h3>

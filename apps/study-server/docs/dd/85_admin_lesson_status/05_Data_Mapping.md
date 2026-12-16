@@ -53,6 +53,7 @@ status: "Draft — Needs Confirmation"
 - Body thiếu/thừa field, sai type hoặc status khác ba giá trị trên bị FastAPI/Pydantic từ chối với 422 `DESIGN_VALIDATION_ERROR`.
 - Không áp transition matrix, readiness gate, moderation, enrollment/progress side effect hoặc idempotency key.
 - Nếu target bằng status hiện tại, view trả Lesson hiện tại, không UPDATE và không ghi audit duplicate.
+- Khóa Lesson cũng tính `has_unapproved_content_review` từ active `LESSON` Content pointers. Khi target là `PUBLISHED` và có linked Content status khác `PUBLISHED`, trả 422 trước UPDATE/audit. Admin phải duyệt pointer qua API #80; bài giảng cũ không có Content pointer giữ nguyên status workflow hiện có.
 
 <a id="step-3-update-audit"></a>
 
@@ -63,7 +64,12 @@ status: "Draft — Needs Confirmation"
 ```sql
 SELECT
     id, course_id, name AS title, content, video_url,
-    sort_order AS "order", status
+    sort_order AS "order", status,
+    EXISTS (SELECT 1 FROM contents AS content
+        WHERE content.content_type = 'LESSON'
+          AND content.payload ->> 'lecture_id' = lessons.id::text
+          AND content.deleted_at IS NULL
+          AND content.status IS DISTINCT FROM 'PUBLISHED') AS has_unapproved_content_review
 FROM lessons
 WHERE id = :lesson_id
 FOR UPDATE
@@ -72,6 +78,7 @@ FOR UPDATE
 - SQL target là legacy BIGINT `lessons` mapping dùng bởi APIs #82–#84; V1-PILOT UUID Lesson không được ghép vào flow này.
 - Không có row → 404 `DESIGN_RESOURCE_NOT_FOUND`; không query lesson trước Admin authorization.
 - `FOR UPDATE` giữ status cũ ổn định cho audit và nhánh same-status trong transaction.
+- Nếu target là `PUBLISHED` và flag true, rollback/422; không chạy M2 hoặc M3.
 
 ### 3.2. M2 — Cập nhật status khi có thay đổi
 

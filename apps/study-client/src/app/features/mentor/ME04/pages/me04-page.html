@@ -258,8 +258,8 @@
 
       <aside class="mentor-card me04-submit-card" aria-label="Gửi bài giảng">
         <div class="mentor-notice" role="note">
-          <strong>Bài giảng sẽ được xuất bản ngay khi tạo.</strong>
-          <span>Hãy kiểm tra nội dung và tệp đính kèm trước khi tiếp tục.</span>
+          <strong>Bài giảng sẽ được gửi Admin kiểm duyệt sau khi tạo.</strong>
+          <span>Bài giảng chỉ xuất bản sau khi Admin phê duyệt. Hãy kiểm tra nội dung và tệp đính kèm trước khi tiếp tục.</span>
         </div>
         @if (formError()) {
           <p class="mentor-alert" role="alert">{{ formError() }}</p>
@@ -293,7 +293,7 @@
             type="submit"
             [disabled]="creating() || uploadingKey() !== null || createOutcomeUnknown() || !!createdLectureId()"
           >
-            {{ creating() ? 'Đang tạo…' : 'Tạo và xuất bản bài giảng' }}
+            {{ creating() ? 'Đang gửi duyệt…' : 'Tạo và gửi duyệt bài giảng' }}
           </button>
         </div>
       </aside>

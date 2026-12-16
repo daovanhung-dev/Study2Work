@@ -56,6 +56,8 @@ describe('AD10Page', () => {
     expect(headers).toContain('Mã khóa học');
     expect(headers).toContain('Thứ tự');
     expect(root.querySelector('a[href="/admin/content/73/review"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/admin/courses?status=PENDING_REVIEW"]')?.textContent)
+      .toContain('Hàng đợi khóa học');
     expect(text).not.toContain('private payload');
     expect(text).not.toContain('Người gửi:');
     expect(text).not.toContain('Thời điểm gửi:');

@@ -2,6 +2,12 @@
 
 ## Current source reconciliation — 2026-11-27
 
+### Source update — 2026-12-16
+
+- API #47 now commits a root `LESSON` Content pointer with each lecture, using
+  decimal-string `payload.lecture_id`; ME-03/ME-06 use it to open the canonical
+  ME-05/#48 detail. The #49 Content ID is not treated as a lesson ID.
+
 - API #65's current `ProgressStudentSummary` includes optional `avatar_url`; its query reads `users.avatar_url` for each eligible ACTIVE Student. ME-03 now validates that field is absent, null, or a string and renders only HTTPS or same-origin HTTP avatars with `no-referrer` and an initials fallback. This display does not resolve the catalog `Page<Course>` versus local `Page<MentorStudentProgress>` discrepancy or approve the local progress formula.
 - For #49/#65, `success:false` envelopes keep their server message. Successful envelopes with a wrong business code or invalid projection now show screen-specific validation errors rather than displaying the success message as an error. Five routed HTTP-backed client tests cover the authenticated #46/#49/#65 flow, route guard, access-denial fail-closed behavior, and both response outcomes; local mocks do not verify live APIs or DB state.
 

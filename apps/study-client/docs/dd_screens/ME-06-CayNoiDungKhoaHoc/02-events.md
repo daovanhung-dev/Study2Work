@@ -87,15 +87,15 @@ Các kết quả dưới đây mô tả current API source hoặc expected behav
 
 - **Trigger:** #12 hoặc nút “+ Bài học” trong chapter #23.
 - **Expected handoff:** ME-04 được ghi trên mockup; list_screen mô tả ME-07 create/edit và luồng F08 đưa ME-04/ME-06 vào cùng content journey.
-- **Current:** #50 không nhận `parent_id`, luôn tạo root; #47/#48 dùng `lessons`/`lectures`, chưa có mapping sang Content child. Không thể tạo child hoặc gán parent bằng cách suy đoán payload.
+- **Current source (2026-12-16):** #47 now creates a root `LESSON` reference; it does not create a Content child. #50 still does not accept `parent_id`, so child placement remains unsupported.
 - **Result:** `BLOCKED`; cần API/content model và route handoff được duyệt. Không tự gọi #50 cho child.
 
 ### ME06-EV-09 — Mở chi tiết qua ME-05
 
 - **Trigger:** “Xem ME-05” ở row #25.
 - **Expected destination:** ME-05 `/mentor/lectures/:lectureId` dùng #48.
-- **Current:** #49 trả `Content.id`; #48 đọc `lessons.id`; source chưa chứng minh cùng identifier/entity. Anchor là `#`.
-- **Result:** không ghép `Content.id` thành `lectureId` nếu mapping không có; route/event blocked.
+- **Current source (2026-12-16):** API #47 tạo Content node `LESSON` với `payload.lecture_id` dạng decimal string. ME-06 dùng pointer này để mở ME-05/#48; không dùng `Content.id` thay cho `lectureId`.
+- **Result:** node LESSON có pointer mở bài giảng; node Content khác tiếp tục dùng ME-07/#51 hoặc ME-08/#52–#53 theo flow hiện có.
 
 ### ME06-EV-10 — Mở editor/sửa Content qua ME-07/#51
 
@@ -103,6 +103,7 @@ Các kết quả dưới đây mô tả current API source hoặc expected behav
 - **Precondition:** node ID và approved type-specific editor/payload mapping.
 - **Expected:** mở ME-07; existing node được tìm trong #49 response (inventory) hoặc dùng API detail nếu được duyệt. Save dùng PUT #51; body thay thế `content_type/title/payload`.
 - **Current server effect:** lock current Content/course, kiểm tra direct-owner, archive snapshot hiện tại vào `content_versions`, update 3 body fields, đặt `PENDING_REVIEW`, giữ `parent_id/order`, commit rồi trả Content 200. #51 không move/reorder node.
+- **Current Study Web:** các node LESSON có `payload.lecture_id` hợp lệ mở ME-05 thay vì hiện editor/action của Content; các node còn lại giữ link ME-07/ME-08.
 - **After:** expected invalidate/re-fetch #49; client cache/state chưa có code. Handle 401/403/404/422/500; conflict semantics optimistic version chưa có version token trong #49.
 
 ### ME06-EV-11 — Rubric/configuration/question bank

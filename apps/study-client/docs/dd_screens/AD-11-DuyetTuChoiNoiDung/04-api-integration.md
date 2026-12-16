@@ -12,11 +12,11 @@
 ## 2. Contract / source detail
 
 - API refs trong inventory: #79, #80, #81
-- Orchestration/data notes: Candidate `Content.id` từ AD-10 → GET #79 → PATCH #80 hoặc PATCH #81 với `{reason}` → reload #78. #80 local đặt `APPROVED`, không publish; #79 không trả author/version.
-- BE/FE source status và gate: **R** local route/module/test source #79–#81; Angular route/page/GET #79 caller exist, while #80/#81 have no Web caller and remain disabled; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE; DECISION FLOW BLOCKED:** AC `APPROVED/PUBLISHED` vs #80 `APPROVED`; reason required vs optional in prototype; author/version/media/rubric source thiếu; revision/stale policy, moderation permission và live schema/migration còn mở; **RUNTIME NOT VERIFIED**
+- Orchestration/data notes: AD-10 Content ID → #79 current Content plus nullable Lesson preview → #80 approve or #81 reject with `{reason}`. For LESSON, #80 publishes linked Lesson and Content pointer atomically; other Content becomes `APPROVED`. #81 sets linked LESSON rows to `REJECTED` and stores the reason audit.
+- BE/FE source status và gate: #79–#81 and Angular AD-11 read/decision callers are wired in local source with focused tests. #79 includes ordered Lesson assets; AD-11 renders escaped Markdown, HTML5 video controls and safe file links. Browser/runtime/live schema/deployment remain unverified; author/version/rubric and moderation-specific permission remain open.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
-API #79 có DD riêng ở [Study Server API #79](../../../../study-server/docs/dd/79_admin_content_detail/02_Overview.md); status Draft — Needs Confirmation. Angular caller dùng direct `ApiEnvelope<Content>`; không có Web caller cho #80/#81.
+API #79 có DD riêng ở [Study Server API #79](../../../../study-server/docs/dd/79_admin_content_detail/02_Overview.md); status Draft — Needs Confirmation. Angular caller uses Content detail with nullable `lesson_preview`; approval/rejection callers use #80/#81.
 
 
 ## 3. API không sử dụng

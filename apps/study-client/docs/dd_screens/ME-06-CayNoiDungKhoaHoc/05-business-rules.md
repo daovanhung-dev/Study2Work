@@ -44,7 +44,7 @@
 | Persistence | Content model đã có trong checkout | DDL/migrations 006/007 có; live deployment chưa xác minh | Không tuyên bố schema runtime. |
 | Frontend/runtime | Registered route and #49 client caller | Route is reactive; request/response/tree validation and supported navigation are source-wired. | Browser/deployment/live DB remain unverified; full Stitch controls are not implemented. |
 
-Các câu hỏi cần owner quyết định: ContentType/Status enums và payload schemas; flat-vs-nested API approval; chapter/lesson entity mapping; version selection/concurrency token; child-create/reorder endpoints; assignment authorization; publish readiness; delete/undo/refresh behavior; KPI, quality handbook, audit-log read source; migration deployment.
+Source update 2026-12-16: API #47 now links a lecture to a root `LESSON` node through decimal-string `payload.lecture_id`, as selected by the user. Other ContentType/Status values and payload schemas, flat-vs-nested API approval, chapter/child placement, version selection/concurrency token, reorder endpoints, assignment authorization, publish readiness, delete/undo behavior, KPIs and migration deployment remain open.
 
 ## 3. Quy tắc chưa xác nhận
 - `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.

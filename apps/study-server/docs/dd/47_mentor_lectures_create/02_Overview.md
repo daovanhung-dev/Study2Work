@@ -27,7 +27,7 @@ status: "Draft — Needs Confirmation"
 | Status | Draft — Needs Confirmation |
 | Current runtime state | SOURCE_BACKED — route, module và HTTP tests API #47 đã được wire; live DB/schema chưa xác minh. |
 | Transaction | Một transaction đọc course/assets, INSERT một row lessons và ordered `lesson_uploads` links khi asset_refs không rỗng, rồi commit; mọi lỗi truy vấn/ghi/commit rollback. |
-| Side effects | INSERT lessons với status `PUBLISHED`, content Markdown nguyên văn, timestamps, và asset links for API #48 reload; không tạo resources row hoặc mutate uploads. |
+| Side effects | INSERT lesson và root `LESSON` Content pointer cùng status `PENDING_REVIEW`, content Markdown nguyên văn, timestamps và asset links for API #48 reload; API #78 lấy pointer vào hàng đợi Admin. Không tạo resources row hoặc mutate uploads. |
 
 ## Sources
 
@@ -44,7 +44,7 @@ status: "Draft — Needs Confirmation"
 
 ## Tables write
 
-- lessons — INSERT with request title/order, Markdown string content, explicit `PUBLISHED` status and database-clock timestamps.
+- lessons — INSERT with request title/order, Markdown string content, explicit `PENDING_REVIEW` status and database-clock timestamps.
 - lesson_uploads — INSERT each validated upload ID with a zero-based position from asset_refs, in the same transaction as lessons; empty refs create no link rows.
 - uploads/resources — no write in #47; API #47 reads uploads metadata and does not create resource rows.
 
@@ -54,7 +54,7 @@ status: "Draft — Needs Confirmation"
 - Empty array `[]` is valid; duplicate IDs are rejected; resolved `assets[]` preserve request order.
 - API #47 may resolve only assets owned by the same Mentor with purpose `LECTURE` and the same course ID.
 - Request `content` is a required string; runtime stores and returns the Markdown text unchanged. This T041 decision supersedes the 2026-10-25 int64-to-decimal-text decision and the older screen-stitch/API catalog snapshots.
-- Course status is not a creation predicate; the new lesson status is `PUBLISHED`.
+- Course status is not a creation predicate; the new lesson and linked root `LESSON` Content start at `PENDING_REVIEW`, pending API #80 Admin approval.
 
 ## Assumptions
 

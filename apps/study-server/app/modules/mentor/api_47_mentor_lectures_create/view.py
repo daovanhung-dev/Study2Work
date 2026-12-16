@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 from app.core.database import query_many, query_one
@@ -16,6 +18,8 @@ from app.modules.mentor.api_47_mentor_lectures_create.query import (
     FIND_LECTURE_COURSE,
     INSERT_LECTURE,
     INSERT_LECTURE_ASSET_LINKS,
+    INSERT_LECTURE_CONTENT,
+    NEXT_ROOT_CONTENT_ORDER,
 )
 from app.modules.mentor.api_47_mentor_lectures_create.validate import (
     validate_asset_refs,
@@ -137,7 +141,7 @@ def create_lecture(
     db: Session,
     trace_id: str,
 ) -> dict[str, Any] | JSONResponse:
-    """Xác thực Mentor, resolve asset scope, tạo lecture PUBLISHED và trả Lecture envelope."""
+    """Xác thực Mentor, resolve asset scope, tạo lecture chờ duyệt và trả Lecture envelope."""
 
     # Xác thực Bearer, numeric subject và role Mentor trước mọi DB access.
     authentication = validate_current_user_request(
@@ -215,7 +219,7 @@ def create_lecture(
                 "order": lecture_request.order,
             },
         )
-        if row is None or row.get("status") != "PUBLISHED":
+        if row is None or row.get("status") != "PENDING_REVIEW":
             _rollback_safely(db, trace_id=trace_id)
             logger.error("Lecture insert returned an invalid row; trace_id=%s", trace_id)
             return _internal_error(trace_id)
@@ -242,6 +246,49 @@ def create_lecture(
                 _rollback_safely(db, trace_id=trace_id)
                 logger.error("Lecture asset links were incomplete; trace_id=%s", trace_id)
                 return _internal_error(trace_id)
+
+        # Cấp thứ tự node gốc; khóa course phía trên đồng bộ với API #50.
+        order_row = query_one(db, NEXT_ROOT_CONTENT_ORDER, {"course_id": course_id})
+        content_order = order_row.get("next_order") if isinstance(order_row, Mapping) else None
+        if type(content_order) is not int or not 0 <= content_order <= 2**31 - 1:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Lecture content order was invalid; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+
+        # Ghi node LESSON như một tham chiếu, còn nội dung đầy đủ vẫn ở lessons.
+        content_row = query_one(
+            db,
+            INSERT_LECTURE_CONTENT,
+            {
+                "course_id": course_id,
+                "title": lecture.title,
+                "payload": json.dumps(
+                    {"lecture_id": str(lecture.id)},
+                    separators=(",", ":"),
+                ),
+                "content_order": content_order,
+            },
+        )
+        if not isinstance(content_row, Mapping):
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Lecture content insert returned no row; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+        content_id = content_row.get("id")
+        if (
+            type(content_id) is not int
+            or not 1 <= content_id <= 2**63 - 1
+            or content_row.get("course_id") != course_id
+            or content_row.get("content_type") != "LESSON"
+            or content_row.get("title") != lecture.title
+            or content_row.get("status") != "PENDING_REVIEW"
+            or content_row.get("parent_id") is not None
+            or content_row.get("order") != content_order
+        ):
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Lecture content node was invalid; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+
+        # Bài giảng, asset links và node cây nội dung được commit cùng nhau.
         db.commit()
     except (SQLAlchemyError, KeyError, TypeError, ValidationError):
         _rollback_safely(db, trace_id=trace_id)

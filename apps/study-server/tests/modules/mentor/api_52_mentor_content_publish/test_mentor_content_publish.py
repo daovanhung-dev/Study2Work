@@ -161,6 +161,35 @@ def test_publish_content_updates_only_status_and_commits(
     assert session.rollback_count == 0
 
 
+def test_publish_content_blocks_lesson_nodes_before_update(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Chỉ Admin mới có thể xuất bản node LESSON và bài giảng được liên kết."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_mentor_token(monkeypatch)
+    calls = 0
+
+    def query_one(_db, _query, _params):
+        """Trả node LESSON đang ở trạng thái PUBLISHED để khóa API Mentor."""
+
+        nonlocal calls
+        calls += 1
+        return current_row(content_type="LESSON", status="PUBLISHED")
+
+    monkeypatch.setattr(content_view, "query_one", query_one)
+
+    response = patch_content(client, body={"published": False})
+
+    assert response.status_code == 422
+    assert response.json()["businessCode"] == "DESIGN_VALIDATION_ERROR"
+    assert calls == 1
+    assert session.rollback_count == 1
+    assert session.commit_count == 0
+
+
 @pytest.mark.parametrize(
     ("status", "published", "target_status"),
     [("APPROVED", False, "APPROVED"), ("PUBLISHED", True, "PUBLISHED")],

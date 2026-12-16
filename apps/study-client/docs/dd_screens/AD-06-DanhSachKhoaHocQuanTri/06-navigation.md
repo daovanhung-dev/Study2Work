@@ -4,18 +4,20 @@
 - Current route in inventory: `/admin/courses`
 - Status: Angular Admin route source includes `/admin/courses` and the AD-07 detail path; authenticated browser/navigation runtime is `NOT VERIFIED`.
 - Route params/types: Không có route param được biểu diễn trong inventory string; route runtime vẫn chưa xác minh.
-- Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
+- Query params/defaults: the source-backed “Duyệt khóa học” action navigates within AD-06 with `status=PENDING_REVIEW`, resets to page 1 and clears q/mentor/category filters.
 - Route guards: see source DD/API contract; do not create role policy.
 
 ## 2. Điểm vào
 | From screen/route | Trigger | Params | Guard / fallback |
 |---|---|---|---|
 | [AD-01](../AD-01-DashboardQuanTri/00-overview.md), [AD-09](../AD-09-ThayDoiTrangThaiXoaKhoa/00-overview.md) | Theo DD nguồn/inventory | Theo source; không suy diễn | Xem source DD; route chưa xác nhận runtime |
+| [AD-10](../AD-10-HangDoiKiemDuyetNoiDung/00-overview.md) | Link “Hàng đợi khóa học” | `status=PENDING_REVIEW` | API #73 filters the Course list; Content rows stay in AD-10 |
 
 ## 3. Điểm ra
 | Destination | Trigger | Params | Điều kiện |
 |---|---|---|---|
 | [AD-07](../AD-07-ChiTietKhoaHocQuanTri/00-overview.md) | Source event/inventory navigation | Theo source DD | Expected links; runtime chưa verify |
+| AD-06 pending queue | “Khóa học chờ duyệt” action | `status=PENDING_REVIEW`, page 1; clears other filters | Reloads #73; safe Course row IDs open AD-07 |
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
@@ -27,7 +29,8 @@
 ## 5. Diagram
 ```mermaid
 flowchart LR
-  S0["AD-06 Danh sách khóa học quản trị"] --> S1["AD-07"]
+  S0["AD-10 Content queue"] --> S1["AD-06?status=PENDING_REVIEW"] --> S2["AD-07 Course review"]
+  S3["AD-06 course list"] --> S1
 ```
 
 ## Source navigation and flow detail

@@ -26,7 +26,7 @@
 ### Trích từ DD nguồn: 8. Acceptance criteria
 
 1. API #49 GET được gọi cho course ID numeric; loading/empty/ready/error/denied/not-found được tách trạng thái; response node IDs/status/order được giữ nguyên.
-2. Client dựng parent-child từ `parent_id` sau khi validate response; không mất/đổi ID, không render một cây partial, không dùng Content ID như Lecture ID nếu chưa có mapping.
+2. Client dựng parent-child từ `parent_id` sau khi validate response; không mất/đổi ID, không render một cây partial, và chỉ mở ME-05 từ `payload.lecture_id` trên node LESSON, không dùng Content ID thay thế.
 3. Không gắn nhãn published/draft/hidden từ sample; mapping chỉ dùng enum/lifecycle do API/Product owner duyệt.
 4. Không hiện count/KPI/chart/quality/audit values hardcoded như dữ liệu course; phải có nguồn đọc được duyệt hoặc bỏ khỏi runtime.
 5. Save reorder, child create, direct publish từ pending review, rubric/question bank và menu chưa có contract phải disabled/removed hoặc mở flow đã duyệt; không giả thành công bằng toast/DOM mutation.

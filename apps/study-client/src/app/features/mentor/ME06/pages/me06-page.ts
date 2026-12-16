@@ -82,6 +82,12 @@ export class ME06Page implements OnInit {
     return toSafeMentorId(value);
   }
 
+  lectureId(row: MentorContent): string | null {
+    return row.content_type === 'LESSON'
+      ? toSafeMentorId(row.payload['lecture_id'])
+      : null;
+  }
+
   indent(depth: number): number {
     return Math.min(depth, 6) * 24;
   }

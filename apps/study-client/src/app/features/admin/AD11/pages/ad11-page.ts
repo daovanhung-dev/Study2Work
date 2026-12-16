@@ -10,7 +10,7 @@ import { AD11_SCREEN } from '../models/ad11-screen.model';
 import { adminRouteState, isSignedInt64RouteId, loadedFields } from '../../admin-screen-state';
 import { renderContentFields } from '../../admin-screen-renderers';
 import type { AdminScreenField } from '../../../../shared/ui/admin-screen.model';
-import type { AdminContent } from '../../admin-api.models';
+import type { AdminContent, AdminReviewAsset } from '../../admin-api.models';
 
 type ReviewDecision = 'approve' | 'reject';
 type ReviewOperation = 'idle' | 'submitting' | 'reconciling' | 'blocked';
@@ -31,6 +31,7 @@ export class AD11Page {
   readonly operation = signal<ReviewOperation>('idle');
   readonly actionMessage = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
+  readonly videoFailed = signal(false);
   readonly routeContentId = toSignal(
     this.route.paramMap.pipe(
       map((params) => params.get('contentId')),
@@ -90,6 +91,8 @@ export class AD11Page {
 
   get contentStatusLabel(): string {
     switch (this.currentContent()?.status) {
+      case 'PUBLISHED':
+        return 'Đã xuất bản';
       case 'PENDING_REVIEW':
         return 'Đang chờ duyệt';
       case 'APPROVED':
@@ -101,6 +104,34 @@ export class AD11Page {
       default:
         return `Trạng thái: ${this.currentContent()?.status}`;
     }
+  }
+
+  get lessonPreview() {
+    return this.currentContent()?.content_type === 'LESSON'
+      ? this.currentContent()?.lesson_preview ?? null
+      : null;
+  }
+
+  get videoAsset(): AdminReviewAsset | null {
+    return this.lessonPreview?.assets.find((asset) => asset.content_type.toLowerCase().startsWith('video/')) ?? null;
+  }
+
+  get hasVideoPreview(): boolean {
+    return this.videoAsset !== null || Boolean(this.lessonPreview?.video_url);
+  }
+
+  get videoTitle(): string {
+    return this.videoAsset?.name ?? 'Video bài giảng';
+  }
+
+  videoUrl(): string | null {
+    if (this.videoFailed()) return null;
+    const raw = this.videoAsset?.url ?? this.lessonPreview?.video_url;
+    return raw ? safeHttpUrl(raw) : null;
+  }
+
+  assetUrl(asset: AdminReviewAsset): string | null {
+    return safeHttpUrl(asset.url);
   }
 
   updateReason(value: string): void {
@@ -131,7 +162,7 @@ export class AD11Page {
     const decision = this.confirmation();
     const rawId = this.routeContentId();
     const content = this.currentContent();
-    if (!decision || !this.canConfirmCurrentContent(rawId, content)) {
+    if (!decision || content === null || !this.canConfirmCurrentContent(rawId, content)) {
       return;
     }
 
@@ -141,7 +172,9 @@ export class AD11Page {
       return;
     }
 
-    const expectedStatus = decision === 'approve' ? 'APPROVED' : 'REJECTED';
+    const expectedStatus = decision === 'approve'
+      ? content.content_type === 'LESSON' ? 'PUBLISHED' : 'APPROVED'
+      : 'REJECTED';
     this.confirmation.set(null);
     this.operation.set('submitting');
     this.actionError.set(null);
@@ -166,7 +199,9 @@ export class AD11Page {
           this.reason.set('');
           this.actionMessage.set(
             decision === 'approve'
-              ? 'Nội dung đã chuyển sang trạng thái Đã phê duyệt. Nội dung chưa được xuất bản.'
+              ? content.content_type === 'LESSON'
+                ? 'Bài giảng đã được Admin phê duyệt và xuất bản.'
+                : 'Nội dung đã chuyển sang trạng thái Đã phê duyệt.'
               : 'Nội dung đã chuyển sang trạng thái Đã từ chối. Lý do đã được lưu; luồng này không gửi thông báo cho giảng viên.',
           );
           return;
@@ -248,8 +283,10 @@ export class AD11Page {
         if (expectedStatus !== null && envelope.data.status === expectedStatus) {
           this.reason.set('');
           this.actionMessage.set(
-            expectedStatus === 'APPROVED'
-              ? 'Trạng thái mới xác nhận nội dung đã được phê duyệt. Nội dung chưa được xuất bản.'
+            expectedStatus === 'PUBLISHED'
+              ? 'Trạng thái mới xác nhận bài giảng đã được phê duyệt và xuất bản.'
+              : expectedStatus === 'APPROVED'
+                ? 'Trạng thái mới xác nhận nội dung đã được phê duyệt.'
               : 'Trạng thái mới xác nhận nội dung đã bị từ chối. Lý do đã được lưu; luồng này không gửi thông báo cho giảng viên.',
           );
           return;
@@ -285,6 +322,7 @@ export class AD11Page {
     this.operation.set('idle');
     this.actionMessage.set(null);
     this.actionError.set(null);
+    this.videoFailed.set(false);
   }
 }
 
@@ -320,5 +358,42 @@ function isAdminContent(value: unknown): value is AdminContent {
     && typeof content.payload === 'object'
     && content.payload !== null
     && !Array.isArray(content.payload)
-    && (content.parent_id === undefined || content.parent_id === null || typeof content.parent_id === 'number');
+    && (content.parent_id === undefined || content.parent_id === null || typeof content.parent_id === 'number')
+    && (content.lesson_preview === undefined || content.lesson_preview === null || isLessonPreview(content.lesson_preview));
+}
+
+function isLessonPreview(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const preview = value as Record<string, unknown>;
+  return Number.isSafeInteger(preview['id'])
+    && Number.isSafeInteger(preview['course_id'])
+    && typeof preview['title'] === 'string'
+    && (typeof preview['content'] === 'string' || preview['content'] === null)
+    && (typeof preview['video_url'] === 'string' || preview['video_url'] === null)
+    && Number.isInteger(preview['order'])
+    && typeof preview['status'] === 'string'
+    && Array.isArray(preview['assets'])
+    && preview['assets'].every(isReviewAsset);
+}
+
+function isReviewAsset(value: unknown): value is AdminReviewAsset {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const asset = value as Record<string, unknown>;
+  return typeof asset['id'] === 'string'
+    && typeof asset['name'] === 'string'
+    && typeof asset['url'] === 'string'
+    && typeof asset['content_type'] === 'string'
+    && Number.isSafeInteger(asset['size_bytes'])
+    && typeof asset['status'] === 'string';
+}
+
+function safeHttpUrl(raw: string): string | null {
+  try {
+    const url = new URL(raw);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
 }

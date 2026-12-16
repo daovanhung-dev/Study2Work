@@ -290,6 +290,18 @@ export class AD06Page implements OnInit, OnDestroy {
     this.replaceQuery({ page: 1 });
   }
 
+  openPendingReviewQueue(): void {
+    const query: AD06Query = { page: 1, status: 'PENDING_REVIEW' };
+    this.filters = { q: '', status: 'PENDING_REVIEW', mentor: '', category: '' };
+    this.filterError.set('');
+    this.snapshotMismatch.set(false);
+    if (sameAD06Query(this.query(), query)) {
+      this.refreshCourses();
+      return;
+    }
+    this.replaceQuery(query);
+  }
+
   private replaceQuery(query: AD06Query): void {
     if (!sameAD06Query(this.query(), query)) this.query.set(query);
     void this.router.navigate([], {

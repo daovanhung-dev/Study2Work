@@ -49,6 +49,17 @@ def _not_found(trace_id: str) -> JSONResponse:
     )
 
 
+def _invalid_state(trace_id: str) -> JSONResponse:
+    """Dựng lỗi 422 khi Lesson còn gắn với Content chưa được Admin duyệt."""
+
+    return error_response(
+        status_code=422,
+        business_code="DESIGN_VALIDATION_ERROR",
+        message="Lesson content must be approved before publication.",
+        trace_id=trace_id,
+    )
+
+
 def _rollback_safely(db: Session, *, trace_id: str) -> None:
     """Rollback transaction lỗi mà không che response ban đầu."""
 
@@ -114,15 +125,26 @@ def update_admin_lesson_status(
         or current.get("id") != lesson_id
         or current.get("status") is not None
         and not isinstance(current.get("status"), str)
+        or type(current.get("has_unapproved_content_review")) is not bool
     ):
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Admin lesson current status projection failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)
 
     previous_status = current.get("status")
+    if lesson_data.status == "PUBLISHED" and current["has_unapproved_content_review"]:
+        # Ngăn API quản trị trạng thái bỏ qua hàng đợi Content khi Lesson còn pending/rejected.
+        _rollback_safely(db, trace_id=trace_id)
+        return _invalid_state(trace_id)
+
     if previous_status == lesson_data.status:
         # Lặp lại target hiện tại là idempotent no-op, không append audit trùng.
-        lesson = _map_lesson(current, requested_lesson_id=lesson_id)
+        lesson_projection = {
+            key: value
+            for key, value in current.items()
+            if key != "has_unapproved_content_review"
+        }
+        lesson = _map_lesson(lesson_projection, requested_lesson_id=lesson_id)
         if lesson is None:
             _rollback_safely(db, trace_id=trace_id)
             logger.error("Admin lesson no-op mapping failed; trace_id=%s", trace_id)

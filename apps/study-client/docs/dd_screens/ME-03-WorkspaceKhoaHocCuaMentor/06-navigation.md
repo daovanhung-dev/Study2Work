@@ -17,6 +17,13 @@
 |---|---|---|---|
 | [ME-04](../ME-04-TaiLenVaTaoBaiGiang/00-overview.md), [ME-06](../ME-06-CayNoiDungKhoaHoc/00-overview.md), [ME-16](../ME-16-TienDoToanKhoaHoc/00-overview.md) | Source event/inventory navigation | Theo source DD | Expected links; runtime chưa verify |
 
+## Source update — 2026-12-16
+
+ME-03 renders API #49 Content nodes. A `LESSON` node with a valid decimal-string
+`payload.lecture_id` opens `/mentor/lectures/:lectureId` (ME-05); other Content
+nodes continue to open their Content detail route. This does not infer that the
+Content row ID and lesson ID are interchangeable.
+
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
 - Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.

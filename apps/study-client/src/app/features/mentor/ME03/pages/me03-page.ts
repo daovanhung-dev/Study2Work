@@ -120,6 +120,18 @@ export class ME03Page implements OnInit {
     return toSafeMentorId(value);
   }
 
+  lectureId(row: MentorContent): string | null {
+    return row.content_type === 'LESSON'
+      ? toSafeMentorId(row.payload['lecture_id'])
+      : null;
+  }
+
+  contentStatusLabel(row: MentorContent): string {
+    return row.content_type === 'LESSON' && row.status === 'PUBLISHED'
+      ? 'Admin đã duyệt bài giảng'
+      : row.status;
+  }
+
   courseStatusLabel(): string {
     switch (this.courseStatus()) {
       case 'DRAFT': return 'Bản nháp';

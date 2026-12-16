@@ -79,6 +79,7 @@ Local implementation queries the legacy BIGINT `contents` relation and joins `co
 - For publish=true, proposed current status must be APPROVED and all approved readiness checks must pass; state transition DERIVED.
 - For publish=false, proposed current status must be PUBLISHED; transition back to APPROVED is DERIVED.
 - If the desired state already matches, proposal returns current resource without mutation; DERIVED.
+- Current source blocks API #52 publication-state changes for `content_type=LESSON` after verifying course ownership. A lesson created by API #47 remains `PENDING_REVIEW` until Admin API #80 approves it; generic non-LESSON Content keeps the existing #52 transition path.
 - PENDING_REVIEW and REJECTED are terms in AC-33, not a complete ContentStatus enum.
 
 ### 2.4. ORDER BY

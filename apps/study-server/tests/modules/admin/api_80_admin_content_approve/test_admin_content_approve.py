@@ -76,6 +76,19 @@ def content_row(**overrides: Any) -> dict[str, Any]:
     }
 
 
+def approval_lock_row(**overrides: Any) -> dict[str, Any]:
+    """Tạo projection row đang chờ duyệt gồm Content type và Lesson pointer."""
+
+    return {
+        "id": 901,
+        "course_id": 501,
+        "content_type": "QUIZ",
+        "payload": {"question_count": 4},
+        "status": "PENDING_REVIEW",
+        **overrides,
+    }
+
+
 def install_approval_queries(
     monkeypatch: pytest.MonkeyPatch,
     *,
@@ -83,6 +96,8 @@ def install_approval_queries(
     update_row: Any = _DEFAULT_ROW,
     fail_lock: bool = False,
     fail_update: bool = False,
+    lesson_row: Any = _DEFAULT_ROW,
+    fail_lesson: bool = False,
     fail_audit: bool = False,
 ) -> tuple[list[tuple[str, dict[str, Any]]], list[dict[str, Any]]]:
     """Cài DB doubles và ghi nhận SQL/bindings cùng audit parameters."""
@@ -98,11 +113,17 @@ def install_approval_queries(
         if query == approve_view.LOCK_ADMIN_CONTENT_FOR_APPROVAL:
             if fail_lock:
                 raise SQLAlchemyError("private lock detail")
-            return {"id": 901, "status": "PENDING_REVIEW"} if lock_row is _DEFAULT_ROW else lock_row
+            return approval_lock_row() if lock_row is _DEFAULT_ROW else lock_row
+        if query == approve_view.PUBLISH_ADMIN_LESSON:
+            if fail_lesson:
+                raise SQLAlchemyError("private lesson update detail")
+            return {"id": int(bound["lecture_id"])} if lesson_row is _DEFAULT_ROW else lesson_row
         if query == approve_view.APPROVE_ADMIN_CONTENT:
             if fail_update:
                 raise SQLAlchemyError("private update detail")
-            return content_row() if update_row is _DEFAULT_ROW else update_row
+            if update_row is _DEFAULT_ROW:
+                return content_row(status=bound["target_status"])
+            return update_row
         raise AssertionError("unexpected approval query")
 
     def execute_query(_db, query, params):
@@ -163,7 +184,7 @@ def test_patch_admin_content_approves_and_audits_atomically(
         approve_view.APPROVE_ADMIN_CONTENT,
     ]
     assert queries[0][1] == {"content_id": 901}
-    assert queries[1][1] == {"content_id": 901}
+    assert queries[1][1] == {"content_id": 901, "target_status": "APPROVED"}
     assert "deleted_at IS NULL" in queries[0][0]
     assert "FOR UPDATE" in queries[0][0]
     assert "status = 'PENDING_REVIEW'" in queries[1][0]
@@ -275,7 +296,7 @@ def test_patch_admin_content_requires_pending_review_state(
     allow_admin_token(monkeypatch)
     queries, audit_rows = install_approval_queries(
         monkeypatch,
-        lock_row={"id": 901, "status": current_status},
+        lock_row=approval_lock_row(status=current_status),
     )
 
     response = patch_approval(client)
@@ -286,6 +307,71 @@ def test_patch_admin_content_requires_pending_review_state(
     assert audit_rows == []
     assert session.rollback_count == 1
     assert session.commit_count == 0
+
+
+def test_patch_admin_lesson_approval_publishes_lesson_and_content_atomically(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Admin duyệt LESSON cập nhật Lesson, Content và audit cùng transaction."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    lesson_content = content_row(
+        content_type="LESSON",
+        title="Lesson One",
+        payload={"lecture_id": "42"},
+        status="PUBLISHED",
+    )
+    queries, audit_rows = install_approval_queries(
+        monkeypatch,
+        lock_row=approval_lock_row(content_type="LESSON", payload={"lecture_id": "42"}),
+        update_row=lesson_content,
+    )
+
+    response = patch_approval(client)
+
+    assert response.status_code == 200
+    assert response.json()["data"]["status"] == "PUBLISHED"
+    assert [query for query, _ in queries] == [
+        approve_view.LOCK_ADMIN_CONTENT_FOR_APPROVAL,
+        approve_view.PUBLISH_ADMIN_LESSON,
+        approve_view.APPROVE_ADMIN_CONTENT,
+    ]
+    assert queries[1][1] == {"lecture_id": 42, "course_id": 501}
+    assert queries[2][1] == {"content_id": 901, "target_status": "PUBLISHED"}
+    assert audit_rows[0]["new_status"] == "PUBLISHED"
+    assert session.commit_count == 1
+    assert session.rollback_count == 0
+
+
+def test_patch_admin_lesson_approval_rolls_back_when_linked_lesson_is_missing(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Không duyệt Content nếu linked Lesson không còn pending trong khóa học."""
+
+    session = FakeSession()
+    client.app.dependency_overrides[get_db] = override_db(session)
+    allow_admin_token(monkeypatch)
+    queries, audit_rows = install_approval_queries(
+        monkeypatch,
+        lock_row=approval_lock_row(content_type="LESSON", payload={"lecture_id": "42"}),
+        lesson_row=None,
+    )
+
+    response = patch_approval(client)
+
+    assert response.status_code == 500
+    assert response.json()["businessCode"] == "DESIGN_INTERNAL_ERROR"
+    assert [query for query, _ in queries] == [
+        approve_view.LOCK_ADMIN_CONTENT_FOR_APPROVAL,
+        approve_view.PUBLISH_ADMIN_LESSON,
+    ]
+    assert audit_rows == []
+    assert session.commit_count == 0
+    assert session.rollback_count == 1
 
 
 @pytest.mark.parametrize(

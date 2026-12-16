@@ -11,13 +11,13 @@
 
 ### AD-11-TC-001 — Acceptance planning reference (AC-33)
 - **Mục tiêu:** Giữ truy vết tới yêu cầu/acceptance đã ghi; đây là test planning reference, không phải test code hoặc kết quả chạy.
-- **Precondition:** Đọc source DD; route/page/GET #79 read path đã có Angular implementation, còn blockers cho decision writes vẫn mở.
+- **Precondition:** Angular route/page, #79 preview and #80/#81 decision callers are source-wired; browser runtime has not been verified.
 - **Mock/test data:** Nguồn không cung cấp fixture dùng để chạy test ở package này; không đưa dữ liệu thật.
 - **Steps:**
   1. Đối chiếu acceptance và event tương ứng trong DD nguồn.
-  2. Khi runtime/test implementation tồn tại, viết test riêng theo contract đã xác nhận.
-- **Expected UI/state:** Theo acceptance/state trong nguồn; chưa được xác minh trên runtime.
-- **Expected API/data:** Theo [API Integration](04-api-integration.md); implementation tests riêng kiểm tra #79 read và không phát sinh #80/#81 PATCH.
+  2. Verify the routed page specs cover preview rendering, explicit confirmation, API decision calls, success/error reconciliation and status copy.
+- **Expected UI/state:** Render Lesson Markdown as text, ordered attachments and native video controls; show PUBLISHED after Lesson approval and REJECTED after rejection. Browser runtime remains unverified.
+- **Expected API/data:** #79 returns optional Lesson preview; #80 publishes linked Lessons and approves generic Content; #81 rejects both Content and linked Lesson.
 - **Failure / edge assertion:** Không đánh dấu pass cho `UNWIRED`, `IMPLEMENTATION BLOCKED` hoặc `RUNTIME NOT VERIFIED`.
 - **References:** `AC-33`, [Events](02-events.md), [Business Rules](05-business-rules.md), [source DD](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11.md).
 
@@ -30,18 +30,18 @@
 - [x] Phần C có một hàng duy nhất cho từng marker #1–#48.
 - [x] Expected AC/catalog và current prototype/server source được tách riêng.
 - [x] EV-01…EV-08 có trigger, input, processing, output/error và source boundary.
-- [x] Mô tả #79 direct eight-field Content; #80 `APPROVED`; #81 `REJECTED`/reason; auth/error/transaction behavior; không gán publish hoặc renderer không có nguồn.
+- [x] Mô tả #79 Content/LESSON preview; #80 publishes Lesson and approves generic Content; #81 syncs rejection and reason; auth/error/transaction behavior.
 - [x] Có state matrix, handoff AD-10/#78 và unresolved navigation/revision behavior.
-- [ ] Owner đồng bộ AC `APPROVED/PUBLISHED` với #80 `APPROVED` và quyết định semantics CTA/publish owner.
-- [ ] Owner đồng bộ reason required/empty/whitespace/length/format với UI; mở textarea sau khi policy duyệt.
+- [x] Confirm Lesson approval publishes immediately; CTA and success status reflect the returned status.
+- [ ] Align rejection reason whitespace/length/format policy with API validation.
 - [ ] Quyết định source cho author, course title, submitted date, version/revision identity; xác định stale/deleted state và decision concurrency.
 - [ ] Quyết định moderation-specific permission; xác nhận live schema/migration 011, grants và retention/access.
-- [ ] Cung cấp Content payload/media preview contract và secure renderer nếu còn yêu cầu; xác nhận rubric source/version/applicability/result semantics.
-- [x] Angular route/page/Admin session/GET #79, supported field/payload text presentation and focused specs exist.
-- [ ] Gỡ policy/contract gates trước khi wire #80/#81; chốt loading/error/duplicate-submit/retry/success navigation và #78 refresh policy.
+- [x] #79 supplies linked Lesson Markdown and ordered uploads; UI displays Markdown as text and uses safe asset URLs/native video controls.
+- [x] Angular route/page/Admin session/GET #79, #80/#81 decision calls, loading/error states and focused specs exist.
+- [x] Confirmation, duplicate-submit protection and uncertain-write reconciliation are source-wired; queue refresh remains manual.
 - [ ] Reconcile queue/#79/#80/#81 identity và ensure displayed revision is decision revision, hoặc phê duyệt rõ current-logical-row semantics.
 
-**Trạng thái hiện tại:** `DD BLOCKED` · `IMPLEMENTATION PARTIAL SOURCE; DECISION FLOW BLOCKED` · `RUNTIME NOT VERIFIED`. Angular route/page/GET #79 and frontend specs exist; #80/#81 remain without Web callers. API DDs remain Draft. Fake DB tests do not prove live PostgreSQL/schema/deployment/authorization policy.
+**Trạng thái hiện tại:** `SOURCE WIRED` · `BROWSER/DEPLOYMENT NOT VERIFIED`. Focused frontend specs and server tests cover the source flow; fake DB tests do not prove live PostgreSQL/schema/migration/deployment or authorization policy. API DDs remain Draft.
 
 #### Kế hoạch kiểm chứng từ source PLAN
 

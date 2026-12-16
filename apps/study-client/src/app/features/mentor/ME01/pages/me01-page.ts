@@ -11,6 +11,8 @@ import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { mentorApiErrorMessage, mentorEnvelopeError } from '../../shared/models/mentor-api-errors';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
 
+const COURSE_STATUSES = new Set(['DRAFT', 'PENDING_REVIEW', 'REJECTED', 'PUBLISHED']);
+
 @Component({
   imports: [DatePipe, RouterLink, MentorPageHeader],
   selector: 'study-me01-page',
@@ -158,7 +160,7 @@ function isCoursePreview(value: unknown): value is MentorCourse {
     typeof value['title'] === 'string' &&
     isOptionalNullableString(value, 'description') &&
     isOptionalNullableString(value, 'thumbnail_url') &&
-    (value['status'] === 'DRAFT' || value['status'] === 'PUBLISHED') &&
+    typeof value['status'] === 'string' && COURSE_STATUSES.has(value['status']) &&
     toSafeMentorId(value['mentor']['id']) !== null &&
     typeof value['mentor']['full_name'] === 'string' &&
     isOptionalNullableString(value['mentor'], 'avatar_url');

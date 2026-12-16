@@ -16,6 +16,7 @@
 | Destination | Trigger | Params | Điều kiện |
 |---|---|---|---|
 | [AD-11](../AD-11-DuyetTuChoiNoiDung/00-overview.md) | Source event/inventory navigation | Theo source DD | Expected links; runtime chưa verify |
+| [AD-06](../AD-06-DanhSachKhoaHocQuanTri/00-overview.md) | Link “Hàng đợi khóa học” | `status=PENDING_REVIEW` | Opens the separate Course queue; this page continues to list Content only |
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
@@ -28,6 +29,7 @@
 ```mermaid
 flowchart LR
   S0["AD-10 Hàng đợi kiểm duyệt nội dung"] --> S1["AD-11"]
+  S0 --> S2["AD-06?status=PENDING_REVIEW"]
 ```
 
 ## Source navigation and flow detail

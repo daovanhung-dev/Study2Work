@@ -1,6 +1,6 @@
 # ME-05 — Test Cases
 
-> Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite. Implementation source đã có; không chạy test/build/browser trong task này nên không ghi nhận pass/runtime evidence.
+> Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite. Test implementation hiện tại nằm ở `src/app/features/mentor/ME05/pages/me05-page.spec.ts`; kết quả chạy được ghi trong worklog của task. Browser/deployment runtime được báo cáo riêng.
 
 ## 1. Coverage matrix
 | Test ID | Type | Event | Rule/API | Priority |
@@ -31,15 +31,15 @@
 | ME05-B02 | Assigned-course authorization and Mentor identity do not match current direct-owner numeric JWT-sub source. | Resolve AC-21 assignment relation/identity and align #46/#47/#48. |
 | ME05-B03 | Course name/code and return route unavailable from #48; route only has lecture ID. | Define course context/ME-03 lookup or approved navigation state. |
 | ME05-B04 | T041 approves Markdown text in #47 `content:string`; #48 may still return null for older rows. | UI displays escaped text and explicit null state; no HTML/Markdown renderer is used. |
-| ME05-B05 | Status enum and mutation lifecycle are open; #48 is read-only, #47 creates PUBLISHED. | Define allowed states and approved Mentor status API before exposing #14. |
+| ME05-B05 | #48 is read-only; new #47 Lessons enter `PENDING_REVIEW`, Admin #80 publishes approved Lessons, and ME-05 maps known states to Vietnamese labels. | Keep status controls out of ME-05; unknown status values remain visible unchanged. |
 | ME05-B06 | Edit button has no Mentor lecture update API/route. | Approve endpoint/body/validation or remove #15 from production UI. |
-| ME05-B07 | Video player, transcript, chapter timing, duration and preview access have no #48 fields or media source. | Define media resource/playback/caption/preview contract; do not use mock player data. |
-| ME05-B08 | Asset URL access/download/PDF preview not verified. | Confirm storage URL authorization, MIME/preview, expiry, file naming and error policy. |
+| ME05-B07 | #48 has no transcript, chapter timing, caption track, duration metadata or preview entitlement. | Native controls use the first ordered `video/*` asset returned by #48; no mock media data is used. Custom chapter/caption/preview features remain blocked. |
+| ME05-B08 | Storage URL authorization, expiry, provider reachability, download and PDF preview are not verified. | UI accepts only absolute HTTP(S) video URLs without credentials; verify storage playback separately. Download/PDF preview remain blocked. |
 | ME05-B09 | Analytics metrics/chart/realtime values have no source in ME-05 contract. | Assign API/data source, metric definitions and freshness or remove #25. |
 | ME05-B10 | Discussion cards/reply and ST-25 target lack Mentor route/API; ST-25 is Student-facing. | Define Mentor discussion ownership, route, read/write API and count policy. |
 | ME05-B11 | Course tree and previous/current/next lesson rows are not returned by #48. | Define #49/ME-06 relationship or approved lesson-curriculum navigation source. |
 | ME05-B12 | API #48 DD remains Draft; live schema/migration, assignment access, status enum and malformed-path policy remain unverified. | Preserve local source versus deployment boundary; T041 supersedes the earlier #47 decimal-string assumption. |
-| ME05-B13 | Stitch-only identity/player/analytics/discussion/tree and action values have no #48 source. | Keep unsupported mock elements out of the implementation until contract/route approval. |
+| ME05-B13 | Stitch-only identity/transcript/custom player data, analytics/discussion/tree and action values have no #48 source. | Native playback uses only a returned `video/*` asset; keep unsupported mock elements out until contract/route approval. |
 
 ### DD acceptance for ME-05
 
@@ -56,7 +56,7 @@
 - JSON có đúng 33 số liên tiếp và 33 ID duy nhất; SVG có 33 marker khớp JSON/DD; marker nằm trong tọa độ ảnh gốc; annotated PNG có kích thước đúng scale 2 và được xem trực quan.
 - 100% element có mô tả; mọi nút/link/nhóm player/timeline có event entry hoặc ghi rõ `unwired/blocked`; API #48 fields/errors/access/effects đúng source; mọi route/field giả lập được đánh dấu gap.
 - Tất cả relative links trong DD và worklog/tracker trỏ đúng file; checkpoint tăng 32/83 → 33/83 chỉ khi đủ 4 file cốt lõi; không sửa các Screen ID khác.
-- Không chạy test/runtime; `DD READY` không được dùng nếu blockers còn chặn implementability, `IMPLEMENTATION BLOCKED` ghi phụ thuộc, `RUNTIME VERIFIED` giữ riêng và chưa đạt.
+- Các test/build của implementation được ghi trong worklog riêng; runtime/deployment phải có bằng chứng browser tương ứng. `DD READY` không được dùng nếu blockers còn chặn implementability, `RUNTIME VERIFIED` giữ riêng và chưa đạt.
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).
 - Không chạy app test trong task chuyển đổi tài liệu.

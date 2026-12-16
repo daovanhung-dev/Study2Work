@@ -7,7 +7,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Form lecture metadata, sắp xếp thứ tự, đính kèm media.
-- Current status: partial implementation. Markdown `content:string` and ordered upload IDs are approved by T041; assigned-course access, publication lifecycle and unsupported fields remain open.
+- Current status: source-wired creation flow. Markdown `content:string` and ordered upload IDs follow T041; each new Lesson and its tree pointer enter `PENDING_REVIEW`, Admin approval publishes it, and course-level approval remains separate. Assigned-course access and unsupported fields remain open.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: 6. Điều hướng, bảo mật và dữ liệu
@@ -30,7 +30,7 @@ Use [`Study Web design guide`](../../../../../.agents/web-study/design.md) as in
 | ME04-B01 | Ownership/assignment | AC-21 allows assigned Mentor; #46/#34/#47 require direct owner. The page relies on server authorization; assigned-course support remains open. |
 | ME04-B02 | Course context | #46 has pages up to 100 and no detail-by-ID. Current client loads the first 100; direct-entry owner resolution and module structure remain open. |
 | ME04-B03 | Content editor contract | T041 approves `content:string` Markdown stored/returned unchanged. The current page provides a textarea with basic Markdown insertion actions; WYSIWYG/preview remain unsupported. |
-| ME04-B04 | Lifecycle | #47 publishes immediately. The page states this before submit; draft/review/preview behavior has no API contract. |
+| ME04-B04 | Lifecycle | #47 creates Lesson and root Content as `PENDING_REVIEW`; Admin #80 publishes both linked rows atomically. ME-04 confirms the submission entered review; course publication remains a separate gate. |
 | ME04-B05 | Module/order | Define module hierarchy, order source, uniqueness/range/next-order behavior. |
 | ME04-B06 | Unsupported metadata | Define persistence for duration, lesson type, stream URL, guest preview, prerequisites and QA checks/results. |
 | ME04-B07 | Upload type/size | Reconcile mockup 2 GB/media allowlist with #34 arbitrary bytes/MIME and no app cap; define UI/storage limits and feedback. |

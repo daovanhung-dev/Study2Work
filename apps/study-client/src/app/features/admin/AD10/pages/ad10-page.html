@@ -11,6 +11,14 @@
       <h1>{{ definition.title }}</h1>
       <p>{{ definition.description }}</p>
     </div>
+    <a
+      class="course-review-link"
+      routerLink="/admin/courses"
+      [queryParams]="{ status: 'PENDING_REVIEW' }"
+    >
+      Hàng đợi khóa học
+      <study-icon name="chevron" />
+    </a>
   </header>
 
   <section class="filter-panel" aria-labelledby="filter-heading">

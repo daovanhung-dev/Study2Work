@@ -6,6 +6,7 @@
 | Test ID | Type | Event | Rule/API | Priority |
 |---|---|---|---|---|
 | `AD-10-TC-001` | Planning ref / not run | `AC-33` | See source acceptance section | P1 |
+| `AD-10-TC-002` | Current-source regression | Course review handoff | API #73 | P1 |
 
 ## 2. Test planning references
 
@@ -20,6 +21,15 @@
 - **Expected API/data:** Theo [API Integration](04-api-integration.md); không phát sinh request trong lần tạo tài liệu.
 - **Failure / edge assertion:** Không đánh dấu pass cho `UNWIRED`, `IMPLEMENTATION BLOCKED` hoặc `RUNTIME NOT VERIFIED`.
 - **References:** `AC-33`, [Events](02-events.md), [Business Rules](05-business-rules.md), [source DD](../../screen_stitch/05_admin/AD-10_hang-doi-kiem-duyet-noi-dung/AD-10.md).
+
+### AD-10-TC-002 — Current-source regression
+- **Mục tiêu:** Giúp Admin chuyển tới hàng đợi Course khi trang Content không có mục chờ duyệt.
+- **Precondition:** AD-10 is loaded.
+- **Steps:** Activate “Hàng đợi khóa học”.
+- **Expected UI/state:** Navigate to AD-06 with `status=PENDING_REVIEW`; AD-10 retains its Content-only queue semantics.
+- **Expected API/data:** AD-06 calls API #73 with the pending Course filter.
+- **Failure / edge assertion:** The link does not route Course review through API #78.
+- **References:** [AD-06](../AD-06-DanhSachKhoaHocQuanTri/00-overview.md), [Navigation](06-navigation.md).
 
 ## 3. Source acceptance / test plan (not run)
 

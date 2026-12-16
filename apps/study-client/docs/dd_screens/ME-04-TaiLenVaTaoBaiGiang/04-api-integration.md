@@ -17,8 +17,8 @@
 ## 2. Contract / source detail
 
 - API refs trong inventory: #46, #34, #47
-- Orchestration/data notes: GET #46 (`page=1,size=100`) → POST #34 (`purpose=LECTURE`, `course_id`, decimal-string UploadAsset ID response) → POST #47 (`content:string` Markdown, `asset_refs` JSON string containing decimal-string upload IDs) → ME-05/#48.
-- BE/source status and gate: #34/#46/#47 are source-backed; API #47 content and asset-reference shape follow T041. Direct-owner scope, immediate PUBLISHED lifecycle and mockup-only fields remain discrepancies.
+- Orchestration/data notes: GET #46 (`page=1,size=100`) → POST #34 (`purpose=LECTURE`, `course_id`, decimal-string UploadAsset ID response) → POST #47 (`content:string` Markdown, ordered asset IDs) → ME-05/#48. API #47 creates Lesson and root `LESSON` Content at `PENDING_REVIEW`; API #78 includes the pointer in the Admin queue.
+- BE/source status and gate: #34/#46/#47 are source-backed; Admin API #80 approval publishes a new Lesson. API #52 cannot change LESSON publication status; course-level approval remains a separate gate.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: 2.1 Khởi tạo course context — API #46
@@ -51,7 +51,7 @@
 | `asset_refs` | string required chứa JSON array ordered unique decimal-string IDs; `"[]"` hợp lệ; source retains legacy integer elements | Resolve #34 uploads cùng owner, purpose `LECTURE`, course; response asset IDs are decimal strings theo request order. |
 | `order` | signed int32 required; source không đặt positivity rule | `lessons.sort_order`; response `data.order` |
 
-- View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PUBLISHED` và `CURRENT_TIMESTAMP` → INSERT `lesson_uploads` theo thứ tự (nếu có) → commit → response `Lecture`.
+- View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT/lock course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PENDING_REVIEW` → INSERT `lesson_uploads` theo thứ tự (nếu có) → insert root `LESSON` Content pointer with matching status → commit atomically → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
 - API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the older int64 content decision and approves Markdown string content; current source and client use decimal-string upload IDs inside the ordered `asset_refs` JSON string, while the source retains legacy integer elements.

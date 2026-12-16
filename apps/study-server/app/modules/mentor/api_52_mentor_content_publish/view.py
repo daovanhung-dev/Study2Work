@@ -180,6 +180,10 @@ def publish_content(
         _rollback_safely(db, trace_id=trace_id)
         return _access_denied(trace_id)
 
+    if current.get("content_type") == "LESSON":
+        _rollback_safely(db, trace_id=trace_id)
+        return _validation_error(trace_id)
+
     current_status = current["status"]
     target_status = "PUBLISHED" if content_request.published else "APPROVED"
     if current_status == target_status:

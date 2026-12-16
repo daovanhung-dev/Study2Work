@@ -148,6 +148,18 @@ export interface AdminContent {
   readonly status: string;
   readonly parent_id?: number | null;
   readonly order: number;
+  readonly lesson_preview?: AdminLessonPreview | null;
+}
+
+export interface AdminLessonPreview {
+  readonly id: number;
+  readonly course_id: number;
+  readonly title: string;
+  readonly content: string | null;
+  readonly video_url: string | null;
+  readonly order: number;
+  readonly status: string;
+  readonly assets: readonly AdminReviewAsset[];
 }
 
 export interface AdminLesson {

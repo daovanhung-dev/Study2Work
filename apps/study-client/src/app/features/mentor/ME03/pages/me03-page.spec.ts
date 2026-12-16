@@ -47,13 +47,19 @@ describe('ME03Page', () => {
     const contentRequest = expectGet('/api/v1/mentor/courses/7/content');
     const progressRequest = expectGet('/api/v1/mentor/courses/7/progress');
     coursesRequest.flush(successEnvelope(coursePage([course()], 1, 20, 1)));
-    contentRequest.flush(successEnvelope([content(81, null, 'Unit A'), content(82, 81, 'Lesson 1') ]));
+    contentRequest.flush(
+      successEnvelope([
+        content(81, null, 'Unit A'),
+        content(82, 81, 'Lesson 1'),
+        { ...content(83, null, 'Bài giảng mới'), payload: { lecture_id: '9007199254740993' } },
+      ]),
+    );
     progressRequest.flush(successEnvelope(progressPage([progressRow()])));
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
     expect(page.courseTitle()).toBe('English Basics');
-    expect(page.content().map((row) => row.title)).toEqual(['Unit A', 'Lesson 1']);
+    expect(page.content().map((row) => row.title)).toEqual(['Unit A', 'Lesson 1', 'Bài giảng mới']);
     expect(page.progress()).toHaveLength(1);
     expect(root.textContent).toContain('English Basics');
     expect(root.textContent).toContain('Unit A');
@@ -64,6 +70,10 @@ describe('ME03Page', () => {
     expect(root.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('66');
     expect(root.querySelector('a[href="/mentor/courses/7/lectures/new"]')).not.toBeNull();
     expect(root.querySelector('a[href="/mentor/courses/7/content"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/mentor/courses/7/content/82"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/mentor/lectures/9007199254740993"]')?.textContent)
+      .toContain('Mở bài giảng');
+    expect(root.querySelector('a[href="/mentor/courses/7/content/83"]')).toBeNull();
     expect(root.querySelector('a[href="/mentor/courses/7/progress"]')).not.toBeNull();
     expect(root.querySelector('a[href="/mentor/courses/7/students/101/progress"]')).not.toBeNull();
     expect(root.textContent).not.toContain('142 hoạt động');
@@ -93,6 +103,35 @@ describe('ME03Page', () => {
     expect(harness.routeNativeElement?.textContent).toContain('Khóa học đã được gửi đến Admin để duyệt.');
     expect(harness.routeNativeElement?.textContent).toContain('Đang chờ Admin duyệt');
     expect(harness.routeNativeElement?.querySelector('a[href="/mentor/courses/7/lectures/new"]')).toBeNull();
+  });
+
+  it('labels an approved lesson separately while its course is pending review', async () => {
+    signInAsMentor();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/mentor/courses/7', ME03Page);
+
+    expectGet('/api/v1/mentor/courses').flush(
+      successEnvelope(coursePage([{ ...course(), status: 'PENDING_REVIEW' }], 1, 20, 1)),
+    );
+    expectGet('/api/v1/mentor/courses/7/content').flush(
+      successEnvelope([
+        content(81, null, 'Bài giảng đã duyệt'),
+        { ...content(82, null, 'Bài giảng chờ duyệt'), status: 'PENDING_REVIEW' },
+        { ...content(83, null, 'Nội dung khác'), content_type: 'OTHER_TYPE' },
+      ]),
+    );
+    expectGet('/api/v1/mentor/courses/7/progress').flush(successEnvelope(progressPage([])));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const text = harness.routeNativeElement?.textContent ?? '';
+    expect(page.courseStatus()).toBe('PENDING_REVIEW');
+    expect(page.courseStatusLabel()).toBe('Chờ Admin duyệt');
+    expect(page.content()[0].status).toBe('PUBLISHED');
+    expect(text).toContain('LESSON · Admin đã duyệt bài giảng · thứ tự 81');
+    expect(text).toContain('LESSON · PENDING_REVIEW · thứ tự 82');
+    expect(text).toContain('OTHER_TYPE · PUBLISHED · thứ tự 83');
+    expect(text).not.toContain('LESSON · PUBLISHED');
   });
 
   it('rejects an invalid course route ID without issuing any API request', async () => {

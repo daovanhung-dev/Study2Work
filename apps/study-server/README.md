@@ -10,8 +10,36 @@ uv run ruff check .
 uv run ruff format --check .
 uv run mypy app
 uv run pytest
-uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 3003
+uv run --env-file .env uvicorn app.main:app --reload --host 127.0.0.1 --port 3003
 ```
+
+## Object Storage local cho video bài giảng
+
+Study Server dùng cùng S3-compatible provider cho API #34. Tạo file `.env` từ
+`.env.example` nếu chưa có; nếu đã có thì chỉ thêm các biến `OBJECT_STORAGE_*`
+và giữ nguyên cấu hình database/JWT hiện tại. Credentials mẫu trong file env
+chỉ dùng với storage local trên loopback.
+
+Từ thư mục gốc repository, khởi động RustFS local:
+
+```bash
+docker compose --env-file apps/study-server/.env \
+  -f infra/docker/study-server/compose.local-storage.yaml up -d
+```
+
+Tạo bucket `study-lectures` và policy chỉ cho phép đọc object không cần đăng
+nhập. Lệnh có thể chạy lại an toàn:
+
+```bash
+cd apps/study-server
+uv run --env-file .env python scripts/bootstrap_local_object_storage.py
+uv run --env-file .env uvicorn app.main:app --reload --host 127.0.0.1 --port 3003
+```
+
+RustFS giữ object trong Docker volume `study_local_object_data`; chỉ cổng
+`127.0.0.1:9000` (S3) và `127.0.0.1:9001` (console) được mở trên máy local.
+Không dùng bucket/policy hoặc credentials local này cho môi trường chia sẻ hay
+production.
 
 ## Health
 
@@ -113,9 +141,10 @@ app factory. Không đưa mật khẩu local vào source hoặc `.env.example`.
 ES256 là cấu hình mặc định; HS256 chỉ dùng cho compatibility ở môi trường
 chuyển tiếp.
 Ollama cũng lấy URL, model và timeout từ `app/core/constants.py`; chỉ
-override trực tiếp qua `OllamaService(...)` được hỗ trợ. Các giá trị JWT,
-Ollama và object storage trong `.env.example` chưa được nạp vào `Settings` từ
-file `.env`; API #13 vẫn đọc cấu hình object storage từ process environment.
+override trực tiếp qua `OllamaService(...)` được hỗ trợ. Các giá trị object
+storage được API đọc trực tiếp từ process environment; vì vậy hãy giữ
+`--env-file .env` trong lệnh chạy Study Server để API #13 và #34 nhận cấu hình
+local.
 
 ## Community impact export worker
 

@@ -60,6 +60,38 @@ study-ad10-page .queue-heading p:last-child {
   line-height: 1.6;
 }
 
+study-ad10-page .course-review-link {
+  display: inline-flex;
+  min-height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--ocean-primary);
+  border-radius: 10px;
+  color: var(--ocean-primary);
+  background: var(--surface);
+  font-size: var(--study-type-body);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+study-ad10-page .course-review-link:hover {
+  border-color: var(--ocean-hover);
+  color: var(--ocean-hover);
+  background: var(--page-background);
+}
+
+study-ad10-page .course-review-link:focus-visible {
+  outline: 3px solid var(--ocean-primary);
+  outline-offset: 3px;
+}
+
+study-ad10-page .course-review-link study-icon {
+  transform: rotate(180deg);
+}
+
 study-ad10-page .queue-eyebrow {
   margin: 0 0 8px;
   color: var(--ocean-primary);

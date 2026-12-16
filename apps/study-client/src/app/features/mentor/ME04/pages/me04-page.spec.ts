@@ -96,13 +96,14 @@ describe('ME04Page', () => {
       order: 3,
     });
     createRequest.flush(
-      successEnvelope(lecture(90, '9007199254740993'), 'DESIGN_RESOURCE_CREATED'),
+      successEnvelope(lecture(90, '9007199254740993', 'PENDING_REVIEW'), 'DESIGN_RESOURCE_CREATED'),
     );
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
     expect(TestBed.inject(Router).url).toBe('/mentor/lectures/90');
     expect(harness.routeNativeElement?.textContent).toContain('Lecture destination');
+    expect(page.createMessage()).toBe('Bài giảng đã được gửi Admin kiểm duyệt.');
   });
 
   it('rejects an invalid course route ID without issuing an API request', async () => {
@@ -334,7 +335,7 @@ function uploadAsset(id: MentorUploadAsset['id']): MentorUploadAsset {
   };
 }
 
-function lecture(id: number, assetId: MentorUploadAsset['id']): MentorLecture {
+function lecture(id: number, assetId: MentorUploadAsset['id'], status = 'PUBLISHED'): MentorLecture {
   return {
     id,
     course_id: 7,
@@ -342,6 +343,6 @@ function lecture(id: number, assetId: MentorUploadAsset['id']): MentorLecture {
     content: '# Welcome\nRead these notes.',
     assets: [uploadAsset(assetId)],
     order: 3,
-    status: 'PUBLISHED',
+    status,
   };
 }

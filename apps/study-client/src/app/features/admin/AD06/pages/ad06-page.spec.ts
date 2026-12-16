@@ -118,6 +118,43 @@ describe('AD06Page', () => {
     expect(root.textContent).toContain('PENDING_REVIEW');
   });
 
+  it('opens a clean pending-review queue and links the course to AD-07', async () => {
+    await signIn();
+    const fixture = await mountPage();
+    http.expectOne('/api/v1/admin/courses?page=1').flush(successEnvelope(coursePage(
+      1,
+      21,
+      course(42, 'Biology Foundations', null, 'An Nguyen', 'PUBLISHED'),
+    )));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    setFormValue(root, '#course-search', 'old search');
+    setFormValue(root, '#course-status', 'PUBLISHED', 'change');
+    setFormValue(root, '#course-mentor', '10');
+    root.querySelector<HTMLButtonElement>('.course-review-queue-action')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const request = http.expectOne('/api/v1/admin/courses?page=1&status=PENDING_REVIEW');
+    request.flush(successEnvelope(coursePage(
+      1,
+      1,
+      course(8, 'test', null, 'Dao Van Hung', 'PENDING_REVIEW'),
+    )));
+    fixture.detectChanges();
+
+    expect(root.textContent).toContain('test');
+    expect(root.textContent).toContain('PENDING_REVIEW');
+    expect(fixture.componentInstance.filters).toEqual({
+      q: '',
+      status: 'PENDING_REVIEW',
+      mentor: '',
+      category: '',
+    });
+    expect(root.querySelector<HTMLAnchorElement>('a[href="/admin/courses/8"]')).not.toBeNull();
+  });
+
   it('loads the next page only within API pagination bounds', async () => {
     await signIn();
     const fixture = await mountPage();

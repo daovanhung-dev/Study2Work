@@ -40,15 +40,15 @@
 | ME05-B02 | Assigned-course authorization and Mentor identity do not match current direct-owner numeric JWT-sub source. | Resolve AC-21 assignment relation/identity and align #46/#47/#48. |
 | ME05-B03 | #48 provides numeric `course_id`, not course name/code. | Current links use the validated ID; a course-name lookup is outside #48 and is not added. |
 | ME05-B04 | T041 approves Markdown text in #47 `content:string`; #48 may still return null for legacy rows. | Current UI displays escaped text and an explicit null state; formatted Markdown rendering remains out of scope. |
-| ME05-B05 | Status enum and mutation lifecycle are open; #48 is read-only, #47 creates PUBLISHED. | Define allowed states and approved Mentor status API before exposing #14. |
+| ME05-B05 | #48 is read-only; new #47 Lessons enter `PENDING_REVIEW`, Admin #80 publishes approved Lessons, and ME-05 maps known states to Vietnamese labels. | Keep status controls out of ME-05; unknown status values remain visible unchanged. |
 | ME05-B06 | Edit button has no Mentor lecture update API/route. | Approve endpoint/body/validation or remove #15 from production UI. |
-| ME05-B07 | Video player, transcript, chapter timing, duration and preview access have no #48 fields or media source. | Define media resource/playback/caption/preview contract; do not use mock player data. |
-| ME05-B08 | Asset URL access/download/PDF preview not verified. | Confirm storage URL authorization, MIME/preview, expiry, file naming and error policy. |
+| ME05-B07 | #48 has no transcript, chapter timing, caption track, duration metadata or preview entitlement. | Native playback is implemented from the first ordered `video/*` asset URL returned in `assets[]`; no mock media data is used. Custom chapter/caption/preview features remain blocked. |
+| ME05-B08 | Storage URL authorization, expiry, provider reachability, download and PDF preview are not verified. | The page permits only absolute HTTP(S) video URLs without embedded credentials and handles URL/media errors; verify the configured storage URL and browser playback separately. Download/PDF preview remain blocked. |
 | ME05-B09 | Analytics metrics/chart/realtime values have no source in ME-05 contract. | Assign API/data source, metric definitions and freshness or remove #25. |
 | ME05-B10 | Discussion cards/reply and ST-25 target lack Mentor route/API; ST-25 is Student-facing. | Define Mentor discussion ownership, route, read/write API and count policy. |
 | ME05-B11 | Course tree and previous/current/next lesson rows are not returned by #48. | Define #49/ME-06 relationship or approved lesson-curriculum navigation source. |
 | ME05-B12 | API #48 DD remains Draft; legacy schema/migration 005 deployment/live DB, assignment access, status enum and malformed-path policy remain unverified. | Keep source behavior distinct from deployment; Q-48-04's prior #47 decimal-string question is superseded by T041. |
-| ME05-B13 | Stitch-only identity, player, analytics, discussion, GitHub, chapter/tree and action values have no #48 source. | Keep these mockup elements out of the implemented detail flow until their contracts/routes are approved. |
+| ME05-B13 | Stitch-only identity, transcript/custom player data, analytics, discussion, GitHub, chapter/tree and action values have no #48 source. | Keep unsupported mockup elements out of the detail flow; native video controls are limited to returned `video/*` assets. |
 
 ### DD acceptance for ME-05
 

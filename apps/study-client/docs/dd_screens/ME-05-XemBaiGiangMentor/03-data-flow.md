@@ -74,7 +74,7 @@ Client route, #48 caller, retry và #47 → #48 handoff hiện có trong source.
 | API status | Current screen/API matrix marks #48 `R`; API DD remains Draft. | Local route/module/query/validation/test and ME-05 caller exist; deployment/live schema remain unverified. | Source-wired locally; do not equate it with deployment. |
 | Screenshot projection | Author, video, analytics, discussions, course tree and lesson neighbors | Not fields of #48 response. | `DISCREPANCY`; no fabricated response mapping. |
 | Lecture content | Academic formatted notes/code | T041 approves #47 Markdown string; ME-05 renders escaped text, not formatted Markdown. #48 may return null for older rows. | Content serialization is source-backed; rich Markdown rendering remains intentionally absent. |
-| Status/actions | Published badge, status menu, edit action | #48 returns status, filters `DELETED`; it does not change status or lecture fields. #47 creates PUBLISHED. | `DISCREPANCY`; hide/disable actions until contract. |
+| Status/actions | Read-only status badge, status menu, edit action | #48 returns stored status and filters `DELETED`; #47 creates `PENDING_REVIEW`; API #80 publishes after review. ME-05 maps pending/published/rejected labels; status menu/edit remain unsupported. | Badge is source-wired; unsupported actions stay unavailable. |
 | Resources | Download/open PDF and GitHub | #48 returns UploadAsset URL but public access/provider reachability is not verified; ME-05 displays metadata only. GitHub destination is mock data. | Download/preview/GitHub actions remain blocked pending URL and destination policy. |
 | Course outline | Current/previous/next lesson tree | #48 has only `course_id` and `order`; no list/detail projection. #49/ME-06 is a separate flow. | `DISCREPANCY`; define navigation and lesson source. |
 | Discussion link | Mockup names ST-25 | Inventory links ME-03/ME-06, and ST-25 is a Student screen. | `DISCREPANCY`; cross-role target is not approved for Mentor. |
@@ -85,7 +85,7 @@ Client route, #48 caller, retry và #47 → #48 handoff hiện có trong source.
 | State | Entry condition | Required display/data | Current/API evidence |
 |---|---|---|---|
 | `loading` | Route ID starts #48 request or retry | Loading status; old lecture is cleared before the new request. | Implemented in page source. |
-| `ready` | #48 returns 200 and valid `data` | Source-backed lecture fields only; keep null content and empty assets explicit. | Current local API behavior, not deployed/browser verified. |
+| `ready` | #48 returns 200 and valid `data` | Source-backed lecture fields, status label, null content and empty assets. | Current local API behavior, not deployed/browser verified. |
 | `unauthenticated` | #48 returns 401 | Friendly session message; Mentor session is ended by `MentorApiService`. | Source-backed caller behavior; browser flow not verified. |
 | `forbidden` | Wrong role or direct-owner mismatch | Access denied without revealing another Mentor's lecture details. | #48 guard and owner branch return 403. |
 | `not-found` | Invalid route ID or #48 404 | Shared not-found copy without exposing hidden/deleted distinction; link to ME-02. | Implemented; #48 maps invalid/missing/deleted to 404. |

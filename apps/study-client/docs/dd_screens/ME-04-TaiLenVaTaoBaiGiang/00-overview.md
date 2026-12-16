@@ -8,17 +8,17 @@
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
 | DD status | `DD BLOCKED` for unsupported design fields/lifecycle; current source implements a partial screen. Browser/runtime status: `RUNTIME NOT VERIFIED`. |
 | Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 |
+| Version / last updated | 0.3 / 2026-12-16 |
 | Nguồn đối chiếu | [ME-04.md](../../screen_stitch/04_mentor/ME-04_tai-len-va-tao-bai-giang/ME-04.md), [ME-04_PLAN.md](../../screen_stitch/04_mentor/ME-04_tai-len-va-tao-bai-giang/ME-04_PLAN.md), [ME-04_markers.json](../../screen_stitch/04_mentor/ME-04_tai-len-va-tao-bai-giang/ME-04_markers.json), [list_screen.md](../../list_screen.md) |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Form lecture metadata, sắp xếp thứ tự, đính kèm media.
-- In-scope: GET #46 course list → POST #34 upload → POST #47 create Markdown lecture → open ME-05, which reloads via #48.
-- Out-of-scope: Module hierarchy, draft/review, preview, duration, media type metadata and other fields without source contracts.
+- In-scope: GET #46 course list → POST #34 upload → POST #47 create Markdown lecture in `PENDING_REVIEW` with its course-tree pointer → open ME-05/#48; Admin reviews it through AD-10/#78 and AD-11/#79–#81.
+- Out-of-scope: Module hierarchy, draft/autosave, duration, media type metadata and other fields without source contracts.
 
-## Current implementation (2026-11-21)
+## Current implementation (2026-12-16)
 - The route and page are present. ME-04 calls #46 with `page=1,size=100`, uploads selected files through #34 as `purpose=LECTURE`, submits the returned IDs and Markdown `content:string` to #47, then opens ME-05 using the returned lecture ID. #46 performs separate COUNT and LIST queries; the client validates each page field and derived `total_pages` without requiring the separately read count to be at least the returned item count. The content textarea has accessible Markdown insertion actions for emphasis, headings, lists, quotes and code; they modify the same string submitted to #47. The supported form uses a two-column desktop layout and stacks at tablet/mobile widths.
-- API #34/#47 enforce direct course ownership. #47 returns `PUBLISHED` immediately and stores content unchanged. Assigned-course access, upload cleanup, modules, preview/autosave and other mockup fields remain unsupported.
+- API #34/#47 enforce direct course ownership. #47 stores the Lesson, ordered upload links and root `LESSON` Content pointer atomically in `PENDING_REVIEW`; API #78 includes that pointer in the Admin queue. Only API #80 approval publishes the linked Lesson. Assigned-course access, upload cleanup, modules, autosave and other mockup fields remain unsupported.
 - Latest local verification (2026-11-27): five routed ME-04 tests pass, and the full Study Web suite passes 105 spec files / 380 tests. The latest production build passes with a 474.39 kB initial bundle and 18 component-style warnings; the production source was unchanged by this test-only slice. Browser acceptance, live API/database and storage remain unverified.
 - Route deactivation is blocked during #34/#47 writes so a pending mutation cannot silently lose its result when leaving ME-04.
 - A second #47 submit event is ignored while a create request is already in flight; the button state remains the primary UI guard and no idempotency behavior is inferred.
@@ -43,7 +43,7 @@
 ## 5. Luồng chính và hình ảnh
 - Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-04 source screen.png](../../screen_stitch/04_mentor/ME-04_tai-len-va-tao-bai-giang/screen.png))
 - Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-04_tai-len-va-tao-bai-giang/screen_annotated.png))
-- Luồng: #46 → #34 → #47 (`content:string`, Markdown) → ME-05/#48. UI design remains partial because the mockup editor and lifecycle fields are not all supported by current APIs.
+- Luồng: #46 → #34 → #47 (`content:string`, Markdown; automatically `PENDING_REVIEW`) → ME-05/#48; Admin approves through AD-10/#78 and AD-11/#79–#81. UI design remains partial because mockup editor and other lifecycle fields are not all supported by current APIs.
 - Priority: P1; Gate/source status: **D**; content and asset ID mapping are resolved by T041; lifecycle, assigned-course access and unsupported fields remain open.
 
 ## 6. Open questions / Change log

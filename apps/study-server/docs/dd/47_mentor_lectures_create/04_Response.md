@@ -40,7 +40,7 @@ status: "Draft — Needs Confirmation"
 | 5.5.5 | data.assets[].size_bytes | Size | size_bytes | int64 | No | uploads | size_bytes | 4 | Direct | Required | Persisted API #34 metadata. |
 | 5.5.6 | data.assets[].status | Asset status | status | UploadStatus | No | uploads | status | 4 | Direct | Required | Current value is `UPLOADED`. |
 | 5.6 | data.order | Order | order | int32 | No | lessons candidate | sort_order | 5 | sort_order → order | Required | Legacy candidate. |
-| 5.7 | data.status | Lesson status | status | status | No | lessons | status | 5 | Explicitly insert and return `PUBLISHED` | Required | Value fixed by user decision. |
+| 5.7 | data.status | Lesson status | status | status | No | lessons | status | 5 | Explicitly insert and return `PENDING_REVIEW` | Required | New lesson awaits Admin API #80 approval. |
 | 6 | meta | Metadata | meta | object | No | N/A | N/A | 6 | Empty object unless supported metadata exists | `{}` | Envelope. |
 | 7 | traceId | Trace ID | traceId | uuid | No | Request context | Trace helper | 6 | Propagate request trace | Always present | API guidelines. |
 
@@ -67,14 +67,14 @@ status: "Draft — Needs Confirmation"
       }
     ],
     "order": 1,
-    "status": "PUBLISHED"
+    "status": "PENDING_REVIEW"
   },
   "meta": {},
   "traceId": "00000000-0000-4000-8000-000000000047"
 }
 ~~~
 
-Response `content` là Markdown string được lưu nguyên văn; `status` là `PUBLISHED`. Asset fields theo metadata API #34; `assets: []` là response hợp lệ khi request gửi `asset_refs: "[]"`.
+Response `content` là Markdown string được lưu nguyên văn; `status` là `PENDING_REVIEW` cho đến khi Admin duyệt. Asset fields theo metadata API #34; `assets: []` là response hợp lệ khi request gửi `asset_refs: "[]"`.
 
 ## Ví dụ lỗi
 

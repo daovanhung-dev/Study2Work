@@ -1,5 +1,11 @@
 # Study tests status
 
+Current focused note (2026-12-16): API #47 lecture creation now atomically
+inserts a root `LESSON` Content pointer after the lesson and optional upload
+links. Its focused route suite reports 34 passed with one upstream
+Starlette/httpx TestClient deprecation warning. This verifies source behavior
+with fake sessions; it does not verify live PostgreSQL schema or deployment.
+
 Last full-suite baseline before the Course review feature (2026-12-15):
 `./.venv/bin/pytest -q` from `apps/study-server/` — **1,692 passed, 0 failed**,
 with one upstream Starlette/httpx TestClient deprecation warning. After the
@@ -147,15 +153,16 @@ Important remaining scope boundaries include:
 - API #47 test source covers shared Mentor auth, path/order integer and title
   bounds, strict Markdown string content, asset_refs JSON shape/uniqueness/ranges, missing/non-owned course behavior, no course
   status filter, scoped asset resolution with generic 404, request-order
-  restoration, PUBLISHED response/insert, Markdown string content, OpenAPI,
-  atomic asset-link persistence and insert/link/commit rollback paths;
+  restoration, PENDING_REVIEW response/insert plus root LESSON Content pointer,
+  Markdown string content, OpenAPI, atomic pointer/asset-link persistence and
+  insert/link/commit rollback paths;
 - API #48 tests cover Mentor auth, direct-owner checks, invalid/missing IDs,
   parent/link integrity, ordered UploadAsset projection, nullable content,
   safe DB errors, catalog mappings and OpenAPI int64 path schema;
 - API #49 tests cover Mentor auth, direct-owner checks, signed-int64 path parsing, missing course, empty tree, flat parent-linked Content[] ordering, soft-delete filter, all-status visibility, projection/tree integrity failures, rollback, trace/envelope and OpenAPI; focused suite: 20 passed.
 - API #50 tests cover Mentor auth, strict request shape, direct-owner/missing-course mapping, root order allocation, Content projection, DB/commit rollback, trace/envelope and OpenAPI; focused suite: 25 passed.
 - API #51 tests cover Mentor auth, strict body shape, signed-int64 path parsing, missing/deleted Content, direct-owner access, version snapshot bindings, pending-review response, query/projection/commit rollback, trace and OpenAPI; focused suite: 23 passed. Fake DB tests do not verify migrations/live schema.
-- API #52 tests cover Mentor auth, strict target body, signed-int64 path parsing, direct-owner access, APPROVED/PUBLISHED transitions, same-target idempotency, unsupported-state readiness, safe lookup/commit failures, trace, middleware validation code and OpenAPI; focused suite: 27 passed. Fake DB tests do not verify live schema/deployment.
+- API #52 tests cover Mentor auth, strict target body, signed-int64 path parsing, direct-owner access, generic APPROVED/PUBLISHED transitions, LESSON status-change blocking, same-target idempotency, safe lookup/commit failures, trace, middleware validation code and OpenAPI; focused suite: 27 passed. Fake DB tests do not verify live schema/deployment.
 - API #53 tests cover Mentor auth, signed-int64 path parsing, direct-owner access, missing/deleted Content, active-child and PUBLISHED guards, DeleteResult/deleted_at mapping, DB/commit rollback and OpenAPI body/path contract; focused suite: 18 passed. Fake DB tests do not verify live schema/deployment.
 - API #54 tests cover Mentor auth, exact status/course filters, fixed-size pagination and stable order, direct-owner denial, empty results, constrained API #34 upload matching, malformed projections, safe DB errors, query bounds and OpenAPI; focused suite: 12 passed. Fake DB results do not verify live assignment/upload relations or deployed schema.
 - API #55 tests cover Mentor auth, malformed/missing signed-int64 IDs, direct-owner denial before response mapping, null/orphan parent integrity, constrained 0/1 UploadAsset mapping, optional-field omission, safe DB errors, trace, read-only behavior and OpenAPI; focused suite: 22 passed. Fake DB rows do not verify rubric mapping, live assignment/upload relations or deployed schema.
@@ -243,11 +250,11 @@ For a fix task:
 - API #78 tests cover shared ADMIN auth before query parsing/DB access, exact type/course filters, default/page-2 pagination, empty/out-of-range pages, query bounds, malformed count/rows/payload, safe DB errors/rollback, read-only behavior, trace/envelope and OpenAPI. Focused suite: 23 passed; linked #49–#53/#73/#78 regression: 160 passed; full Study suite: 933 passed; Ruff and OpenAPI checks pass. Fake DB sessions do not verify live schema/deployment or dedicated moderation permission; response cardinality/pagination/filter/deletion rules are DERIVED and DD remains Draft.
 
 
-- API #79 tests cover ADMIN auth before path/DB access, signed-int64 parsing, active Content projection and stored status, missing/deleted rows, query/projection failures with rollback, read-only behavior, route precedence, trace/envelope and OpenAPI. Focused suite: 13 passed; full Study suite: 946 passed; Ruff: pass. Fake DB sessions do not verify live schema/deployment or moderation permission; version/author metadata and revision identity remain open in the Draft DD.
+- API #79 tests cover ADMIN auth before path/DB access, signed-int64 parsing, active Content projection, linked LESSON Markdown/assets preview and malformed pointer/projection fail-closed behavior, missing/deleted rows, query failures with rollback, read-only behavior, route precedence, trace/envelope and OpenAPI. Fake DB sessions do not verify live schema/deployment or moderation permission; version/author metadata and revision identity remain open in the Draft DD.
 
-- API #80 tests cover ADMIN auth before path/DB access, malformed/overflow int64 paths, missing/soft-deleted rows, PENDING_REVIEW eligibility, atomic APPROVED update/audit actor bindings, safe query/projection/audit/commit rollback, direct Content envelope, trace/OpenAPI and #78/#79 route reachability. Focused suite: 22 passed; linked #49–#53/#76/#78–#80 regression: 189 passed; full Study suite: 968 passed; Ruff passes. Fake DB sessions do not prove PostgreSQL schema/migration deployment, dedicated moderation permission or exact revision continuity with #79. Migration 011 and approval-state choice remain DERIVED; DD stays Draft.
+- API #80 tests cover ADMIN auth before path/DB access, malformed/overflow int64 paths, missing/soft-deleted rows, PENDING_REVIEW eligibility, atomic generic APPROVED or linked LESSON PUBLISHED transitions/audit, safe query/projection/audit/commit rollback, direct Content envelope, trace/OpenAPI and #78/#79 route reachability. Fake DB sessions do not prove PostgreSQL schema/migration deployment, dedicated moderation permission or exact revision continuity with #79. Migration 011 remains unverified; DD stays Draft.
 
-- API #81 tests cover ADMIN auth before path/DB access, malformed/overflow int64 paths, required strict reason body, empty-string preservation, missing/soft-deleted and non-pending rows, atomic REJECTED/reason decision bindings, safe query/projection/decision/commit rollback, direct Content envelope, trace/OpenAPI and #78/#79/#80 route reachability. Focused suite: 29 passed; linked #49–#53/#78–#81 regression: 200 passed; full Study suite: 997 passed; Ruff passes. Fake DB sessions do not verify PostgreSQL schema/migration deployment, dedicated moderation permission or exact revision continuity with #79. Migration 011 reason mapping and pending gate remain DERIVED; DD stays Draft.
+- API #81 tests cover ADMIN auth before path/DB access, malformed/overflow int64 paths, required strict reason body, empty-string preservation, missing/soft-deleted and non-pending rows, atomic Content and linked Lesson rejection/reason decision bindings, safe query/projection/decision/commit rollback, direct Content envelope, trace/OpenAPI and #78/#79/#80 route reachability. Fake DB sessions do not verify PostgreSQL schema/migration deployment, dedicated moderation permission or exact revision continuity with #79. Migration 011 and reason mapping remain unverified; DD stays Draft.
 
 - API #82 tests cover ADMIN auth before validation/query, signed-int64 course bounds, exact course/status bindings, unsupported `type` without DB access, list and empty-array response, nullable optional fields, required projection errors, rollback/no-commit, trace/error envelope, OpenAPI and linked #09/#78/#83 routes; focused suite: 15 passed. Full Study suite after API #82: 1012 passed. Fake DB tests do not verify live schema/deployment or dedicated lesson-management permission.
 - API #83 tests cover ADMIN auth before path parsing/query, malformed and overflow int64 paths, singleton Lesson mapping with optional nulls, absent row, mismatched/incomplete projection, safe SQL error rollback, no commit, trace/error envelope and exact OpenAPI errors/int64 parameter. Focused suite: 15 passed; linked #09/#74/#82 regression: 54 passed; full Study suite: 1027 passed; full Ruff passes. Fake DB tests do not verify live schema/deployment or AC-34 fine-grained permission; dependency output and soft-delete visibility remain unresolved.
@@ -256,9 +263,15 @@ For a fix task:
 
 ## API #85 Admin lesson status
 
-- Tests cover shared ADMIN auth before query, signed-int64 parsing, strict target body/enum, 200 Lesson projection, same-status no-op without duplicate audit, missing row, safe lock/update/audit/mapping/commit failures with rollback, error envelope, SQL bindings and OpenAPI error/body declaration.
-- Focused suite: 28 passed. Linked #09/#47/#48/#82–#85 regression: 132 passed. Full Study suite: 1078 passed; full Ruff: passed; OpenAPI: 50 `/api/v1` paths / 56 operations.
+- Tests cover shared ADMIN auth before query, signed-int64 parsing, strict target body/enum, 200 Lesson projection, same-status no-op without duplicate audit, blocking direct publication while linked Content is unapproved, missing row, safe lock/update/audit/mapping/commit failures with rollback, error envelope, SQL bindings and OpenAPI error/body declaration.
+- Earlier focused suite: 28 passed. Current scoped status-gate test is included in the review-flow run documented below. Fake DB tests do not exercise PostgreSQL.
 - Fake DB HTTP tests do not verify PostgreSQL execution, migration 012 deployment, live schema or fine-grained lesson-management permission; request enum/audit mapping remain DERIVED and DD stays Draft.
+
+## Current lecture Admin-review regression run (2026-12-16)
+
+- Focused server command covers API #78/#47/#52/#79/#80/#81/#85: **184 passed**, one upstream Starlette/httpx TestClient deprecation warning.
+- Focused Ruff check over touched API modules/tests: **passed**.
+- Frontend AD-11/ME-04/ME-05 browser specs were not runnable in this environment because `node`/`npm` are unavailable. Browser, live DB/schema and deployment remain unverified.
 
 ## API #86 Admin lesson delete
 

@@ -18,8 +18,8 @@ status: "Draft — Needs Confirmation"
 2. Parse signed-int64 sau auth; malformed/out-of-range trả catalog 422 trước DB.
 3. Khóa active legacy `contents` row theo ID; thiếu/soft-deleted trả 404.
 4. Yêu cầu current status `PENDING_REVIEW`; state khác trả catalog 422.
-5. Update status thành `APPROVED`, lấy đúng tám Content fields từ `RETURNING`.
-6. Append audit row với actor numeric JWT `sub`, trạng thái cũ/mới và `reason=NULL` trong cùng transaction.
+5. Với `content_type=LESSON`, resolve `payload.lecture_id`, yêu cầu Lesson cùng course cũng `PENDING_REVIEW`, rồi chuyển Lesson sang `PUBLISHED` trong cùng transaction. Content pointer của Lesson chuyển sang `PUBLISHED`; Content khác chuyển sang `APPROVED`.
+6. Lấy đúng tám Content fields từ `RETURNING` và append audit row với actor numeric JWT `sub`, trạng thái cũ/mới, `reason=NULL` trong cùng transaction.
 7. Validate response projection, commit sau cùng rồi trả HTTP 200 `DESIGN_RESOURCE_UPDATED` với `ApiEnvelope<Content>`.
 
 ## 0. Check quyền
@@ -39,7 +39,7 @@ status: "Draft — Needs Confirmation"
 <a id="step-2-get-thong-tin"></a>
 ## 2. Get và khóa Content
 
-`LOCK_ADMIN_CONTENT_FOR_APPROVAL` đọc `id,status` từ legacy candidate `contents`, điều kiện `id=:content_id AND deleted_at IS NULL`, `FOR UPDATE`.
+`LOCK_ADMIN_CONTENT_FOR_APPROVAL` đọc `id,course_id,content_type,payload,status` từ legacy candidate `contents`, điều kiện `id=:content_id AND deleted_at IS NULL`, `FOR UPDATE`.
 
 - Không tìm thấy row active → 404 `DESIGN_RESOURCE_NOT_FOUND`.
 - Sai shape/identity/status projection → safe 500.
@@ -49,8 +49,9 @@ status: "Draft — Needs Confirmation"
 
 - AC-33 precondition và API #78 queue dùng `PENDING_REVIEW`; API #80 dùng điều kiện này như fallback DERIVED.
 - Status hiện tại khác `PENDING_REVIEW` → 422 `DESIGN_VALIDATION_ERROR`; không ghi audit.
-- `APPROVE_ADMIN_CONTENT` đổi active row sang `APPROVED`, lặp `deleted_at IS NULL` và `status='PENDING_REVIEW'` trong UPDATE predicate.
-- API #52 có transition riêng giữa `APPROVED` và `PUBLISHED`; #80 chọn `APPROVED` làm trạng thái sau review. Lựa chọn này là DERIVED, không phải state policy được owner duyệt.
+- Với Content LESSON, parse decimal-string `payload.lecture_id`, cập nhật đúng Lesson theo `id/course_id` từ `PENDING_REVIEW` sang `PUBLISHED`, rồi đổi Content pointer từ `PENDING_REVIEW` sang `PUBLISHED`; mọi mismatch rollback và safe 500.
+- Với Content khác, `APPROVE_ADMIN_CONTENT` đổi active row sang `APPROVED`, lặp `deleted_at IS NULL` và `status='PENDING_REVIEW'` trong UPDATE predicate.
+- API #52 từ chối transition trên Content LESSON; API #85 cũng từ chối xuất bản Lesson nếu linked Content chưa `PUBLISHED`.
 - `RETURNING` trả `id`, `course_id`, `content_type`, `title`, `payload`, `status`, `parent_id`, `content_order AS order`.
 
 ## 4. Append review audit
@@ -62,7 +63,7 @@ status: "Draft — Needs Confirmation"
 | `content_id` | ID từ path đã parse |
 | `actor_user_id` | Numeric JWT `sub` đã xác thực |
 | `previous_status` | `PENDING_REVIEW` |
-| `new_status` | `APPROVED` |
+| `new_status` | `PUBLISHED` cho LESSON; `APPROVED` cho Content khác |
 | `reason` | `NULL` cho approve không có body |
 
 Audit table `content_review_audit_logs` và migration 011 là physical fallback DERIVED theo legacy BIGINT ID. API #81 hiện được wire locally và dùng cùng relation để lưu reason trong một decision row; đây là lựa chọn DERIVED theo candidate schema, vẫn chờ contract owner xác nhận và chưa được kiểm chứng trên DB live.

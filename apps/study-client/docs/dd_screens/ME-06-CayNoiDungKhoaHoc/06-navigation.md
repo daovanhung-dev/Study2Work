@@ -18,8 +18,9 @@
 
 | Destination | Trigger | Params | Condition |
 |---|---|---|---|
-| ME-07 editor | Add content or edit a row | courseId; contentId for edit | Links appear after #49 successfully confirms owner access. |
-| ME-08 actions | Open a row's action flow | contentId; courseId in router state | Link appears after #49 successfully confirms owner access. |
+| ME-05 lecture detail | Open a `LESSON` row with a valid `payload.lecture_id` | lectureId from the decimal-string payload pointer | Link appears after #49 successfully confirms owner access. |
+| ME-07 editor | Add content or edit an ordinary Content row | courseId; contentId for edit | Links appear after #49 successfully confirms owner access; hidden for a valid lesson pointer. |
+| ME-08 actions | Open an ordinary Content row's action flow | contentId; courseId in router state | Link appears after #49 successfully confirms owner access; hidden for a valid lesson pointer. |
 | ME-03 workspace | Return to workspace | Current courseId | Available after successful load. |
 | Mentor courses | Invalid/not-found/forbidden fallback | None | Available in error states. |
 
@@ -30,6 +31,7 @@
 - Invalid IDs stop before the API. API #49 maps malformed/out-of-range IDs and missing courses to 404.
 - 403 is shown as an access-denied state; no course data or create/edit/action links are rendered.
 - Browser refresh and deployed route behavior were not exercised.
+- `payload.lecture_id` is the explicit bridge from a `LESSON` Content pointer to the canonical #48 lecture detail; Content IDs are never substituted for lesson IDs.
 
 ## 5. API links
 

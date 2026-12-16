@@ -105,6 +105,7 @@ class S3UploadStorageProvider:
                 connect_timeout=5,
                 read_timeout=30,
                 retries={"total_max_attempts": 1},
+                s3={"addressing_style": "path"} if storage_config.endpoint_url else {},
             ),
         }
         if storage_config.endpoint_url:

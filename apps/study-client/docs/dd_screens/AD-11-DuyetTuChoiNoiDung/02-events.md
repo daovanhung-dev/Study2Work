@@ -23,47 +23,47 @@
 - **Trigger:** route entry bằng AD-10 selection hoặc browser reload; candidate route `/admin/content/:contentId/review`.
 - **Input:** numeric `Content.id` → `contentId` route param → path `content_id:int64!` cho #79. Không truyền author/version vì #78 không cung cấp; không tạo query/body ngoài catalog.
 - **Expected/current sequence:** AD-10 link mở route AD-11; `AD11Page` validates the complete raw route ID against signed-int64 bounds before GET #79, then displays the response. Missing/malformed/out-of-range IDs render a local error without a request; valid raw strings are unchanged. Sau một decision thành công AC-33 dự kiến refresh #78, nhưng current UI không gửi #80/#81. Quy tắc giữ filter/page chưa được duyệt.
-- **Current #79 processing:** shared Bearer/JWT `ADMIN` validation chạy trước parse path và DB. Signed-int64 path invalid/overflow hiện map 404 (catalog mapping); query active row bằng bind parameter. Response mapping kiểm tra đúng requested ID và Content shape. Không filter `PENDING_REVIEW`; không đọc `content_versions`; không commit/mutate.
-- **Response:** 200 `ApiEnvelope<Content>` với direct `data`; các field đúng theo `ContentResponse`: `id`, `course_id`, `content_type`, `title`, object `payload`, `status`, nullable `parent_id`, `order`. Không `items`/pagination.
+- **Current #79 processing:** shared Bearer/JWT `ADMIN` validation chạy trước parse path và DB. Signed-int64 path invalid/overflow hiện map 404; query active Content bằng bind parameter. Với `content_type=LESSON`, resolve decimal-text `payload.lecture_id`, rồi đọc Lesson cùng course và assets theo `asset_position`; malformed/missing preview fails closed. Không filter `PENDING_REVIEW` và không đọc `content_versions`.
+- **Response:** 200 `ApiEnvelope<ContentDetail>` với direct `data`; có tám Content fields và `lesson_preview` nullable. Preview LESSON gồm Markdown content, optional video URL, Lesson status/order và ordered asset metadata. Không `items`/pagination.
 - **Errors/current boundary:** 401 unauthenticated, 403 role denied, 404 invalid/missing/soft-deleted, 500 query/mapping failure (safe envelope + rollback). Angular page có loading/error state qua `adminRouteState`; browser/runtime behavior chưa xác minh. Route #78 static được đăng ký trước dynamic #79; local test source có coverage route precedence.
-- **State mapping:** valid response có thể cấp dữ liệu Content vào `ready`, nhưng không thể lấp metadata author/version hoặc preview. 404/malformed ID cần not-found/error state; exact UI copy/redirect chưa được định nghĩa.
+- **State mapping:** valid response cấp Content và Lesson preview (nếu LESSON) vào `ready`; author/version vẫn không có. 404/malformed ID dùng not-found/error state. Browser/runtime chưa verify.
 
 ### EV-02 — Render preview
 
-- **Trigger:** #79 success và `data.payload` có dữ liệu; marker #21–#26.
-- **Current behavior:** Stitch prototype có empty state. Angular route gọi #79 và hiển thị object `payload` thành JSON trong `<pre>` dưới dạng text; không render HTML hoặc tạo `<video>`, iframe, signed URL, file/object-storage request hay SCORM/PDF decoder.
-- **API boundary:** #79 chỉ cam kết object `payload` qua Content response; không được suy ra schema media, asset locator, authorization, expiry, sandboxing, decoder hoặc Content-Disposition. Không render HTML trong payload như trusted content.
-- **Output:** Angular hiện có data preview dạng JSON text; media/content renderer vẫn unavailable. Cần payload schema và secure preview contract trước khi diễn giải payload thành nội dung.
+- **Trigger:** #79 success với `content_type=LESSON`; API trả `lesson_preview`.
+- **Current behavior:** Angular hiển thị Markdown trong `<pre>` dạng escaped text, liệt kê ordered assets và phát video asset bằng `<video controls>` nếu URL là HTTP(S) hợp lệ không chứa username/password. Không render HTML trong Markdown.
+- **API boundary:** #79 trả Lesson fields và `uploads` metadata đã gắn qua API #47; client không dựng URL hoặc truy cập object storage bằng token mới. Unsupported protocols/URLs không được mở.
+- **Output:** Admin xem văn bản, tệp và native video player trước khi duyệt; non-LESSON payload vẫn là JSON text.
 
 ### EV-03 — Hiển thị metadata
 
 - **Trigger:** map `data` từ #79 vào preview metadata và field cards #28–#33.
-- **Mapping được hỗ trợ/current UI:** `data.id` → Content ID; `data.title` → title; `data.course_id` → numeric course ID; `data.content_type` → type; `data.status` → current logical status; `data.parent_id` → parent ID; `data.order` → order; `data.payload` → JSON text trong preview.
+- **Mapping được hỗ trợ/current UI:** Content fields map ID/title/course/type/status/parent/order; LESSON `lesson_preview.content` → escaped text, `lesson_preview.assets[]` → ordered file list and first video asset → native player. Non-LESSON `payload` → JSON text.
 - **Không mapping:** author/lecturer name, course title, submitted date, review version/revision, rubric status. Không dùng `archived_by` hoặc current user làm author; không lấy timestamp từ file hay audit candidate để giả submitted date.
 - **Empty/NULL:** screenshot text `NULL`/`N/A` là literal static; không đại diện null values từ API. Nullable `parent_id` không phải Content ID. API #79 đọc active row có thể trả status không pending; client chưa có status gate.
 
 ### EV-04 — Nhập lý do từ chối
 
-- **Trigger:** Admin focus/typing vào #37; current textarea `disabled`.
+- **Trigger:** Admin nhập lý do từ chối; textarea chỉ hiển thị khi Content là `PENDING_REVIEW`.
 - **Input contract #81:** JSON `{ "reason": string }`; field required theo API catalog. Current Pydantic model strict `str`, `extra="forbid"`; FastAPI body validation chạy trước view auth. Thiếu field, sai kiểu hoặc extra field trả 422.
-- **Current prototype:** không nhập được; label ghi “Tùy chọn”. Đây là discrepancy cần sửa sau khi contract owner chốt required/blank rule.
-- **Current source semantics:** empty string được chấp nhận và preserved đúng nguyên văn; không trim, không min/max, không blank-only rule. Không tự thêm client validation/char counter/required policy mới. Catalog không định nghĩa độ dài, reason code, plain-text/HTML rules hay localization.
-- **Future event boundary:** #81 chỉ gọi khi Admin xác nhận reject sau form data được phép nhập; giữ nguyên reason string khi gửi trừ khi approved contract đổi. Chống double click/in-flight state, dirty state, confirm dialog, reason validation feedback và focus behavior cần design/implementation decision.
+- **Current UI:** yêu cầu ít nhất một ký tự khác khoảng trắng; trim trước khi gửi và chỉ gửi sau bước xác nhận. Button/action đang chạy sẽ bị khóa.
+- **Current API #81 semantics:** body yêu cầu `reason:string`, strict shape; API chấp nhận chuỗi rỗng và lưu nguyên văn. UI validation chặt hơn API; catalog không đặt min/max, reason code hay HTML policy.
+- **Output:** #81 lưu nguyên nhân trong cùng review audit transaction với status transition. Response không trả lại reason.
 
 ### EV-05 — Approve
 
-- **Trigger:** click #39 sau khi owner policy mở khóa. Hiện button disabled; không có JS handler.
+- **Trigger:** click Approve trên Content `PENDING_REVIEW`, rồi xác nhận thao tác.
 - **Request:** `PATCH /api/v1/admin/content/{content_id}/approve`, Bearer/Admin, numeric signed-int64 path; không body, không query. Không gửi `reason`, `status`, version ID, expected version hay idempotency key ngoài contract.
-- **Current server processing:** shared `ADMIN` auth → path validation (#80 malformed/overflow→422) → lock active row → require current status `PENDING_REVIEW` → update sang `APPROVED` → validate direct Content projection → append one audit row with JWT numeric `sub`, previous/new status, `reason=NULL` → commit. Error pada query/update/audit/projection/commit rolls back and returns safe 500; missing/deleted 404; non-pending 422.
-- **Response/output:** HTTP 200 `ApiEnvelope<Content>`; direct eight-field Content. AC-33 diagram says `APPROVED/PUBLISHED`; local #80 writes only `APPROVED`. Mentor #52 separately changes `APPROVED ↔ PUBLISHED` under Mentor/course-owner path. Do not report published on #80 success or silently call #52 from Admin UI.
+- **Current server processing:** shared `ADMIN` auth → signed-int64 path validation → lock active Content → require `PENDING_REVIEW`. For LESSON, resolve pointer and update linked Lesson `PENDING_REVIEW→PUBLISHED`, then Content pointer `PENDING_REVIEW→PUBLISHED`; other Content becomes `APPROVED`. Append audit and commit all writes atomically. Any linked-row mismatch or DB/projection/audit/commit error rolls back; missing/deleted 404; non-pending 422.
+- **Response/output:** HTTP 200 `ApiEnvelope<Content>`; direct Content projection. LESSON returns `PUBLISHED` after Admin approval; generic Content returns `APPROVED`. API #52 blocks Mentor LESSON status changes; #85 blocks direct publish while linked Content remains unapproved.
 - **Concurrency/retry:** lock protects current row at call time; #79 and #80 have no shared revision token. After successful transition, retry may return 422 because status is no longer pending; API has no idempotency contract. Client retry policy and stale message open.
-- **Post-success:** AC-33 expects queue reload. Whether AD-11 stays, returns to AD-10, or preserves filters/history is not source-backed.
+- **Post-success:** AD-11 stays open and shows the returned status/result. A direct link returns Admin to the queue; automatic reload/filter preservation is not implemented.
 
 ### EV-06 — Reject / request changes
 
-- **Trigger:** click #40 after valid required `reason`; currently disabled. “Request changes” and “Reject” are visually one control.
+- **Trigger:** enter a nonblank reason, click Reject and confirm.
 - **Request:** `PATCH /api/v1/admin/content/{content_id}/reject`, Bearer/Admin, path `content_id:int64!`, strict JSON `{reason:string!}`; no other request fields.
-- **Current processing:** FastAPI validates JSON model before view; for a valid body shared `ADMIN` auth runs before raw path parsing/DB. Path invalid/overflow→422; active row lock; require `PENDING_REVIEW`; update to `REJECTED`; insert one reason-bearing `content_review_audit_logs` candidate row with numeric JWT `sub`, old/new status and exact body reason; validate direct Content response; commit. Missing/deleted→404; non-pending→422; query/update/decision/projection/commit failure→safe 500 + rollback.
+- **Current processing:** FastAPI validates JSON model; for a valid body shared `ADMIN` auth runs before path parsing/DB. Lock active Content and require `PENDING_REVIEW`; for LESSON, update matching linked Lesson in same course from `PENDING_REVIEW` to `REJECTED`, then Content and reason audit. Validate response and commit atomically. Missing/deleted→404; non-pending→422; linked mismatch or query/update/audit/projection/commit failure→safe 500 + rollback.
 - **Response/output:** 200 `ApiEnvelope<Content>` with Content projection; response does not return reason. Audit physical mapping to migration 011 and pending-state gate are DERIVED; live schema/deployment unverified. #78’s local pending filter will exclude the now rejected row on reload, but AC/catalog queue cardinality still differs from local Page behavior.
 - **Semantics:** API represents `REJECTED`, not a separate “revision requested” state. No notification/mentor inbox/correction workflow exists in #81 contract. Do not promise that the author is notified or can resubmit as an effect of this endpoint.
 - **Retry/stale:** no revision token/idempotency key; current logical row is evaluated at mutation time. Repeat after success may return 422. UX for 404/422 conflict and preserving entered reason is undecided.

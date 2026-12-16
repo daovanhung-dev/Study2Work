@@ -128,8 +128,8 @@ Sau visual review, marker #3 và #25 được chuyển khỏi vùng nhãn/marker
 | ME04-EL-47 | Radio “Hướng dẫn thực hành Lab” | Same unsupported type field. | EV-12 |
 | ME04-EL-48 | Guest Preview toggle | No API #47 field or guest-access policy. | EV-13 |
 | ME04-EL-49 | Prerequisite toggle | No prerequisite field, relationship, or validation endpoint. | EV-14 |
-| ME04-EL-50 | Radio “Lưu nháp” | #47 always persists `PUBLISHED`; no draft endpoint. | EV-15/16 |
-| ME04-EL-51 | Radio “Gửi duyệt (Publish)” | Label conflicts with #47 immediate `PUBLISHED` insertion; no review state in response. | EV-15/17 |
+| ME04-EL-50 | Radio “Lưu nháp” | #47 always submits both Lesson and tree pointer as `PENDING_REVIEW`; no draft endpoint. | EV-15/16 |
+| ME04-EL-51 | Radio “Gửi duyệt (Publish)” | New lessons automatically enter `PENDING_REVIEW`; Admin #80 publishes after approval. The radio itself is not persisted. | EV-15/17 |
 | ME04-EL-52 | QA panel heading | Mock quality panel, no QA API. | — |
 | ME04-EL-53 | “100% Đạt” badge | Unsupported calculated result; no rule/evidence source. | — |
 | ME04-EL-54 | QA explanatory copy | Claims conditions/policy not returned by #47. | — |

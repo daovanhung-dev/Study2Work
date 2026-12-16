@@ -127,7 +127,7 @@ Mọi event mô tả trạng thái mục tiêu dựa trên inventory/backend sou
 
 - **Kích hoạt:** toggle #48.
 - **Input:** boolean mẫu.
-- **Xử lý:** không có preview/access field hoặc policy trong #47; không suy luận from PUBLISHED status.
+- **Xử lý:** không có preview/access field hoặc policy trong #47; không suy luận quyền xem từ status gửi duyệt.
 - **Kết quả:** chưa thể áp dụng; cần course/lesson visibility decision.
 
 ### ME04-EV-14 — Prerequisite
@@ -141,14 +141,14 @@ Mọi event mô tả trạng thái mục tiêu dựa trên inventory/backend sou
 
 - **Kích hoạt:** #50/#51.
 - **Input:** lifecycle choice.
-- **Xử lý:** current #47 ignores no such field and always inserts `PUBLISHED`. UI choice cannot select lifecycle. “Gửi duyệt” also does not match current immediate status.
-- **Kết quả:** do not submit until product/API state machine is settled; no silent publish from a Draft click.
+- **Xử lý:** #47 has no client-selected lifecycle field; current source creates Lesson and root `LESSON` Content as `PENDING_REVIEW`, so the submit action automatically sends it to Admin review. The screenshot's Draft radio is not implemented.
+- **Kết quả:** ME-04 confirms the request is waiting for Admin. Only API #80 approval publishes the linked Lesson; a separate course review can still gate student access.
 
 ### ME04-EV-16 — Lưu bản nháp
 
 - **Kích hoạt:** #57.
 - **Input:** current form state and possibly uploaded IDs.
-- **Xử lý:** no draft-create endpoint/body or local draft storage contract is present. Do not call #47 because it publishes. Autosave text #11 does not evidence persistence.
+- **Xử lý:** no draft-create endpoint/body or local draft storage contract is present. Do not call #47 to save a draft: it submits the Lesson and Content pointer for Admin review. Autosave text #11 does not evidence persistence.
 - **Kết quả:** unsupported; button must be disabled/removed in implementation until contract approved.
 
 ### ME04-EV-17 — Tạo bài giảng
@@ -156,8 +156,8 @@ Mọi event mô tả trạng thái mục tiêu dựa trên inventory/backend sou
 - **Kích hoạt:** #56.
 - **Điều kiện:** valid route/course authorization; approved body schema/content mapping; all intended uploads succeeded; no prior request pending.
 - **Request source:** `POST /api/v1/mentor/courses/{course_id}/lectures`, Bearer MENTOR, `application/json`, strict body `title:string`, `content:string` (Markdown), `asset_refs:string` (JSON upload IDs), `order:int32`.
-- **Xử lý:** #47 validates path/body/asset refs → checks direct owner → resolves all assets under same Mentor/LECTURE/course → inserts `lessons` as PUBLISHED and ordered `lesson_uploads` links in one transaction → commits.
-- **Success:** 201 `DESIGN_RESOURCE_CREATED`, map `data.id`, course/title/content string/assets/order/status; hand off `lectureId` to the registered ME-05 route. Browser navigation is not verified.
+- **Xử lý:** #47 validates path/body/asset refs → checks direct owner → resolves all assets under same Mentor/LECTURE/course → inserts `lessons`, ordered `lesson_uploads`, and root `LESSON` Content pointer as `PENDING_REVIEW` in one transaction → commits.
+- **Success:** 201 `DESIGN_RESOURCE_CREATED`, map `data.id`, course/title/content string/assets/order/status=`PENDING_REVIEW`; ME-04 confirms submission and opens ME-05. Admin queue pickup and browser navigation are not live-verified.
 - **Errors:** 401 expired/missing auth; 403 owner mismatch; 404 course/assets not found (asset error is intentionally generic); 422 body/path validation; 500 safe internal error. #47 DB rollback does not roll back successful #34 uploads.
 - **Retry/idempotency:** no idempotency key/source duplicate prevention identified; if network outcome is ambiguous, blind resubmit may create another lesson. Current client blocks blind replay and requires a reconciliation path, which remains unavailable.
 

@@ -8,7 +8,15 @@ SELECT
     content,
     video_url,
     sort_order AS "order",
-    status
+    status,
+    EXISTS (
+        SELECT 1
+        FROM contents AS content
+        WHERE content.content_type = 'LESSON'
+          AND content.payload ->> 'lecture_id' = lessons.id::text
+          AND content.deleted_at IS NULL
+          AND content.status IS DISTINCT FROM 'PUBLISHED'
+    ) AS has_unapproved_content_review
 FROM lessons
 WHERE id = :lesson_id
   AND status IS DISTINCT FROM 'DELETED'

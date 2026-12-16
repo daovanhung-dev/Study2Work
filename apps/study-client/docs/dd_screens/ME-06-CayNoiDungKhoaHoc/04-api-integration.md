@@ -1,5 +1,12 @@
 # ME-06 — API Integration
 
+## Current source update — 2026-12-16
+
+- API #47 writes an atomic root `LESSON` Content pointer with decimal-string
+  `payload.lecture_id`. ME-06 routes a valid pointer to ME-05/#48 and does not
+  show generic Content edit/action links for that pointer. Other Content nodes
+  retain their existing #49/#50–#53 flow.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix

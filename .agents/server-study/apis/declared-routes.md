@@ -347,16 +347,18 @@ resolves only rows with the same `owner_id`, `purpose='LECTURE'`, and path
 `404 DESIGN_RESOURCE_NOT_FOUND`. Assets are returned in request order.
 
 Success is `201 DESIGN_RESOURCE_CREATED` with the Study envelope and
-`LectureResponse`; the insert explicitly sets status `PUBLISHED` and both
-required timestamp columns to `CURRENT_TIMESTAMP`. The view commits after
-mapping the response and rolls back query/insert/commit failures to
-`500 DESIGN_INTERNAL_ERROR`. Existing tests cover auth, request validation,
-JSON asset references, course ownership, scoped resolution, order and
-transaction failures; their assertions were updated for T041 but were not run
-after the contract change. Non-empty refs are inserted into `lesson_uploads`
-in the same transaction, with zero-based order; an incomplete relation insert
-rolls back the lesson. Tests use fake DB queries; checked-in migration 005 is
-not proof of live schema deployment.
+`LectureResponse`; the insert explicitly sets status `PENDING_REVIEW` and both
+required timestamp columns to `CURRENT_TIMESTAMP`. In the same transaction,
+the view also inserts a root `contents` row with `content_type='LESSON'`, the
+lecture title, matching pending status, the next active root order and
+`payload.lecture_id` serialized as decimal text. This pointer lets ME-03/ME-06
+open the canonical #48 lecture detail and places the Lesson in Admin queue
+#78 without changing the #47 request or response. API #80 publishes both the
+Lesson and pointer only after Admin approval. Non-empty refs are inserted into
+`lesson_uploads` in the same transaction, with zero-based order. A failed pointer/order/asset-link write or
+commit rolls back the lesson and all links to `500 DESIGN_INTERNAL_ERROR`.
+Focused tests use fake DB queries; checked-in migrations do not prove live
+schema or deployment.
 
 ### `GET /api/v1/mentor/lectures/{lecture_id}`
 
@@ -429,7 +431,7 @@ The view locks active Content and its Course, checks direct `courses.mentor_id` 
 
 Implemented through `app.modules.mentor.api_52_mentor_content_publish.view.publish_content(...)`. The route requires Mentor Bearer auth and documents signed-int64 `content_id`. Its strict `{published: boolean}` target body is DERIVED because catalog #52 and AC-22 declare path only; body shape errors return `422 DESIGN_VALIDATION_ERROR`.
 
-The view locks active Content and its Course, checks direct `courses.mentor_id` ownership, and changes only `contents.status`: `APPROVED → PUBLISHED` or `PUBLISHED → APPROVED`. Same-target requests are no-ops. Other states return `422`; APPROVED is only the available status readiness gate, not a payload/asset completeness check. Response is HTTP 200 `DESIGN_RESOURCE_UPDATED` with the API #49 Content projection. Focused HTTP tests use fake DB queries; migration 006/live schema and deployment are unverified. Request body, transitions, readiness gate and direct-owner mapping remain DERIVED; AC-33 approval semantics and revision selection remain open.
+The view locks active Content and its Course, checks direct `courses.mentor_id` ownership, and changes status only for non-LESSON Content (`APPROVED → PUBLISHED` or `PUBLISHED → APPROVED`). LESSON Content is rejected with 422 so Mentor cannot publish or unpublish a Lesson through API #52; Admin API #80 owns its review transition. Same-target requests remain no-ops for other Content. Response is HTTP 200 `DESIGN_RESOURCE_UPDATED` with the API #49 Content projection. Focused HTTP tests use fake DB queries; migration 006/live schema and deployment are unverified. Request body and generic Content transitions remain DERIVED.
 
 ### `DELETE /api/v1/mentor/content/{content_id}`
 
@@ -604,15 +606,15 @@ The route authenticates with the shared `ADMIN` guard before raw query parsing o
 
 ### `GET /api/v1/admin/content/{content_id}` — API #79
 
-The route is registered after static API #78 `/admin/content/pending`, passes raw `content_id` and Authorization to the view, documents signed-int64 path/OpenAPI and catalog 401/403/404/500 errors, and is listed in `DESIGN_CONTRACT_PATHS`. The shared ADMIN guard runs before parsing or DB access. One bound SELECT reads the active checked-in legacy `contents` candidate; only the direct eight-field `ApiEnvelope<Content>` is returned. Invalid/out-of-range path and absent/soft-deleted row map to catalog 404; SQL/projection failures return safe 500 with rollback. AC-33 version/author metadata, revision identity and live schema remain unresolved. Focused tests: 13 passed; full Study suite: 946 passed; Ruff passes. Fake DB tests do not prove live schema/deployment or moderation permission; DD remains Draft.
+The route is registered after static API #78 `/admin/content/pending`, passes raw `content_id` and Authorization to the view, documents signed-int64 path/OpenAPI and catalog 401/403/404/500 errors, and is listed in `DESIGN_CONTRACT_PATHS`. The shared ADMIN guard runs before parsing or DB access. It returns active Content and, for LESSON pointers, linked Lesson Markdown and ordered upload metadata. Invalid/out-of-range path and absent/soft-deleted row map to catalog 404; missing/malformed Lesson pointers or SQL/projection failures return safe 500 with rollback. The client renders Markdown as text and filters asset URLs to safe HTTP(S). Author/version, revision identity and live schema remain unresolved. Fake DB tests do not prove live schema/deployment or moderation permission; DD remains Draft.
 
 ### `PATCH /api/v1/admin/content/{content_id}/approve` — API #80
 
-The route uses the shared `ADMIN` guard before raw signed-int64 parsing or DB access and is registered in `DESIGN_CONTRACT_PATHS`. It locks one active legacy BIGINT `contents` candidate; missing/soft-deleted rows return 404, while non-`PENDING_REVIEW` rows return 422. A pending row transitions to `APPROVED` and appends `content_review_audit_logs` with numeric JWT `sub`, old/new status and nullable reason in one transaction. It returns the exact eight-field Content response and commits only after projection validation. The status choice, eligibility rule and migration 011 physical schema are DERIVED; API #52 remains publication owner. Tests: 22 focused, 189 linked AC-33/#52/#76 regression, 968 full Study tests; Ruff passes. Fake DB sessions do not prove live schema/deployment or dedicated moderation permission. API #79/#80 do not bind the action to the revision shown earlier; DD remains Draft.
+The route uses the shared `ADMIN` guard before raw signed-int64 parsing or DB access and is registered in `DESIGN_CONTRACT_PATHS`. It locks the active Content candidate; missing/soft-deleted rows return 404, while non-`PENDING_REVIEW` rows return 422. Generic Content transitions to `APPROVED`; a LESSON pointer is checked against a same-course Lesson in `PENDING_REVIEW`, then both Lesson and Content pointer transition to `PUBLISHED` atomically with the approval audit. The response returns the Content projection and commit follows validation of both mutations. API #52 and #85 prevent alternate Mentor/Admin status paths from publishing a pending linked Lesson. Fake DB sessions do not prove live schema/deployment or dedicated moderation permission; API #79/#80 still do not bind the action to a revision token; DD remains Draft.
 
 ### `PATCH /api/v1/admin/content/{content_id}/reject` — API #81
 
-The route accepts required strict JSON `{reason: string}`, documents raw signed-int64 `content_id` and Authorization, and is registered in `DESIGN_CONTRACT_PATHS`. Shared `ADMIN` auth precedes path parsing and database access. It locks an active legacy BIGINT `contents` candidate, requires `PENDING_REVIEW`, changes status to `REJECTED`, and inserts one `content_review_audit_logs` decision row carrying numeric JWT `sub`, old/new status and submitted reason. This row is the DERIVED persistence target for the direct logical reason effect; no second audit write or Content response field is added. It returns the eight-field Content response and commits after projection validation. Focused tests: 29; linked #49–#53/#78–#81 regression: 200; full Study suite: 997; Ruff passes. Migration 011/live schema, dedicated moderation permission, empty-reason policy and continuity with #79's viewed revision remain unverified; DD stays Draft.
+The route accepts required strict JSON `{reason: string}`, documents raw signed-int64 `content_id` and Authorization, and is registered in `DESIGN_CONTRACT_PATHS`. Shared `ADMIN` auth precedes path parsing and database access. It locks an active Content candidate, requires `PENDING_REVIEW`, changes it to `REJECTED`, and inserts one `content_review_audit_logs` decision row carrying numeric JWT `sub`, old/new status and submitted reason. For LESSON Content, it also rejects the linked same-course Lesson in the same transaction. It returns the Content response and commits after projection validation. Migration 011/live schema, dedicated moderation permission, empty-reason policy and continuity with #79's viewed revision remain unverified; DD stays Draft.
 
 ## `GET /api/v1/admin/lessons` — API #82
 
@@ -629,7 +631,7 @@ The PUT shares the #83 FastAPI path template. Its catalog/diagram request is pat
 
 ## `PATCH /api/v1/admin/lessons/{lesson_id}/status` — API #85
 
-The route declares strict `{status}` body, int64 path, Authorization and catalog 401/403/404/422/500 errors; its distinct template is in `DESIGN_CONTRACT_PATHS`. Body/status values `DRAFT`, `PUBLISHED`, `SUSPENDED` are a DERIVED fallback from API #76 because catalog/diagram define no Lesson body or enum. Typed body validation runs before the shared ADMIN guard; for valid bodies the view authenticates ADMIN, parses raw signed-int64 path and then accesses DB. It locks only non-`DELETED` legacy BIGINT Lesson rows, returns 404 when absent/tombstoned, and on change updates status/updated_at plus migration 012 `lesson_status_audit_logs` in one transaction. Same-status requests return the locked Lesson without UPDATE/audit. Projection is checked through API #09 `Lesson` before commit; query/audit/map/commit failures return safe 500 with rollback. Focused tests: 28 passed. Full Study suite: 1078 passed; Ruff passes; OpenAPI: 50 paths / 57 operations. Fake DB tests do not establish live schema, migration deployment or fine-grained AC-34 permission; DD remains Draft.
+The route declares strict `{status}` body, int64 path, Authorization and catalog 401/403/404/422/500 errors; its distinct template is in `DESIGN_CONTRACT_PATHS`. Body/status values `DRAFT`, `PUBLISHED`, `SUSPENDED` are a DERIVED fallback from API #76 because catalog/diagram define no Lesson body or enum. Typed body validation runs before the shared ADMIN guard; for valid bodies the view authenticates ADMIN, parses raw signed-int64 path and then accesses DB. It locks only non-`DELETED` legacy BIGINT Lesson rows and rejects target `PUBLISHED` while an active LESSON Content pointer for the Lesson remains unapproved. This gate prevents bypassing review; legacy lessons without a linked Content pointer retain existing status transitions. Other supported changes update status/updated_at and the existing audit in one transaction. Fake DB tests do not establish live schema, migration deployment or fine-grained AC-34 permission; DD remains Draft.
 
 ## `DELETE /api/v1/admin/lessons/{lesson_id}` — API #86
 

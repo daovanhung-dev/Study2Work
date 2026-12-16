@@ -1,5 +1,9 @@
 # AD-06 — Danh sách khóa học quản trị · Tổng quan
 
+## Course review queue source update — 2026-12-16
+
+AD-06 provides a “Duyệt khóa học” action that clears other filters and opens API #73 with `status=PENDING_REVIEW`. AD-10 links to this separate Course queue. This does not add Course rows to the Content queue; authenticated browser/runtime remains unverified.
+
 ## Current Course policy update — 2026-12-16
 
 Course create/list UI and active Course APIs omit price; new courses are created without a price. Existing database values are historical and are not displayed.

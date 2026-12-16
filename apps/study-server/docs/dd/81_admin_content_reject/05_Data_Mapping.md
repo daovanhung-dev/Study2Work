@@ -16,9 +16,9 @@ status: "Draft — Needs Confirmation"
 0. FastAPI xác thực JSON body theo `RejectAdminContentRequest`: required strict string `reason`, không nhận field thừa. Thiếu body/field hoặc sai type trả 422 qua DESIGN validation handler.
 1. View gọi shared `validate_current_user_request(..., role="ADMIN")` trước raw path parsing và DB access; lấy actor từ numeric JWT `sub`.
 2. Parse raw `content_id` thành signed-int64 sau auth; malformed/overflow trả 422 trước query.
-3. Khóa active legacy candidate `contents` row theo ID bằng `SELECT ... FOR UPDATE`; không tìm thấy hoặc đã soft-delete trả 404.
+3. Khóa active legacy candidate `contents` row theo ID và đọc course/type/payload bằng `SELECT ... FOR UPDATE`; không tìm thấy hoặc đã soft-delete trả 404.
 4. Yêu cầu `status=PENDING_REVIEW`. State gate này là DERIVED từ AC-33 precondition và #78 queue; state khác trả 422, không ghi mutation.
-5. Conditional UPDATE active row từ `PENDING_REVIEW` sang `REJECTED`, trả về đủ tám field Content bằng `RETURNING`.
+5. Với Content LESSON, resolve pointer và cập nhật Lesson cùng course từ `PENDING_REVIEW` sang `REJECTED`; sau đó Conditional UPDATE active Content pointer thành `REJECTED`. Cả hai đổi cùng transaction. Content khác chỉ cập nhật Content.
 6. Insert một `content_review_audit_logs` decision row với actor, old/new status và body reason. Đây là physical reason destination và decision record trong cùng một row; không insert thêm audit row thứ hai.
 7. Validate response projection, commit sau cùng rồi trả HTTP 200 `DESIGN_RESOURCE_UPDATED` với direct `ApiEnvelope<Content>`; reason không xuất hiện trong response.
 
@@ -56,7 +56,7 @@ status: "Draft — Needs Confirmation"
 <a id="step-2-get-thong-tin"></a>
 ## 2. Get và khóa Content
 
-`LOCK_ADMIN_CONTENT_FOR_REJECTION` đọc `id,status` từ checked-in legacy candidate `contents`, với điều kiện `id=:content_id AND deleted_at IS NULL`, `FOR UPDATE`.
+`LOCK_ADMIN_CONTENT_FOR_REJECTION` đọc `id,course_id,content_type,payload,status` từ checked-in legacy candidate `contents`, với điều kiện `id=:content_id AND deleted_at IS NULL`, `FOR UPDATE`.
 
 - Không có active row → rollback và 404 `DESIGN_RESOURCE_NOT_FOUND`.
 - Row projection thiếu/sai identity/status type → rollback và safe 500.
@@ -68,7 +68,7 @@ status: "Draft — Needs Confirmation"
 
 ### 3.1. Conditional status update
 
-`REJECT_ADMIN_CONTENT` chạy khi locked status là `PENDING_REVIEW`:
+`REJECT_ADMIN_CONTENT` chạy khi locked status là `PENDING_REVIEW`. Với LESSON, linked Lesson phải tồn tại trong cùng course và còn `PENDING_REVIEW`; nếu không, request rollback trước khi cập nhật Content.
 
 - Set `contents.status='REJECTED'`.
 - Lặp điều kiện `id=:content_id`, `deleted_at IS NULL`, `status='PENDING_REVIEW'` để giữ state predicate.

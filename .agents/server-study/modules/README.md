@@ -91,12 +91,12 @@ folders remain role-local. Existing test package paths follow actor ownership.
 | `guest/api_10_courses_reviews` | `SOURCE_BACKED` | API #10 public course reviews; signed-int64 path validation; 22 focused tests and Ruff pass (2026-11-16) |
 | `guest/api_11_courses_resources` | `SOURCE_BACKED` | API #11 returns all PUBLIC resources ordered by ID as `Resource[]`; valid empty collection returns `200 []`. Eight focused fake-session cases pass (2026-11-21); live schema/deployment remain unverified. |
 | `mentor/api_46_mentor_courses` | `SOURCE_BACKED` | API #46 Mentor-owned course list with optional status and pagination; numeric `sub`/`MENTOR` authorization; count/page queries exclude API #77 `DELETED` course tombstones |
-| `mentor/api_47_mentor_lectures_create` | `SOURCE_BACKED` | API #47 Mentor direct-owner lecture creation; validates ordered uploads metadata, stores/returns T041-approved Markdown string unchanged and inserts `PUBLISHED` lesson |
+| `mentor/api_47_mentor_lectures_create` | `SOURCE_BACKED` | API #47 Mentor direct-owner lecture creation; stores Lesson and atomic root `LESSON` pointer as `PENDING_REVIEW`, preserving ordered upload links for Admin review |
 | `mentor/api_48_mentor_lecture_detail` | `SOURCE_BACKED` | API #48 Mentor direct-owner lecture read; resolves ordered assets from `lesson_uploads` and `uploads`, preserves nullable content, and uses catalog errors |
 | `mentor/api_49_mentor_content_list` | `SOURCE_BACKED` | API #49 Mentor direct-owner content list; reads active `contents` rows, preserves hierarchy with `parent_id`, validates tree integrity and uses catalog errors |
 | `mentor/api_50_mentor_content_create` | `SOURCE_BACKED` | API #50 Mentor direct-owner Content create; locks course, assigns derived root status/order defaults, inserts JSONB payload and owns the transaction |
 | `mentor/api_51_mentor_content_update` | `SOURCE_BACKED` | API #51 Mentor direct-owner Content update; locks Content/Course, inserts pre-update history snapshot and updates current Content atomically; body/version/status are DERIVED |
-| `mentor/api_52_mentor_content_publish` | `SOURCE_BACKED` | API #52 Mentor Content publication-status mutation; locks Content/Course and updates status only; request body, transition/readiness rules and direct-owner mapping are DERIVED |
+| `mentor/api_52_mentor_content_publish` | `SOURCE_BACKED` | API #52 Mentor Content status mutation; generic Content retains current transitions, while LESSON status changes are rejected to prevent bypassing Admin review |
 | `mentor/api_53_mentor_content_delete` | `SOURCE_BACKED` | API #53 Mentor Content soft-delete; locks Content/Course, checks active direct children, rejects PUBLISHED under a DERIVED guard, writes local `contents.deleted_at` and returns DeleteResult |
 | `mentor/api_54_mentor_submissions_list` | `SOURCE_BACKED_WITH_DERIVED_PROJECTIONS` | API #54 paged Mentor-owned submissions; direct course owner scope, fixed page size 20, and constrained UploadAsset URL match; live assignment/upload relation unverified |
 | `mentor/api_55_mentor_submissions_detail` | `SOURCE_BACKED_WITH_DERIVED_PROJECTIONS` | API #55 single Submission detail; direct course owner, signed-int64 raw-path parser, LEFT JOIN integrity checks, and constrained UploadAsset URL match; rubric relation and live schema unverified |
@@ -142,10 +142,12 @@ Storage provider. Its migration is not evidence of a live DB update.
 
 API #47 uses the shared `MENTOR` guard, requires direct `courses.mentor_id`
 ownership regardless of course status, resolves only same-owner `LECTURE`
-uploads for the path course, and writes a `PUBLISHED` `lessons` row. Its source
-targets the checked-in legacy BIGINT schema; it inserts ordered `lesson_uploads`
-rows in the same transaction when refs are present. Live schema/migration 005
-remains unverified.
+uploads for the path course, and writes a `PENDING_REVIEW` `lessons` row. In the
+same transaction it writes ordered `lesson_uploads` rows when refs are present
+and a root `contents` `LESSON` pointer with matching pending status whose JSONB
+`payload.lecture_id` is decimal text. API #78 includes the pointer in the Admin
+queue, and #80 publishes both linked rows atomically after approval. The course
+lock serializes root-order allocation with API #50. Live schema/migrations remain unverified.
 
 API #48 uses the same Mentor guard and direct-owner predicate, then reads the
 lesson and parent course and resolves linked uploads in `asset_position` order.
@@ -177,8 +179,8 @@ used by APIs #6–#8.
 ## API #52 Mentor Content publish/unpublish
 
 - `app/modules/mentor/api_52_mentor_content_publish` composes `PATCH /api/v1/mentor/content/{content_id}/publish` with strict int64 path metadata and a strict `{published: boolean}` body. The body is DERIVED because catalog/AC-22 omit it.
-- The view uses the shared `MENTOR` guard, locks the active Content and owning Course, applies direct-owner access, changes only `contents.status`, and commits after validating the shared Content response. Only APPROVED→PUBLISHED and PUBLISHED→APPROVED are implemented; APPROVED is the limited status readiness gate and same-target requests are no-ops.
-- Focused HTTP tests use fake DB. Transition/readiness/request semantics remain DERIVED; live schema/deployment, AC-33 approval behavior and revision selection are unverified/open.
+- The view uses the shared `MENTOR` guard, locks active Content and Course, applies direct-owner access, then rejects any status mutation when `content_type=LESSON`. This prevents Mentor publication bypass; generic Content retains APPROVED↔PUBLISHED behavior.
+- Focused HTTP tests use fake DB. Live schema/deployment, generic transition semantics and revision selection remain unverified/open.
 
 ## API #53 Mentor Content delete
 
@@ -354,16 +356,16 @@ used by APIs #6–#8.
 - Focused tests: 23 passed; linked #49–#53/#73/#78 regression: 160 passed; full suite: 933 passed; Ruff and OpenAPI checks pass.
 
 ## API #79 Admin Content detail
-- `admin/api_79_admin_content_detail` composes read-only `GET /api/v1/admin/content/{content_id}` after the fixed #78 queue route and returns one API #49 `ContentResponse` inside `ApiEnvelope<Content>`.
+- `admin/api_79_admin_content_detail` composes read-only `GET /api/v1/admin/content/{content_id}` after the fixed #78 queue route and returns the Content projection plus nullable linked Lesson preview with Markdown and ordered upload metadata. Malformed pointers and incomplete Lesson/assets projections fail closed; live schema/deployment remain unverified.
 
 ## API #80 Admin Content approval
 - `admin/api_80_admin_content_approve` owns `PATCH /api/v1/admin/content/{content_id}/approve`; `query.py` holds only lock/update/audit SQL constants and `view.py` owns the transaction.
-- It uses the shared `ADMIN` guard, transitions active `PENDING_REVIEW` Content to `APPROVED`, appends a BIGINT audit candidate and returns the direct Content schema. These state/schema choices are DERIVED; migration/live deployment and the exact revision shown in #79 remain unverified.
+- It uses the shared `ADMIN` guard and locks active `PENDING_REVIEW` Content. Generic Content transitions to `APPROVED`; LESSON Content resolves its same-course linked Lesson and atomically publishes both Lesson and pointer with audit. API #52 and #85 block direct publication bypass. Live schema/deployment and exact revision binding remain unverified.
 - Focused suite: 22 passed; linked #49–#53/#76/#78–#80 regression: 189 passed; full Study suite: 968 passed; Ruff passes.
 
 ## API #81 Admin Content rejection
 - `admin/api_81_admin_content_reject` owns the required-reason PATCH and reuses API #49 `ContentResponse`; `query.py` contains only lock/update/decision SQL constants, while `view.py` owns the transaction.
-- It requires shared `ADMIN`, locks an active `PENDING_REVIEW` row, changes it to `REJECTED`, and writes the reason plus actor/old/new status into one row of migration 011's BIGINT audit candidate. This is a DERIVED physical mapping; no second audit write or response reason field is added.
+- It requires shared `ADMIN`, locks an active `PENDING_REVIEW` row, changes it to `REJECTED`, and writes the reason plus actor/old/new status into one audit row. For LESSON Content it also rejects the linked same-course Lesson atomically. Live migration/schema and dedicated moderation permission remain unverified.
 - Focused suite: 29 passed; linked #49–#53/#78–#81 regression: 200 passed; full Study suite: 997 passed; Ruff passes. Live migration/schema, dedicated permission, empty-reason policy and revision continuity remain unverified; DD stays Draft.
 - Shared ADMIN authentication runs before raw signed-int64 path parsing or DB access. `query.py` contains one bound SELECT of the eight reusable Content fields from active `contents`; invalid/missing/deleted IDs return catalog 404 and query/projection failures safely roll back to 500.
 - The endpoint does not query version history, infer author, gate on `PENDING_REVIEW`, or mutate/commit. AC-33 version/author intent conflicts with the direct response schema; revision identity and live schema remain unresolved.
@@ -390,7 +392,7 @@ used by APIs #6–#8.
 
 ## API #85 Admin lesson status
 
-- `admin/api_85_admin_lesson_status` composes `PATCH /api/v1/admin/lessons/{lesson_id}/status`. `models.py` declares strict `{status}` using DERIVED `DRAFT/PUBLISHED/SUSPENDED`; `query.py` contains lock/update/audit SQL only; `validate.py` uses shared ADMIN auth and signed-int64 path parsing; `view.py` owns atomic status/audit, Lesson mapping, commit/rollback and response.
+- `admin/api_85_admin_lesson_status` composes `PATCH /api/v1/admin/lessons/{lesson_id}/status`. `view.py` blocks target `PUBLISHED` while an active LESSON Content pointer remains unapproved, so direct Admin lesson-status changes cannot bypass #78/#80; legacy lessons without a linked Content pointer retain existing transitions.
 - Migration 012's BIGINT `lesson_status_audit_logs` and same-status no-op policy are DERIVED; V1-PILOT UUID schema is not mixed in. Status lock/update excludes `DELETED` tombstones. Shared ADMIN role works, but AC-34 fine-grained lesson-management permission remains unimplemented/unverified.
 - Focused suite: 28 passed. Full Study suite: 1078 passed; Ruff passes; OpenAPI: 50 paths / 57 operations. Live DB/migration deployment is not verified. DD remains Draft.
 

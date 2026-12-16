@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -13,6 +14,7 @@ from app.modules.admin.api_81_admin_content_reject.query import (
     INSERT_ADMIN_CONTENT_REVIEW_DECISION,
     LOCK_ADMIN_CONTENT_FOR_REJECTION,
     REJECT_ADMIN_CONTENT,
+    REJECT_ADMIN_LESSON,
 )
 from app.modules.admin.api_81_admin_content_reject.validate import (
     validate_admin_content_rejection_request,
@@ -155,6 +157,9 @@ def reject_admin_content(
         or type(current.get("id")) is not int
         or current.get("id") != content_id
         or not isinstance(current.get("status"), str)
+        or type(current.get("course_id")) is not int
+        or not isinstance(current.get("content_type"), str)
+        or not isinstance(current.get("payload"), Mapping)
     ):
         _rollback_safely(db, trace_id=trace_id)
         logger.error("Admin Content rejection lock projection failed; trace_id=%s", trace_id)
@@ -163,6 +168,42 @@ def reject_admin_content(
     if current_status != "PENDING_REVIEW":
         _rollback_safely(db, trace_id=trace_id)
         return _invalid_state(trace_id)
+
+    if current.get("content_type") == "LESSON":
+        # Đọc pointer decimal-text do API #47 ghi và giữ Lesson trong cùng transaction.
+        lecture_id_value = current["payload"].get("lecture_id")
+        if (
+            not isinstance(lecture_id_value, str)
+            or len(lecture_id_value) > 19
+            or re.fullmatch(r"[1-9][0-9]*", lecture_id_value) is None
+        ):
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin LESSON rejection pointer was invalid; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+        lecture_id = int(lecture_id_value)
+        if lecture_id > 2**63 - 1:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin LESSON rejection pointer was out of range; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+
+        # Giữ Lesson ở trạng thái không phát hành nếu Content bị Admin từ chối.
+        try:
+            lesson_row = query_one(
+                db,
+                REJECT_ADMIN_LESSON,
+                {"lecture_id": lecture_id, "course_id": current["course_id"]},
+            )
+        except SQLAlchemyError:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error("Admin linked Lesson rejection failed; trace_id=%s", trace_id)
+            return _internal_error(trace_id)
+        if not isinstance(lesson_row, Mapping) or lesson_row.get("id") != lecture_id:
+            _rollback_safely(db, trace_id=trace_id)
+            logger.error(
+                "Admin linked Lesson was not pending in the same course; trace_id=%s",
+                trace_id,
+            )
+            return _internal_error(trace_id)
 
     # Chỉ chuyển row vẫn active/pending và lấy Content projection bằng RETURNING.
     try:
