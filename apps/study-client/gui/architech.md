@@ -43,7 +43,7 @@ only. It does not consume the route ID, call API #12, or render resource
 actions. AC-06 access/URL policy remains blocked; browser and deployment
 runtime are unverified.
 
-Tài liệu này mô tả bộ khung Angular của Study Web và cấu trúc triển khai màn hình. App root chỉ chứa `RouterOutlet`; `/` lazy-load `SharedLayout` và SH-01, còn các route AD-01 đến AD-25 dùng chung `AdminLayout`. Readiness scaffold còn trong source nhưng không mounted. Mỗi màn hình có bốn thư mục `data-access/`, `models/`, `pages/`, `ui/`. Mười chín caller theo màn hình dùng 14 API GET Admin có route/source Study Server hiện tại thông qua `AdminApiService`; AD-01 và AD-02 giữ page riêng: AD-01 không có dữ liệu dashboard vì API #101 chưa có source; AD-02 đọc danh sách UserProfile qua #68 và chỉ ánh xạ keyword/role/status/page. AD-03 đến AD-25 cũng có layout riêng. Không routed Admin page nào import `AdminScreenSurface`; import hiện tại của component chỉ nằm trong unit spec riêng. AD-04 đọc #69 UserProfile và khóa các field/Save trong khi body, role và PII policy của #70 chưa được duyệt. AD-09 chỉ đọc Course qua #74; #76/#77 vẫn disabled vì contract body/transition và lifecycle policy chưa được duyệt. AD-05 chỉ đọc user qua #69; #71/#72 và audit reason vẫn disabled vì status/session, deletion/retention, permission và audit policy chưa được duyệt. `AdminSessionService` dùng API #3 cho login, refresh bằng route nguồn R-X01, giữ token trong bộ nhớ tab và chỉ chấp nhận role `ADMIN`; không dùng API #4 hoặc lưu token qua `localStorage`/`sessionStorage`. API wrapper gắn Bearer và kết thúc phiên local khi protected request trả 401. Đây là tích hợp source-backed ở client; chưa chứng minh deployment/API acceptance. API #99–#103 và #18 export/operation thiếu hoặc chưa thống nhất. Action có policy/request body chưa rõ được disabled. Router và điều hướng không thay thế quyền server. `core/http/StudyApiService` cung cấp transport generic tới `/api/v1`; Angular dev server proxy chuyển tiếp local request tới Study API `127.0.0.1:3003`.
+Tài liệu này mô tả bộ khung Angular của Study Web và cấu trúc triển khai màn hình. App root chứa `RouterOutlet` cùng Sowi assistant toàn cục; `/` lazy-load `SharedLayout` và SH-01, còn các route AD-01 đến AD-25 dùng chung `AdminLayout`. Readiness scaffold còn trong source nhưng không mounted. Mỗi màn hình có bốn thư mục `data-access/`, `models/`, `pages/`, `ui/`. Mười chín caller theo màn hình dùng 14 API GET Admin có route/source Study Server hiện tại thông qua `AdminApiService`; AD-01 và AD-02 giữ page riêng: AD-01 không có dữ liệu dashboard vì API #101 chưa có source; AD-02 đọc danh sách UserProfile qua #68 và chỉ ánh xạ keyword/role/status/page. AD-03 đến AD-25 cũng có layout riêng. Không routed Admin page nào import `AdminScreenSurface`; import hiện tại của component chỉ nằm trong unit spec riêng. AD-04 đọc #69 UserProfile và khóa các field/Save trong khi body, role và PII policy của #70 chưa được duyệt. AD-09 chỉ đọc Course qua #74; #76/#77 vẫn disabled vì contract body/transition và lifecycle policy chưa được duyệt. AD-05 chỉ đọc user qua #69; #71/#72 và audit reason vẫn disabled vì status/session, deletion/retention, permission và audit policy chưa được duyệt. `AdminSessionService` dùng API #3 cho login, refresh bằng route nguồn R-X01, giữ token trong bộ nhớ tab và chỉ chấp nhận role `ADMIN`; không dùng API #4 hoặc lưu token qua `localStorage`/`sessionStorage`. API wrapper gắn Bearer và kết thúc phiên local khi protected request trả 401. Đây là tích hợp source-backed ở client; chưa chứng minh deployment/API acceptance. API #99–#103 và #18 export/operation thiếu hoặc chưa thống nhất. Action có policy/request body chưa rõ được disabled. Router và điều hướng không thay thế quyền server. `core/http/StudyApiService` cung cấp transport generic tới `/api/v1`; Angular dev server proxy chuyển tiếp local request tới Study API `127.0.0.1:3003`.
 
 `core/constant/api.constants.ts` chứa registry descriptor Study API theo catalog; `core/http/StudyApiService` dùng registry này để gửi request generic tới `/api/v1`. `AdminApiService` chỉ nhận descriptor GET `WIRED`, lấy Bearer token từ `AdminSessionService`, rồi gửi request qua `StudyApiService`. Registry/source không tự chứng minh deployment hoặc runtime acceptance.
 
@@ -57,7 +57,7 @@ Quy tắc bắt buộc về ranh giới giao diện, nghiệp vụ và truy cậ
 
     apps/study-client/
     ├── angular.json                 # Cấu hình biên dịch, máy chủ phát triển và tài nguyên Angular CLI
-    ├── proxy.conf.json              # Proxy local /api/v1 tới Study API
+    ├── proxy.conf.json              # Proxy /api/v1 tới Study API và /sowi-api tới AI Server local
     ├── package.json                 # Các lệnh npm và gói phụ thuộc trực tiếp
     ├── package-lock.json            # Khóa cây gói phụ thuộc để các lần cài npm có kết quả nhất quán
     ├── tsconfig.json                # Tùy chọn TypeScript nghiêm ngặt dùng chung
@@ -74,8 +74,8 @@ Quy tắc bắt buộc về ranh giới giao diện, nghiệp vụ và truy cậ
         ├── main.ts                  # Khởi chạy thành phần gốc Angular độc lập
         ├── styles.css               # Token thiết kế Study, kiểu cơ sở và quy tắc nhận focus toàn cục
         └── app/
-            ├── app.ts               # Thành phần gốc; nơi ghép vùng hiển thị của bộ định tuyến
-            ├── app.html             # Chỉ chứa vùng hiển thị của bộ định tuyến
+            ├── app.ts               # Thành phần gốc; ghép RouterOutlet và SowiAssistant
+            ├── app.html             # Vùng hiển thị bộ định tuyến và SowiAssistant
             ├── app.css              # Chỉ chứa kiểu của thành phần gốc
             ├── app.config.ts        # Provider Angular dùng chung toàn ứng dụng
             ├── app.routes.ts        # Lazy-load route groups system, shared, student và admin
@@ -87,7 +87,9 @@ Quy tắc bắt buộc về ranh giới giao diện, nghiệp vụ và truy cậ
             │   ├── http/
             │   │   ├── api-envelope.ts       # Kiểu envelope Study API dùng chung
             │   │   ├── study-api.service.ts  # HTTP transport generic cho /api/v1
-            │   │   └── admin-api.service.ts # Bearer GET wrapper cho Admin source-backed APIs
+            │   │   ├── admin-api.service.ts # Bearer GET wrapper cho Admin source-backed APIs
+            │   │   ├── sowi-assistant-api.service.ts # Transport AI local qua dev proxy
+            │   │   └── sowi-assistant.models.ts # Kiểu chat/run của Sowi
             │   └── localStorage/
             │       └── local-storage.service.ts # Browser localStorage JSON utility
             ├── layouts/             # Khung giao diện dùng chung cho một nhóm trang
@@ -95,7 +97,8 @@ Quy tắc bắt buộc về ranh giới giao diện, nghiệp vụ và truy cậ
             │   ├── admin/           # Outlet shell cho các route Admin
             │   └── system/          # Legacy outlet shell cho readiness; hiện không mounted
             ├── shared/              # Thành phần trình bày dùng lại, không chứa quy tắc nghiệp vụ
-            │   └── ui/              # study-icon.*, admin-screen-surface.* và admin-detail-page.css
+            │   ├── ui/              # study-icon.*, admin-screen-surface.* và admin-detail-page.css
+            │   └── sowi-assistant/ # Float button, Chat và IDE C/C++/Python theo role
             └── features/            # Nhóm màn hình Study
                 ├── shared/          # SH-* / Auth / System screens theo inventory
                 │   ├── shared.route.ts
@@ -134,12 +137,12 @@ Các tệp .gitkeep trong những thư mục kiến trúc còn trống chỉ gi�
 
 ### Ranh giới trong src/app/
 
-- app.ts, app.html và app.css ghép thành phần gốc của ứng dụng. App root chỉ render `RouterOutlet`; `/` mount SharedLayout và SH-01. Readiness page còn trong source nhưng không được route.
+- app.ts, app.html và app.css ghép thành phần gốc của ứng dụng. App root render `RouterOutlet` và `SowiAssistant`; `/` mount SharedLayout và SH-01. Readiness page còn trong source nhưng không được route.
 - app.config.ts đăng ký provider Angular dùng toàn ứng dụng, gồm `provideHttpClient()` cho API transport. Chỉ thêm provider tại đây khi toàn ứng dụng cần dùng.
 - app.routes.ts mounts `shared.route.ts` at `/` (SH-01), `guest.route.ts` at `/courses`, `student.route.ts` at `/student` and `admin.routes.ts` at `/admin`; `system.routes.ts` is not mounted. Shared routes include SH-02 `/login`, SH-03 `/register`, SH-04 `/register/verification` and SH-06 `/not-found`. The root wildcard sends unknown Angular routes to SH-06 and clears their original path/query; GS-03 #08 detail 404 uses the same generic state. Guest route group maps GS-01–GS-03; in GS-03, `?tab=curriculum` mounts panel GS04 and calls #09 after #08 confirms the course. There is no standalone GS04 route/page or GS05 review caller. `/forbidden` SH-05 has no route/error-context integration. Admin has no router guard; `AdminLayout` only renders after local login, while the API wrapper requires a Bearer token. Server guards own authorization.
-- core/ quản lý hạ tầng toàn ứng dụng như registry descriptor trong `constant/api.constants.ts`, auth session, cấu hình HTTP và transport API generic trong `http/`, tiện ích JSON browser storage trong `localStorage/`, xử lý lỗi toàn cục và bộ chặn tuyến. `AdminSessionService` xác thực API #3, kiểm tra role `ADMIN`, giữ token trong memory và refresh qua R-X01. `AdminApiService` chỉ gửi GET descriptor `WIRED` có Bearer; 401 kết thúc phiên local. Không đặt truy vấn hay chính sách riêng của nhóm tính năng trong core/. Utility `LocalStorageService` chưa có caller auth.
+- core/ quản lý hạ tầng toàn ứng dụng như registry descriptor trong `constant/api.constants.ts`, auth session, cấu hình HTTP và transport API generic trong `http/`, tiện ích JSON browser storage trong `localStorage/`, xử lý lỗi toàn cục và bộ chặn tuyến. `AdminSessionService` xác thực API #3, kiểm tra role `ADMIN`, giữ token trong memory và refresh qua R-X01. `AdminApiService` chỉ gửi GET descriptor `WIRED` có Bearer; 401 kết thúc phiên local. `SowiAssistantApiService` gửi chat và code-run tới AI Server local qua `/sowi-api`, ngoài Study API registry. Không đặt truy vấn hay chính sách riêng của nhóm tính năng trong core/. Utility `LocalStorageService` chưa có caller auth.
 - layouts/ quản lý khung giao diện dùng chung cho các tuyến, chẳng hạn khung công khai, đã xác thực, student, mentor hoặc admin. Khung giao diện sắp xếp điều hướng và vùng hiển thị trang; không sở hữu quy tắc nghiệp vụ hay truy cập dữ liệu của nhóm tính năng.
-- shared/ quản lý thành phần trình bày tổng quát, chỉ thị, bộ biến đổi và tiện ích định dạng được nhiều miền dùng lại. `AdminScreenSurface` là renderer dùng chung cho các mẫu trình bày Admin; không gọi API nghiệp vụ hoặc chứa quy tắc nghiệp vụ Study. `admin-screen-surface.css`, `admin-detail-page.css`, stylesheet host-scoped của ST-02/ST-03/ST-04/ST-05 và CSS riêng của AD-06/08/10/11/12/14/15/16/17/18/19/20/21/22/23/24/25 được đăng ký toàn cục qua `angular.json`; selector của AD-06/07/08/10/11/12/13/14/15/16/17/18/19/20/21/22/23/24/25 được scope theo custom-element host để tránh ảnh hưởng ngoài màn hình.
+- shared/ quản lý thành phần trình bày tổng quát, chỉ thị, bộ biến đổi và tiện ích định dạng được nhiều miền dùng lại. `SowiAssistant` giữ chat/editor trong bộ nhớ; CodeMirror chỉ tải khi mở IDE. `AdminScreenSurface` là renderer dùng chung cho các mẫu trình bày Admin; không gọi API nghiệp vụ hoặc chứa quy tắc nghiệp vụ Study. `admin-screen-surface.css`, `admin-detail-page.css`, stylesheet host-scoped của ST-02/ST-03/ST-04/ST-05 và CSS riêng của AD-06/08/10/11/12/14/15/16/17/18/19/20/21/22/23/24/25 được đăng ký toàn cục qua `angular.json`; selector của AD-06/07/08/10/11/12/13/14/15/16/17/18/19/20/21/22/23/24/25 được scope theo custom-element host để tránh ảnh hưởng ngoài màn hình.
 - features/ quản lý screen theo nhóm `shared`, `guest`, `student`, `mentor` và `admin`. `features/system` giữ readiness scaffold cũ nhưng hiện không mounted; các SH-* screen thuộc group `shared`. SH-04 có đúng bốn thư mục con trực tiếp: `data-access/`, `models/`, `pages/` và `ui/`; hiện chỉ có static page component và test trong package này.
 - pages/ chứa page component; ui/ chứa cấu hình/presentation riêng của screen; data-access/ ghi boundary và chỉ chứa I/O khi API, xác thực và contract đã xác minh; models/ chứa kiểu/chuyển đổi bám theo contract đã xác minh. Không tạo `domain/` hoặc folder thứ năm trong screen.
 - Mỗi nhóm có một route file và một layout. Theo yêu cầu cụ thể của task, route files ở đây dùng tên `admin.routes.ts` và `system.routes.ts`; các tên SH-* khác vẫn theo cấu trúc canonical. `AdminLayout` sở hữu header, điều hướng, breadcrumb, footer, login gate theo in-memory session và outlet cho AD-01…AD-25. Source-backed reads hiển thị loading/error/empty/data theo response; đây không phải dữ liệu runtime/deployment đã xác minh. Route và điều hướng không xác thực quyền server.

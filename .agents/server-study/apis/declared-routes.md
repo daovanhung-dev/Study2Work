@@ -828,9 +828,10 @@ auth order, eligibility, validation, audit and rollback.
 
 The route uses the shared ADMIN guard and returns the Course review projection
 as a singleton Page. It includes Course metadata, persisted review_reason,
-ordered lessons, video_url and attached UploadAssets. It is read-only.
-Focused tests cover auth, ID handling, ordering, empty lessons, asset mapping,
-safe errors and response validation.
+ordered `images[]`, ordered lessons, video_url and attached UploadAssets.
+Courses without gallery rows return `images: []`. It is read-only. Focused
+tests cover auth, ID handling, image/lesson ordering, empty lists, asset
+mapping, safe errors and response validation.
 
 ### `PATCH /api/v1/admin/courses/{course_id}/review` — API #120
 
@@ -842,3 +843,26 @@ Focused tests cover both decisions, required rejection reason, invalid states,
 auth, audit and rollback. Migration 20261215_04 adds nullable
 courses.review_reason. Local end-to-end evidence is in tests.md; production
 schema/deployment remains unverified.
+
+### `POST /api/v1/mentor/courses` — API #107 image gallery extension
+
+The route now accepts multipart `title`, optional `description`, and zero to ten
+repeated `images` files. Server validation accepts JPEG/PNG/WebP up to 5 MiB
+each and checks the content signature before calling storage. Course DRAFT,
+UploadAsset metadata with purpose `COURSE_IMAGE`, ordered
+`course_images(course_id, upload_id, position)` associations, and the first
+image `thumbnail_url` share one database transaction. On failure the view rolls
+back and best-effort deletes staged object keys. Focused tests cover the
+multipart route, no-image draft, image order/thumbnail, count/type validation,
+cleanup, and upload errors. Migration `20261217_06` is source only until applied
+to a disposable/local schema; live DB, Object Storage and deployment remain
+unverified.
+
+### `GET /api/v1/mentor/courses/{course_id}/images` — API #121
+
+The route validates MENTOR before path parsing or DB access, checks direct
+`courses.mentor_id` ownership, then returns UploadAsset metadata ordered by
+`course_images.position`. A course with no gallery returns `data: []`; missing
+course is 404 and non-owner is 403. Focused tests cover auth order, direct owner,
+ordering and empty results. Runtime and deployed schema/storage remain
+unverified.

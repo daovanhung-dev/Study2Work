@@ -23,6 +23,7 @@ import { ME03WorkspaceService } from '../data-access/me03-workspace.service';
 import type {
   MentorContent,
   MentorCourse,
+  MentorCourseImage,
   MentorCourseProgressRow,
   MentorPage,
   MentorStudentSummary,
@@ -30,9 +31,10 @@ import type {
 import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { mentorApiErrorMessage } from '../../shared/models/mentor-api-errors';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
+import { CourseImageGalleryComponent } from '../../../../shared/course-image-gallery/course-image-gallery.component';
 
 @Component({
-  imports: [RouterLink, MentorPageHeader],
+  imports: [RouterLink, MentorPageHeader, CourseImageGalleryComponent],
   selector: 'study-me03-page',
   styleUrls: ['./me03-page.css', '../../shared/ui/mentor-pages.css'],
   templateUrl: './me03-page.html',
@@ -47,12 +49,15 @@ export class ME03Page implements OnInit {
   readonly courseTitle = signal('Khóa học');
   readonly courseStatus = signal<string | null>(null);
   readonly content = signal<MentorContent[]>([]);
+  readonly images = signal<MentorCourseImage[]>([]);
   readonly progress = signal<MentorCourseProgressRow[]>([]);
   readonly failedStudentAvatarIds = signal<ReadonlySet<string>>(new Set());
   readonly loadingContent = signal(true);
+  readonly loadingImages = signal(true);
   readonly loadingProgress = signal(true);
   readonly accessError = signal<string | null>(null);
   readonly contentError = signal<string | null>(null);
+  readonly imagesError = signal<string | null>(null);
   readonly progressError = signal<string | null>(null);
   readonly reviewSubmitError = signal<string | null>(null);
   readonly reviewSubmitSuccess = signal<string | null>(null);
@@ -91,6 +96,9 @@ export class ME03Page implements OnInit {
             capture(this.data.content(id)).pipe(
               map((result): ME03LoadEvent => ({ id, kind: 'content', result })),
             ),
+            capture(this.data.images(id)).pipe(
+              map((result): ME03LoadEvent => ({ id, kind: 'images', result })),
+            ),
             capture(this.data.progress(id)).pipe(
               map((result): ME03LoadEvent => ({ id, kind: 'progress', result })),
             ),
@@ -108,6 +116,9 @@ export class ME03Page implements OnInit {
             break;
           case 'content':
             this.applyContent(event.result, event.id);
+            break;
+          case 'images':
+            this.applyImages(event.result, event.id);
             break;
           case 'progress':
             this.applyProgress(event.result);
@@ -166,6 +177,7 @@ export class ME03Page implements OnInit {
       this.invalidId() ||
       this.accessError() ||
       this.loadingContent() ||
+      this.loadingImages() ||
       this.loadingProgress()
     ) {
       return;
@@ -236,13 +248,16 @@ export class ME03Page implements OnInit {
     this.courseTitle.set(id ? `Khóa học #${id}` : 'Khóa học');
     this.courseStatus.set(null);
     this.content.set([]);
+    this.images.set([]);
     this.progress.set([]);
     this.failedStudentAvatarIds.set(new Set());
     this.accessError.set(null);
     this.invalidId.set(id === null);
     this.loadingContent.set(id !== null);
+    this.loadingImages.set(id !== null);
     this.loadingProgress.set(id !== null);
     this.contentError.set(null);
+    this.imagesError.set(null);
     this.progressError.set(null);
     this.reviewSubmitError.set(null);
     this.reviewSubmitSuccess.set(null);
@@ -251,10 +266,13 @@ export class ME03Page implements OnInit {
 
   private resetForRefresh(): void {
     this.content.set([]);
+    this.images.set([]);
     this.progress.set([]);
     this.loadingContent.set(true);
+    this.loadingImages.set(true);
     this.loadingProgress.set(true);
     this.contentError.set(null);
+    this.imagesError.set(null);
     this.progressError.set(null);
   }
 
@@ -327,15 +345,41 @@ export class ME03Page implements OnInit {
     this.progress.set(response.data.items);
   }
 
+  private applyImages(result: RequestResult<MentorCourseImage[]>, id: string): void {
+    if (this.accessError()) return;
+    this.loadingImages.set(false);
+    if (!result.ok) {
+      if (this.failClosedForAccessError(result.error)) return;
+      this.imagesError.set(mentorApiErrorMessage(result.error));
+      return;
+    }
+    const response = result.response;
+    if (!response?.success) {
+      this.imagesError.set(response?.message || 'Không thể tải ảnh khóa học.');
+      return;
+    }
+    if (
+      response.businessCode !== 'DESIGN_RESOURCE_RETRIEVED' ||
+      !isCourseImages(response.data)
+    ) {
+      this.imagesError.set('Study Server trả về gallery ảnh không hợp lệ.');
+      return;
+    }
+    this.images.set(response.data);
+  }
+
   private failClosedForAccessError(error: unknown): boolean {
     if (!isWorkspaceAccessError(error)) return false;
     this.accessError.set(mentorApiErrorMessage(error));
     this.content.set([]);
+    this.images.set([]);
     this.progress.set([]);
     this.courseStatus.set(null);
     this.loadingContent.set(false);
+    this.loadingImages.set(false);
     this.loadingProgress.set(false);
     this.contentError.set(null);
+    this.imagesError.set(null);
     this.progressError.set(null);
     return true;
   }
@@ -357,6 +401,7 @@ type RequestResult<T> =
 type ME03LoadEvent =
   | { id: string; kind: 'courses'; result: RequestResult<MentorPage<MentorCourse>> }
   | { id: string; kind: 'content'; result: RequestResult<MentorContent[]> }
+  | { id: string; kind: 'images'; result: RequestResult<MentorCourseImage[]> }
   | {
       id: string;
       kind: 'progress';
@@ -407,6 +452,32 @@ function isCourseSummary(value: unknown): value is MentorCourse {
     typeof value['title'] === 'string' &&
     typeof value['status'] === 'string'
   );
+}
+
+function isCourseImages(value: unknown): value is MentorCourseImage[] {
+  if (!Array.isArray(value) || value.length > 10) return false;
+  const ids = new Set<string>();
+  return value.every((image: unknown) => {
+    if (
+      !isRecord(image) ||
+      toSafeMentorId(image['id']) === null ||
+      typeof image['name'] !== 'string' ||
+      !image['name'].trim() ||
+      typeof image['url'] !== 'string' ||
+      !image['url'].trim() ||
+      !['image/jpeg', 'image/png', 'image/webp'].includes(String(image['content_type'])) ||
+      !Number.isSafeInteger(image['size_bytes']) ||
+      Number(image['size_bytes']) <= 0 ||
+      Number(image['size_bytes']) > 5 * 1024 * 1024 ||
+      image['status'] !== 'UPLOADED'
+    ) {
+      return false;
+    }
+    const id = toSafeMentorId(image['id']);
+    if (!id || ids.has(id)) return false;
+    ids.add(id);
+    return true;
+  });
 }
 
 function isCourseContentList(value: unknown, courseId: string): value is MentorContent[] {

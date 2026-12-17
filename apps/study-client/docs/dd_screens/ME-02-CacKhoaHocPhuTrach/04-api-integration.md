@@ -8,16 +8,27 @@ API #46 course projections now include optional nullable `category:{id,name,slug
 
 API #107 creates a Mentor-owned DRAFT from title and optional description only. API #46 and the Course model omit the legacy price field; the create and list screens do not expose it.
 
+## Current source: optional Course image gallery — 2026-12-17
+
+The current Angular create form sends API #107 as `multipart/form-data` with
+`title`, optional `description` and repeated `images` file fields. It accepts
+0–10 JPEG/PNG/WebP files, up to 5 MiB each. The first selected file remains in
+the ordered gallery and supplies `thumbnail_url`. Server source checks count,
+MIME, size and binary signature, then persists UploadAsset metadata and ordered
+gallery rows in the same transaction as the DRAFT. The legacy Stitch HTML and
+screen captures remain static artifacts and do not show this source addition.
+
 > API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
 |---|---|---|---|---|
 | `ME-02-API-001` | #46 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
+| `ME-02-API-002` | #107 | `POST /api/v1/mentor/courses` (multipart) | EV-Create | Bearer JWT; role Mentor |
 
 ## 2. Contract / source detail
 
-- API refs trong inventory: #46
+- API refs trong current source: #46, #107
 - Orchestration/data notes: GET #46; mentor chỉ thao tác course hợp quyền từ server, không tự suy ownership ở client.
 - BE/source status và gate: **D**
 - Contract sources and discrepancies are preserved in the source excerpts below.

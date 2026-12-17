@@ -48,3 +48,17 @@ LEFT JOIN uploads AS u ON u.id = lu.upload_id
 WHERE l.course_id = :course_id
 ORDER BY l.sort_order ASC, l.id ASC, lu.asset_position ASC
 """
+
+LIST_ADMIN_REVIEW_COURSE_IMAGES = """
+SELECT
+    u.id,
+    u.file_name AS name,
+    u.url,
+    u.content_type,
+    u.size_bytes,
+    u.status
+FROM course_images AS ci
+JOIN uploads AS u ON u.id = ci.upload_id
+WHERE ci.course_id = :course_id
+ORDER BY ci.position ASC
+"""

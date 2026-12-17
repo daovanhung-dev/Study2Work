@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MentorSessionService } from '../../../../core/auth/mentor-session.service';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
@@ -12,6 +12,8 @@ import { ME02Page } from './me02-page';
 
 describe('ME02Page', () => {
   let http: HttpTestingController;
+  let originalCreateObjectURL: PropertyDescriptor | undefined;
+  let originalRevokeObjectURL: PropertyDescriptor | undefined;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -25,7 +27,14 @@ describe('ME02Page', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    restoreUrlMethod('createObjectURL', originalCreateObjectURL);
+    restoreUrlMethod('revokeObjectURL', originalRevokeObjectURL);
+    originalCreateObjectURL = undefined;
+    originalRevokeObjectURL = undefined;
+    vi.restoreAllMocks();
+  });
 
   it('loads authenticated API #46 data and renders only supported course fields', async () => {
     signInAsMentor();
@@ -57,7 +66,7 @@ describe('ME02Page', () => {
     expect(root.querySelector('[aria-label="Phân trang khóa học"]')).not.toBeNull();
   });
 
-  it('creates a draft with only the community course fields', async () => {
+  it('creates a draft with an optional ordered multipart course image gallery', async () => {
     signInAsMentor();
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/mentor/courses', ME02Page);
@@ -76,16 +85,32 @@ describe('ME02Page', () => {
     if (!form) throw new Error('ME-02 create form is missing.');
     page.newTitle.set('Lập trình cộng đồng');
     page.newDescription.set('Chia sẻ kiến thức cộng đồng.');
+    originalCreateObjectURL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    originalRevokeObjectURL = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:course-cover'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: vi.fn(),
+    });
+    const cover = new File([new Uint8Array([0xff, 0xd8, 0xff, 0x00])], 'cover.jpg', {
+      type: 'image/jpeg',
+    });
+    page.addSelectedImages([cover]);
     harness.fixture.detectChanges();
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
     const create = http.expectOne('/api/v1/mentor/courses');
     expect(create.request.method).toBe('POST');
     expect(create.request.headers.get('Authorization')).toBe('Bearer mentor-access-token');
-    expect(create.request.body).toEqual({
-      title: 'Lập trình cộng đồng',
-      description: 'Chia sẻ kiến thức cộng đồng.',
-    });
+    expect(create.request.body).toBeInstanceOf(FormData);
+    expect((create.request.body as FormData).get('title')).toBe('Lập trình cộng đồng');
+    expect((create.request.body as FormData).get('description')).toBe(
+      'Chia sẻ kiến thức cộng đồng.',
+    );
+    expect(((create.request.body as FormData).getAll('images')[0] as File).name).toBe('cover.jpg');
     create.flush(
       successEnvelope(
         {
@@ -102,8 +127,40 @@ describe('ME02Page', () => {
     harness.fixture.detectChanges();
 
     expect(harness.routeNativeElement?.textContent).toContain('Đã tạo bản nháp');
+    expect(page.selectedImages()).toEqual([]);
     expect(harness.routeNativeElement?.querySelector('input[name="price"]')).toBeNull();
     expect(harness.routeNativeElement?.textContent?.toLowerCase()).not.toContain('học phí');
+  });
+
+  it('rejects unsupported and oversized images without adding them to the gallery', async () => {
+    signInAsMentor();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/mentor/courses', ME02Page);
+    expectCoursesRequest({ page: '1', size: '20' }).flush(
+      successEnvelope(coursePage([], 1, 0, 0)),
+    );
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    page.addSelectedImages([new File(['text'], 'notes.txt', { type: 'text/plain' })]);
+    expect(page.selectedImages()).toEqual([]);
+    expect(page.imageError()).toContain('JPEG, PNG hoặc WebP');
+
+    page.addSelectedImages([
+      new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'large.png', { type: 'image/png' }),
+    ]);
+    expect(page.selectedImages()).toEqual([]);
+    expect(page.imageError()).toContain('5 MiB');
+
+    page.addSelectedImages(
+      Array.from({ length: 11 }, (_value, index) =>
+        new File([new Uint8Array([0xff, 0xd8, 0xff])], `image-${index}.jpg`, {
+          type: 'image/jpeg',
+        }),
+      ),
+    );
+    expect(page.selectedImages()).toEqual([]);
+    expect(page.imageError()).toContain('tối đa 10 ảnh');
   });
 
   it('resets pagination and sends only the approved status filter to API #46', async () => {
@@ -325,4 +382,12 @@ function course(id = 7, status: 'DRAFT' | 'PENDING_REVIEW' | 'REJECTED' | 'PUBLI
     category: { id: 3, name: 'Software Engineering', slug: 'software-engineering' },
     mentor: { id: 5, full_name: 'Mentor One', avatar_url: null },
   };
+}
+
+function restoreUrlMethod(
+  name: 'createObjectURL' | 'revokeObjectURL',
+  descriptor: PropertyDescriptor | undefined,
+): void {
+  if (descriptor) Object.defineProperty(URL, name, descriptor);
+  else Reflect.deleteProperty(URL, name);
 }

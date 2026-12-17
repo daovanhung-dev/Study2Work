@@ -1,5 +1,14 @@
 # ME-03 — API Integration
 
+## Current source addition: Course image gallery — 2026-12-17
+
+The workspace now calls API #121 `GET /api/v1/mentor/courses/{course_id}/images`
+independently from #49 Content and #65 progress. The server validates the
+MENTOR token before path/DB access, requires direct Course ownership, returns
+UploadAsset rows ordered by `course_images.position`, and returns `[]` for an
+empty gallery. The Angular page keeps gallery loading/error state independent;
+HTTP 401/403/404 still fails the whole workspace closed.
+
 ## Current source reconciliation — 2026-11-27
 
 ### Source update — 2026-12-16
@@ -18,10 +27,11 @@
 |---|---|---|---|---|
 | `ME-03-API-001` | #49 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
 | `ME-03-API-002` | #65 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
+| `ME-03-API-003` | #121 | `GET /api/v1/mentor/courses/{course_id}/images` | EV-Gallery | Bearer JWT; role Mentor and direct owner |
 
 ## 2. Contract / source detail
 
-- API refs trong inventory: #49, #65
+- API refs trong current source: #49, #65, #121
 - Orchestration/data notes: GET #49 và #65 sau khi course thuộc #46; render module theo permissions.
 - BE/source status và gate: **D**
 - Contract sources and discrepancies are preserved in the source excerpts below.

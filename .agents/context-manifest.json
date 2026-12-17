@@ -215,6 +215,37 @@
       "resourcePaths": [
         ".agents/skills/reviewcode-screen"
       ]
+    },
+    "academic-prose": {
+      "status": "SOURCE_BACKED",
+      "target": "bilingual-academic-writing-translation-and-audit",
+      "excludes": [
+        "inventing evidence",
+        "literature search",
+        "method validation",
+        "citation discovery",
+        "document layout"
+      ],
+      "entry": ".agents/skills/academic-prose/SKILL.md",
+      "triggers": [
+        "academic or scientific writing",
+        "research manuscript or thesis drafting and revision",
+        "Vietnamese or English academic prose",
+        "English-to-Vietnamese or Vietnamese-to-English academic translation",
+        "academic prose audit or humanization",
+        "research slides, higher-education teaching materials, or assessment content"
+      ],
+      "scopeRefs": [
+        "server-study",
+        "server-work",
+        "server-ai",
+        "web-work",
+        "mobile-work"
+      ],
+      "workflowRefs": [],
+      "resourcePaths": [
+        ".agents/skills/academic-prose"
+      ]
     }
   },
   "workflows": {
@@ -1350,6 +1381,7 @@
       "pages": [
         ".agents/server-ai/architecture.md",
         ".agents/server-ai/apis/chat.md",
+        ".agents/server-ai/apis/code-runner.md",
         ".agents/server-ai/core/copied-core.md",
         ".agents/server-ai/database.md",
         ".agents/server-ai/modules/chat.md",
@@ -1392,6 +1424,17 @@
           "when": "Yêu cầu sửa chat business logic.",
           "pages": [
             ".agents/server-ai/modules/chat.md"
+          ],
+          "workflows": [
+            "coding",
+            "fix"
+          ]
+        },
+        {
+          "intent": "Code execution API",
+          "when": "Yêu cầu sửa API chạy mã hoặc kết nối Judge0 sandbox.",
+          "pages": [
+            ".agents/server-ai/apis/code-runner.md"
           ],
           "workflows": [
             "coding",

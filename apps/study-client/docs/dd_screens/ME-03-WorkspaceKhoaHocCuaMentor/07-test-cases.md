@@ -9,6 +9,12 @@
 - Focused command `npm test -- --include=src/app/features/mentor/ME03/pages/me03-page.spec.ts` passes 5/5; full Study Web suite passes 104 spec files/375 tests.
 - This local client coverage does not resolve ME03-B01–B09, approve the local #65 response/formula, or verify browser, live API/database, or deployment behavior.
 
+## Current source extension: Course image gallery — 2026-12-17
+
+- The ME-03 page now requests #121 in parallel with #49 and #65, validates the UploadAsset list, renders the first item as the cover, and separates image load errors from content/progress errors.
+- Focused Angular verification for ME-02, ME-03, AD-07 and Admin detail pages passed 25/25 tests. ME-03 tests cover the authenticated #121 request, gallery rendering, malformed image rejection and access-denial clearing.
+- Focused backend tests cover #121 auth order, direct-owner denial, ordered results and an empty list. These fake-backed tests do not verify live PostgreSQL/storage or deployment.
+
 ## 1. Coverage matrix
 | Test ID | Type | Event | Rule/API | Priority |
 |---|---|---|---|---|

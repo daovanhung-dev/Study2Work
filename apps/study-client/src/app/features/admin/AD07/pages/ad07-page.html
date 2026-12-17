@@ -67,6 +67,9 @@
               <dd>{{ description }}</dd>
             </div>
           </dl>
+          <div class="course-review-gallery-wrap">
+            <study-course-image-gallery [images]="courseReview()?.images ?? []" />
+          </div>
         }
       </section>
 

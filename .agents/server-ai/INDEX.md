@@ -8,6 +8,7 @@ Source root: `apps/ai-server/`
 |---|---|
 | Composition/runtime | `architecture.md`, `workflows/README.md` |
 | Chat API/module | `apis/chat.md`, `modules/chat.md` |
+| Code execution API | `apis/code-runner.md` |
 | Ollama transport | `services/ollama.md` |
 | Copied core | `core/copied-core.md` |
 | Database/test status | `database.md`, `tests.md` |

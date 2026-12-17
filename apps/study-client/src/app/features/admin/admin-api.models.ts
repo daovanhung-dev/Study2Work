@@ -83,6 +83,7 @@ export interface AdminReviewLesson {
 
 export interface AdminCourseReview extends AdminCourse {
   readonly review_reason: string | null;
+  readonly images: readonly AdminReviewAsset[];
   readonly lessons: readonly AdminReviewLesson[];
 }
 

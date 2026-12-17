@@ -9,6 +9,12 @@
 - Focused command `npm test -- --include=src/app/features/mentor/ME02/pages/me02-page.spec.ts` passes 5/5; full Study Web suite passes 103 spec files/370 tests.
 - These client mocks do not close ME02-B01–B10, validate assignment scope, prove live API/database behavior, or establish browser/deployment readiness.
 
+## Current source extension: Course image gallery — 2026-12-17
+
+- `ME02Page` now submits multipart API #107 with optional ordered `images` files and clears object-URL previews after removal, cancel, successful create or component destruction.
+- The focused Angular run for ME-02, ME-03, AD-07 and Admin detail pages passed 25/25 tests. ME-02 cases cover a selected image in the multipart body, accepted image limits/types and rejection of unsupported/oversized selections.
+- API #107 and #121 fake-session/provider tests passed separately; they do not prove persistence against PostgreSQL or live Object Storage. Browser and deployment runtime remain unverified.
+
 ## 1. Coverage matrix
 | Test ID | Type | Event | Rule/API | Priority |
 |---|---|---|---|---|

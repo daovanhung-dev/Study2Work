@@ -4,6 +4,7 @@ import { isAdminCourse } from '../../admin-api-guards';
 import type {
   AdminCourseReview,
   AdminCourseReviewDecision,
+  AdminReviewAsset,
   AdminReviewLesson,
 } from '../../admin-api.models';
 
@@ -12,9 +13,10 @@ import { StudyIcon } from '../../../../shared/ui/study-icon';
 import { adminRouteState, isSignedInt64RouteId, loadedFields } from '../../admin-screen-state';
 import { renderCourseFields } from '../../admin-screen-renderers';
 import type { AdminScreenField } from '../../../../shared/ui/admin-screen.model';
+import { CourseImageGalleryComponent } from '../../../../shared/course-image-gallery/course-image-gallery.component';
 
 @Component({
-  imports: [RouterLink, StudyIcon],
+  imports: [RouterLink, StudyIcon, CourseImageGalleryComponent],
   selector: 'study-ad07-page',
   styleUrl: './ad07-page.css',
   templateUrl: './ad07-page.html',
@@ -181,6 +183,9 @@ function isAdminCourseReview(value: unknown): value is AdminCourseReview {
   return isRecord(value)
     && isAdminCourse(value)
     && (value['review_reason'] === null || typeof value['review_reason'] === 'string')
+    && Array.isArray(value['images'])
+    && value['images'].length <= 10
+    && value['images'].every(isAdminCourseImage)
     && Array.isArray(value['lessons'])
     && value['lessons'].every(isAdminReviewLesson);
 }
@@ -199,7 +204,7 @@ function isAdminReviewLesson(value: unknown): value is AdminReviewLesson {
     && value['assets'].every(isAdminReviewAsset);
 }
 
-function isAdminReviewAsset(value: unknown): boolean {
+function isAdminReviewAsset(value: unknown): value is AdminReviewAsset {
   return isRecord(value)
     && typeof value['id'] === 'string'
     && typeof value['name'] === 'string'
@@ -207,6 +212,16 @@ function isAdminReviewAsset(value: unknown): boolean {
     && typeof value['content_type'] === 'string'
     && Number.isSafeInteger(value['size_bytes'])
     && typeof value['status'] === 'string';
+}
+
+function isAdminCourseImage(value: unknown): boolean {
+  return isAdminReviewAsset(value)
+    && /^[1-9]\d{0,18}$/.test(value.id)
+    && BigInt(value.id) <= 9_223_372_036_854_775_807n
+    && ['image/jpeg', 'image/png', 'image/webp'].includes(value.content_type)
+    && value.size_bytes > 0
+    && value.size_bytes <= 5 * 1024 * 1024
+    && value.status === 'UPLOADED';
 }
 
 function isAdminCourseReviewDecision(value: unknown): value is AdminCourseReviewDecision {

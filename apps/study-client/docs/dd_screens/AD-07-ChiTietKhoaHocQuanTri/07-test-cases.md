@@ -1,5 +1,11 @@
 # AD-07 — Test Cases
 
+## Current source extension: Course image gallery — 2026-12-17
+
+- AD-07 validates #119 `images[]` as UploadAsset image metadata and renders it through the shared gallery. Empty galleries remain valid; malformed review projections fail closed.
+- The focused Angular verification for ME-02, ME-03, AD-07 and Admin detail pages passed 25/25 tests, including an Admin review gallery render case. Backend #119 tests passed with ordered images in the response.
+- Local/fake-backed tests do not prove production DB, Object Storage, browser or deployment behavior.
+
 > Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite, không được chạy và không chứng minh implementation/runtime.
 
 ## 1. Coverage matrix

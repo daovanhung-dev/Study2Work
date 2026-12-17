@@ -1,5 +1,13 @@
 # AD-07 — Chi tiết khóa học quản trị · Tổng quan
 
+## Current source note — 2026-12-17
+
+The current Admin review page uses API #119 to show the Course review record,
+its ordered gallery, lessons and assets before API #120 decisions. The older
+Stitch/DD #74 inspector and its static metrics/standards panels are preserved
+as historical design artifacts; they do not describe this Angular page or
+live runtime.
+
 ## Current Course policy update — 2026-12-16
 
 The active Admin Course detail API/model omits price; historical stored values are not read or displayed.

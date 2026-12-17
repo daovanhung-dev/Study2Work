@@ -15,6 +15,7 @@ const ME02_PAGE_SIZE = 20;
 const COURSE_STATUSES = ['DRAFT', 'PENDING_REVIEW', 'REJECTED', 'PUBLISHED'] as const;
 
 type ME02Request = { page: number; status: string };
+type SelectedCourseImage = { file: File; previewUrl: string };
 type ME02LoadResult =
   | { page: number; status: string; response: ApiEnvelope<unknown> }
   | { page: number; status: string; error: unknown };
@@ -44,6 +45,60 @@ export class ME02Page implements OnInit {
   readonly createdCourse = signal<MentorCourse | null>(null);
   readonly newTitle = signal('');
   readonly newDescription = signal('');
+  readonly selectedImages = signal<SelectedCourseImage[]>([]);
+  readonly imageError = signal<string | null>(null);
+
+  onImageSelection(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    this.addSelectedImages(Array.from(input.files ?? []));
+    input.value = '';
+  }
+
+  addSelectedImages(files: readonly File[]): void {
+    this.imageError.set(null);
+    if (this.selectedImages().length + files.length > 10) {
+      this.imageError.set('Mỗi khóa học chỉ nhận tối đa 10 ảnh.');
+      return;
+    }
+    const invalid = files.find(
+      (file) =>
+        !['image/jpeg', 'image/png', 'image/webp'].includes(file.type.toLowerCase()) ||
+        file.size <= 0 ||
+        file.size > 5 * 1024 * 1024,
+    );
+    if (invalid) {
+      this.imageError.set('Chọn ảnh JPEG, PNG hoặc WebP có dung lượng tối đa 5 MiB.');
+      return;
+    }
+
+    const next: SelectedCourseImage[] = [];
+    try {
+      for (const file of files) next.push({ file, previewUrl: URL.createObjectURL(file) });
+      this.selectedImages.update((current) => [...current, ...next]);
+    } catch {
+      for (const image of next) URL.revokeObjectURL(image.previewUrl);
+      this.imageError.set('Không thể tạo xem trước cho ảnh đã chọn.');
+    }
+  }
+
+  removeSelectedImage(index: number): void {
+    const current = this.selectedImages();
+    const removed = current[index];
+    if (!removed) return;
+    URL.revokeObjectURL(removed.previewUrl);
+    this.selectedImages.set(current.filter((_image, currentIndex) => currentIndex !== index));
+    this.imageError.set(null);
+  }
+
+  cancelCreate(): void {
+    if (this.creating()) return;
+    this.clearImageSelection();
+    this.newTitle.set('');
+    this.newDescription.set('');
+    this.createError.set(null);
+    this.showCreate.set(false);
+  }
 
   createCourse(): void {
     if (this.creating()) return;
@@ -56,7 +111,7 @@ export class ME02Page implements OnInit {
     this.createError.set(null);
     this.createdCourse.set(null);
     this.data
-      .create({ title, description: this.newDescription().trim() || null })
+      .create(this.createFormData(title, this.newDescription().trim()))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -76,6 +131,7 @@ export class ME02Page implements OnInit {
           this.showCreate.set(false);
           this.newTitle.set('');
           this.newDescription.set('');
+          this.clearImageSelection();
           this.load(1, '');
         },
         error: (error) => {
@@ -86,6 +142,7 @@ export class ME02Page implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.clearImageSelection());
     this.requests$
       .pipe(
         switchMap(({ page, status }) =>
@@ -200,6 +257,22 @@ export class ME02Page implements OnInit {
     this.courses.set(coursePage.items);
     this.total.set(coursePage.pagination.total);
     this.totalPages.set(coursePage.pagination.total_pages);
+  }
+
+  private createFormData(title: string, description: string): FormData {
+    const formData = new FormData();
+    formData.append('title', title);
+    if (description) formData.append('description', description);
+    for (const image of this.selectedImages()) {
+      formData.append('images', image.file, image.file.name);
+    }
+    return formData;
+  }
+
+  private clearImageSelection(): void {
+    for (const image of this.selectedImages()) URL.revokeObjectURL(image.previewUrl);
+    this.selectedImages.set([]);
+    this.imageError.set(null);
   }
 }
 

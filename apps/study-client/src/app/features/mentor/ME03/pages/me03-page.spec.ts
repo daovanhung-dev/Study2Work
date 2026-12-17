@@ -10,6 +10,7 @@ import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import type {
   MentorContent,
   MentorCourse,
+  MentorCourseImage,
   MentorCourseProgressRow,
   MentorPage,
 } from '../../shared/models/mentor-api.models';
@@ -32,19 +33,21 @@ describe('ME03Page', () => {
 
   afterEach(() => http.verify());
 
-  it('loads authenticated #46/#49/#65 requests and renders supported workspace data', async () => {
+  it('loads authenticated #46/#49/#65/#121 data including the course image gallery', async () => {
     signInAsMentor();
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/mentor/courses/7', ME03Page);
     const root = harness.routeNativeElement!;
 
     expect(page.loadingContent()).toBe(true);
+    expect(page.loadingImages()).toBe(true);
     expect(page.loadingProgress()).toBe(true);
     expect(root.textContent).toContain('Đang tải nội dung');
     expect(root.textContent).toContain('Đang tải tiến độ');
 
     const coursesRequest = expectGet('/api/v1/mentor/courses');
     const contentRequest = expectGet('/api/v1/mentor/courses/7/content');
+    const imagesRequest = expectGet('/api/v1/mentor/courses/7/images');
     const progressRequest = expectGet('/api/v1/mentor/courses/7/progress');
     coursesRequest.flush(successEnvelope(coursePage([course()], 1, 20, 1)));
     contentRequest.flush(
@@ -54,12 +57,14 @@ describe('ME03Page', () => {
         { ...content(83, null, 'Bài giảng mới'), payload: { lecture_id: '9007199254740993' } },
       ]),
     );
+    imagesRequest.flush(successEnvelope([courseImage()]));
     progressRequest.flush(successEnvelope(progressPage([progressRow()])));
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
     expect(page.courseTitle()).toBe('English Basics');
     expect(page.content().map((row) => row.title)).toEqual(['Unit A', 'Lesson 1', 'Bài giảng mới']);
+    expect(page.images()).toEqual([courseImage()]);
     expect(page.progress()).toHaveLength(1);
     expect(root.textContent).toContain('English Basics');
     expect(root.textContent).toContain('Unit A');
@@ -67,6 +72,9 @@ describe('ME03Page', () => {
     expect(root.textContent).toContain('Student One');
     expect(root.textContent).toContain('2 / 3');
     expect(root.textContent).toContain('66%');
+    expect(root.querySelector('.course-image-gallery__item img')?.getAttribute('alt')).toBe(
+      'Ảnh bìa: cover.jpg',
+    );
     expect(root.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('66');
     expect(root.querySelector('a[href="/mentor/courses/7/lectures/new"]')).not.toBeNull();
     expect(root.querySelector('a[href="/mentor/courses/7/content"]')).not.toBeNull();
@@ -85,6 +93,7 @@ describe('ME03Page', () => {
     const page = await harness.navigateByUrl('/mentor/courses/7', ME03Page);
     expectGet('/api/v1/mentor/courses').flush(successEnvelope(coursePage([course()], 1, 20, 1)));
     expectGet('/api/v1/mentor/courses/7/content').flush(successEnvelope([]));
+    expectGet('/api/v1/mentor/courses/7/images').flush(successEnvelope([]));
     expectGet('/api/v1/mentor/courses/7/progress').flush(successEnvelope(progressPage([])));
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
@@ -120,6 +129,7 @@ describe('ME03Page', () => {
         { ...content(83, null, 'Nội dung khác'), content_type: 'OTHER_TYPE' },
       ]),
     );
+    expectGet('/api/v1/mentor/courses/7/images').flush(successEnvelope([]));
     expectGet('/api/v1/mentor/courses/7/progress').flush(successEnvelope(progressPage([])));
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
@@ -145,6 +155,7 @@ describe('ME03Page', () => {
     );
     http.expectNone('/api/v1/mentor/courses');
     http.expectNone('/api/v1/mentor/courses/not-an-id/content');
+    http.expectNone('/api/v1/mentor/courses/not-an-id/images');
     http.expectNone('/api/v1/mentor/courses/not-an-id/progress');
   });
 
@@ -155,6 +166,7 @@ describe('ME03Page', () => {
 
     const coursesRequest = expectGet('/api/v1/mentor/courses');
     const contentRequest = expectGet('/api/v1/mentor/courses/7/content');
+    const imagesRequest = expectGet('/api/v1/mentor/courses/7/images');
     const progressRequest = expectGet('/api/v1/mentor/courses/7/progress');
     contentRequest.flush(
       {
@@ -168,6 +180,7 @@ describe('ME03Page', () => {
       { status: 403, statusText: 'Forbidden' },
     );
     progressRequest.flush(successEnvelope(progressPage([progressRow()])));
+    imagesRequest.flush(successEnvelope([courseImage()]));
     coursesRequest.flush(successEnvelope(coursePage([course()], 1, 20, 1)));
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
@@ -175,6 +188,7 @@ describe('ME03Page', () => {
     expect(page.accessError()).toBe('Course access denied.');
     expect(page.courseTitle()).toBe('English Basics');
     expect(page.content()).toEqual([]);
+    expect(page.images()).toEqual([]);
     expect(page.progress()).toEqual([]);
     expect(harness.routeNativeElement?.textContent).not.toContain('Student One');
     expect(harness.routeNativeElement?.textContent).not.toContain('Unit A');
@@ -190,6 +204,9 @@ describe('ME03Page', () => {
     expectGet('/api/v1/mentor/courses/7/content').flush(
       successEnvelope([content(81, null, 'Untrusted content')], 'DESIGN_RESOURCE_UPDATED'),
     );
+    expectGet('/api/v1/mentor/courses/7/images').flush(
+      successEnvelope([{ ...courseImage(), size_bytes: 0 }]),
+    );
     expectGet('/api/v1/mentor/courses/7/progress').flush(
       successEnvelope(progressPage([{ ...progressRow(), progress_percent: 101 }])),
     );
@@ -199,6 +216,7 @@ describe('ME03Page', () => {
     expect(page.content()).toEqual([]);
     expect(page.progress()).toEqual([]);
     expect(page.contentError()).toBe('Study Server trả về cây nội dung không hợp lệ.');
+    expect(page.imagesError()).toBe('Study Server trả về gallery ảnh không hợp lệ.');
     expect(page.progressError()).toBe('Study Server trả về tiến độ không hợp lệ.');
     expect(harness.routeNativeElement?.textContent).not.toContain('Untrusted content');
     expect(harness.routeNativeElement?.textContent).not.toContain('Student One');
@@ -211,11 +229,13 @@ describe('ME03Page', () => {
 
     expectGet('/api/v1/mentor/courses').flush(successEnvelope(coursePage([course()], 1, 20, 1)));
     expectGet('/api/v1/mentor/courses/7/content').flush(failureEnvelope('Content read failed.'));
+    expectGet('/api/v1/mentor/courses/7/images').flush(failureEnvelope('Image read failed.'));
     expectGet('/api/v1/mentor/courses/7/progress').flush(failureEnvelope('Progress read failed.'));
     await harness.fixture.whenStable();
     harness.fixture.detectChanges();
 
     expect(page.contentError()).toBe('Content read failed.');
+    expect(page.imagesError()).toBe('Image read failed.');
     expect(page.progressError()).toBe('Progress read failed.');
     expect(page.content()).toEqual([]);
     expect(page.progress()).toEqual([]);
@@ -289,6 +309,17 @@ function course(): MentorCourse {
     thumbnail_url: null,
     status: 'DRAFT',
     mentor: { id: 5, full_name: 'Mentor One', avatar_url: null },
+  };
+}
+
+function courseImage(): MentorCourseImage {
+  return {
+    id: '5001',
+    name: 'cover.jpg',
+    url: 'https://cdn.example.test/cover.jpg',
+    content_type: 'image/jpeg',
+    size_bytes: 120,
+    status: 'UPLOADED',
   };
 }
 

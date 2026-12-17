@@ -377,6 +377,54 @@
   box-sizing: border-box;
 }
 
+.me02-images-field > input[type='file'] {
+  min-height: 44px;
+  padding: 7px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.me02-selected-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.me02-selected-image {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.me02-selected-image img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--radius-control) - 2px);
+  background: var(--page-background);
+  object-fit: cover;
+}
+
+.me02-selected-image figcaption {
+  color: var(--study-accent);
+  font-size: var(--study-type-caption);
+  font-weight: 700;
+}
+
+.me02-selected-image button {
+  min-height: 40px;
+  padding: 6px 10px;
+}
+
 .me02-form-field textarea {
   min-height: 132px;
   resize: vertical;

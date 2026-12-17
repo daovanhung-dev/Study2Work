@@ -35,6 +35,14 @@ describe('AD07Page', () => {
                   mentor: { id: 8, full_name: 'Active Mentor', avatar_url: null },
                   category_id: null,
                   review_reason: status === 'REJECTED' ? 'Bổ sung nguồn tài liệu.' : null,
+                  images: [{
+                    id: '5001',
+                    name: 'cover.jpg',
+                    url: 'https://cdn.example.test/cover.jpg',
+                    content_type: 'image/jpeg',
+                    size_bytes: 123,
+                    status: 'UPLOADED',
+                  }],
                   lessons: [{
                     id: 91,
                     course_id: 77,
@@ -109,6 +117,9 @@ describe('AD07Page', () => {
 
     expect(root.querySelector('.review-lesson')?.textContent).toContain('Bài học đầu tiên');
     expect(root.querySelector<HTMLVideoElement>('video source')?.getAttribute('src')).toBe('https://cdn.example.test/s2w.mp4');
+    expect(root.querySelector('.course-image-gallery__item img')?.getAttribute('alt')).toBe(
+      'Ảnh bìa: cover.jpg',
+    );
     expect(root.textContent).toContain('Duyệt và xuất bản');
   });
 

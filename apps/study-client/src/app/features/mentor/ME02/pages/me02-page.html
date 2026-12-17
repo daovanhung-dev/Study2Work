@@ -53,6 +53,38 @@
           ></textarea>
           <small id="me02-description-help">Không bắt buộc.</small>
         </div>
+        <div class="me02-form-field me02-images-field">
+          <label for="me02-images">Ảnh khóa học <span>Tùy chọn · tối đa 10 ảnh</span></label>
+          <input
+            id="me02-images"
+            name="images"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            aria-describedby="me02-images-help"
+            [disabled]="creating()"
+            (change)="onImageSelection($event)"
+          />
+          <small id="me02-images-help">JPEG, PNG hoặc WebP; tối đa 5 MiB mỗi ảnh. Ảnh đầu tiên sẽ làm ảnh bìa.</small>
+          @if (selectedImages().length) {
+            <div class="me02-selected-images" aria-label="Ảnh xem trước">
+              @for (image of selectedImages(); track image.previewUrl; let first = $first; let index = $index) {
+                <figure class="me02-selected-image">
+                  <img [src]="image.previewUrl" [alt]="image.file.name" />
+                  @if (first) { <figcaption>Ảnh bìa</figcaption> }
+                  <button
+                    type="button"
+                    class="mentor-button mentor-button--light"
+                    [disabled]="creating()"
+                    [attr.aria-label]="'Xóa ảnh ' + image.file.name"
+                    (click)="removeSelectedImage(index)"
+                  >Xóa</button>
+                </figure>
+              }
+            </div>
+          }
+          @if (imageError()) { <small class="me02-create-error" role="alert">{{ imageError() }}</small> }
+        </div>
         @if (createError()) {
           <p class="me02-create-error" role="alert">{{ createError() }}</p>
         }
@@ -64,7 +96,7 @@
             class="mentor-button mentor-button--light"
             type="button"
             [disabled]="creating()"
-            (click)="showCreate.set(false)"
+            (click)="cancelCreate()"
           >
             Hủy
           </button>

@@ -1,0 +1,41 @@
+<section class="course-image-gallery" aria-labelledby="course-image-gallery-title">
+  <header class="course-image-gallery__heading">
+    <div>
+      <h2 id="course-image-gallery-title">Ảnh khóa học</h2>
+      <p>Ảnh đầu tiên được dùng làm ảnh bìa.</p>
+    </div>
+    <span class="course-image-gallery__count" aria-live="polite">{{ images.length }} ảnh</span>
+  </header>
+
+  @if (images.length) {
+    <div class="course-image-gallery__grid">
+      @for (image of images; track image.id; let first = $first) {
+        <figure class="course-image-gallery__item">
+          @if (safeUrl(image); as url) {
+            @if (imageFailed(url)) {
+              <div class="course-image-gallery__fallback" role="img" [attr.aria-label]="'Ảnh không khả dụng: ' + image.name">
+                Ảnh không khả dụng
+              </div>
+            } @else {
+              <img
+                [src]="url"
+                [alt]="first ? 'Ảnh bìa: ' + image.name : image.name"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                (error)="markImageFailed(url)"
+              />
+            }
+          } @else {
+            <div class="course-image-gallery__fallback" role="img" [attr.aria-label]="'Ảnh không khả dụng: ' + image.name">
+              Ảnh không khả dụng
+            </div>
+          }
+          @if (first) { <figcaption>Ảnh bìa</figcaption> }
+          <span class="course-image-gallery__name">{{ image.name }}</span>
+        </figure>
+      }
+    </div>
+  } @else {
+    <p class="course-image-gallery__empty" role="status">Khóa học chưa có ảnh.</p>
+  }
+</section>

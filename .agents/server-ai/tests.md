@@ -1,10 +1,21 @@
 # AI tests
 
 ```text
-TEST_STATUS: NOT_FOUND
+TEST_STATUS: SOURCE_PRESENT
 ```
 
-No AI-server test directory/files are present at tracked source snapshot.
+`apps/ai-server/tests/test_sowi.py` uses the standard library `unittest` runner
+and FastAPI's ASGI transport. It covers server-owned system prompt, role
+validation, safe Ollama failures, `chat_log_ai` compatibility, Sowi SSE token
+and error events, and the code-run proxy contract. The Ollama stream transport
+test confirms `stream=true` and the Sowi `think=false` option. The exact command is:
+
+```bash
+uv run python -m unittest discover -s tests -p 'test_*.py'
+```
+
+Judge0 submission behavior remains a separate local runtime smoke check; the
+unit test mocks the runner service.
 
 For an AI coding task, validation should at minimum target the exact changed layer:
 - model validation for request changes;

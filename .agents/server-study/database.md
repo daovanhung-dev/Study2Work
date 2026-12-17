@@ -587,3 +587,13 @@ bootstrap `infra/postgres/study-server/study.sql`, which is untracked and has
 not been applied. API #102 reads `enrollments` and `discussions`. Fake-session
 tests do not establish relation/column presence, constraints, timestamp
 semantics, or query plans in the local database or any deployed schema.
+
+## Course image gallery migration source — 2026-12-17
+
+Revision `20261217_06` follows `20261216_05`. It replaces the `uploads.purpose`
+check with a constraint that includes `COURSE_IMAGE` and creates the ordered
+`course_images` relation with 1-based positions 1–10. This is migration source;
+the dirty untracked `infra/postgres/study-server/study.sql` remains untouched.
+The revision has not been applied to a database in this task unless a later
+verification record says otherwise. Do not infer live schema or deployment
+availability from the checked-in revision.

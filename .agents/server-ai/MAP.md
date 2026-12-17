@@ -23,6 +23,13 @@ Không nạp toàn bộ `INDEX.md`, source root hoặc registry khi route chỉ 
 - **Scope rule for source edits:** Search [.agents/server-ai/AGENTS.md](AGENTS.md) for the rule matching this layer; read only that section.
 - **Workflow theo task type:** [coding](../project/workflows.md), [fix](../project/workflows.md) — chỉ nạp workflow khớp `primary_task_type`.
 
+### Code execution API
+
+- **Chọn khi:** Yêu cầu sửa API chạy mã hoặc kết nối Judge0 sandbox.
+- **Context:** [.agents/server-ai/apis/code-runner.md](apis/code-runner.md)
+- **Scope rule for source edits:** Search [.agents/server-ai/AGENTS.md](AGENTS.md) for the rule matching this layer; read only that section.
+- **Workflow theo task type:** [coding](../project/workflows.md), [fix](../project/workflows.md) — chỉ nạp workflow khớp `primary_task_type`.
+
 ### Ollama transport
 
 - **Chọn khi:** Yêu cầu sửa request, response hoặc failure của Ollama.
@@ -72,6 +79,7 @@ Không nạp toàn bộ `INDEX.md`, source root hoặc registry khi route chỉ 
 - Index: [.agents/server-ai/INDEX.md](INDEX.md)
 - `apis/`
   - [chat.md](apis/chat.md)
+  - [code-runner.md](apis/code-runner.md)
 - [architecture.md](architecture.md)
 - `core/`
   - [copied-core.md](core/copied-core.md)

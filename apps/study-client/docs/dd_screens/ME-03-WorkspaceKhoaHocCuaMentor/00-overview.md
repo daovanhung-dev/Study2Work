@@ -1,5 +1,12 @@
 # ME-03 — Workspace khóa học của mentor · Tổng quan
 
+## Current source note — 2026-12-17
+
+The Angular workspace now includes an ordered course image gallery from API
+#121, with independent loading/error/empty states. It remains separate from the
+#49 content tree and #65 progress panel. Browser and live API runtime are not
+verified by source tests.
+
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `ME-03` |

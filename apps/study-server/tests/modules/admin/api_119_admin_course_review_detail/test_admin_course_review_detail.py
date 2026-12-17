@@ -6,6 +6,11 @@ import app.modules.admin.api_119_admin_course_review_detail.view as review_view
 import app.utils.auth as auth_utils
 import pytest
 from app.core.database import get_db
+from app.modules.admin.api_119_admin_course_review_detail.query import (
+    FIND_ADMIN_REVIEW_COURSE,
+    LIST_ADMIN_REVIEW_COURSE_IMAGES,
+    LIST_ADMIN_REVIEW_LESSONS,
+)
 from fastapi.testclient import TestClient
 
 
@@ -126,6 +131,20 @@ def asset_lesson_row(
     )
 
 
+# Tạo metadata ảnh gallery đúng projection UploadAsset.
+def course_image_row(image_id: int, name: str) -> dict[str, Any]:
+    """Trả asset row được sắp xếp theo course_images.position."""
+
+    return {
+        "id": image_id,
+        "name": name,
+        "url": f"https://cdn.example.test/{image_id}",
+        "content_type": "image/jpeg",
+        "size_bytes": 1234,
+        "status": "UPLOADED",
+    }
+
+
 # Gửi GET API #119 với token tùy chọn.
 def get_review_detail(client: TestClient, *, authorization: str | None = "Bearer admin-token"):
     """Mở course review detail cho Course 101."""
@@ -134,12 +153,12 @@ def get_review_detail(client: TestClient, *, authorization: str | None = "Bearer
     return client.get("/api/v1/admin/courses/101/review", headers=headers)
 
 
-# Kiểm tra Course cùng các lesson/video theo đúng thứ tự SQL.
+# Kiểm tra Course, gallery cùng lessons/video theo đúng thứ tự SQL.
 def test_admin_review_detail_returns_course_ordered_lessons_and_assets(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Expose all course and lesson fields needed for the Admin decision."""
+    """Trả gallery và lesson assets cần thiết để Admin duyệt khóa học."""
 
     session = FakeSession()
     client.app.dependency_overrides[get_db] = override_db(session)
@@ -158,11 +177,15 @@ def test_admin_review_detail_returns_course_ordered_lessons_and_assets(
         assert "review_reason" in query
         return course_row()
 
-    # Mô phỏng ORDER BY sort_order, lesson ID, asset position.
+    # Mô phỏng thứ tự độc lập của lesson assets và course image gallery.
     def query_many(_db, query, params):
         calls.append(query)
         assert params == {"course_id": 101}
-        return lessons
+        if query == LIST_ADMIN_REVIEW_LESSONS:
+            return lessons
+        if query == LIST_ADMIN_REVIEW_COURSE_IMAGES:
+            return [course_image_row(5001, "cover.jpg"), course_image_row(5002, "detail.jpg")]
+        raise AssertionError("unexpected Admin course review list query")
 
     monkeypatch.setattr(review_view, "query_one", query_one)
     monkeypatch.setattr(review_view, "query_many", query_many)
@@ -173,11 +196,14 @@ def test_admin_review_detail_returns_course_ordered_lessons_and_assets(
     course = response.json()["data"]["items"][0]
     assert course["status"] == "PENDING_REVIEW"
     assert course["review_reason"] is None
+    assert [image["id"] for image in course["images"]] == ["5001", "5002"]
     assert [lesson["id"] for lesson in course["lessons"]] == [2001, 2002]
     assert [asset["id"] for asset in course["lessons"][0]["assets"]] == ["34001", "34002"]
     assert course["lessons"][0]["video_url"] == "https://cdn.example.test/s2w.mp4"
     assert course["lessons"][1]["assets"] == []
-    assert len(calls) == 2
+    assert calls.count(FIND_ADMIN_REVIEW_COURSE) == 1
+    assert calls.count(LIST_ADMIN_REVIEW_LESSONS) == 1
+    assert calls.count(LIST_ADMIN_REVIEW_COURSE_IMAGES) == 1
     assert session.commit_count == 0
     assert session.rollback_count == 0
 
@@ -212,11 +238,12 @@ def test_admin_review_detail_rejects_partial_asset_projection(
     client.app.dependency_overrides[get_db] = override_db(session)
     allow_admin_token(monkeypatch)
     monkeypatch.setattr(review_view, "query_one", lambda *_args, **_kwargs: course_row())
-    monkeypatch.setattr(
-        review_view,
-        "query_many",
-        lambda *_args, **_kwargs: [lesson_row(2001, order=1, asset_id=34001)],
-    )
+    def query_many(_db, query, _params):
+        if query == LIST_ADMIN_REVIEW_LESSONS:
+            return [lesson_row(2001, order=1, asset_id=34001)]
+        return []
+
+    monkeypatch.setattr(review_view, "query_many", query_many)
 
     response = get_review_detail(client)
 

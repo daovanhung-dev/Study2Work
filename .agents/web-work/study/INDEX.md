@@ -361,6 +361,7 @@ does not integrate auth tokens.
 | Topic | Page | Authority |
 |---|---|---|
 | Shared Study API registry, HTTP transport and envelope | `src/app/core/constant/api.constants.ts`, `src/app/core/http/study-api.service.ts`, `src/app/core/http/api-envelope.ts`, `proxy.conf.json` | 105 catalog descriptors plus source-only R-X01; transport rejects `UNWIRED`; Admin screen calls include source-backed GET and POST operations, while production routing remains unverified. |
+| Global Sowi assistant and local AI transport | `src/app/app.ts`, `src/app/app.html`, `src/app/shared/sowi-assistant/`, `src/app/core/http/sowi-assistant-api.service.ts`, `src/app/core/http/sowi-assistant.models.ts`, `proxy.conf.json` | Floating Chat streams replies from the local AI Server and safely renders Markdown in user and assistant messages; its draggable launcher position is stored in browser localStorage. It is available on Guest course/resource routes and authenticated Student/Mentor/Admin content routes; IDE is Student/Mentor-only for C, C++ and Python. Chat/editor state stays in memory; code is sent to Chat only by explicit action. Source and focused component tests cover the changes; deployment runtime remains unverified. |
 | Generic browser storage | `src/app/core/localStorage/local-storage.service.ts` | JSON set/get utility; no feature caller or auth token integration. |
 | Shared course detail API #08 boundary | `src/app/features/shared/course-catalog/data-access/course-detail.service.ts` | Generic API #08 transport is shared by Guest GS-03 and Student ST-04/ST-05; response DTOs remain owned by the calling screen. |
 | Guest catalog, search, detail, curriculum, reviews and resource flows | `src/app/features/guest/guest.route.ts`, `features/student/student.route.ts`, `GS01/`, `GS02/`, `GS03/`, `GS05/`, `GS06/`, `GS07/`, `shared/` | Public Guest GS-01–GS-03 routes and Student discovery aliases reuse the same page components. GS-02 keeps `q`, `category` and `page` in the URL and restores results from route state; GS-03 tabs and return links preserve search context. Public GS-03 detail 404 routes to SH-06; the Student alias keeps inline not-found in StudentLayout. GS-01 #05/#06, GS-02 #07, GS-03 #08, GS04 curriculum panel/#09, GS05 reviews/#10, GS06 #11 and GS07 #12 remain source-wired. T041 approves #11 PUBLIC `Resource[]` ordered by ID and empty 200; #12 direct URL for PUBLIC, Student Bearer + ACTIVE enrollment + 300-second signed URL for PRIVATE. No Study writer for `resources` was found (#47 writes `lesson_uploads`); resource preview/MIME policy, ID precision and live runtime remain open. Category filtering and enrollment remain separately gated. |
@@ -690,3 +691,18 @@ and verification limits.
 This source snapshot supersedes earlier ME-04 notes that described API #47 as publishing on creation and AD-11 notes that described review actions as unwired. API #47 creates the Lesson and root LESSON Content pointer as `PENDING_REVIEW` in the same transaction; API #78 includes that pointer in the Admin queue. API #49 lists all active Content statuses, so the Mentor course tree still displays pending lessons. ME-04 confirms submission and ME-05 labels `PENDING_REVIEW`.
 
 AD-11 calls API #79 for linked Lesson Markdown and ordered uploads, shows safe links and a native video player, and calls #80/#81 after confirmation. #80 atomically publishes linked Lesson and Content as `PUBLISHED` (generic Content becomes `APPROVED`); #81 rejects both linked Lesson and Content. API #52 blocks Mentor status changes for LESSON; API #85 blocks direct publication while the linked review Content remains unapproved. Focused server tests: 184 passed; Ruff passed. Angular browser specs were not runnable because Node/npm are absent. Live schema/deployment and browser runtime remain unverified. See `.agents/worklog/2026-12-16/fix-lecture-admin-review-approval.md`.
+
+## Course image gallery source extension — 2026-12-17
+
+ME-02 API #107 now accepts multipart title/description plus optional ordered
+JPEG/PNG/WebP images (0–10, 5 MiB each). The first image is both gallery item 1
+and Course thumbnail. The form validates previews, supports remove/cancel and
+releases object URLs on completion/destruction. API #107 stores Course,
+UploadAsset metadata and `course_images` order in one transaction with
+best-effort object cleanup on failure. ME-03 reads the ordered gallery through
+new local API #121 with direct-owner enforcement and independent gallery
+loading/error/empty state. AD-07 review detail API #119 now returns ordered
+`images[]`, including an empty array for older courses, and renders it through
+the neutral shared gallery component. Focused Angular tests passed 25/25.
+Browser, PostgreSQL migration, Object Storage and deployment runtime are not
+established by these source tests.

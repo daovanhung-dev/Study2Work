@@ -41,7 +41,7 @@ class OllamaService:
 
         self.model = model or os.getenv(
             "OLLAMA_MODEL",
-            "qwen2.5-coder:1.5b",
+            "qwen3.5:2b-q4_K_M",
         )
 
         self.timeout = timeout if timeout is not None else float(os.getenv("OLLAMA_TIMEOUT", "180"))
@@ -86,6 +86,7 @@ class OllamaService:
         messages: list[dict[str, str]],
         *,
         model: str | None = None,
+        think: bool | None = None,
         options: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Gửi danh sách messages tới endpoint /api/chat."""
@@ -98,6 +99,8 @@ class OllamaService:
 
         if options:
             payload["options"] = options
+        if think is not None:
+            payload["think"] = think
 
         data = await self._request(
             method="POST",
@@ -114,6 +117,73 @@ class OllamaService:
             "done": data.get("done", False),
             "raw": data,
         }
+
+    async def open_chat_stream(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str | None = None,
+        think: bool | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> tuple[httpx.AsyncClient, httpx.Response]:
+        """Mở phản hồi NDJSON từ Ollama và trả client/response còn hoạt động."""
+
+        payload: dict[str, Any] = {
+            "model": model or self.model,
+            "messages": messages,
+            "stream": True,
+        }
+
+        if options:
+            payload["options"] = options
+        if think is not None:
+            payload["think"] = think
+
+        client = httpx.AsyncClient(timeout=self.timeout)
+        response: httpx.Response | None = None
+
+        try:
+            request = client.build_request(
+                method="POST",
+                url=f"{self.base_url}/api/chat",
+                json=payload,
+            )
+            response = await client.send(request, stream=True)
+            response.raise_for_status()
+            return client, response
+        except httpx.ConnectError as exc:
+            if response is not None:
+                await response.aclose()
+            await client.aclose()
+            raise AIConnectionError(
+                f"Không kết nối được tới Ollama tại {self.base_url}.",
+            ) from exc
+        except httpx.TimeoutException as exc:
+            if response is not None:
+                await response.aclose()
+            await client.aclose()
+            raise AITimeoutError(
+                f"Ollama không phản hồi trong {self.timeout} giây.",
+            ) from exc
+        except httpx.HTTPStatusError as exc:
+            if response is not None:
+                await response.aclose()
+            await client.aclose()
+            raise AIResponseError(
+                f"Ollama trả về HTTP {exc.response.status_code}.",
+            ) from exc
+        except httpx.RequestError as exc:
+            if response is not None:
+                await response.aclose()
+            await client.aclose()
+            raise AIConnectionError(
+                f"Kết nối tới Ollama tại {self.base_url} đã bị gián đoạn.",
+            ) from exc
+        except BaseException:
+            if response is not None:
+                await response.aclose()
+            await client.aclose()
+            raise
 
     async def list_models(self) -> list[str]:
         """Lấy danh sách model đang có trên Ollama Server."""

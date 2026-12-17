@@ -52,6 +52,14 @@ The Mentor create form uses API #107 with `title` and optional `description`; it
 
 # ME-02 — Các khóa học phụ trách
 
+## Current source note — 2026-12-17
+
+The Mentor create form now supports an optional ordered gallery of 0–10
+JPEG/PNG/WebP images (5 MiB each); the first image is also the course
+thumbnail. This is a source update to the create form. Prototype screenshots
+and Stitch HTML still describe the older static screen and are not runtime
+evidence.
+
 > **DD status:** `DD BLOCKED` — source và artifact được truy vết, nhưng ownership/assignment, filter, KPI và một số route/action chưa đủ quyết định để triển khai đầy đủ.<br>
 > **Implementation status:** `PARTIAL_SOURCE` — route/page/#46 caller exist; typed response checks, stale-request cancellation, loading/error/empty handling, safe thumbnail presentation and server pagination are source-backed. Unsupported screenshot requirements remain blocked.<br>
 > **Runtime status:** `RUNTIME NOT VERIFIED` — không chạy frontend/API/DB production trong task này.

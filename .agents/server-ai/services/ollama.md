@@ -5,17 +5,25 @@ Source: `app/service/ai/ollama_service.py`.
 ## Configuration
 
 - base URL: constructor -> `OLLAMA_BASE_URL` -> `http://127.0.0.1:11434`.
-- default model: constructor -> `OLLAMA_MODEL` -> `qwen2.5-coder:1.5b`.
+- default model: constructor -> `OLLAMA_MODEL` -> `qwen3.5:2b-q4_K_M`.
 - timeout: constructor -> `OLLAMA_TIMEOUT` -> `180` seconds.
 - singleton: `ai_service = OllamaService()` at import time.
 
 ## `generate(prompt, system=None, model=None, options=None)`
 POST `/api/generate` with `{model,prompt,stream:false}` plus optional system/options. Returns normalized dict `{model, answer, done, raw}` where answer is Ollama `response` or empty string.
 
-This is the **only Ollama method called by current API**.
+Used by the backward-compatible `/api/v1/chat_log_ai` endpoint.
 
 ## `chat(messages, ...)`
-POST `/api/chat`; normalizes nested message into `{model, role, answer, done, raw}`. Present but no verified caller.
+POST `/api/chat`; normalizes nested message into `{model, role, answer, done, raw}`. The Sowi `/api/v1/chat` endpoint uses it with `think=false` for direct conversational replies.
+
+## `open_chat_stream(messages, ...)`
+Opens Ollama `POST /api/chat` with `stream=true` and returns the still-open
+`httpx.AsyncClient` and response so the chat view can forward NDJSON chunks as
+SSE. Sowi passes `think=false`. The view owns closing both resources after
+completion, upstream failure or client cancellation. Connection, timeout,
+upstream HTTP and interrupted-request failures map to the existing adapter
+exceptions.
 
 ## `list_models()` / `health_check()`
 GET `/api/tags`; present but no runtime endpoint/caller.

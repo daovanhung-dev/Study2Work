@@ -26,9 +26,10 @@ class AdminReviewLesson(BaseModel):
 
 # Bổ sung lý do từ chối và danh sách lessons vào Course projection riêng cho Admin review.
 class AdminCourseReviewCourse(AdminCourse):
-    """Course cùng review reason và các lesson đã được tải."""
+    """Course cùng gallery, review reason và các lesson đã được tải."""
 
     review_reason: str | None
+    images: list[UploadAssetResponse]
     lessons: list[AdminReviewLesson]
 
     model_config = ConfigDict(extra="forbid")

@@ -16,6 +16,7 @@ from app.modules.admin.api_119_admin_course_review_detail.models import (
 )
 from app.modules.admin.api_119_admin_course_review_detail.query import (
     FIND_ADMIN_REVIEW_COURSE,
+    LIST_ADMIN_REVIEW_COURSE_IMAGES,
     LIST_ADMIN_REVIEW_LESSONS,
 )
 from app.modules.admin.api_119_admin_course_review_detail.validate import (
@@ -128,6 +129,23 @@ def _map_lessons(
         return None
 
 
+# Ánh xạ UploadAsset gallery theo thứ tự ci.position.
+def _map_course_images(rows: list[dict[str, Any]]) -> list[UploadAssetResponse] | None:
+    """Validate toàn bộ gallery và chặn quá 10 ảnh trước khi trả Admin detail."""
+
+    if len(rows) > 10:
+        return None
+    images: list[UploadAssetResponse] = []
+    try:
+        for row in rows:
+            if not isinstance(row, Mapping):
+                return None
+            images.append(UploadAssetResponse.model_validate(row))
+    except (TypeError, ValidationError):
+        return None
+    return images
+
+
 # Trả chi tiết Course và toàn bộ Lesson cho Admin reviewer.
 def get_admin_course_review_detail(
     *,
@@ -152,17 +170,23 @@ def get_admin_course_review_detail(
             _rollback_safely(db, trace_id=trace_id)
             return _not_found(trace_id)
         lesson_rows = query_many(db, LIST_ADMIN_REVIEW_LESSONS, {"course_id": course_id})
+        image_rows = query_many(db, LIST_ADMIN_REVIEW_COURSE_IMAGES, {"course_id": course_id})
     except SQLAlchemyError:
         db.rollback()
         logger.error("Admin course review lookup failed; trace_id=%s", trace_id)
         return _internal_error(trace_id)
 
-    if not isinstance(course_row, Mapping) or not isinstance(lesson_rows, list):
+    if (
+        not isinstance(course_row, Mapping)
+        or not isinstance(lesson_rows, list)
+        or not isinstance(image_rows, list)
+    ):
         _rollback_safely(db, trace_id=trace_id)
         return _internal_error(trace_id)
     base_course = map_admin_course(course_row)
     lessons = _map_lessons(lesson_rows, course_id=course_id)
-    if isinstance(base_course, ErrorDetail) or lessons is None:
+    images = _map_course_images(image_rows)
+    if isinstance(base_course, ErrorDetail) or lessons is None or images is None:
         _rollback_safely(db, trace_id=trace_id)
         return _internal_error(trace_id)
 
@@ -171,6 +195,7 @@ def get_admin_course_review_detail(
             {
                 **base_course.model_dump(mode="python"),
                 "review_reason": course_row.get("review_reason"),
+                "images": images,
                 "lessons": lessons,
             }
         )

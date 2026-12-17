@@ -1,5 +1,16 @@
 # AD-07 — API Integration
 
+## Current source reconciliation: Admin Course review — 2026-12-17
+
+The current Angular AD-07 review page calls local source extension API #119
+(`GET /api/v1/admin/courses/{course_id}/review`), not the older #74 snapshot
+described below. #119 returns one Course with persisted review reason, ordered
+lessons/assets and ordered `images: UploadAsset[]`; courses without gallery
+associations return `images: []`. Gallery URLs use the shared safe image
+component. API #120 remains the approve/reject action. The static Stitch asset
+still shows the older #74 inspector prototype and is not Angular runtime
+evidence.
+
 ## IT category implementation update (2026-12-14)
 
 API #74 now returns optional nullable `category:{id,name,slug}` plus the stored `category_id`; AD-07 renders the returned category, including a valid unassigned/legacy state. Earlier category-absent statements below are superseded.
@@ -10,10 +21,11 @@ API #74 now returns optional nullable `category:{id,name,slug}` plus the stored 
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
 |---|---|---|---|---|
 | `AD-07-API-001` | #74 | See source contract excerpt | Source event IDs are preserved in [Events](02-events.md) | See source auth/permission evidence |
+| `AD-07-API-002` | #119 | `GET /api/v1/admin/courses/{course_id}/review` | EV-Review | Bearer JWT; role Admin |
 
 ## 2. Contract / source detail
 
-- API refs trong inventory: #74
+- API refs trong current source: #119, #120; #74 remains in the historical DD snapshot below.
 - Orchestration/data notes: GET #74 with numeric `Course.id`; do not use public GET #8. After a safe exact ID match, AD-07 navigates to AD-08 (#75) or AD-09 (#76/#77); these destination screens own the API calls. API #82 supports `course?:int64`, making `/admin/lessons?course=<Course.id>` a handoff candidate pending route approval and #82 response-contract resolution.
 - BE/source status và gate: **R** source/API #74 route/module/test; Angular route/page/GET #74 caller and guarded AD-08/AD-09 navigation exist; API DD `Draft — Needs Confirmation`; **DD BLOCKED:** counter definition, AC-32 permission mapping, singleton Page/live schema, prototype-only metrics/curriculum/quality claims, AD-12 query-route approval/#82 `Lesson` vs `Lesson[]` response remain open; **RUNTIME NOT VERIFIED**
 - Contract sources and discrepancies are preserved in the source excerpts below.

@@ -320,6 +320,10 @@ from app.modules.mentor.api_67_mentor_student_progress.view import (
 )
 from app.modules.mentor.api_107_mentor_courses_create.models import CreateMentorCourseRequest
 from app.modules.mentor.api_107_mentor_courses_create.view import create_mentor_course
+from app.modules.mentor.api_121_mentor_course_images.models import (
+    GetMentorCourseImagesEnvelope,
+)
+from app.modules.mentor.api_121_mentor_course_images.view import get_mentor_course_images
 from app.modules.mentor.api_118_mentor_course_submit.models import (
     MentorCourseReviewSubmissionEnvelope,
 )
@@ -4616,12 +4620,42 @@ async def admin_community_impact_export_endpoint(
     response_model=dict[str, Any],
 )
 def create_mentor_course_endpoint(
-    payload: CreateMentorCourseRequest, request: Request, db: Session = db_dependency
+    request: Request,
+    title: str = Form(...),
+    description: str | None = Form(default=None),
+    images: list[UploadFile] = File(default=[]),
+    db: Session = db_dependency,
+    provider: UploadStorageProvider = upload_storage_provider_dependency,
 ) -> dict[str, Any] | JSONResponse:
-    """Tạo DRAFT với owner lấy từ Mentor JWT, không nhận mentor_id trong body."""
+    """Nhận multipart để tạo DRAFT và gallery ảnh do Mentor chọn."""
     return create_mentor_course(
         authorization=request.headers.get("Authorization"),
-        payload=payload,
+        payload=CreateMentorCourseRequest(title=title, description=description),
+        db=db,
+        trace_id=get_trace_id(request),
+        images=images,
+        provider=provider,
+    )
+
+
+# API #121 mentor_course_images
+@router.get(
+    "/mentor/courses/{course_id}/images",
+    status_code=status.HTTP_200_OK,
+    response_model=GetMentorCourseImagesEnvelope,
+    response_model_exclude_none=True,
+)
+def get_mentor_course_images_endpoint(
+    request: Request,
+    course_id: str = Path(..., json_schema_extra={"type": "integer", "format": "int64"}),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Trả gallery theo thứ tự đã chọn sau khi xác minh direct owner Mentor."""
+
+    return get_mentor_course_images(
+        authorization=authorization,
+        course_id_value=course_id,
         db=db,
         trace_id=get_trace_id(request),
     )

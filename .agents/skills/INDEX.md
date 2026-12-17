@@ -10,6 +10,7 @@ not become active merely because a file exists.
 | `utc-screen` | Study Web screen test planning | `utc-screen-skill/SKILL.md` | Create screen UTC/test cases from an existing Study Screen DD; UI/UX and event coverage; export UTC Excel | Study Web |
 | `code-review` | Code review | `code-review/SKILL.md` | User-requested diff/PR review or path/module audit | All six code scopes |
 | `reviewcode-screen` | Study Web screen source review | `reviewcode-screen/SKILL.md` | Explicit review of a named Study Web screen; produce `UI.md` and `events.md` | Study Web |
+| `academic-prose` | Vietnamese-English academic writing, translation and audit | `academic-prose/SKILL.md` | Academic/scientific writing, manuscript revision, academic translation or prose audit, research slides and higher-education materials | All active app scopes when academic purpose is primary or substantive |
 
 Boundary rules:
 
@@ -27,6 +28,10 @@ Boundary rules:
 - `reviewcode-screen` specializes that read-only review for a named Study Web
   screen. It compares Stitch/DD with current source and writes the requested
   UI/event reports under the screen's review folder.
+- `academic-prose` routes by academic purpose and preserves claim/evidence
+  boundaries. It does not invent evidence, search literature, validate methods,
+  discover citations, or manipulate document layout; use a companion document
+  skill for rendering.
 - Web UI-only DD has no canonical skill in this repository; do not infer one
   from either skill.
 

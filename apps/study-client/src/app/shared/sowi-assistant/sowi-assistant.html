@@ -1,0 +1,224 @@
+@if (isAvailable()) {
+  @if (isOpen()) {
+    <section
+      id="sowi-panel"
+      #sowiPanel
+      class="sowi-panel"
+      [class.sowi-panel--ide]="activeMode() === 'ide'"
+      [class.sowi-panel--positioning]="!isPanelPositioned()"
+      [style.left.px]="panelPosition().x"
+      [style.top.px]="panelPosition().y"
+      [style.height.px]="panelHeightPx()"
+      [style.min-height.px]="panelMinHeightPx()"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="sowi-panel-title"
+      [attr.data-role]="currentRole()"
+    >
+      <header class="sowi-header">
+        <img
+          class="sowi-header__mascot"
+          src="/sowi-bot/sowi-header-avatar.png"
+          alt=""
+        />
+        <div class="sowi-header__identity">
+          <h2 id="sowi-panel-title">Sowi trợ lý</h2>
+          <p>Học và thực hành cùng AI</p>
+        </div>
+        <div class="sowi-header__actions">
+          @if (messages().length > 0 && activeMode() === 'chat') {
+            <button
+              class="sowi-icon-button"
+              type="button"
+              aria-label="Xóa cuộc trò chuyện"
+              title="Cuộc trò chuyện mới"
+              [disabled]="isSendingChat()"
+              (click)="messages.set([]); chatError.set(null)"
+            >
+              <span aria-hidden="true">＋</span>
+            </button>
+          }
+          <button
+            class="sowi-icon-button"
+            type="button"
+            aria-label="Đóng trợ lý Sowi"
+            (click)="closeAssistant()"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="sowi-tabs" aria-label="Chức năng Sowi">
+        <button
+          type="button"
+          class="sowi-tab"
+          [class.sowi-tab--active]="activeMode() === 'chat'"
+          [attr.aria-pressed]="activeMode() === 'chat'"
+          (click)="setMode('chat')"
+        >
+          Chat với AI
+        </button>
+        @if (canUseIde()) {
+          <button
+            type="button"
+            class="sowi-tab"
+            [class.sowi-tab--active]="activeMode() === 'ide'"
+            [attr.aria-pressed]="activeMode() === 'ide'"
+            (click)="setMode('ide')"
+          >
+            IDE
+          </button>
+        }
+      </nav>
+
+      @if (activeMode() === 'chat') {
+        <div class="sowi-chat">
+          <div class="sowi-messages" aria-live="polite" aria-relevant="additions text">
+            @if (messages().length === 0) {
+              <div class="sowi-empty-chat">
+                <p class="sowi-empty-chat__eyebrow">Xin chào, mình là Sowi</p>
+                <h3>Bạn muốn tìm hiểu điều gì?</h3>
+                <p>Hỏi về bài học, thuật toán hoặc cách bắt đầu một chủ đề mới.</p>
+                <div class="sowi-suggestions" aria-label="Gợi ý câu hỏi">
+                  <button type="button" (click)="sendMessage('Giúp tôi hiểu một khái niệm mới theo từng bước.')">
+                    Giải thích theo từng bước
+                  </button>
+                  <button type="button" (click)="sendMessage('Gợi ý cách chia một bài lập trình thành các bước nhỏ.')">
+                    Chia nhỏ bài lập trình
+                  </button>
+                </div>
+              </div>
+            } @else {
+              @for (message of messages(); track $index) {
+                <article class="sowi-message" [class.sowi-message--user]="message.role === 'user'">
+                  <span class="sowi-message__author">{{ message.role === 'user' ? 'Bạn' : 'Sowi' }}</span>
+                  <div class="sowi-message__content" [innerHTML]="message.content | sowiMarkdown | async"></div>
+                </article>
+              }
+            }
+            @if (isSendingChat()) {
+              <p class="sowi-chat-status" role="status">Sowi đang soạn câu trả lời…</p>
+            }
+            @if (chatError()) {
+              <p class="sowi-error" role="alert">{{ chatError() }}</p>
+            }
+          </div>
+
+          <form class="sowi-chat-form" (ngSubmit)="sendMessage()">
+            <label class="visually-hidden" for="sowi-chat-input">Tin nhắn cho Sowi</label>
+            <textarea
+              id="sowi-chat-input"
+              rows="2"
+              maxlength="12000"
+              placeholder="Viết câu hỏi của bạn…"
+              [ngModel]="chatDraft()"
+              (ngModelChange)="updateChatDraft($event)"
+              [ngModelOptions]="{ standalone: true }"
+            ></textarea>
+            <div class="sowi-chat-form__footer">
+              <p>Cuộc trò chuyện chỉ lưu trong phiên này.</p>
+              <button class="sowi-primary-button" type="submit" [disabled]="isSendingChat() || !chatDraft().trim()">
+                Gửi
+              </button>
+            </div>
+          </form>
+        </div>
+      } @else {
+        <div class="sowi-ide">
+          <div class="sowi-ide-toolbar">
+            <label for="sowi-language">Ngôn ngữ</label>
+            <select id="sowi-language" [value]="language()" (change)="setLanguage($any($event.target).value)">
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+              <option value="python">Python</option>
+            </select>
+            <span class="sowi-file-label">{{ fileName(language()) }}</span>
+            <button class="sowi-secondary-button" type="button" (click)="clearCode()">Xóa mã</button>
+            <button class="sowi-primary-button" type="button" [disabled]="isRunningCode()" (click)="runCode()">
+              {{ isRunningCode() ? 'Đang chạy…' : 'Chạy mã' }}
+            </button>
+          </div>
+
+          <div class="sowi-editor-frame" aria-label="Trình soạn mã">
+            <div #editorHost class="sowi-editor-host"></div>
+          </div>
+
+          <div class="sowi-ide-lower">
+            <div class="sowi-stdin">
+              <label for="sowi-stdin">Dữ liệu đầu vào <span>(stdin, tùy chọn)</span></label>
+              <textarea
+                id="sowi-stdin"
+                rows="2"
+                maxlength="4000"
+                placeholder="Nhập dữ liệu cho chương trình"
+                [ngModel]="stdin()"
+                (ngModelChange)="updateStdin($event)"
+                [ngModelOptions]="{ standalone: true }"
+              ></textarea>
+            </div>
+            <button class="sowi-ask-code" type="button" (click)="askAboutCurrentCode()">
+              Gửi mã này cho Sowi
+            </button>
+          </div>
+
+          @if (isRunningCode()) {
+            <p class="sowi-chat-status" role="status">Đang chạy trong môi trường sandbox…</p>
+          }
+          @if (runError()) {
+            <p class="sowi-error" role="alert">{{ runError() }}</p>
+          }
+          @if (runResult(); as result) {
+            <section class="sowi-run-output" aria-label="Kết quả chạy mã" aria-live="polite">
+              <header>
+                <strong>{{ result.status.description }}</strong>
+                @if (result.time) { <span>{{ result.time }} giây</span> }
+                @if (result.memory) { <span>{{ result.memory }} KB</span> }
+              </header>
+              @if (result.stdout) {
+                <h3>Đầu ra</h3>
+                <pre>{{ result.stdout }}</pre>
+              }
+              @if (result.compile_output) {
+                <h3>Thông tin biên dịch</h3>
+                <pre>{{ result.compile_output }}</pre>
+              }
+              @if (result.stderr) {
+                <h3>Lỗi chương trình</h3>
+                <pre>{{ result.stderr }}</pre>
+              }
+              @if (!result.stdout && !result.compile_output && !result.stderr && result.message) {
+                <pre>{{ result.message }}</pre>
+              }
+              @if (!result.stdout && !result.compile_output && !result.stderr && !result.message) {
+                <p>Chương trình không tạo đầu ra.</p>
+              }
+            </section>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <button
+    class="sowi-launcher"
+    [class.sowi-launcher--dragging]="isDraggingLauncher()"
+    [style.left.px]="launcherPosition().x"
+    [style.top.px]="launcherPosition().y"
+    [style.width.px]="launcherSize()"
+    [style.height.px]="launcherSize()"
+    type="button"
+    [attr.aria-expanded]="isOpen()"
+    aria-controls="sowi-panel"
+    [attr.aria-label]="isOpen() ? 'Đóng trợ lý Sowi' : 'Mở trợ lý Sowi'"
+    title="Kéo để di chuyển Sowi"
+    (click)="onLauncherClick()"
+    (pointerdown)="onLauncherPointerDown($event)"
+    (pointermove)="onLauncherPointerMove($event)"
+    (pointerup)="onLauncherPointerUp($event)"
+    (pointercancel)="onLauncherPointerUp($event)"
+    (lostpointercapture)="onLauncherPointerUp($event)"
+  >
+    <img src="/sowi-bot/sowi-float-button.png" alt="" draggable="false" />
+  </button>
+}

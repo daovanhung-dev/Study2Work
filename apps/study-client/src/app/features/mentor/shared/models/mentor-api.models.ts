@@ -30,6 +30,8 @@ export interface MentorUploadAsset {
   status: string;
 }
 
+export type MentorCourseImage = MentorUploadAsset;
+
 export interface MentorLecture {
   id: MentorApiId;
   course_id: MentorApiId;
