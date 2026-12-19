@@ -22,8 +22,8 @@ export class ST09CourseOverviewService {
     });
   }
 
-  activeCourses(page: number) {
-    const params = new HttpParams().set('status', 'ACTIVE').set('page', page);
+  courses(page: number, status: 'ACTIVE' | 'COMPLETED') {
+    const params = new HttpParams().set('status', status).set('page', page);
     return this.api.request<StudentPage<StudentCourseSummary>>(STUDY_SERVER_APIS.API_020, {
       params,
     });

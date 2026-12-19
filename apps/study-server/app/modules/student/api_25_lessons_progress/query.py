@@ -75,3 +75,14 @@ SET
 WHERE id = :progress_id
 RETURNING id
 """
+
+COMPLETE_ENROLLMENT_IF_COURSE_PROGRESS_FINISHED = """
+UPDATE enrollments AS e
+SET
+    status = 'COMPLETED',
+    completed_at = COALESCE(e.completed_at, CURRENT_TIMESTAMP)
+WHERE e.user_id = :user_id
+  AND e.course_id = :course_id
+  AND e.status = 'ACTIVE'
+RETURNING e.id
+"""

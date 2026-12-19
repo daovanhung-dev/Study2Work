@@ -9,10 +9,12 @@
     <div>
       <div class="course-overview__badges">
         @if (course()) {
-          <span class="course-overview__verified">Đang học</span>
+          <span class="course-overview__verified" [class.course-overview__verified--complete]="isCourseCompleted()">
+            {{ isCourseCompleted() ? 'Đã hoàn thành' : 'Đang học' }}
+          </span>
         }
       </div>
-      <h1>Tổng quan khóa đang học</h1>
+      <h1>Tổng quan khóa học</h1>
       @if (course()) {
         <p>{{ course()?.name }}</p>
         @if (course()?.category; as category) {
@@ -59,9 +61,9 @@
     >
       <div class="course-overview__gate-icon" aria-hidden="true">↻</div>
       <p class="course-overview__warning">Khóa học chưa sẵn sàng</p>
-      <h2 id="course-gate-title">Không tìm thấy khóa học trong danh sách đang học</h2>
+      <h2 id="course-gate-title">Không tìm thấy khóa học trong danh sách của bạn</h2>
       <p class="course-overview__description">
-        Tiến độ và nội dung bài học chưa được tải. Hãy kiểm tra danh sách khóa học của bạn.
+        Tiến độ và nội dung bài học chưa được tải. Hãy tải lại danh sách khóa học của bạn.
       </p>
       <div class="course-overview__actions">
         <a class="secondary" routerLink="/student/courses">Quay lại Khóa học của tôi</a>
@@ -76,7 +78,9 @@
             <p class="course-overview__eyebrow">Tiến độ học tập</p>
             <h2>Tiến độ học tập</h2>
           </div>
-          <span class="course-overview__status">Đang hoạt động</span>
+          <span class="course-overview__status">
+            {{ isCourseCompleted() || activeCourse.enrollment_status === 'COMPLETED' ? 'Đã hoàn thành' : 'Đang học' }}
+          </span>
         </div>
 
         @if (progressLoading()) {
@@ -101,6 +105,11 @@
             >
               <span [style.width.%]="progressWidth()"></span>
             </div>
+            @if (isCourseCompleted()) {
+              <div class="course-overview__completion" role="status">
+                <strong>Chúc mừng, bạn đã hoàn thành toàn bộ nội dung được tính trong tiến độ khóa học.</strong>
+              </div>
+            }
           } @else {
             <div class="course-overview__empty-progress api-message" role="status">
               <strong>Chưa có bài học xuất bản để tính tiến độ.</strong>
@@ -115,6 +124,18 @@
         <a class="course-overview__detail-link" [routerLink]="['/student/progress', courseId()]">
           Xem trang tiến độ khóa học <span aria-hidden="true">→</span>
         </a>
+      </article>
+
+      <article class="course-overview__questions api-card" aria-labelledby="course-questions-title">
+        <div>
+          <p class="course-overview__eyebrow">Đồng hành học tập</p>
+          <h2 id="course-questions-title">Hỏi đáp với giảng viên</h2>
+          <p>Gửi câu hỏi theo đúng khóa học và tiếp tục trao đổi cùng giảng viên phụ trách.</p>
+        </div>
+        <div class="course-overview__question-actions">
+          <a class="api-button" [routerLink]="['/student/discussions/new']" [queryParams]="{ courseId: activeCourse.course_id }">Đặt câu hỏi</a>
+          <a class="api-button secondary" [routerLink]="['/student/discussions']" [queryParams]="{ courseId: activeCourse.course_id }">Xem trao đổi</a>
+        </div>
       </article>
 
       <article class="course-overview__gate-card api-card" aria-labelledby="course-content-title">

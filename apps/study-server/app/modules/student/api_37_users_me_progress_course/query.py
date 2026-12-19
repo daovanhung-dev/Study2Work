@@ -51,7 +51,7 @@ WHERE c.id = :course_id
       FROM enrollments AS e
       WHERE e.course_id = c.id
         AND e.user_id = :user_id
-        AND e.status = 'ACTIVE'
+        AND e.status IN ('ACTIVE', 'COMPLETED')
   )
 LIMIT 1
 """

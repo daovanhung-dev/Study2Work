@@ -155,14 +155,16 @@
                 </div>
               }
               @if (
-                course.enrollment_status === 'ACTIVE' && safeCourseId(course.course_id);
+                (course.enrollment_status === 'ACTIVE' || course.enrollment_status === 'COMPLETED') &&
+                  safeCourseId(course.course_id);
                 as courseId
               ) {
                 <a
                   class="my-courses__continue api-button"
                   [routerLink]="['/student/courses', courseId]"
                 >
-                  Xem tổng quan khóa học <span aria-hidden="true">→</span>
+                  {{ course.enrollment_status === 'COMPLETED' ? 'Xem lại khóa học' : 'Xem tổng quan khóa học' }}
+                  <span aria-hidden="true">→</span>
                 </a>
               } @else {
                 <span class="my-courses__unavailable">Chưa thể tiếp tục khóa học này</span>

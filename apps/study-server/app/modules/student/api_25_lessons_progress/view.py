@@ -12,12 +12,14 @@ from app.modules.student.api_25_lessons_progress.models import (
     LessonResponse,
 )
 from app.modules.student.api_25_lessons_progress.query import (
+    COMPLETE_ENROLLMENT_IF_COURSE_PROGRESS_FINISHED,
     FIND_ACTIVE_ENROLLMENT,
     FIND_LESSON_BY_ID,
     FIND_LESSON_PROGRESS,
     INSERT_LESSON_PROGRESS_STATE,
     UPDATE_LESSON_PROGRESS_STATE,
 )
+from app.modules.student.api_37_users_me_progress_course.query import COURSE_PROGRESS
 from app.modules.student.api_25_lessons_progress.validate import (
     validate_lesson_progress_request,
 )
@@ -95,6 +97,35 @@ def update_lesson_progress_state(
             "completed": completed,
             "position": position,
         },
+    )
+
+
+def complete_enrollment_when_course_progress_is_finished(
+    db: Session, *, user_id: int, course_id: int
+) -> bool:
+    """Đánh dấu ghi danh hoàn thành theo cùng tập nội dung API #37 đang thống kê."""
+    progress = query_one(db, COURSE_PROGRESS, {"course_id": course_id, "user_id": user_id})
+    if progress is None:
+        return False
+
+    completed_count = sum(
+        int(progress.get(field, 0) or 0)
+        for field in ("completed_lessons", "completed_quizzes", "completed_assignments")
+    )
+    total_count = sum(
+        int(progress.get(field, 0) or 0)
+        for field in ("total_lessons", "total_quizzes", "total_assignments")
+    )
+    if total_count == 0 or completed_count != total_count:
+        return False
+
+    return (
+        query_one(
+            db,
+            COMPLETE_ENROLLMENT_IF_COURSE_PROGRESS_FINISHED,
+            {"course_id": course_id, "user_id": user_id},
+        )
+        is not None
     )
 
 
@@ -215,6 +246,13 @@ def update_lesson_progress(
                 progress_percent=percent,
                 completed=completed,
                 position=validated_payload.position,
+            )
+
+        if completed:
+            complete_enrollment_when_course_progress_is_finished(
+                db,
+                user_id=user_id,
+                course_id=int(lesson["course_id"]),
             )
 
         # Trả checkpoint đã xác nhận cùng trạng thái tiến độ thực tế.

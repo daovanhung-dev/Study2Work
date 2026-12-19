@@ -139,6 +139,7 @@ def test_lesson_progress_existing_completed_success(
     )
 
     updated_data = {}
+    completion_calls = []
 
     def fake_update(db, *, progress_id, status, progress_percent, completed, position=None):
         nonlocal updated_data
@@ -151,6 +152,11 @@ def test_lesson_progress_existing_completed_success(
         return {"id": progress_id}
 
     monkeypatch.setattr(view_module, "update_lesson_progress_state", fake_update)
+    monkeypatch.setattr(
+        view_module,
+        "complete_enrollment_when_course_progress_is_finished",
+        lambda db, *, user_id, course_id: completion_calls.append((user_id, course_id)) or True,
+    )
 
     response = client.patch(
         "/api/v1/lessons/101/progress",
@@ -164,6 +170,7 @@ def test_lesson_progress_existing_completed_success(
     assert payload["businessCode"] == "DESIGN_RESOURCE_UPDATED"
     assert updated_data["status"] == "COMPLETED"
     assert updated_data["percent"] == 100
+    assert completion_calls == [(1001, 10)]
     assert session.commit_count == 1
 
 
@@ -192,6 +199,7 @@ def test_lesson_progress_autosave_preserves_completion(
         },
     )
     updated_data = {}
+    completion_calls = []
 
     def fake_update(db, *, progress_id, status, progress_percent, completed, position=None):
         updated_data.update(
@@ -203,6 +211,11 @@ def test_lesson_progress_autosave_preserves_completion(
         return {"id": progress_id}
 
     monkeypatch.setattr(view_module, "update_lesson_progress_state", fake_update)
+    monkeypatch.setattr(
+        view_module,
+        "complete_enrollment_when_course_progress_is_finished",
+        lambda db, *, user_id, course_id: completion_calls.append((user_id, course_id)) or True,
+    )
 
     response = client.patch(
         "/api/v1/lessons/101/progress",
@@ -214,7 +227,91 @@ def test_lesson_progress_autosave_preserves_completion(
     assert updated_data["status"] == "COMPLETED"
     assert updated_data["progress_percent"] == 100
     assert updated_data["completed"] is True
+    assert completion_calls == [(1001, 10)]
     assert "ELSE NULL" in " ".join(UPDATE_LESSON_PROGRESS_STATE.split())
+
+
+def test_course_progress_marks_enrollment_complete_when_every_tracked_item_is_done(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Hoàn thành ghi danh khi các lesson, quiz và assignment đều đã hoàn tất."""
+    session = FakeSession()
+    query_calls = []
+
+    def fake_query(db, query, params):
+        query_calls.append((query, params))
+        if query == view_module.COURSE_PROGRESS:
+            return {
+                "completed_lessons": 2,
+                "total_lessons": 2,
+                "completed_quizzes": 1,
+                "total_quizzes": 1,
+                "completed_assignments": 1,
+                "total_assignments": 1,
+            }
+        return {"id": 10}
+
+    monkeypatch.setattr(view_module, "query_one", fake_query)
+
+    completed = view_module.complete_enrollment_when_course_progress_is_finished(
+        session,
+        user_id=1001,
+        course_id=10,
+    )
+
+    assert completed is True
+    assert query_calls == [
+        (view_module.COURSE_PROGRESS, {"course_id": 10, "user_id": 1001}),
+        (
+            view_module.COMPLETE_ENROLLMENT_IF_COURSE_PROGRESS_FINISHED,
+            {"course_id": 10, "user_id": 1001},
+        ),
+    ]
+
+
+@pytest.mark.parametrize(
+    "progress",
+    [
+        {
+            "completed_lessons": 1,
+            "total_lessons": 2,
+            "completed_quizzes": 0,
+            "total_quizzes": 0,
+            "completed_assignments": 0,
+            "total_assignments": 0,
+        },
+        {
+            "completed_lessons": 0,
+            "total_lessons": 0,
+            "completed_quizzes": 0,
+            "total_quizzes": 0,
+            "completed_assignments": 0,
+            "total_assignments": 0,
+        },
+    ],
+)
+def test_course_progress_does_not_complete_incomplete_or_empty_courses(
+    monkeypatch: pytest.MonkeyPatch,
+    progress: dict[str, int],
+) -> None:
+    """Không hoàn tất ghi danh nếu còn nội dung hoặc khóa học chưa có nội dung."""
+    session = FakeSession()
+    query_calls = []
+
+    def fake_query(db, query, params):
+        query_calls.append(query)
+        return progress
+
+    monkeypatch.setattr(view_module, "query_one", fake_query)
+
+    completed = view_module.complete_enrollment_when_course_progress_is_finished(
+        session,
+        user_id=1001,
+        course_id=10,
+    )
+
+    assert completed is False
+    assert query_calls == [view_module.COURSE_PROGRESS]
 
 
 def test_lesson_progress_missing_auth(client: TestClient) -> None:

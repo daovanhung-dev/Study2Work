@@ -108,10 +108,15 @@ export class ST09Page implements OnInit {
     return Math.max(0, Math.min(100, this.progress()?.progress_percent ?? 0));
   }
 
+  isCourseCompleted(): boolean {
+    const progress = this.progress();
+    return progress?.has_content === true && progress.progress_percent === 100;
+  }
+
   private loadOverview(courseId: string | null): Observable<OverviewResult> {
     if (!courseId) return of({ type: 'invalid-course-id' });
 
-    return this.findActiveCourse(courseId, 1).pipe(
+    return this.findEnrolledCourse(courseId, 1, 'ACTIVE').pipe(
       switchMap((lookup) => {
         if (lookup.type !== 'found') return of(lookup);
 
@@ -140,8 +145,12 @@ export class ST09Page implements OnInit {
     );
   }
 
-  private findActiveCourse(courseId: string, page: number): Observable<CourseLookupResult> {
-    return this.data.activeCourses(page).pipe(
+  private findEnrolledCourse(
+    courseId: string,
+    page: number,
+    status: 'ACTIVE' | 'COMPLETED',
+  ): Observable<CourseLookupResult> {
+    return this.data.courses(page, status).pipe(
       switchMap((response) => {
         const issue = envelopeIssue(response);
         if (issue) return of({ type: 'request-error', message: issue } as const);
@@ -151,7 +160,7 @@ export class ST09Page implements OnInit {
             message: 'Chưa thể xác nhận khóa học đang hoạt động.',
           } as const);
         }
-        if (!isStudentCoursePage(response.data, page, 'ACTIVE')) {
+        if (!isStudentCoursePage(response.data, page, status)) {
           return of({
             type: 'request-error',
             message: 'Danh sách khóa học chưa đúng định dạng. Hãy tải lại trang.',
@@ -170,8 +179,9 @@ export class ST09Page implements OnInit {
           } as const);
         if (snapshotMismatch) return of({ type: 'snapshot-mismatch' } as const);
         if (page < response.data.pagination.total_pages) {
-          return this.findActiveCourse(courseId, page + 1);
+          return this.findEnrolledCourse(courseId, page + 1, status);
         }
+        if (status === 'ACTIVE') return this.findEnrolledCourse(courseId, 1, 'COMPLETED');
         return of({ type: 'not-enrolled' } as const);
       }),
       catchError((error: unknown) =>

@@ -70,7 +70,7 @@ def test_course_progress_uses_student_identity_and_returns_aggregate(
             {"course_id": course_id, "user_id": 1001},
         )
     ]
-    assert "e.status = 'ACTIVE'" in query_calls[0][0]
+    assert "e.status IN ('ACTIVE', 'COMPLETED')" in query_calls[0][0]
     assert "l.status = 'PUBLISHED'" in query_calls[0][0]
     assert "q.status = 'PUBLISHED'" in query_calls[0][0]
     assert "qa.status = 'GRADED'" in query_calls[0][0]

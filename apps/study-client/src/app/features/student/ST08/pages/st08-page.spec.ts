@@ -31,6 +31,9 @@ describe('ST08Page', () => {
     expect(fixture.componentInstance.courseProgress()).toEqual({});
     expect(fixture.nativeElement.textContent).toContain('Thiết kế giao diện');
     expect(fixture.nativeElement.textContent).not.toContain('Lập trình Web');
+    expect(fixture.nativeElement.querySelector('a[href="/student/courses/12"]')?.textContent)
+      .toContain('Xem lại khóa học');
+    expect(fixture.nativeElement.textContent).not.toContain('Chưa thể tiếp tục khóa học này');
   });
 
   it('keeps courses visible on progress failure and retries just the progress request', async () => {
