@@ -100,22 +100,23 @@ npm start
 
 Không có lệnh root nào khởi động cả tám deployable.
 
-Local Study/Work infrastructure stack theo Compose:
+### Build và đóng gói image production cho Study
 
 ```bash
-docker compose up --build
+STUDY_PRODUCTION_PACKAGE_DIR="artifacts/study-production-package-$(date +%Y%m%d-%H%M%S)" \
+  ./scripts/package_study_production.sh
 ```
 
-Dừng stack:
+Chạy từ thư mục gốc repo bằng Bash; cần Docker Buildx, Python 3 và `sha256sum`.
+Gói được tạo trong thư mục có dấu thời gian dưới `artifacts/`, gồm Study API,
+bản API có CORS patch, Study Web, AI Server và PostgreSQL 17. Worker dùng lại
+image Study API. Gói còn có Compose, `.env.example`, cấu hình Nginx và manifest
+kiểm tra SHA256. Lệnh này chỉ build/đóng gói image, không khởi động container; xem
+[hướng dẫn triển khai Study](infra/docker/study-server/README.md).
 
-```bash
-docker compose down
-```
-
-Compose chỉ bao phủ local infrastructure cùng Study API, Work API và Work Web
-theo file hiện có; không tự khởi động AI API, DB Admin hoặc Flutter Mobile.
-Không có một lệnh duy nhất chạy toàn bộ tám deployable. AI, DB Admin và Mobile
-cần khởi động bằng các lệnh riêng bên dưới.
+Phạm vi lệnh này là Study production stack. Work API/Web chưa có Docker build
+recipe trong checkout này; Work Mobile được đóng gói thành APK/AAB. Không có
+Compose file tại root để build hoặc chạy toàn monorepo.
 
 ## Lệnh chạy từng mini project
 

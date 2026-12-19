@@ -5,6 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WEB_DIR="$ROOT_DIR/apps/study-client"
 WEB_IMAGE="study-web:local"
 API_IMAGE="study-server:local"
+AI_IMAGE="study-ai-server:local"
 API_PATCH_IMAGE="study-server:cors-local"
 OUTPUT_DIR="${STUDY_WEB_PACKAGE_DIR:-$ROOT_DIR/artifacts/study-web-package}"
 
@@ -21,6 +22,9 @@ if ! docker buildx version >/dev/null 2>&1; then
 fi
 if ! docker image inspect "$API_IMAGE" >/dev/null 2>&1; then
     fail "The existing $API_IMAGE image is required to build the CORS runtime patch."
+fi
+if ! docker image inspect "$AI_IMAGE" >/dev/null 2>&1; then
+    fail "The existing $AI_IMAGE image is required by the production Compose package; run package_study_images.sh first."
 fi
 if [[ -e "$OUTPUT_DIR" ]]; then
     fail "Output directory already exists; move it or set STUDY_WEB_PACKAGE_DIR to a new path."

@@ -1,0 +1,20 @@
+Study API image: study-server:local
+Study API image ID: sha256:5b37ebbe3cfac9279a019178738246f67a93894188572003d660b11a53755611
+PostgreSQL image: study-postgres:17-local
+PostgreSQL image ID: sha256:099258b57dd015289b7ddf3e1cd46b4ebbdfe854228323e8bc919365e176a370
+AI Server image: study-ai-server:local
+AI Server image ID: sha256:0b264a9604e7415678a261ec8a9a5933a0e7170ccc2b8e0671ecb71231bce56a
+Study Web image: study-web:local
+Study Web image ID: sha256:55c3a397ebae25d0e0418fe8bbaf033dea3535f675005ebd93f1c608023c204b
+
+SHA256 checksums:
+e049b3ee3ebf5646bd2ba51982f6f72b88df98099b1e3a7199c7dab3ff7bc672  study-server.tar
+f21d43dab658227ec7d21c8188fdede47d0fe0e42e077b59f275bf82b4fc286b  study-postgres.tar
+d55c2c3e2b6caf611799c7f6442085632442a93c969fcc6f85c3f9ea58e08b58  study-ai-server.tar
+75fdfc8c9752f2b893c396e2ea475b675a2014848dccd8efc1b4e9df367ee24b  study-server-cors.tar
+170f703c06c74f0380704f2cfa2901e44ddbfec24d80767b824b8afd3f068fe9  study-web.tar
+6271d0438e7e6cc2c657b21a50d843f27e0ef4246f948faaeaad90e2e62a1c3a  compose.yaml
+ceaaf9db6f5f6b297b9179dbe23f68a6b8532b104449ed51980caafabbbe7575  README.md
+4b4d016ae8e9903b947cb49a4d5e207d430b502ceb0572ec4bc6fa215a9523a4  .env.example
+0b2afc18c7256520cf07eceff3db941862c222dce1716c0c911a5f645e161089  nginx-study-web.conf
+34982d2c1b8368ee794b4b4847065da7f6c96c78927c7fa79ae4203e2265b74a  Dockerfile.cors-patch

@@ -1,3 +1,5 @@
+name: study-production-v2
+
 x-object-storage-environment: &object-storage-environment
   OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:?Set OBJECT_STORAGE_BUCKET for Study exports}
   OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:?Set OBJECT_STORAGE_REGION for Study exports}
@@ -35,6 +37,7 @@ services:
       APP_ENV: ${STUDY_APP_ENV:-production}
       ENABLE_DOCS: ${STUDY_ENABLE_DOCS:-false}
       CORS_ORIGINS: ${STUDY_CORS_ORIGINS:?Set the exact Study Web origin(s)}
+      AI_SERVER_HEALTH_URL: ${AI_SERVER_HEALTH_URL:-http://study-ai-server:3000/health/ready}
       DB_PASSWORD_FILE: /run/secrets/study_db_password
       JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
       REFRESH_TOKEN_PEPPER_FILE: /run/secrets/refresh_token_pepper
@@ -167,7 +170,7 @@ services:
       study-server:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8081:80"
+      - "127.0.0.1:${STUDY_WEB_PORT:-8081}:80"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health/live"]
       interval: 30s
@@ -175,9 +178,43 @@ services:
       retries: 3
       start_period: 5s
 
+  study-ai-server:
+    image: study-ai-server:local
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Set an Ollama URL reachable from Docker}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:2b-q4_K_M}
+      OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-180}
+      JUDGE0_API_URL: ${JUDGE0_API_URL:-http://server:2358}
+      JUDGE0_AUTHN_HEADER: ${JUDGE0_AUTHN_HEADER:-X-Auth-Token}
+      JUDGE0_AUTHN_TOKEN_FILE: /run/secrets/judge0_authn_token
+      JUDGE0_TIMEOUT: ${JUDGE0_TIMEOUT:-30}
+    ports:
+      - "127.0.0.1:${STUDY_AI_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health/ready', timeout=4)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - study-network
+      - judge0-network
+    secrets:
+      - judge0_authn_token
+
 networks:
   study-network:
     driver: bridge
+  judge0-network:
+    external: true
+    name: study-ai-runner
 
 volumes:
   study_postgres_data:
@@ -195,3 +232,5 @@ secrets:
     file: ${OBJECT_STORAGE_SECRET_ACCESS_KEY_FILE:?Set OBJECT_STORAGE_SECRET_ACCESS_KEY_FILE}
   study_admin_password:
     file: ${STUDY_ADMIN_PASSWORD_FILE:?Set STUDY_ADMIN_PASSWORD_FILE}
+  judge0_authn_token:
+    file: ${JUDGE0_AUTHN_TOKEN_FILE:?Set JUDGE0_AUTHN_TOKEN_FILE}

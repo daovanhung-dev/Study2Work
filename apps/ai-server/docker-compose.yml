@@ -18,6 +18,9 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - default
+      - study-ai-runner
     restart: unless-stopped
     <<: *default-logging
 
@@ -67,3 +70,8 @@ services:
 
 volumes:
   judge0-data:
+
+networks:
+  study-ai-runner:
+    name: study-ai-runner
+    internal: true

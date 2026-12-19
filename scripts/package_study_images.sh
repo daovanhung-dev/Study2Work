@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_IMAGE="study-server:local"
 POSTGRES_IMAGE="study-postgres:17-local"
+AI_IMAGE="study-ai-server:local"
 OUTPUT_DIR="${STUDY_PACKAGE_DIR:-$ROOT_DIR/dist/study-server-package}"
 
 fail() {
@@ -35,9 +36,17 @@ docker buildx build \
     --file "$ROOT_DIR/infra/postgres/study-server/Dockerfile" \
     "$ROOT_DIR/infra/postgres/study-server"
 
+docker buildx build \
+    --progress=plain \
+    --load \
+    --tag "$AI_IMAGE" \
+    --file "$ROOT_DIR/apps/ai-server/Dockerfile" \
+    "$ROOT_DIR/apps/ai-server"
+
 mkdir -p "$OUTPUT_DIR"
 docker save --output "$OUTPUT_DIR/study-server.tar" "$APP_IMAGE"
 docker save --output "$OUTPUT_DIR/study-postgres.tar" "$POSTGRES_IMAGE"
+docker save --output "$OUTPUT_DIR/study-ai-server.tar" "$AI_IMAGE"
 cp "$ROOT_DIR/infra/docker/study-server/compose.yaml" "$OUTPUT_DIR/compose.yaml"
 cp "$ROOT_DIR/infra/docker/study-server/README.md" "$OUTPUT_DIR/README.md"
 cp "$ROOT_DIR/infra/docker/study-server/.env.example" "$OUTPUT_DIR/.env.example"
@@ -47,13 +56,16 @@ cp "$ROOT_DIR/infra/docker/study-server/.env.example" "$OUTPUT_DIR/.env.example"
     docker image inspect --format 'Study Server image ID: {{.Id}}' "$APP_IMAGE"
     printf 'PostgreSQL image: %s\n' "$POSTGRES_IMAGE"
     docker image inspect --format 'PostgreSQL image ID: {{.Id}}' "$POSTGRES_IMAGE"
+    printf 'AI Server image: %s\n' "$AI_IMAGE"
+    docker image inspect --format 'AI Server image ID: {{.Id}}' "$AI_IMAGE"
     printf '\nSHA256 checksums:\n'
     sha256sum \
         "$OUTPUT_DIR/study-server.tar" \
         "$OUTPUT_DIR/study-postgres.tar" \
+        "$OUTPUT_DIR/study-ai-server.tar" \
         "$OUTPUT_DIR/compose.yaml" \
         "$OUTPUT_DIR/README.md" \
         "$OUTPUT_DIR/.env.example"
 } > "$OUTPUT_DIR/manifest.txt"
 
-printf 'Created the two image archives and Compose package at %s\n' "$OUTPUT_DIR"
+printf 'Created the Study API, PostgreSQL, AI Server image archives and Compose package at %s\n' "$OUTPUT_DIR"
