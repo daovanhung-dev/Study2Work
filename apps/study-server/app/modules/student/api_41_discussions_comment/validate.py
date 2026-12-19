@@ -15,8 +15,8 @@ def validate_comment_request(
     payload: CreateDiscussionCommentRequest,
     *,
     trace_id: str,
-) -> tuple[int, int, CreateDiscussionCommentRequest] | JSONResponse:
-    auth = validate_current_user_request(authorization, role="STUDENT", trace_id=trace_id)
+) -> tuple[int, int, CreateDiscussionCommentRequest, list[str]] | JSONResponse:
+    auth = validate_current_user_request(authorization, role=("STUDENT", "MENTOR"), trace_id=trace_id)
     if isinstance(auth, JSONResponse):
         return auth
     discussion_id = parse_integer(discussion_id_raw) or 0
@@ -27,4 +27,4 @@ def validate_comment_request(
             message="Invalid discussion_id or comment content.",
             trace_id=trace_id,
         )
-    return auth[0], discussion_id, payload
+    return auth[0], discussion_id, payload, auth[1]

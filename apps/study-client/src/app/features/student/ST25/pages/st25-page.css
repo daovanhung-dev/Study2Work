@@ -58,7 +58,7 @@
 }
 
 .st25-topic {
-  border-left: 4px solid var(--ocean-primary);
+  border-color: var(--ocean-primary);
 }
 
 .st25-topic-meta {
@@ -150,6 +150,7 @@
 }
 
 .st25-topic-content {
+  max-width: 72ch;
   margin: 22px 0 0;
   color: var(--ocean-primary);
   font-size: var(--study-type-body);
@@ -250,6 +251,7 @@
 }
 
 .st25-comment-body > p {
+  max-width: 72ch;
   margin: 9px 0 0;
   color: var(--ocean-primary);
   font-size: var(--study-type-compact);

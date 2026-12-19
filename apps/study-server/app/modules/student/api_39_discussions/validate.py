@@ -11,8 +11,8 @@ MAX_INT32 = 2_147_483_647
 
 def validate_discussion_list(
     authorization: str | None, course_id_raw: str | None, page_raw: str | None, *, trace_id: str
-) -> tuple[int, int | None, int] | JSONResponse:
-    auth = validate_current_user_request(authorization, role="STUDENT", trace_id=trace_id)
+) -> tuple[int, int | None, int, list[str]] | JSONResponse:
+    auth = validate_current_user_request(authorization, role=("STUDENT", "MENTOR"), trace_id=trace_id)
     if isinstance(auth, JSONResponse):
         return auth
     course_id = None
@@ -33,4 +33,4 @@ def validate_discussion_list(
             message="Discussions could not be retrieved.",
             trace_id=trace_id,
         )
-    return auth[0], course_id, page
+    return auth[0], course_id, page, auth[1]

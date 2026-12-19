@@ -1,4 +1,4 @@
-import type { Type } from '@angular/core';
+import type { Provider, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -14,6 +14,7 @@ import { ME09Page } from './ME09/pages/me09-page';
 import { ME10SubmissionReviewService } from './ME10/data-access/me10-submission-review.service';
 import { ME10Page } from './ME10/pages/me10-page';
 import { ME11SupportInboxService } from './ME11/data-access/me11-support-inbox.service';
+import { ME11DiscussionsService } from './ME11/data-access/me11-discussions.service';
 import { ME11Page } from './ME11/pages/me11-page';
 import { ME13RecipientsService } from './ME13/data-access/me13-recipients.service';
 import { ME13Page } from './ME13/pages/me13-page';
@@ -106,6 +107,7 @@ describe('Mentor screens without page-local specs', () => {
       '/mentor/support',
       ME11SupportInboxService,
       'Đang tải yêu cầu hỗ trợ…',
+      [{ provide: ME11DiscussionsService, useValue: { list: vi.fn(() => NEVER) } }],
     );
   });
 
@@ -196,11 +198,12 @@ async function expectLoadingScreen(
   url: string,
   serviceToken: Type<unknown>,
   statusText: string,
+  additionalProviders: Provider[] = [],
 ): Promise<HTMLElement> {
   const request = vi.fn(() => NEVER);
   const service = new Proxy({}, { get: () => request });
 
-  const root = await renderScreen(component, routePath, url, serviceToken, service);
+  const root = await renderScreen(component, routePath, url, serviceToken, service, additionalProviders);
 
   expect(root.querySelector('[role="status"]')?.textContent).toContain(statusText);
   expect(request).toHaveBeenCalled();
@@ -213,12 +216,14 @@ async function renderScreen(
   url: string,
   serviceToken: Type<unknown>,
   service: object,
+  additionalProviders: Provider[] = [],
 ): Promise<HTMLElement> {
   await TestBed.configureTestingModule({
     imports: [component],
     providers: [
       provideRouter([{ path: routePath, component }]),
       { provide: serviceToken, useValue: service },
+      ...additionalProviders,
     ],
   }).compileComponents();
 

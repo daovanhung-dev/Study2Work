@@ -20,7 +20,7 @@ describe('Mentor routes', () => {
     expect(screens.get('ME-08')).toEqual([49, 52, 53]);
     expect(screens.get('ME-09')).toEqual([54]);
     expect(screens.get('ME-10')).toEqual([55, 56, 57]);
-    expect(screens.get('ME-11')).toEqual([58]);
+    expect(screens.get('ME-11')).toEqual([39, 41, 58]);
     expect(screens.get('ME-12')).toEqual([59, 60, 61]);
     expect(screens.get('ME-13')).toEqual([46, 62]);
     expect(screens.get('ME-14')).toEqual([62, 63]);

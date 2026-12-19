@@ -3,8 +3,12 @@ SELECT COUNT(*) AS total
 FROM discussions d
 WHERE d.parent_id IS NULL AND d.status = 'ACTIVE'
   AND (CAST(:course_id AS BIGINT) IS NULL OR d.course_id = CAST(:course_id AS BIGINT))
-  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id =
-    d.course_id AND e.status = 'ACTIVE')
+  AND (
+    (:is_student AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id
+      AND e.course_id = d.course_id AND e.status = 'ACTIVE'))
+    OR (:is_mentor AND EXISTS (SELECT 1 FROM courses c WHERE c.id = d.course_id
+      AND c.mentor_id = :user_id))
+  )
 """
 
 LIST_ROOT_DISCUSSIONS = """
@@ -14,8 +18,12 @@ FROM discussions d
 JOIN users u ON u.id = d.user_id
 WHERE d.parent_id IS NULL AND d.status = 'ACTIVE'
   AND (CAST(:course_id AS BIGINT) IS NULL OR d.course_id = CAST(:course_id AS BIGINT))
-  AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id AND e.course_id =
-    d.course_id AND e.status = 'ACTIVE')
+  AND (
+    (:is_student AND EXISTS (SELECT 1 FROM enrollments e WHERE e.user_id = :user_id
+      AND e.course_id = d.course_id AND e.status = 'ACTIVE'))
+    OR (:is_mentor AND EXISTS (SELECT 1 FROM courses c WHERE c.id = d.course_id
+      AND c.mentor_id = :user_id))
+  )
 ORDER BY d.created_at DESC, d.id DESC
 LIMIT :limit OFFSET :offset
 """

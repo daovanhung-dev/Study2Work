@@ -35,7 +35,7 @@ export const mentorRoutes: Routes = [
       { path: 'content/:contentId/actions', component: ME08Page, data: { screenId: 'ME-08', apiIds: [49, 52, 53] } },
       { path: 'submissions', component: ME09Page, data: { screenId: 'ME-09', apiIds: [54] } },
       { path: 'submissions/:submissionId', component: ME10Page, data: { screenId: 'ME-10', apiIds: [55, 56, 57] } },
-      { path: 'support', component: ME11Page, data: { screenId: 'ME-11', apiIds: [58] } },
+      { path: 'support', component: ME11Page, data: { screenId: 'ME-11', apiIds: [39, 41, 58] } },
       { path: 'support/:requestId', component: ME12Page, data: { screenId: 'ME-12', apiIds: [59, 60, 61] } },
       { path: 'notifications/new/recipients', component: ME13Page, data: { screenId: 'ME-13', apiIds: [46, 62] } },
       { path: 'notifications/new', component: ME14Page, data: { screenId: 'ME-14', apiIds: [62, 63] } },

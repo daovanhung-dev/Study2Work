@@ -267,6 +267,12 @@
 }
 
 @media (max-width: 600px) {
+  .mentor-nav {
+    flex-wrap: wrap;
+    overflow: visible;
+    row-gap: 4px;
+  }
+
   .mentor-footer-inner {
     align-items: flex-start;
     flex-direction: column;

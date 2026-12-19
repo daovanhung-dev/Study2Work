@@ -1,7 +1,12 @@
 <main class="mentor-page me11-page">
-  <study-mentor-page-header title="Hỗ trợ học viên" description="Theo dõi yêu cầu và mở trao đổi với học viên." />
-  <form class="mentor-card me11-filters" (submit)="$event.preventDefault(); apply(courseId.value, status.value)"><div><label for="me11-course">Mã khóa học (không bắt buộc)</label><input #courseId id="me11-course" inputmode="numeric" [value]="courseFilter()" placeholder="Tất cả khóa học" /></div><div><label for="me11-status">Trạng thái chính xác (không bắt buộc)</label><input #status id="me11-status" [value]="statusFilter()" placeholder="Nhập trạng thái" /></div><button class="mentor-button" type="submit">Lọc yêu cầu</button><button class="mentor-button mentor-button--light" type="button" (click)="apply('', '')">Xóa bộ lọc</button></form>
-  <p class="me11-note">Danh sách chưa hiển thị số tin chưa đọc hoặc thời gian phản hồi.</p>
+  <study-mentor-page-header title="Hỗ trợ & hỏi đáp" description="Theo dõi yêu cầu hỗ trợ và trả lời câu hỏi trong các khóa học bạn phụ trách." />
+  <form class="mentor-card me11-filters" (submit)="$event.preventDefault(); apply(courseId.value, status.value)"><div><label for="me11-course">Mã khóa học (không bắt buộc)</label><input #courseId id="me11-course" inputmode="numeric" [value]="courseFilter()" placeholder="Tất cả khóa học" /></div><div><label for="me11-status">Trạng thái yêu cầu</label><select #status id="me11-status" [value]="statusFilter()"><option value="">Tất cả trạng thái</option>@for (option of supportStatusOptions; track option.value) {<option [value]="option.value">{{ option.label }}</option>}</select></div><button class="mentor-button" type="submit">Lọc yêu cầu</button><button class="mentor-button mentor-button--light" type="button" (click)="apply('', '')">Xóa bộ lọc</button></form>
+  <p class="me11-note">Bộ lọc trạng thái chỉ áp dụng cho yêu cầu hỗ trợ. Câu hỏi được giới hạn theo khóa học bạn phụ trách.</p>
+  <button class="me11-questions-shortcut" type="button" (click)="jumpToQuestions()">
+    <span>Xem câu hỏi của học viên</span>
+    <strong>{{ questionTotal() }}</strong>
+    <study-icon name="arrow" />
+  </button>
   @if (loading()) { <section class="mentor-card mentor-state" role="status" aria-live="polite">Đang tải yêu cầu hỗ trợ…</section> }
   @else if (forbidden()) { <section class="mentor-card mentor-state mentor-state--error" role="alert"><h2>Không có quyền xem hộp thư này</h2><p>Hộp thư chỉ hiển thị yêu cầu trong các khóa học bạn phụ trách.</p></section> }
   @else if (error()) { <section class="mentor-card mentor-state mentor-state--error" role="alert"><p>{{ error() }}</p><button class="mentor-button mentor-button--light" type="button" (click)="load()">Tải lại</button></section> }
@@ -46,4 +51,81 @@
       }
     </section>
   }
+
+  <section id="me11-questions" class="me11-questions" tabindex="-1" aria-labelledby="me11-questions-title">
+    <header class="me11-section-heading">
+      <div>
+        <p class="mentor-eyebrow">Trao đổi trong khóa học</p>
+        <h2 id="me11-questions-title">Câu hỏi của học viên</h2>
+      </div>
+          <span class="mentor-meta">{{ questionTotal() }} câu hỏi · trang {{ questionPage() }} / {{ questionTotalPages() || 1 }}</span>
+    </header>
+    @if (questionsLoading()) {
+      <section class="mentor-card mentor-state" role="status" aria-live="polite">Đang tải câu hỏi…</section>
+    } @else if (questionsForbidden()) {
+      <section class="mentor-card mentor-state mentor-state--error" role="alert">
+        <h3>Không thể xem câu hỏi</h3>
+        <p>Chỉ Mentor phụ trách khóa học mới xem và trả lời được câu hỏi trong khóa đó.</p>
+      </section>
+    } @else if (questionsError()) {
+      <section class="mentor-card mentor-state mentor-state--error" role="alert">
+        <p>{{ questionsError() }}</p>
+        <button class="mentor-button mentor-button--light" type="button" (click)="load()">Tải lại</button>
+      </section>
+    } @else if (!questions().length) {
+      <section class="mentor-card me11-empty me11-questions-empty">
+        <span aria-hidden="true"><study-icon name="mail" /></span>
+        <h3>Chưa có câu hỏi mới</h3>
+        <p>Câu hỏi của học viên trong các khóa học bạn phụ trách sẽ xuất hiện tại đây.</p>
+      </section>
+    } @else {
+      <div class="me11-question-list">
+        @for (discussion of questions(); track discussion.id) {
+          <article class="mentor-card me11-question">
+            <header class="me11-question-heading">
+              <div>
+                <h3>{{ discussion.title }}</h3>
+                <p class="mentor-meta">{{ discussion.author.full_name }} · Khóa học #{{ discussion.course_id }} · {{ discussion.comments.length }} phản hồi</p>
+              </div>
+              <span class="mentor-status">Đang trao đổi</span>
+            </header>
+            <p class="me11-question-content">{{ discussion.content }}</p>
+            @if (discussion.comments.length) {
+              <ol class="me11-question-comments" aria-label="Các phản hồi">
+                @for (comment of discussion.comments; track comment.id) {
+                  <li>
+                    <div><strong>{{ comment.author.full_name }}</strong><time [attr.datetime]="comment.created_at">{{ comment.created_at | date:'medium' }}</time></div>
+                    <p>{{ comment.content }}</p>
+                  </li>
+                }
+              </ol>
+            }
+            <form class="me11-question-reply" (submit)="$event.preventDefault(); sendQuestionReply(discussion, reply.value, reply)">
+              <label [for]="'me11-reply-' + discussion.id">Phản hồi cho {{ discussion.author.full_name }}</label>
+              <textarea #reply [id]="'me11-reply-' + discussion.id" rows="3" required placeholder="Viết lời giải thích hoặc gợi ý tiếp theo…" [value]="questionReplyDraft(discussion)" (input)="setQuestionReplyDraft(discussion, reply.value)" [disabled]="questionReplyIsLocked(discussion)"></textarea>
+              @if (questionReplyError(discussion); as replyError) {
+                <p class="me11-question-error" role="alert">{{ replyError }}</p>
+                @if (questionReplyNeedsReload(discussion)) {
+                  <button class="mentor-button mentor-button--light" type="button" (click)="load()">Tải lại câu hỏi</button>
+                }
+              }
+              @if (questionReplyWasSent(discussion)) {
+                <p class="me11-question-success" role="status">Đã gửi phản hồi.</p>
+              }
+              <button class="mentor-button" type="submit" [disabled]="!questionReplyDraft(discussion).trim() || questionReplyIsLocked(discussion)">
+                {{ questionReplyIsBusy(discussion) ? 'Đang gửi…' : 'Gửi phản hồi' }}
+              </button>
+            </form>
+          </article>
+        }
+      </div>
+      @if (questionTotalPages() > 1) {
+        <nav class="me11-question-pagination" aria-label="Phân trang câu hỏi">
+          <button class="mentor-button mentor-button--light" type="button" (click)="changeQuestionPage(-1)" [disabled]="questionPage() <= 1 || questionsLoading()">Câu hỏi mới hơn</button>
+          <span>Trang {{ questionPage() }} / {{ questionTotalPages() }}</span>
+          <button class="mentor-button mentor-button--light" type="button" (click)="changeQuestionPage(1)" [disabled]="questionPage() >= questionTotalPages() || questionsLoading()">Câu hỏi cũ hơn</button>
+        </nav>
+      }
+    }
+  </section>
 </main>

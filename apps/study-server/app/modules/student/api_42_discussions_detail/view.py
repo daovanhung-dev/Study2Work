@@ -13,7 +13,7 @@ from app.modules.student._shared.discussions import (
     Pagination,
 )
 from app.modules.student.api_42_discussions_detail.query import (
-    FIND_STUDENT_DISCUSSION,
+    FIND_ACCESSIBLE_DISCUSSION,
     LIST_ACTIVE_COMMENTS,
 )
 from app.modules.student.api_42_discussions_detail.validate import validate_discussion_detail
@@ -31,10 +31,17 @@ def get_discussion_detail(
     validated = validate_discussion_detail(authorization, discussion_id_raw, trace_id=trace_id)
     if isinstance(validated, JSONResponse):
         return validated
-    user_id, discussion_id = validated
+    user_id, discussion_id, roles = validated
     try:
         row = query_one(
-            db, FIND_STUDENT_DISCUSSION, {"discussion_id": discussion_id, "user_id": user_id}
+            db,
+            FIND_ACCESSIBLE_DISCUSSION,
+            {
+                "discussion_id": discussion_id,
+                "user_id": user_id,
+                "is_student": "STUDENT" in roles,
+                "is_mentor": "MENTOR" in roles,
+            },
         )
         if row is None:
             return error_response(

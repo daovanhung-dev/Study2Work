@@ -19,11 +19,15 @@ export class MentorApiService {
   ): Observable<ApiEnvelope<T>> {
     const isMentorRoute = api.path.startsWith('/mentor/');
     const isSharedMentorUpload = api.id === 34 && api.path === '/uploads';
+    const isSharedDiscussionOperation =
+      (api.id === 39 && api.method === 'GET' && api.path === '/discussions') ||
+      (api.id === 41 && api.method === 'POST' && api.path === '/discussions/{discussion_id}/comments') ||
+      (api.id === 42 && api.method === 'GET' && api.path === '/discussions/{discussion_id}');
     const isOwnedOperationRead =
       api.id === 18 && api.method === 'GET' && api.path === '/operations/{operation_id}';
     if (
       api.status !== 'WIRED' ||
-      (!isMentorRoute && !isSharedMentorUpload && !isOwnedOperationRead)
+      (!isMentorRoute && !isSharedMentorUpload && !isOwnedOperationRead && !isSharedDiscussionOperation)
     ) {
       throw new Error(`Mentor request requires a WIRED Mentor API descriptor (#${api.id}).`);
     }

@@ -41,10 +41,17 @@ def add_discussion_comment(
     )
     if isinstance(validated, JSONResponse):
         return validated
-    user_id, discussion_id, body = validated
+    user_id, discussion_id, body, roles = validated
     try:
         root = query_one(
-            db, FIND_ROOT_FOR_COMMENT, {"discussion_id": discussion_id, "user_id": user_id}
+            db,
+            FIND_ROOT_FOR_COMMENT,
+            {
+                "discussion_id": discussion_id,
+                "user_id": user_id,
+                "is_student": "STUDENT" in roles,
+                "is_mentor": "MENTOR" in roles,
+            },
         )
         if root is None:
             return error_response(

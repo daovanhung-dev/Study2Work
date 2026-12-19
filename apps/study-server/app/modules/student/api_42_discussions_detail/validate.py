@@ -10,8 +10,8 @@ MAX_INT64 = 9_223_372_036_854_775_807
 
 def validate_discussion_detail(
     authorization: str | None, discussion_id_raw: str, *, trace_id: str
-) -> tuple[int, int] | JSONResponse:
-    auth = validate_current_user_request(authorization, role="STUDENT", trace_id=trace_id)
+) -> tuple[int, int, list[str]] | JSONResponse:
+    auth = validate_current_user_request(authorization, role=("STUDENT", "MENTOR"), trace_id=trace_id)
     if isinstance(auth, JSONResponse):
         return auth
     discussion_id = parse_integer(discussion_id_raw) or 0
@@ -22,4 +22,4 @@ def validate_discussion_detail(
             message="Discussion not found.",
             trace_id=trace_id,
         )
-    return auth[0], discussion_id
+    return auth[0], discussion_id, auth[1]

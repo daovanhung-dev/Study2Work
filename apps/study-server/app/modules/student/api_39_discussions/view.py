@@ -71,9 +71,14 @@ def get_discussions(
     validated = validate_discussion_list(authorization, course_id_raw, page_raw, trace_id=trace_id)
     if isinstance(validated, JSONResponse):
         return validated
-    user_id, course_id, page_number = validated
+    user_id, course_id, page_number, roles = validated
     try:
-        params = {"user_id": user_id, "course_id": course_id}
+        params = {
+            "user_id": user_id,
+            "course_id": course_id,
+            "is_student": "STUDENT" in roles,
+            "is_mentor": "MENTOR" in roles,
+        }
         count = query_one(db, COUNT_ROOT_DISCUSSIONS, params)
         total = int((count or {}).get("total", 0))
         rows = query_many(
