@@ -106,8 +106,9 @@ describe('SowiAssistant', () => {
     assistant.toggleAssistant();
     assistant.sendMessage('**VIỆT NAM**');
     fixture.detectChanges();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 150));
     fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(assistant.isSendingChat()).toBe(true);
     expect(root.querySelectorAll('.sowi-message')).toHaveLength(2);
@@ -116,15 +117,17 @@ describe('SowiAssistant', () => {
 
     stream.next('Bắt đầu **in ');
     fixture.detectChanges();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 150));
     fixture.detectChanges();
+    await fixture.whenStable();
     expect(root.querySelectorAll('.sowi-message__content')[1]?.textContent).toContain('Bắt đầu');
     expect(assistant.isSendingChat()).toBe(true);
 
     stream.next('đậm**\n\n### Bước 1\n\n*In nghiêng*');
     fixture.detectChanges();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 150));
     fixture.detectChanges();
+    await fixture.whenStable();
     const assistantContent = root.querySelectorAll('.sowi-message__content')[1];
     expect(assistantContent?.querySelector('strong')?.textContent).toBe('in đậm');
     expect(assistantContent?.querySelector('h3')?.textContent).toBe('Bước 1');
@@ -163,6 +166,34 @@ describe('SowiAssistant', () => {
     }
   });
 
+  it('moves the default launcher away from a visible action near the preferred corner', async () => {
+    const storageKey = 'study2work:sowi-launcher-position:v1';
+    const originalWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+    const originalHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+    window.localStorage.removeItem(storageKey);
+
+    const obstacle = document.createElement('button');
+    Object.defineProperty(obstacle, 'getBoundingClientRect', {
+      value: () => new DOMRect(330, 780, 48, 48),
+    });
+    document.body.appendChild(obstacle);
+
+    const { fixture } = await createAssistant('/student');
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    const { x, y } = fixture.componentInstance.launcherPosition();
+    const overlapsAction = x < 378 && x + 48 > 330 && y < 828 && y + 48 > 780;
+
+    expect(overlapsAction).toBe(false);
+
+    fixture.destroy();
+    obstacle.remove();
+    window.localStorage.removeItem(storageKey);
+    if (originalWidth) Object.defineProperty(window, 'innerWidth', originalWidth);
+    if (originalHeight) Object.defineProperty(window, 'innerHeight', originalHeight);
+  });
+
   it('moves the launcher by pointer, clamps it, saves it and restores it after reload', async () => {
     const storageKey = 'study2work:sowi-launcher-position:v1';
     window.localStorage.removeItem(storageKey);
@@ -191,7 +222,11 @@ describe('SowiAssistant', () => {
 
     launcher?.dispatchEvent(pointerEvent('pointerup', 0, 0));
     fixture.detectChanges();
-    expect(JSON.parse(window.localStorage.getItem(storageKey) ?? '{}')).toEqual({ x: 12, y: 12 });
+    expect(JSON.parse(window.localStorage.getItem(storageKey) ?? '{}')).toEqual({
+      x: 12,
+      y: 12,
+      manuallyPositioned: true,
+    });
     launcher?.click();
     expect(assistant.isOpen()).toBe(false);
     expect(launcher?.tagName).toBe('BUTTON');
@@ -211,7 +246,11 @@ describe('SowiAssistant', () => {
     const originalHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
-    window.localStorage.setItem(storageKey, JSON.stringify({ x: 88, y: 128 }));
+    window.localStorage.setItem(storageKey, JSON.stringify({
+      x: 88,
+      y: 128,
+      manuallyPositioned: true,
+    }));
 
     const { fixture } = await createAssistant('/courses/search');
     const assistant = fixture.componentInstance;
@@ -219,9 +258,9 @@ describe('SowiAssistant', () => {
     fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve, 30));
 
-    expect(assistant.launcherSize()).toBe(58);
-    expect(assistant.panelHeightPx()).toBe(634);
-    expect(assistant.panelPosition().y).toBe(198);
+    expect(assistant.launcherSize()).toBe(48);
+    expect(assistant.panelHeightPx()).toBe(644);
+    expect(assistant.panelPosition().y).toBe(188);
     expect(assistant.panelPosition().y + (assistant.panelHeightPx() ?? 0)).toBeLessThanOrEqual(832);
 
     fixture.destroy();

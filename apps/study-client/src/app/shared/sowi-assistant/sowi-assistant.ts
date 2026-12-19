@@ -1,9 +1,11 @@
 import { AsyncPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
+  AfterViewInit,
   Component,
   ElementRef,
   HostListener,
+  OnDestroy,
   ViewChild,
   computed,
   inject,
@@ -60,7 +62,7 @@ const DEFAULT_CODE: Readonly<Record<SowiLanguage, string>> = {
   styleUrl: './sowi-assistant.css',
   templateUrl: './sowi-assistant.html',
 })
-export class SowiAssistant {
+export class SowiAssistant implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly api = inject(SowiAssistantApiService);
   private readonly studentSession = inject(StudentSessionService);
@@ -75,6 +77,9 @@ export class SowiAssistant {
   private launcherDrag?: SowiLauncherDrag;
   private suppressLauncherClick = false;
   private panelPositionFrame?: number;
+  private launcherPlacementTimer?: ReturnType<typeof setTimeout>;
+  private launcherWasManuallyMoved = false;
+  private contentObserver?: MutationObserver;
 
   private readonly viewportWidth = signal(typeof window === 'undefined' ? 1024 : window.innerWidth);
   private readonly launcherStorageKey = 'study2work:sowi-launcher-position:v1';
@@ -91,7 +96,7 @@ export class SowiAssistant {
   readonly runResult = signal<SowiRunResult | null>(null);
   readonly runError = signal<string | null>(null);
   readonly codeByLanguage = signal<Record<SowiLanguage, string>>({ ...DEFAULT_CODE });
-  readonly launcherSize = computed(() => this.viewportWidth() <= 600 ? 58 : 64);
+  readonly launcherSize = computed(() => this.viewportWidth() <= 600 ? 48 : 64);
   readonly launcherPosition = signal<SowiLauncherPosition>(this.loadLauncherPosition());
   readonly panelPosition = signal<SowiLauncherPosition>({ x: 12, y: 12 });
   readonly panelHeightPx = signal<number | null>(null);
@@ -200,7 +205,24 @@ export class SowiAssistant {
       .subscribe((event) => {
         this.currentUrl.set(event.urlAfterRedirects);
         this.isOpen.set(false);
+        this.scheduleLauncherPlacement(80);
       });
+  }
+
+  ngAfterViewInit(): void {
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+      this.contentObserver = new MutationObserver(() => this.scheduleLauncherPlacement(100));
+      this.contentObserver.observe(document.body, { childList: true, subtree: true });
+    }
+    this.scheduleLauncherPlacement();
+  }
+
+  ngOnDestroy(): void {
+    this.contentObserver?.disconnect();
+    if (this.launcherPlacementTimer !== undefined) clearTimeout(this.launcherPlacementTimer);
+    if (this.panelPositionFrame !== undefined && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.panelPositionFrame);
+    }
   }
 
   toggleAssistant(): void {
@@ -392,6 +414,7 @@ export class SowiAssistant {
     if (!drag || event.pointerId !== drag.pointerId) return;
 
     if (drag.moved) {
+      this.launcherWasManuallyMoved = true;
       this.persistLauncherPosition(this.launcherPosition());
       setTimeout(() => this.suppressLauncherClick = false, 0);
     }
@@ -408,7 +431,13 @@ export class SowiAssistant {
     const position = this.clampLauncherPosition(this.launcherPosition());
     this.launcherPosition.set(position);
     this.persistLauncherPosition(position);
+    this.scheduleLauncherPlacement(100);
     if (this.isOpen()) this.schedulePanelPosition();
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    this.scheduleLauncherPlacement(140);
   }
 
   private loadLauncherPosition(): SowiLauncherPosition {
@@ -429,6 +458,8 @@ export class SowiAssistant {
       ) {
         return defaultPosition;
       }
+      this.launcherWasManuallyMoved = (position as SowiLauncherPosition & { manuallyPositioned?: unknown })
+        .manuallyPositioned === true;
       return this.clampLauncherPosition(position as SowiLauncherPosition);
     } catch {
       return defaultPosition;
@@ -437,8 +468,8 @@ export class SowiAssistant {
 
   private defaultLauncherPosition(): SowiLauncherPosition {
     if (typeof window === 'undefined') return { x: 12, y: 12 };
-    const inset = window.innerWidth <= 600 ? 12 : 20;
-    const size = window.innerWidth <= 600 ? 58 : 64;
+    const inset = window.innerWidth <= 600 ? 16 : 20;
+    const size = window.innerWidth <= 600 ? 48 : 64;
     return {
       x: Math.max(inset, window.innerWidth - size - inset),
       y: Math.max(inset, window.innerHeight - size - inset),
@@ -459,10 +490,72 @@ export class SowiAssistant {
   private persistLauncherPosition(position: SowiLauncherPosition): void {
     if (typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem(this.launcherStorageKey, JSON.stringify(position));
+      window.localStorage.setItem(this.launcherStorageKey, JSON.stringify({
+        ...position,
+        manuallyPositioned: this.launcherWasManuallyMoved,
+      }));
     } catch {
       // The widget remains usable when browser storage is unavailable.
     }
+  }
+
+  private scheduleLauncherPlacement(delay = 0): void {
+    if (this.launcherWasManuallyMoved || typeof window === 'undefined') return;
+    if (this.launcherPlacementTimer !== undefined) clearTimeout(this.launcherPlacementTimer);
+    this.launcherPlacementTimer = setTimeout(() => {
+      this.launcherPlacementTimer = undefined;
+      this.placeLauncherAwayFromContent();
+    }, delay);
+  }
+
+  private placeLauncherAwayFromContent(): void {
+    if (this.launcherWasManuallyMoved || typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    const size = this.launcherSize();
+    const inset = 12;
+    const maxX = Math.max(inset, window.innerWidth - size - inset);
+    const maxY = Math.max(inset, window.innerHeight - size - inset);
+    const corners: readonly SowiLauncherPosition[] = [
+      { x: maxX, y: maxY },
+      { x: inset, y: maxY },
+      { x: maxX, y: inset },
+      { x: inset, y: inset },
+    ];
+    const contentElements = document.querySelectorAll<HTMLElement>(
+      'h1, h2, h3, h4, p, label, button:not(.sowi-launcher), a, input, textarea, select, [role="status"], [role="alert"], td, th, dt, dd',
+    );
+    const clearance = 8;
+    const footprint = size + clearance * 2;
+    const candidates = corners.map((position) => {
+      const left = position.x - clearance;
+      const top = position.y - clearance;
+      let score = 0;
+
+      for (const element of contentElements) {
+        if (element.closest('study-sowi-assistant') || element.hidden) continue;
+        const rect = element.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0 || rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
+        const overlapWidth = Math.max(0, Math.min(left + footprint, rect.right) - Math.max(left, rect.left));
+        const overlapHeight = Math.max(0, Math.min(top + footprint, rect.bottom) - Math.max(top, rect.top));
+        if (overlapWidth === 0 || overlapHeight === 0) continue;
+
+        const overlap = (overlapWidth * overlapHeight) / (footprint * footprint);
+        const priority = element.matches('button, a, input, textarea, select, [role="status"], [role="alert"]')
+          ? 12
+          : element.matches('h1, h2, h3, h4, label, dt, dd, th, td')
+            ? 4
+            : 1;
+        score += priority * overlap;
+      }
+      return { position, score };
+    });
+    const best = candidates.reduce((selected, candidate) => candidate.score < selected.score ? candidate : selected);
+    const current = this.launcherPosition();
+    if (Math.abs(best.position.x - current.x) < 1 && Math.abs(best.position.y - current.y) < 1) return;
+
+    this.launcherPosition.set(best.position);
+    this.persistLauncherPosition(best.position);
+    if (this.isOpen()) this.schedulePanelPosition();
   }
 
   private schedulePanelPosition(): void {
