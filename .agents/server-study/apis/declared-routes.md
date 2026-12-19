@@ -1,7 +1,7 @@
 # Study declared API surface
 
-Global status (2026-12-16): current source wires numbered API modules #01–#107
-except retired #16/#17, plus #112–#120 through `app/api/v1.py`; #108–#111 are
+Global status (2026-12-17): current source wires numbered API modules #01–#107
+except retired #16/#17, plus #112–#122 through `app/api/v1.py`; #108–#111 are
 absent. Regenerate route counts from source before reporting them. The last full
 Study Server suite before Course review changes passed 1,692 tests with one
 upstream Starlette/httpx TestClient deprecation warning. New Course review
@@ -12,7 +12,7 @@ community-export operation reads. Historical counts below remain checkpoints.
 
 Role module ownership follows the actor mapping: Guest #01–#03/#05–#12/#15;
 Student #04/#13–#14/#19–#33/#35–#45; Shared #18/#34; Mentor #46–#67,
-#107 and #118; Admin #68–#106, #112–#117 and #119–#120. APIs #34/#47/#48 and
+#107 and #118; Admin #68–#106, #112–#117 and #119–#120, #122. APIs #34/#47/#48 and
 #54–#60 serialize UploadAsset IDs as decimal text. API #47 derives lesson
 `video_url` from the first attached video asset and permits lesson creation only
 while the parent Course is DRAFT or REJECTED. Production schema and external
@@ -761,6 +761,18 @@ closed/foreign attempts, score validation, grading, unsupported types and
 rollback using fake DB sessions. Live schema/deployment and migrations remain
 unverified.
 
+### `GET /api/v1/admin/system-health` — API #122
+
+ADMIN authentication precedes all probes. The response reports Study API,
+PostgreSQL (`SELECT 1`), Sowi/Ollama readiness and Object Storage bucket health
+using a read-only S3 `HEAD`. AI readiness uses the optional server-only
+`AI_SERVER_HEALTH_URL`; an unset URL and an unset storage configuration are
+reported as `NOT_CONFIGURED`. External failures produce safe status messages and
+never include URLs, model names, credentials or exception text. The storage
+probe uses two-second connect/read timeouts and performs no object writes.
+Runtime health depends on the configured environment; source and fake-session
+tests do not prove a deployment's dependencies are available.
+
 ## Student learning-source update — 2026-11-17
 
 Current route/module source also includes APIs #20–#24, #37, #38 and #43; older
@@ -789,15 +801,25 @@ verification.
   `status=PUBLISHED`; ST-11 calls #24 after handoff. The catalog/DD remains
   Draft. The #22/#23 publication discrepancy, DB schema/deployment and live
   runtime remain separate limitations.
+- **#25 `PATCH /lessons/{lesson_id}/progress`** updates lesson progress in a
+  transaction. After a completed write (including an idempotent replay), it
+  reads the existing #37 lesson/quiz/assignment aggregate; when the course has
+  tracked content and every tracked item is complete, the transaction changes
+  that Student's ACTIVE enrollment to COMPLETED and sets `completed_at`. The
+  response remains the existing Lesson projection. Focused route tests cover
+  the completed, incomplete and empty aggregate branches. This completion rule
+  is derived from the current #37 query and the user's course-completion goal;
+  deployed schema/runtime remains unverified.
 - **#37 `GET /users/me/progress/{course_id}`** requires Student auth plus an
-  ACTIVE enrollment and returns decimal-string `course_id` with lesson, quiz,
+  ACTIVE or COMPLETED enrollment and returns decimal-string `course_id` with lesson, quiz,
   and assignment completed/total counts, equal-item floor percentage, and
   `has_content`. The query counts PUBLISHED lessons/quizzes and all assignment
   rows because checked-in assignment DDL has no publication status; completion
   uses owned lesson COMPLETED/completed_at, quiz GRADED, and assignment
-  SUBMITTED predicates with `EXISTS` so each resource counts once. Focused
-  route tests pass; aggregate/access rules are task-local DERIVED and await
-  owner confirmation. The response remains course-level, not a lesson tree.
+  SUBMITTED predicates with `EXISTS` so each resource counts once. The same
+  aggregate drives the #25 completion transition. Focused route tests pass;
+  aggregate/access rules are task-local DERIVED. The response remains
+  course-level, not a lesson tree.
 - **#38 `GET /users/me/achievements`** returns a current `AchievementPage` from
   recorded award rows; no award producer or focused #38 test package was
   found. **#43 `GET /users/me/notifications`** has route/module/query source,
@@ -866,3 +888,15 @@ The route validates MENTOR before path parsing or DB access, checks direct
 course is 404 and non-owner is 403. Focused tests cover auth order, direct owner,
 ordering and empty results. Runtime and deployed schema/storage remain
 unverified.
+
+### `GET /api/v1/discussions`, `POST /api/v1/discussions/{discussion_id}/comments`, `GET /api/v1/discussions/{discussion_id}` — APIs #39, #41, #42
+
+The existing course discussion thread now supports instructor Q&A. Student
+access remains limited to ACTIVE enrollments. Mentor access is limited in SQL
+to courses whose `courses.mentor_id` matches the authenticated Mentor. API #39
+lists active root threads under that scope; #41 permits replies under the same
+scope; #42 returns a thread only under the same scope. API #40 remains Student
+only and still requires an active enrollment to create a question. Focused
+route tests cover Student/ Mentor role parameters, Mentor replies, and not-owned
+thread denial. Browser runtime evidence is recorded in the task worklog; live
+deployment and production schema remain unverified.
