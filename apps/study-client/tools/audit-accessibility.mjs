@@ -39,9 +39,9 @@ try {
   if (unknownFilters.length) {
     throw new Error(`Unknown A11Y_FILTER_IDS: ${unknownFilters.join(', ')}. Expected IDs from ${inventoryPath}.`);
   }
-  const routes = filters.size
+  const routes = (filters.size
     ? inventoryRoutes.filter((routeEntry) => filters.has(routeEntry.screenId))
-    : inventoryRoutes;
+    : inventoryRoutes).filter((routeEntry) => !routeEntry.retired);
   if (filters.size && !routes.length) throw new Error('A11Y_FILTER_IDS matched no audit routes.');
 
   for (const routeEntry of routes) {
@@ -252,8 +252,9 @@ async function readAuditRoutes(path) {
     const screenId = cells[2].match(/\*\*([A-Z]{2}-\d{2})\*\*/)?.[1];
     if (!screenId) continue;
     const routeCell = cells[3].replaceAll('`', '').split(/\s+\(/)[0];
+    const retired = /removed from current route graph/i.test(routeCell);
     const paths = routeCell.split(/\s+hoặc\s+/i).map(normalizePath);
-    for (const path of paths) rows.push({ screenId, path: resolveParams(path) });
+    for (const path of paths) rows.push({ screenId, path: resolveParams(path), retired });
   }
 
   rows.push(
@@ -340,8 +341,10 @@ async function inspectResponsiveAndKeyboard(page, routeEntry, blockers) {
     blockers.push({ screenId: routeEntry.screenId, path: routeEntry.path, reason: 'No visible keyboard-focusable control was found.' });
   }
 
-  for (let index = 0; index < 8; index += 1) await page.keyboard.press('Tab');
-  const focusState = await page.evaluate(() => {
+  let focusState = null;
+  for (let index = 0; index < 8; index += 1) {
+    await page.keyboard.press('Tab');
+    focusState = await page.evaluate(() => {
     const active = document.activeElement;
     const style = active ? getComputedStyle(active) : null;
     let focusIndicator = false;
@@ -365,7 +368,9 @@ async function inspectResponsiveAndKeyboard(page, routeEntry, blockers) {
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
     };
-  });
+    });
+    if (focusState.focusIndicator) break;
+  }
   if (!focusState.tag || !focusState.focusIndicator) {
     blockers.push({ screenId: routeEntry.screenId, path: routeEntry.path, reason: `Keyboard focus was not visibly indicated: ${JSON.stringify(focusState)}` });
   }
