@@ -63,6 +63,16 @@ describe('StudentLayout discovery workspace', () => {
       expect(shell.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe(
         '/student/discovery',
       );
+      const toggle = shell.querySelector<HTMLButtonElement>('.workspace-nav-toggle');
+      const nav = shell.querySelector<HTMLElement>('#student-workspace-nav');
+      expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+      expect(nav?.classList.contains('workspace-nav--mobile-collapsed')).toBe(true);
+      toggle?.click();
+      harness.fixture.detectChanges();
+      expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+      expect(nav?.classList.contains('workspace-nav--mobile-collapsed')).toBe(false);
+      toggle?.click();
+      harness.fixture.detectChanges();
     }
   });
 });

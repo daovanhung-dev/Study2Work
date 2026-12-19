@@ -555,8 +555,8 @@ study-ad14-page .button--action {
 study-ad14-page .dependency-note {
   margin: 16px 0 0;
   padding: 12px;
-  border-left: 3px solid var(--warning);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+  border-radius: 9px;
   color: var(--text-muted);
   background: var(--study-warning-soft);
   font-size: var(--study-type-compact);

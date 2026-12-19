@@ -41,8 +41,8 @@
 .api-screen .api-comment {
   margin-left: clamp(10px, 3vw, 36px);
   padding: 13px 15px;
-  border-left: 3px solid var(--border);
-  border-radius: 0 9px 9px 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
   background: var(--page-background);
 }
 .api-screen .api-comment p {

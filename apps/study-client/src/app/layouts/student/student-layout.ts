@@ -34,6 +34,7 @@ export class StudentLayout {
   readonly loginBusy = signal(false);
   readonly isRestoringSession = signal(false);
   readonly loginError = signal<string | null>(null);
+  readonly mobileWorkspaceNavOpen = signal(false);
   email = '';
   password = '';
 
@@ -109,5 +110,13 @@ export class StudentLayout {
     if (this.isRestoringSession()) return;
     this.isRestoringSession.set(true);
     void this.session.restoreSession().finally(() => this.isRestoringSession.set(false));
+  }
+
+  toggleMobileWorkspaceNav(): void {
+    this.mobileWorkspaceNavOpen.update((open) => !open);
+  }
+
+  closeMobileWorkspaceNav(): void {
+    this.mobileWorkspaceNavOpen.set(false);
   }
 }

@@ -61,34 +61,53 @@
           <img src="/brand/study2work-mark.png" alt="" />
           <span><strong>Study2Work</strong><small>Không gian học tập</small></span>
         </a>
+        <button
+          class="workspace-nav-toggle"
+          type="button"
+          aria-controls="student-workspace-nav"
+          [attr.aria-expanded]="mobileWorkspaceNavOpen()"
+          (click)="toggleMobileWorkspaceNav()"
+        >
+          {{ mobileWorkspaceNavOpen() ? 'Đóng điều hướng' : 'Mở điều hướng' }}
+        </button>
         <p class="workspace-nav-label">Học tập</p>
-        <nav class="workspace-nav" aria-label="Điều hướng học viên">
+        <nav
+          id="student-workspace-nav"
+          class="workspace-nav"
+          [class.workspace-nav--mobile-collapsed]="!mobileWorkspaceNavOpen()"
+          aria-label="Điều hướng học viên"
+        >
           <a
             routerLink="/student"
+            (click)="closeMobileWorkspaceNav()"
             [class.is-current]="workspaceSection === 'overview'"
             [attr.aria-current]="workspaceSection === 'overview' ? 'page' : null"
             ><study-icon name="dashboard" /><span>Tổng quan</span></a
           >
           <a
             routerLink="/student/courses"
+            (click)="closeMobileWorkspaceNav()"
             [class.is-current]="workspaceSection === 'courses'"
             [attr.aria-current]="workspaceSection === 'courses' ? 'page' : null"
             ><study-icon name="book" /><span>Khóa học của tôi</span></a
           >
           <a
             routerLink="/student/discovery"
+            (click)="closeMobileWorkspaceNav()"
             [class.is-current]="workspaceSection === 'discovery'"
             [attr.aria-current]="workspaceSection === 'discovery' ? 'page' : null"
             ><study-icon name="search" /><span>Khám phá khóa học</span></a
           >
           <a
             routerLink="/student/progress"
+            (click)="closeMobileWorkspaceNav()"
             [class.is-current]="workspaceSection === 'progress'"
             [attr.aria-current]="workspaceSection === 'progress' ? 'page' : null"
             ><study-icon name="chart" /><span>Tiến độ học tập</span></a
           >
           <a
             routerLink="/student/profile"
+            (click)="closeMobileWorkspaceNav()"
             [class.is-current]="workspaceSection === 'profile'"
             [attr.aria-current]="workspaceSection === 'profile' ? 'page' : null"
             ><study-icon name="person" /><span>Hồ sơ cá nhân</span></a

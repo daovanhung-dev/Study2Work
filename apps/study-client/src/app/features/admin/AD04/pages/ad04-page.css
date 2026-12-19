@@ -13,7 +13,7 @@ study-ad04-page .locked-badge { flex: 0 0 auto; color: var(--warning); backgroun
 study-ad04-page .editor-hero h1 { margin: 13px 0 0; color: var(--ocean-deep); font-size: clamp(26px, 3vw, 37px); line-height: 1.2; }
 study-ad04-page .editor-hero p { max-width: 850px; margin: 8px 0 0; color: var(--text-muted); font-size: var(--study-type-body-large); line-height: 1.6; }
 study-ad04-page code { color: var(--ocean-deep); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-study-ad04-page .source-notice { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; border-left: 4px solid var(--warning); border-radius: 12px; background: var(--ocean-soft); }
+study-ad04-page .source-notice { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border)); border-radius: 12px; background: color-mix(in srgb, var(--warning) 7%, var(--surface)); }
 study-ad04-page .notice-icon, study-ad04-page .state-icon, study-ad04-page .section-icon, study-ad04-page .preview-icon, study-ad04-page .contract-icon { display: grid; flex: 0 0 auto; place-items: center; }
 study-ad04-page .notice-icon { width: 36px; height: 36px; border-radius: 10px; color: var(--warning); background: color-mix(in srgb, var(--warning) 10%, var(--surface)); }
 study-ad04-page .source-notice strong { color: var(--warning); font-size: var(--study-type-body-large); }

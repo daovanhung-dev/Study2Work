@@ -146,7 +146,8 @@ study-ad09-page .source-notice {
   align-items: flex-start;
   gap: 16px;
   padding: 16px;
-  border-left: 4px solid var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+  border-radius: 12px;
   background: var(--ocean-soft);
 }
 

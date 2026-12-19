@@ -157,6 +157,7 @@
         <button type="button" (click)="refreshList()">Tải lại trang này</button>
       </div>
     }
+    <p class="table-scroll-hint">Vuốt ngang trong bảng để xem đủ thông tin và thao tác tài khoản.</p>
     <div class="table-scroller" role="region" aria-label="Bảng người dùng" tabindex="0">
       <table [class.table-empty]="viewState().status === 'loaded' && !viewState().rows?.length">
         <caption class="visually-hidden">

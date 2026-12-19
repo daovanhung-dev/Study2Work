@@ -301,7 +301,7 @@ study-ad05-page .impact-note {
   align-items: flex-start;
   gap: 13px;
   padding: 17px 18px;
-  border-left: 4px solid var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
   border-radius: 12px;
   background: color-mix(in srgb, var(--warning) 7%, var(--surface));
 }

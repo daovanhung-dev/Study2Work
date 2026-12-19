@@ -98,6 +98,10 @@ study-admin-layout .primary-nav {
   min-width: 0;
 }
 
+study-admin-layout .admin-nav-scroll-hint {
+  display: none;
+}
+
 study-admin-layout .primary-nav ul {
   display: grid;
   gap: 4px;
@@ -523,6 +527,14 @@ study-admin-layout .admin-access-submit:disabled {
 
   study-admin-layout .primary-nav {
     width: calc(100vw - 32px);
+    scrollbar-width: auto;
+  }
+
+  study-admin-layout .admin-nav-scroll-hint {
+    display: block;
+    padding: 2px 0 8px 2px;
+    color: var(--admin-muted);
+    font-size: var(--study-type-caption);
   }
 
   study-admin-layout .nav-item {

@@ -154,7 +154,7 @@ study-ad08-page .course-notice {
   gap: 16px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 45%, var(--border));
   border-radius: 12px;
   background: var(--ocean-soft);
 }
