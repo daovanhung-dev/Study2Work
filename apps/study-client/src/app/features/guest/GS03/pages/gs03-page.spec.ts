@@ -57,6 +57,9 @@ describe('GS03Page', () => {
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.textContent).toContain('Kiến thức nền tảng');
     expect(root.textContent).toContain('Nguyen Van Mentor');
+    expect(root.querySelector('.guest-enrollment-actions')).not.toBeNull();
+    expect(root.querySelector<HTMLAnchorElement>('.guest-enrollment-actions a')?.getAttribute('href')).toBe('/register');
+    expect(root.querySelector<HTMLAnchorElement>('.guest-login-link')?.getAttribute('href')).toBe('/login');
     expect(root.textContent).not.toContain('59.90');
     expect(root.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain(
       'Tổng quan',
@@ -150,6 +153,10 @@ describe('GS03Page', () => {
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.querySelector('study-guest-site-layout header.site-header')).toBeNull();
     expect(root.querySelector('study-guest-site-layout footer.site-footer')).toBeNull();
+    expect(root.querySelector<HTMLAnchorElement>('.student-enrollment-link')?.getAttribute('href')).toBe(
+      '/student/enroll/42',
+    );
+    expect(root.querySelector('.guest-enrollment-actions')).toBeNull();
     expect(root.querySelector<HTMLAnchorElement>('.breadcrumbs a')?.getAttribute('href')).toBe(
       '/student/discovery/search?q=react&category=3&page=2',
     );

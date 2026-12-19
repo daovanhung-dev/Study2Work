@@ -26,6 +26,10 @@
   }
 }
 
+.landing-page .category-toggle {
+  display: none;
+}
+
 @media (max-width: 560px) {
   .landing-page .sh01-frame {
     width: calc(100% - 32px);
@@ -64,10 +68,34 @@
   }
 
   .landing-page .category-list a {
-    min-height: 42px;
+    min-height: 44px;
     padding: 8px;
     border-color: var(--border-subtle);
     font-size: var(--study-type-caption);
+  }
+
+  .landing-page .category-list:not(.category-list--expanded) li:nth-child(n + 5) {
+    display: none;
+  }
+
+  .landing-page .category-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--ocean-primary);
+    background: transparent;
+    font: inherit;
+    font-size: var(--study-type-caption);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .landing-page .category-toggle:hover {
+    background: var(--ocean-soft);
   }
 
   .landing-page .courses-panel__heading {
@@ -103,6 +131,11 @@
     min-height: 124px;
     padding: 16px;
   }
+}
+
+.landing-page .category-toggle:focus-visible {
+  outline: 3px solid var(--ocean-primary);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

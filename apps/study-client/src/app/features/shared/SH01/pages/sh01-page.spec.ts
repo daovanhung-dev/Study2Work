@@ -85,7 +85,10 @@ describe('SH01Page', () => {
     expect(thumbnail?.getAttribute('src')).toBe('https://cdn.example.test/course.png');
     expect(root.querySelector<HTMLAnchorElement>('.category-list a')?.getAttribute('href'))
       .toBe('/courses/search?category=1');
-    expect(root.querySelectorAll('.course-card a, .course-card button')).toHaveLength(0);
+    expect(root.querySelector<HTMLAnchorElement>('.course-card .course-open-link')?.getAttribute('href'))
+      .toBe('/courses/101');
+    expect(root.querySelector<HTMLAnchorElement>('.course-card .course-title-link')?.getAttribute('href'))
+      .toBe('/courses/101');
     expect(root.querySelector('.skip-link')?.getAttribute('href')).toBe('#sh01-main');
     expect(root.querySelector('main#sh01-main')).not.toBeNull();
     expect(root.querySelector('.hero-links')).toBeNull();
@@ -99,6 +102,31 @@ describe('SH01Page', () => {
     harness.fixture.detectChanges();
     expect(root.querySelector('.course-card img.course-thumbnail')).toBeNull();
     expect(root.querySelector('.course-card .course-thumbnail--empty')).not.toBeNull();
+  });
+
+  it('keeps mobile category navigation compact by default and expands on request', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/', SH01Page);
+    const categories = Array.from({ length: 14 }, (_value, index) =>
+      category(index + 1, `Danh mục ${index + 1}`),
+    );
+    http.expectOne('/api/v1/categories').flush(successEnvelope(categoryPage(categories)));
+    http.expectOne((request) => request.url === '/api/v1/courses')
+      .flush(successEnvelope(coursePage([course(101, 'Khóa học công khai')])));
+    harness.fixture.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    const list = root.querySelector('.category-list')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.category-toggle')!;
+    expect(list.classList.contains('category-list--expanded')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('.courses-panel')).not.toBeNull();
+
+    toggle.click();
+    harness.fixture.detectChanges();
+    expect(list.classList.contains('category-list--expanded')).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.textContent).toContain('Thu gọn danh mục');
   });
 
   it('keeps blank search on SH-01 and hands trimmed Unicode query to GS-02', async () => {

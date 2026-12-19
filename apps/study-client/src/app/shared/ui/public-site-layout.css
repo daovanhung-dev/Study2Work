@@ -362,29 +362,50 @@
   }
 
   .header-content {
-    min-height: 64px;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 8px 12px;
-    padding-block: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    align-items: center;
+    justify-content: initial;
+    gap: 4px 8px;
+    padding-block: 6px;
   }
 
   .brand {
-    margin-right: auto;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--study-type-body-large);
   }
 
   .primary-nav {
-    order: 3;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    order: initial;
     width: 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
   }
 
   .primary-nav a {
+    min-height: 40px;
+    flex: 0 0 auto;
     padding-inline: 10px;
   }
 
   .account-actions {
-    gap: 6px;
+    grid-column: 2;
+    grid-row: 1;
+    gap: 4px;
+  }
+
+  .account-actions :is(.login-link, .register-link, .logout-button) {
+    min-height: 40px;
+    padding-inline: 9px;
+    font-size: var(--study-type-caption);
   }
 
   .account-profile {
@@ -398,13 +419,14 @@
   }
 
   .footer-masthead {
-    min-height: 150px;
+    min-height: 112px;
   }
 
   .footer-constellation {
-    right: -27%;
-    width: 115%;
-    opacity: 0.58;
+    right: -12%;
+    width: 78%;
+    max-height: 112px;
+    opacity: 0.3;
   }
 
   .footer-link-groups {
@@ -419,6 +441,18 @@
 
   .site-footer .footer-link-group nav a {
     padding-inline: 10px;
+  }
+}
+
+@media (min-width: 768px) {
+  .footer-masthead {
+    min-height: 150px;
+  }
+
+  .footer-constellation {
+    width: min(54%, 620px);
+    max-height: 160px;
+    opacity: 0.52;
   }
 }
 

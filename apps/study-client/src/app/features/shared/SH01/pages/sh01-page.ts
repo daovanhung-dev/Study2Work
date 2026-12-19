@@ -34,6 +34,7 @@ export class SH01Page {
   private readonly router = inject(Router);
 
   readonly searchQuery = signal('');
+  readonly showAllCategories = signal(false);
   readonly categoryState = signal<RegionState<SH01Category>>({ status: 'loading' });
   readonly courseState = signal<RegionState<SH01PublicCourse>>({ status: 'loading' });
   readonly categorySkeletons = [0, 1, 2, 3];
@@ -57,6 +58,10 @@ export class SH01Page {
 
   retryCourses(): void {
     this.loadCourses();
+  }
+
+  toggleCategories(): void {
+    this.showAllCategories.update((expanded) => !expanded);
   }
 
   private loadCategories(): void {

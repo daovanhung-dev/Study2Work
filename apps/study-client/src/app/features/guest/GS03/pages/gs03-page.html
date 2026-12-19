@@ -44,6 +44,20 @@
         @if (detail.course.category; as category) {
           <span class="course-category">{{ category.name }}</span>
         }
+        @if (studentContext) {
+          <a class="primary-button student-enrollment-link" [routerLink]="['/student/enroll', detail.course.id]">
+            <study-icon name="book" />
+            Đăng ký học
+          </a>
+        } @else {
+          <div class="guest-enrollment-actions" aria-label="Bắt đầu học khóa này">
+            <a class="primary-button" routerLink="/register">
+              <study-icon name="person" />
+              Tạo tài khoản để đăng ký khóa học
+            </a>
+            <a class="guest-login-link" routerLink="/login">Đã có tài khoản? Đăng nhập</a>
+          </div>
+        }
       </header>
 
       <nav class="detail-tabs" role="tablist" aria-label="Nội dung khóa học">

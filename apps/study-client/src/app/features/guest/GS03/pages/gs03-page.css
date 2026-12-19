@@ -1,3 +1,36 @@
 :host {
   display: block;
 }
+
+:host .student-enrollment-link {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+:host .guest-enrollment-actions {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: start;
+  gap: 5px;
+}
+
+:host .guest-login-link {
+  min-height: 36px;
+  padding: 8px 10px;
+  color: var(--ocean-primary);
+  font-size: var(--study-type-compact);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  :host .student-enrollment-link,
+  :host .guest-enrollment-actions {
+    width: 100%;
+  }
+
+  :host .guest-enrollment-actions {
+    justify-items: stretch;
+  }
+}

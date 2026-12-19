@@ -1,8 +1,10 @@
 import { Component, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import type { SH01PublicCourse } from '../models/sh01-catalog.models';
 
 @Component({
+  imports: [RouterLink],
   selector: 'study-sh01-course-card',
   styleUrl: './sh01-course-card.css',
   templateUrl: './sh01-course-card.html',

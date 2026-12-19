@@ -705,6 +705,23 @@ study-guest-site-layout .detail-tabs study-icon {
   height: 18px;
 }
 
+@media (max-width: 520px) {
+  study-guest-site-layout .detail-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 6px;
+    border-bottom: 0;
+  }
+
+  study-guest-site-layout .detail-tabs button {
+    min-width: calc(50% - 3px);
+    flex: 1 1 calc(50% - 3px);
+    justify-content: center;
+    border: 1px solid var(--admin-border);
+    border-radius: 9px;
+  }
+}
+
 study-guest-site-layout .overview-panel {
   display: grid;
   grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.25fr);

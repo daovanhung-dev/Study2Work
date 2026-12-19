@@ -10,18 +10,26 @@
     />
   } @else {
     <div class="course-thumbnail course-thumbnail--empty" aria-hidden="true">
-      {{ course().title.slice(0, 1) }}
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M9 10.5c5.3-1.8 10.3-.9 15 2.2v25c-4.7-3.1-9.7-4-15-2.2v-25Z" />
+        <path d="M39 10.5c-5.3-1.8-10.3-.9-15 2.2v25c4.7-3.1 9.7-4 15-2.2v-25Z" />
+        <path d="M14 17c2.5-.4 4.7 0 6.5 1.1M14 22c2.5-.4 4.7 0 6.5 1.1M34 17c-2.5-.4-4.7 0-6.5 1.1M34 22c-2.5-.4-4.7 0-6.5 1.1" />
+      </svg>
+      <span>Khóa học</span>
     </div>
   }
 
   <div class="course-content">
-    <h3>{{ course().title }}</h3>
+    <h3>
+      <a class="course-title-link" [routerLink]="['/courses', course().id]">{{ course().title }}</a>
+    </h3>
     @if (course().category; as category) {
       <span class="course-category">{{ category.name }}</span>
     }
     @if (course().description) {
       <p class="course-description">{{ course().description }}</p>
     }
+    <a class="course-open-link" [routerLink]="['/courses', course().id]">Xem khóa học <span aria-hidden="true">→</span></a>
   </div>
 
   <footer class="course-mentor">

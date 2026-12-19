@@ -82,7 +82,7 @@
                 autocomplete="new-password"
                 placeholder="Nhập mật khẩu"
                 [attr.aria-invalid]="fieldMessage('password') ? 'true' : null"
-                [attr.aria-describedby]="fieldMessage('password') ? 'register-password-error' : null"
+                [attr.aria-describedby]="fieldMessage('password') ? 'register-password-help register-password-error' : 'register-password-help'"
                 (input)="clearFieldError('password')"
               />
               <button
@@ -107,6 +107,7 @@
                 }
               </button>
             </div>
+            <p class="field-hint" id="register-password-help">Mật khẩu là bắt buộc. Hãy nhập mật khẩu bạn sẽ dùng để đăng nhập.</p>
             @if (fieldMessage('password'); as message) {
               <p class="field-error" id="register-password-error">{{ message }}</p>
             }

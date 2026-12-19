@@ -143,11 +143,20 @@
 }
 
 .field-error,
+.field-hint,
 .form-error {
   margin: 0;
-  color: var(--study-danger);
   font-size: var(--study-type-caption);
   line-height: 1.45;
+}
+
+.field-error,
+.form-error {
+  color: var(--study-danger);
+}
+
+.field-hint {
+  color: var(--study-muted);
 }
 
 .form-error {
