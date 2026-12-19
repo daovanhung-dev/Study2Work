@@ -1,4 +1,5 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AsyncPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -21,9 +22,10 @@ import { studentApiErrorMessage } from '../../shared/models/student-api-errors';
 import type { StudentLesson, StudentCourseProgress } from '../../shared/models/student-api.models';
 import { isStudentCourseProgress } from '../../shared/models/student-course-progress.guard';
 import { toSafeStudyId } from '../../shared/models/student-api.models';
+import { SowiMarkdownPipe } from '../../../../shared/sowi-assistant/sowi-markdown.pipe';
 
 @Component({
-  imports: [RouterLink, StudyIcon],
+  imports: [AsyncPipe, RouterLink, StudyIcon, SowiMarkdownPipe],
   selector: 'study-st11-page',
   styleUrls: [
     './st11-page.css',

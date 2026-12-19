@@ -34,7 +34,7 @@
               <section class="lesson-review-preview" aria-label="Bản xem trước bài giảng">
                 <h3>Nội dung bài giảng</h3>
                 @if (lesson.content) {
-                  <pre>{{ lesson.content }}</pre>
+                  <div class="study-markdown-content" [innerHTML]="lesson.content | sowiMarkdown | async"></div>
                 } @else {
                   <p>Bài giảng chưa có nội dung văn bản.</p>
                 }

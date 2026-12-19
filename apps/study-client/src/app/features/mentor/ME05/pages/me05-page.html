@@ -78,7 +78,7 @@
       <section class="me05-content" aria-labelledby="me05-content-title">
         <h3 id="me05-content-title">Nội dung bài giảng</h3>
         @if (item.content !== null) {
-          <pre>{{ item.content }}</pre>
+          <div class="study-markdown-content" [innerHTML]="item.content | sowiMarkdown | async"></div>
         } @else {
           <p class="mentor-meta">Bài giảng chưa có nội dung.</p>
         }

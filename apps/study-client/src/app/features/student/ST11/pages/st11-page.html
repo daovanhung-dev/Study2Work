@@ -61,7 +61,7 @@
       <article class="api-card">
         <h2>Nội dung bài học</h2>
         @if (item.content) {
-          <p class="lesson-content">{{ item.content }}</p>
+          <div class="lesson-content study-markdown-content" [innerHTML]="item.content | sowiMarkdown | async"></div>
         } @else {
           <p class="api-muted">Bài học chưa có nội dung văn bản.</p>
         }

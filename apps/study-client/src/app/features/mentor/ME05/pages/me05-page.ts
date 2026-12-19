@@ -1,4 +1,5 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AsyncPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
@@ -19,13 +20,14 @@ import type { MentorLecture, MentorUploadAsset } from '../../shared/models/mento
 import { toSafeMentorId } from '../../shared/models/mentor-api.models';
 import { mentorApiErrorMessage } from '../../shared/models/mentor-api-errors';
 import { MentorPageHeader } from '../../shared/ui/mentor-page-header';
+import { SowiMarkdownPipe } from '../../../../shared/sowi-assistant/sowi-markdown.pipe';
 
 type LectureLoadResult =
   | { lectureId: string; response: ApiEnvelope<MentorLecture> }
   | { lectureId: string; error: unknown };
 
 @Component({
-  imports: [RouterLink, MentorPageHeader],
+  imports: [AsyncPipe, RouterLink, MentorPageHeader, SowiMarkdownPipe],
   selector: 'study-me05-page',
   styleUrls: ['./me05-page.css', '../../shared/ui/mentor-pages.css'],
   templateUrl: './me05-page.html',

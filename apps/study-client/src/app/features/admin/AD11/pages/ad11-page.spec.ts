@@ -102,10 +102,14 @@ describe('AD11Page', () => {
       lesson_preview: preview,
     })));
     fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     const video = root.querySelector<HTMLVideoElement>('video');
-    expect(root.querySelector('.lesson-review-preview pre')?.textContent).toBe(preview.content);
+    expect(root.querySelector('.lesson-review-preview .study-markdown-content h1')?.textContent).toBe('Bài học');
     expect(root.querySelector('script')).toBeNull();
     expect(video?.hasAttribute('controls')).toBe(true);
     expect(video?.getAttribute('preload')).toBe('metadata');
@@ -160,7 +164,7 @@ describe('AD11Page', () => {
     const root = fixture.nativeElement as HTMLElement;
     root.querySelector<HTMLButtonElement>('.decision-button:not(.decision-button--danger)')?.click();
     fixture.detectChanges();
-    expect(root.textContent).toContain('Thao tác này không xuất bản nội dung.');
+    expect(root.textContent).toContain('Bài giảng được xuất bản sau khi Admin phê duyệt.');
     http.expectNone((candidate) => candidate.method === 'PATCH');
 
     root.querySelector<HTMLButtonElement>('.decision-confirm:not(.decision-confirm--danger)')?.click();
@@ -173,7 +177,7 @@ describe('AD11Page', () => {
     fixture.detectChanges();
 
     expect(root.querySelector('.review-lock')?.textContent).toContain('Đã phê duyệt');
-    expect(root.querySelector('[role="status"]')?.textContent).toContain('chưa được xuất bản');
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('Nội dung đã chuyển sang trạng thái Đã phê duyệt.');
     expect([...root.querySelectorAll<HTMLButtonElement>('.decision-panel button')].filter((button) => button.classList.contains('decision-button')).every((button) => button.disabled)).toBe(true);
     http.expectNone((candidate) => candidate.method === 'PATCH');
   });

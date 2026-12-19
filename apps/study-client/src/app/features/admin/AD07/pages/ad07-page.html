@@ -88,7 +88,7 @@
                   </div>
                   <h3>{{ lesson.title }}</h3>
                   @if (lesson.content) {
-                    <p class="review-lesson__content">{{ lesson.content }}</p>
+                    <div class="review-lesson__content study-markdown-content" [innerHTML]="lesson.content | sowiMarkdown | async"></div>
                   } @else {
                     <p class="review-lesson__muted">Bài giảng chưa có phần mô tả.</p>
                   }

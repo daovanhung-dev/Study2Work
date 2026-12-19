@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { AsyncPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -11,12 +12,13 @@ import { adminRouteState, isSignedInt64RouteId, loadedFields } from '../../admin
 import { renderContentFields } from '../../admin-screen-renderers';
 import type { AdminScreenField } from '../../../../shared/ui/admin-screen.model';
 import type { AdminContent, AdminReviewAsset } from '../../admin-api.models';
+import { SowiMarkdownPipe } from '../../../../shared/sowi-assistant/sowi-markdown.pipe';
 
 type ReviewDecision = 'approve' | 'reject';
 type ReviewOperation = 'idle' | 'submitting' | 'reconciling' | 'blocked';
 
 @Component({
-  imports: [RouterLink, StudyIcon],
+  imports: [AsyncPipe, RouterLink, StudyIcon, SowiMarkdownPipe],
   selector: 'study-ad11-page',
   templateUrl: './ad11-page.html',
 })

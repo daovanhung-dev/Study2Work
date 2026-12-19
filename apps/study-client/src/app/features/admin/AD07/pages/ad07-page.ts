@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { isAdminCourse } from '../../admin-api-guards';
@@ -14,9 +15,10 @@ import { adminRouteState, isSignedInt64RouteId, loadedFields } from '../../admin
 import { renderCourseFields } from '../../admin-screen-renderers';
 import type { AdminScreenField } from '../../../../shared/ui/admin-screen.model';
 import { CourseImageGalleryComponent } from '../../../../shared/course-image-gallery/course-image-gallery.component';
+import { SowiMarkdownPipe } from '../../../../shared/sowi-assistant/sowi-markdown.pipe';
 
 @Component({
-  imports: [RouterLink, StudyIcon, CourseImageGalleryComponent],
+  imports: [AsyncPipe, RouterLink, StudyIcon, CourseImageGalleryComponent, SowiMarkdownPipe],
   selector: 'study-ad07-page',
   styleUrl: './ad07-page.css',
   templateUrl: './ad07-page.html',

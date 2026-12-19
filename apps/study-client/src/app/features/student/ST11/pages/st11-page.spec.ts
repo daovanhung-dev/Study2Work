@@ -71,6 +71,7 @@ describe('ST11Page', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/student/lessons/42', ST11Page);
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 30));
     harness.fixture.detectChanges();
 
     const root = harness.routeNativeElement as HTMLElement;
@@ -205,6 +206,7 @@ describe('ST11Page', () => {
     expect(root.querySelector('[role="alert"]')?.textContent?.trim()).toBeTruthy();
     root.querySelector<HTMLButtonElement>('button')?.click();
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 30));
     harness.fixture.detectChanges();
 
     expect(loadLesson).toHaveBeenCalledTimes(2);
