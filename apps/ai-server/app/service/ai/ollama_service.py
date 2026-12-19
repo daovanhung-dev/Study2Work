@@ -185,6 +185,28 @@ class OllamaService:
             await client.aclose()
             raise
 
+    async def model_is_available(self) -> bool:
+        """Kiểm tra trong thời gian ngắn rằng Ollama đang có model được cấu hình."""
+
+        timeout = httpx.Timeout(3.0, connect=1.0)
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                response = await client.get(f"{self.base_url}/api/tags")
+            response.raise_for_status()
+            payload = response.json()
+        except (httpx.HTTPError, ValueError, TypeError):
+            return False
+
+        models = payload.get("models") if isinstance(payload, dict) else None
+        if not isinstance(models, list):
+            return False
+        return any(
+            isinstance(model, dict)
+            and isinstance(model.get("name"), str)
+            and model["name"].strip() == self.model
+            for model in models
+        )
+
     async def list_models(self) -> list[str]:
         """Lấy danh sách model đang có trên Ollama Server."""
 

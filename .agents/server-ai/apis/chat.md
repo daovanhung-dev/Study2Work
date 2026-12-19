@@ -94,3 +94,11 @@ forwarded as `token` events. Connection/timeout/upstream failures before the
 SSE response opens keep the existing HTTP 503/504/502 mapping; failures after
 the first response headers are sent use a terminal `error` event. The stream
 does not persist chat history.
+## Readiness endpoint
+
+`GET /health/ready` returns `{"status":"available"}` only when the configured
+Ollama model appears in `/api/tags`. Ollama is probed with a three-second
+timeout. Missing models, invalid responses and upstream failures return HTTP
+503 with only `{"status":"unavailable"}`; no upstream URL, model name or
+exception detail is exposed. This endpoint supports the Study Admin health
+dashboard and does not change chat or code-run contracts.

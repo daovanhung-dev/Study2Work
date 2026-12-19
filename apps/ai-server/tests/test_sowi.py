@@ -44,8 +44,43 @@ class SowiApiTests(unittest.IsolatedAsyncioTestCase):
         messages = chat.await_args.kwargs["messages"]
         self.assertEqual(messages[0]["role"], "system")
         self.assertIn("Sowi", messages[0]["content"])
+        self.assertIn("Không trộn lệnh PowerShell, Windows CMD và POSIX", messages[0]["content"])
+        self.assertIn("Get-Command python", messages[0]["content"])
+        self.assertIn(r".\.venv\Scripts\Activate.ps1", messages[0]["content"])
+        self.assertIn("chỉ bằng ba gạch đầu dòng ngắn", messages[0]["content"])
         self.assertEqual(messages[-1], {"role": "user", "content": "Giải thích vòng lặp."})
         self.assertFalse(chat.await_args.kwargs["think"])
+
+    async def test_readiness_returns_only_safe_available_status(self) -> None:
+        with patch("app.main.ai_service.model_is_available", new=AsyncMock(return_value=True)):
+            response = await self.client.get("/health/ready")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "available"})
+
+    async def test_readiness_returns_safe_unavailable_status(self) -> None:
+        with patch("app.main.ai_service.model_is_available", new=AsyncMock(return_value=False)):
+            response = await self.client.get("/health/ready")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"status": "unavailable"})
+        self.assertNotIn("OLLAMA", response.text)
+
+    async def test_model_probe_requires_configured_model(self) -> None:
+        service = OllamaService(base_url="http://ollama", model="study-model", timeout=1)
+        response = httpx.Response(
+            200,
+            request=httpx.Request("GET", "http://ollama/api/tags"),
+            json={"models": [{"name": "another-model"}]},
+        )
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.__aexit__.return_value = False
+        client.get = AsyncMock(return_value=response)
+        with patch("app.service.ai.ollama_service.httpx.AsyncClient", return_value=client):
+            available = await service.model_is_available()
+
+        self.assertFalse(available)
 
     async def test_chat_rejects_system_role_from_browser(self) -> None:
         response = await self.client.post(
@@ -95,6 +130,10 @@ class SowiApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(messages[0]["role"], "system")
         self.assertIn("Sowi", messages[0]["content"])
         self.assertFalse(open_chat_stream.await_args.kwargs["think"])
+        self.assertEqual(
+            open_chat_stream.await_args.kwargs["options"],
+            {"num_predict": 128, "temperature": 0.2},
+        )
         client.aclose.assert_awaited_once()
 
     async def test_chat_stream_maps_open_failure_before_sse_headers(self) -> None:

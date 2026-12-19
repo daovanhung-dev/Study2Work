@@ -1,8 +1,9 @@
 # AI Server — Sowi
 
 AI Server cung cấp API chat cho trợ lý Sowi trong Study Web. Ứng dụng FastAPI
-được chạy bằng `uv`; thư mục hiện chưa có `Dockerfile`. `docker-compose.yml`
-chỉ dùng để chạy Judge0 khi cần IDE.
+được chạy bằng `uv`. `Dockerfile` đóng gói riêng AI API; `docker-compose.yml`
+tiếp tục vận hành Judge0 và tạo mạng nội bộ `study-ai-runner` để AI container
+gọi runner mà không công khai cổng này ra Internet.
 
 ## Cổng local
 
@@ -30,6 +31,26 @@ AI Server dùng cổng `3000`, riêng với Study Server `3003` và Work Server
 AI Server đọc `OLLAMA_BASE_URL`, `OLLAMA_MODEL` và `OLLAMA_TIMEOUT` từ biến môi
 trường của tiến trình. Mặc định là `http://127.0.0.1:11434`, model
 `qwen3.5:2b-q4_K_M` và timeout 180 giây.
+
+## Production container
+
+Gói production Study build image `study-ai-server:local` cùng Study API và
+PostgreSQL. AI API không có PostgreSQL runtime; nó kết nối tới Ollama qua
+`OLLAMA_BASE_URL` và tới Judge0 bằng `JUDGE0_API_URL` trên mạng nội bộ
+`study-ai-runner`. Trong container, không dùng `127.0.0.1` làm địa chỉ của
+Ollama hoặc Judge0. Ollama phải giữ model đã cấu hình và chỉ được truy cập qua
+địa chỉ riêng có thể tới từ Docker.
+
+Compose của Judge0 gắn service `server` vào mạng `study-ai-runner`; Study
+Compose gắn AI API vào cùng mạng và đặt mặc định `JUDGE0_API_URL` là
+`http://server:2358`. AI container đọc token Judge0 từ Docker secret rồi nạp
+vào biến `JUDGE0_AUTHN_TOKEN` hiện có. Token phải khớp `AUTHN_TOKEN` của
+Judge0. AI container chỉ publish `127.0.0.1:3000`; host Nginx chuyển tiếp
+`/sowi-api/*` tới `/api/v1/*` và tắt buffering để giữ phản hồi stream.
+
+`GET /health/ready` chỉ báo sẵn sàng khi Ollama có model được cấu hình; luồng
+chạy code cần Judge0 riêng hoạt động. Study Admin health dashboard gọi endpoint
+này qua mạng Compose riêng.
 
 ## Cài dependency và chạy AI Server bằng UV
 
