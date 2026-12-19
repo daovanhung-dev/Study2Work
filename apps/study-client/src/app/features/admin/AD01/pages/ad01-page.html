@@ -192,6 +192,11 @@
     [activities]="activities"
     [activityStatus]="activityStatus"
     [errorMessage]="activityError"
+    [systemHealth]="systemHealth"
+    [systemHealthStatus]="systemHealthStatus"
+    [systemHealthError]="systemHealthError"
+    [systemHealthUpdating]="systemHealthUpdating"
     (refreshRequested)="refreshActivity()"
+    (systemHealthRefreshRequested)="loadSystemHealth()"
   />
 </main>

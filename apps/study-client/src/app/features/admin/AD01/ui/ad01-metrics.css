@@ -21,13 +21,6 @@
   box-shadow: 0 8px 24px rgb(7 59 87 / 5%);
   transition: transform 140ms ease, box-shadow 140ms ease;
 }
-.metric-card::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--metric-accent);
-  content: '';
-}
 .metric-card:nth-child(1) {
   --metric-accent: var(--study-accent);
   --metric-tint: var(--study-accent-soft);

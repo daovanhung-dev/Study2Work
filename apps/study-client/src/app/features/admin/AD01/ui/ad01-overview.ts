@@ -6,6 +6,7 @@ import {
   getAD01StatusLabel,
   type AD01ActivityItem,
 } from '../models/ad01-activity.model';
+import type { AD01SystemHealth } from '../models/ad01-system-health.model';
 
 @Component({
   imports: [AD01Icon],
@@ -17,7 +18,18 @@ export class AD01Overview {
   @Input() activityStatus: 'loading' | 'ready' | 'error' = 'loading';
   @Input() errorMessage = '';
   @Output() readonly refreshRequested = new EventEmitter<void>();
+  @Input() systemHealth: AD01SystemHealth | null = null;
+  @Input() systemHealthStatus: 'loading' | 'ready' | 'error' = 'loading';
+  @Input() systemHealthError = '';
+  @Input() systemHealthUpdating = false;
+  @Output() readonly systemHealthRefreshRequested = new EventEmitter<void>();
 
   readonly getActivityLabel = getAD01ActivityLabel;
   readonly getStatusLabel = getAD01StatusLabel;
+
+  healthStatusLabel(status: string): string {
+    if (status === 'AVAILABLE') return 'Đang hoạt động';
+    if (status === 'NOT_CONFIGURED') return 'Chưa cấu hình';
+    return 'Không khả dụng';
+  }
 }

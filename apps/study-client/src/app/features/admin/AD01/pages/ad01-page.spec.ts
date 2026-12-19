@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiEnvelope } from '../../../../core/http/api-envelope';
 import { AD01ActivityService } from '../data-access/ad01-activity.service';
 import { AD01ReportService } from '../data-access/ad01-report.service';
+import { AD01SystemHealthService } from '../data-access/ad01-system-health.service';
 import { createAD01DateRange } from '../models/ad01-report.model';
 import type { AD01DateRange } from '../models/ad01-report.model';
 import { AD01Page } from './ad01-page';
@@ -16,17 +17,20 @@ describe('AD01Page', () => {
   let getSummary: ReturnType<typeof vi.fn>;
   let getRecent: ReturnType<typeof vi.fn>;
   let getLearningProgress: ReturnType<typeof vi.fn>;
+  let getSystemHealth: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     getSummary = vi.fn((range: AD01DateRange) => of(reportEnvelope(range)));
     getRecent = vi.fn(() => of(activityEnvelope([])));
     getLearningProgress = vi.fn(() => of(progressEnvelope(sampleLearningProgress())));
+    getSystemHealth = vi.fn(() => of(systemHealthEnvelope()));
     await TestBed.configureTestingModule({
       imports: [AD01Page],
       providers: [
         provideRouter([]),
         { provide: AD01ReportService, useValue: { getSummary } },
         { provide: AD01ActivityService, useValue: { getRecent } },
+        { provide: AD01SystemHealthService, useValue: { getSystemHealth } },
         {
           provide: AD01InsightsService,
           useValue: {
@@ -57,8 +61,10 @@ describe('AD01Page', () => {
       '31',
     ]);
     expect(root.querySelector('.context-status')?.textContent).toContain('Báo cáo kỳ đã cập nhật');
-    expect(root.querySelector('#services-title')?.textContent).toContain('vận hành máy chủ');
-    expect(root.querySelector('.services-empty')?.textContent).toContain('Chưa có nguồn dữ liệu vận hành');
+    expect(root.querySelector('#services-title')?.textContent).toContain('Tình trạng dịch vụ');
+    expect(root.querySelectorAll('.service-health-row')).toHaveLength(4);
+    expect(root.textContent).toContain('Cơ sở dữ liệu sẵn sàng.');
+    expect(getSystemHealth).toHaveBeenCalledTimes(1);
   });
 
   it('uses inclusive Vietnam calendar dates for today, seven days and thirty days', () => {
@@ -146,20 +152,43 @@ describe('AD01Page', () => {
     expect(root.querySelector('.context-status')?.textContent).toContain('Báo cáo kỳ đã cập nhật');
   });
 
-  it('keeps unknown service health neutral and preserves safe shortcuts', () => {
+  it('shows a retryable system-health error without hiding safe shortcuts', () => {
+    getSystemHealth
+      .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 503 })))
+      .mockReturnValueOnce(of(systemHealthEnvelope()));
     const fixture = TestBed.createComponent(AD01Page);
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector<HTMLButtonElement>('.activity-refresh')?.disabled).toBe(false);
     expect(root.textContent).toContain('Chưa có hoạt động trong 24 giờ qua');
-    expect(root.querySelector('.services-empty')?.textContent).toContain('Trạng thái máy chủ chưa khả dụng');
+    expect(root.querySelector('.services-panel [role="alert"]')?.textContent).toContain('Chưa thể tải tình trạng dịch vụ');
+    root.querySelector<HTMLButtonElement>('.services-panel .activity-retry')?.click();
+    fixture.detectChanges();
+    expect(getSystemHealth).toHaveBeenCalledTimes(2);
+    expect(root.querySelectorAll('.service-health-row')).toHaveLength(4);
     const shortcuts = Array.from(root.querySelectorAll<HTMLAnchorElement>('.shortcut-card[href]'));
     expect(shortcuts.map((link) => link.getAttribute('href'))).toEqual([
       '/admin/users',
       '/admin/courses',
       '/admin/content/pending',
     ]);
+  });
+
+  it('renders degraded dependency statuses and refreshes on demand', () => {
+    getSystemHealth
+      .mockReturnValueOnce(of(systemHealthEnvelope('DEGRADED')))
+      .mockReturnValueOnce(of(systemHealthEnvelope()));
+    const fixture = TestBed.createComponent(AD01Page);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.services-panel .state-label--warning')?.textContent).toContain('Cần kiểm tra');
+    expect(root.querySelector('[data-status="NOT_CONFIGURED"]')?.textContent).toContain('Chưa cấu hình');
+    root.querySelector<HTMLButtonElement>('.services-panel .activity-refresh')?.click();
+    fixture.detectChanges();
+    expect(getSystemHealth).toHaveBeenCalledTimes(2);
+    expect(root.querySelector('.services-panel .state-label--warning')).toBeNull();
   });
 
   it('renders a populated activity feed with actor, target and status transition', () => {
@@ -309,6 +338,27 @@ function progressEnvelope(data: unknown): ApiEnvelope<unknown> {
     businessCode: 'DESIGN_RESOURCE_RETRIEVED',
     message: 'Learning progress retrieved.',
     data,
+    meta: {},
+    traceId: '00000000-0000-4000-8000-000000000000',
+  };
+}
+
+function systemHealthEnvelope(overallStatus: 'HEALTHY' | 'DEGRADED' = 'HEALTHY'): ApiEnvelope<unknown> {
+  const unavailableStatus = overallStatus === 'HEALTHY' ? 'AVAILABLE' : 'NOT_CONFIGURED';
+  return {
+    success: true,
+    businessCode: 'DESIGN_RESOURCE_RETRIEVED',
+    message: 'System health retrieved.',
+    data: {
+      checked_at: '2026-12-17T03:00:00Z',
+      overall_status: overallStatus,
+      checks: [
+        { key: 'study_api', name: 'Study API', status: 'AVAILABLE', message: 'Study Server phản hồi.' },
+        { key: 'database', name: 'Cơ sở dữ liệu', status: 'AVAILABLE', message: 'Cơ sở dữ liệu sẵn sàng.' },
+        { key: 'sowi', name: 'Sowi / Ollama', status: unavailableStatus, message: 'Sowi/Ollama sẵn sàng.' },
+        { key: 'object_storage', name: 'Object Storage', status: 'AVAILABLE', message: 'Object Storage sẵn sàng.' },
+      ],
+    },
     meta: {},
     traceId: '00000000-0000-4000-8000-000000000000',
   };

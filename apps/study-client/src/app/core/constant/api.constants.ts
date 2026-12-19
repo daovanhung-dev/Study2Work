@@ -180,6 +180,7 @@ export const STUDY_SERVER_APIS = {
     path: '/mentor/courses/{course_id}/images',
     status: 'WIRED',
   },
+  API_122: { id: 122, method: 'GET', path: '/admin/system-health', status: 'WIRED' },
   API_077: { id: 77, method: 'DELETE', path: '/admin/courses/{course_id}', status: 'WIRED' },
   API_078: { id: 78, method: 'GET', path: '/admin/content/pending', status: 'WIRED' },
   API_079: { id: 79, method: 'GET', path: '/admin/content/{content_id}', status: 'WIRED' },

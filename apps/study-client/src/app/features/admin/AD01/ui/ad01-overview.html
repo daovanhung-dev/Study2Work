@@ -84,17 +84,65 @@
     <div class="panel-heading">
       <div class="panel-title">
         <study-ad01-icon name="server" />
-        <h2 id="services-title">Thông báo vận hành máy chủ</h2>
+        <h2 id="services-title">Tình trạng dịch vụ</h2>
       </div>
-      <span class="state-label state-label--compact">Chưa khả dụng</span>
+      @if (systemHealth; as health) {
+        <span class="state-label state-label--compact" [class.state-label--warning]="health.overallStatus !== 'HEALTHY'">
+          {{ health.overallStatus === 'HEALTHY' ? 'Đang hoạt động' : 'Cần kiểm tra' }}
+        </span>
+      } @else if (systemHealthStatus === 'error') {
+        <span class="state-label state-label--compact state-label--warning">Chưa cập nhật</span>
+      } @else {
+        <span class="state-label state-label--compact">Đang kiểm tra</span>
+      }
     </div>
 
-    <div class="activity-state services-empty" role="status">
-      <span class="activity-state-icon"><study-ad01-icon name="server" /></span>
-      <span>
-        <h3>Trạng thái máy chủ chưa khả dụng</h3>
-        <p>Chưa có nguồn dữ liệu vận hành được kết nối.</p>
-      </span>
+    <div class="activity-toolbar services-toolbar">
+      <span class="activity-coverage">Cập nhật tự động mỗi phút · chỉ đọc</span>
+      <button
+        class="activity-refresh"
+        type="button"
+        [disabled]="systemHealthUpdating"
+        (click)="systemHealthRefreshRequested.emit()"
+      >
+        <study-ad01-icon name="refresh" />
+        <span>{{ systemHealthUpdating ? 'Đang kiểm tra' : 'Kiểm tra ngay' }}</span>
+      </button>
     </div>
+
+    @if (systemHealthStatus === 'loading' && !systemHealth) {
+      <div class="activity-state services-empty" role="status" aria-live="polite">
+        <span class="activity-state-icon"><study-ad01-icon name="server" /></span>
+        <h3>Đang kiểm tra dịch vụ</h3>
+        <p>Study đang kết nối tới các nguồn health đã cấu hình.</p>
+      </div>
+    } @else if (systemHealthStatus === 'error' && !systemHealth) {
+      <div class="activity-state activity-state--error services-empty" role="alert">
+        <span class="activity-state-icon"><study-ad01-icon name="info" /></span>
+        <h3>Chưa thể tải tình trạng dịch vụ</h3>
+        <p>{{ systemHealthError }}</p>
+        <button type="button" class="activity-retry" (click)="systemHealthRefreshRequested.emit()">Thử lại</button>
+      </div>
+    } @else if (systemHealth; as health) {
+      <ul class="service-health-list" aria-label="Tình trạng dịch vụ Study">
+        @for (check of health.checks; track check.key) {
+          <li class="service-health-row" [attr.data-status]="check.status">
+            <span class="service-health-indicator" aria-hidden="true"></span>
+            <span class="service-health-copy">
+              <strong>{{ check.name }}</strong>
+              <span>{{ check.message }}</span>
+            </span>
+            <span class="service-health-status">{{ healthStatusLabel(check.status) }}</span>
+          </li>
+        }
+      </ul>
+      <p class="service-health-updated" aria-live="polite">
+        Kiểm tra lúc {{ health.checkedAtLabel }}
+        @if (systemHealthUpdating) { · Đang cập nhật… }
+      </p>
+      @if (systemHealthError) {
+        <p class="service-health-stale" role="status">{{ systemHealthError }} Đang hiển thị kết quả gần nhất.</p>
+      }
+    }
   </section>
 </div>

@@ -19,7 +19,9 @@ import {
 } from '../models/ad01-report.model';
 import { AD01ReportService } from '../data-access/ad01-report.service';
 import { AD01ActivityService } from '../data-access/ad01-activity.service';
+import { AD01SystemHealthService } from '../data-access/ad01-system-health.service';
 import { AD01InsightsService } from '../data-access/ad01-insights.service';
+import { parseAD01SystemHealth, type AD01SystemHealth } from '../models/ad01-system-health.model';
 import type { AdminLearningProgress } from '../../admin-api.models';
 import { hasAdminPageCountMismatch, isAdminCoursePage, isAdminUserPage } from '../../admin-api-guards';
 import { formatAD24Count, parseAD24Report } from '../../AD24/models/ad24-report.model';
@@ -32,6 +34,7 @@ import { formatAD24Count, parseAD24Report } from '../../AD24/models/ad24-report.
 export class AD01Page implements OnInit, OnDestroy {
   private readonly reportService = inject(AD01ReportService);
   private readonly activityService = inject(AD01ActivityService);
+  private readonly systemHealthService = inject(AD01SystemHealthService);
   private readonly insightsService = inject(AD01InsightsService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private reportRequest: Subscription | null = null;
@@ -40,6 +43,9 @@ export class AD01Page implements OnInit, OnDestroy {
   private courseCountRequest: Subscription | null = null;
   private completionRequest: Subscription | null = null;
   private progressRequest: Subscription | null = null;
+  private systemHealthRequest: Subscription | null = null;
+  private systemHealthTimer: ReturnType<typeof setInterval> | null = null;
+  private systemHealthInFlight = false;
 
   readonly screenModel = AD01_SCREEN_MODEL;
   readonly periods = [
@@ -68,11 +74,17 @@ export class AD01Page implements OnInit, OnDestroy {
   learningProgress: AdminLearningProgress | null = null;
   progressState: 'loading' | 'ready' | 'error' = 'loading';
   progressError = '';
+  systemHealth: AD01SystemHealth | null = null;
+  systemHealthStatus: 'loading' | 'ready' | 'error' = 'loading';
+  systemHealthError = '';
+  systemHealthUpdating = false;
 
   ngOnInit(): void {
     this.loadReport();
     this.loadActivity();
     this.loadCatalogSummary();
+    this.loadSystemHealth();
+    this.systemHealthTimer = setInterval(() => this.loadSystemHealth(), 60_000);
   }
 
   ngOnDestroy(): void {
@@ -82,6 +94,8 @@ export class AD01Page implements OnInit, OnDestroy {
     this.courseCountRequest?.unsubscribe();
     this.completionRequest?.unsubscribe();
     this.progressRequest?.unsubscribe();
+    this.systemHealthRequest?.unsubscribe();
+    if (this.systemHealthTimer !== null) clearInterval(this.systemHealthTimer);
   }
 
   selectPeriod(period: AD01PeriodKey): void {
@@ -93,6 +107,38 @@ export class AD01Page implements OnInit, OnDestroy {
     this.loadReport();
     this.loadActivity();
     this.loadCatalogSummary();
+    this.loadSystemHealth();
+  }
+
+  loadSystemHealth(): void {
+    if (this.systemHealthInFlight) return;
+    this.systemHealthInFlight = true;
+    this.systemHealthUpdating = true;
+    this.systemHealthError = '';
+    if (this.systemHealth === null) this.systemHealthStatus = 'loading';
+    this.systemHealthRequest = this.systemHealthService.getSystemHealth().subscribe({
+      next: (envelope) => {
+        const health = parseAD01SystemHealth(envelope);
+        this.systemHealthInFlight = false;
+        this.systemHealthUpdating = false;
+        if (health === null) {
+          this.systemHealthError = 'Phản hồi kiểm tra hệ thống không đúng định dạng.';
+          if (this.systemHealth === null) this.systemHealthStatus = 'error';
+          this.changeDetector.markForCheck();
+          return;
+        }
+        this.systemHealth = health;
+        this.systemHealthStatus = 'ready';
+        this.changeDetector.markForCheck();
+      },
+      error: (error: unknown) => {
+        this.systemHealthInFlight = false;
+        this.systemHealthUpdating = false;
+        this.systemHealthError = this.systemHealthMessageFor(error);
+        if (this.systemHealth === null) this.systemHealthStatus = 'error';
+        this.changeDetector.markForCheck();
+      },
+    });
   }
 
   refreshActivity(): void {
@@ -305,6 +351,16 @@ export class AD01Page implements OnInit, OnDestroy {
       return 'Phiên Admin không có quyền xem hoạt động.';
     }
     return 'Chưa thể tải hoạt động. Hãy kiểm tra kết nối rồi thử lại.';
+  }
+
+  private systemHealthMessageFor(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 401) {
+      return 'Phiên Admin không còn hợp lệ. Vui lòng đăng nhập lại.';
+    }
+    if (error instanceof HttpErrorResponse && error.status === 403) {
+      return 'Phiên Admin không có quyền xem tình trạng hệ thống.';
+    }
+    return 'Chưa thể cập nhật tình trạng hệ thống. Hãy thử lại.';
   }
 
   private showError(message: string): void {

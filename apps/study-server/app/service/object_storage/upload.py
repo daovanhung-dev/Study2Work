@@ -24,9 +24,16 @@ class UploadStorageProvider(Protocol):
     def create_signed_url(self, *, storage_key: str, expires_in: int) -> str:
         """Tạo URL đọc object có hạn dùng cho resource private."""
 
+    def health_check(self) -> bool | None:
+        """Kiểm tra bucket chỉ đọc; trả None nếu provider chưa được cấu hình."""
+
 
 class UploadStorageUnavailableError(RuntimeError):
     """Báo cấu hình hoặc thao tác storage lỗi mà không chứa thông tin nhạy cảm."""
+
+
+class UploadStorageNotConfiguredError(UploadStorageUnavailableError):
+    """Báo storage chưa được cấu hình để health dashboard phân biệt với lỗi kết nối."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,7 +101,30 @@ class S3UploadStorageProvider:
             raise UploadStorageUnavailableError("Object Storage signing failed.")
         return signed_url
 
-    def _create_client(self, storage_config: S3UploadStorageConfiguration) -> Any:
+    def health_check(self) -> bool | None:
+        """Đọc trạng thái bucket bằng HEAD; trả None nếu chưa cấu hình và không ghi object."""
+
+        try:
+            storage_config = _read_storage_configuration()
+        except UploadStorageNotConfiguredError:
+            return None
+        except UploadStorageUnavailableError:
+            return False
+
+        try:
+            client = self._create_client(storage_config, connect_timeout=2, read_timeout=2)
+            client.head_bucket(Bucket=storage_config.bucket)
+        except Exception:
+            return False
+        return True
+
+    def _create_client(
+        self,
+        storage_config: S3UploadStorageConfiguration,
+        *,
+        connect_timeout: int = 5,
+        read_timeout: int = 30,
+    ) -> Any:
         """Tạo client với timeout ngắn và một lần thử như adapter storage hiện có."""
 
         client_options: dict[str, Any] = {
@@ -102,8 +132,8 @@ class S3UploadStorageProvider:
             "aws_access_key_id": storage_config.access_key_id,
             "aws_secret_access_key": storage_config.secret_access_key,
             "config": Config(
-                connect_timeout=5,
-                read_timeout=30,
+                connect_timeout=connect_timeout,
+                read_timeout=read_timeout,
                 retries={"total_max_attempts": 1},
                 s3={"addressing_style": "path"} if storage_config.endpoint_url else {},
             ),
@@ -127,7 +157,10 @@ def _read_storage_configuration() -> S3UploadStorageConfiguration:
     access_key_id = os.environ.get("OBJECT_STORAGE_ACCESS_KEY_ID", "").strip()
     secret_access_key = os.environ.get("OBJECT_STORAGE_SECRET_ACCESS_KEY", "").strip()
     public_base_url = os.environ.get("OBJECT_STORAGE_PUBLIC_BASE_URL", "").strip()
-    if not all((bucket, region, access_key_id, secret_access_key, public_base_url)):
+    values = (bucket, region, access_key_id, secret_access_key, public_base_url)
+    if not any(values):
+        raise UploadStorageNotConfiguredError("Object Storage is not configured.")
+    if not all(values):
         raise UploadStorageUnavailableError("Object Storage configuration is incomplete.")
 
     parsed_public_url = urlsplit(public_base_url)

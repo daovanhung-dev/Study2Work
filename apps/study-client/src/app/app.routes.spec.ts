@@ -419,6 +419,10 @@ describe('Study app routes', () => {
       status: 503,
       statusText: 'Unavailable',
     });
+    http.expectOne('/api/v1/admin/system-health').flush({ message: 'system health unavailable' }, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
     http.expectOne('/api/v1/admin/users?role=STUDENT&page=1').flush({ message: 'users service unavailable' }, {
       status: 503,
       statusText: 'Unavailable',

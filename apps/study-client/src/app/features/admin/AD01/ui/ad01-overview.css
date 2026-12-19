@@ -303,6 +303,85 @@ study-ad01-overview .services-empty h3 {
 study-ad01-overview .services-empty p {
   margin-top: 4px;
 }
+
+study-ad01-overview .state-label--warning {
+  border-color: var(--study-accent-soft);
+  color: var(--ocean-deep);
+  background: var(--ocean-soft);
+}
+
+study-ad01-overview .services-toolbar {
+  margin-bottom: 6px;
+}
+
+study-ad01-overview .service-health-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+study-ad01-overview .service-health-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+study-ad01-overview .service-health-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+study-ad01-overview .service-health-row[data-status="AVAILABLE"] .service-health-indicator {
+  background: #16865a;
+}
+
+study-ad01-overview .service-health-row[data-status="UNAVAILABLE"] .service-health-indicator {
+  background: #bd3b3b;
+}
+
+study-ad01-overview .service-health-row[data-status="NOT_CONFIGURED"] .service-health-indicator {
+  background: #b77a13;
+}
+
+study-ad01-overview .service-health-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+study-ad01-overview .service-health-copy strong {
+  color: var(--text-primary);
+  font-size: var(--study-type-compact);
+}
+
+study-ad01-overview .service-health-copy > span,
+study-ad01-overview .service-health-status,
+study-ad01-overview .service-health-updated,
+study-ad01-overview .service-health-stale {
+  color: var(--text-muted);
+  font-size: var(--study-type-caption);
+  line-height: 1.45;
+}
+
+study-ad01-overview .service-health-status {
+  white-space: nowrap;
+}
+
+study-ad01-overview .service-health-updated {
+  margin: 12px 0 0;
+  text-align: right;
+}
+
+study-ad01-overview .service-health-stale {
+  margin: 10px 0 0;
+  color: var(--ocean-deep);
+}
 @media (max-width: 1023px) {
   study-ad01-overview .overview-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -332,6 +411,19 @@ study-ad01-overview .services-empty p {
 
   study-ad01-overview .activity-coverage {
     font-size: var(--study-type-caption);
+  }
+
+  study-ad01-overview .service-health-row {
+    grid-template-columns: 10px minmax(0, 1fr);
+    gap: 8px 10px;
+  }
+
+  study-ad01-overview .service-health-status {
+    grid-column: 2;
+  }
+
+  study-ad01-overview .service-health-updated {
+    text-align: left;
   }
 
   study-ad01-overview .activity-refresh {

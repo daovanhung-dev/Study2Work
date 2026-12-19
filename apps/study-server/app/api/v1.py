@@ -181,6 +181,8 @@ from app.modules.admin.api_120_admin_course_review_decision.models import (
     AdminCourseReviewDecisionEnvelope,
 )
 from app.modules.admin.api_120_admin_course_review_decision.view import decide_admin_course_review
+from app.modules.admin.api_122_admin_system_health.models import AdminSystemHealthEnvelope
+from app.modules.admin.api_122_admin_system_health.view import get_admin_system_health
 from app.modules.guest.api_01_auth_register.models import RegisterRequest
 from app.modules.guest.api_01_auth_register.view import create_user
 from app.modules.guest.api_02_auth_verify_email_send.models import VerifyEmailSendRequest
@@ -2220,6 +2222,40 @@ async def get_admin_activity_endpoint(
     # Chuyển request qua threadpool theo các handler SQL đồng bộ của Study.
     return await run_in_threadpool(
         get_admin_recent_activity,
+        authorization=request.headers.get("Authorization"),
+        db=db,
+        trace_id=get_trace_id(request),
+    )
+
+
+# API #122 admin_system_health
+@router.get(
+    "/admin/system-health",
+    status_code=status.HTTP_200_OK,
+    response_model=AdminSystemHealthEnvelope,
+    responses={
+        401: {"description": "DESIGN_AUTHENTICATION_REQUIRED"},
+        403: {"description": "DESIGN_ACCESS_DENIED"},
+        500: {"description": "DESIGN_INTERNAL_ERROR"},
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "Authorization",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ]
+    },
+)
+async def get_admin_system_health_endpoint(
+    request: Request,
+    db: Session = db_dependency,
+) -> dict[str, Any] | JSONResponse:
+    """Đọc health của Study API, PostgreSQL, Sowi/Ollama và Object Storage."""
+
+    return await get_admin_system_health(
         authorization=request.headers.get("Authorization"),
         db=db,
         trace_id=get_trace_id(request),
