@@ -17,4 +17,12 @@
 .me10-score-value { display: grid; gap: 5px; font-size: var(--study-type-heading); font-weight: 700; font-variant-numeric: tabular-nums; }
 .me10-score-value strong { font-size: inherit; }
 .me10-feedback-value { min-height: 110px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.me10-field-label { color: var(--text-primary); font-size: var(--study-type-compact); font-weight: 700; }
+.me10-input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); color: var(--text-primary); background: var(--surface); font: inherit; }
+.me10-textarea { min-height: 112px; resize: vertical; line-height: 1.55; }
+.me10-input:focus-visible { outline: 3px solid color-mix(in srgb, var(--ocean-primary) 35%, transparent); outline-offset: 2px; border-color: var(--ocean-primary); }
+.me10-form-error,.me10-form-success { margin: 0; font-size: var(--study-type-caption); font-weight: 650; }
+.me10-form-error { color: #a72d2d; }
+.me10-form-success { color: #176b4b; }
+.me10-form .mentor-button--primary { min-height: 44px; justify-self: start; }
 @media(max-width: 800px){.me10-layout{grid-template-columns: 1fr}}

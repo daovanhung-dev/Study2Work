@@ -1,7 +1,7 @@
 <main class="mentor-page me10-page">
   <study-mentor-page-header
     title="Chấm điểm và phản hồi"
-    description="Xem bài làm và thông tin chấm điểm. Việc lưu điểm hoặc nhận xét hiện tạm khóa."
+    description="Đọc bài làm, lưu điểm và gửi nhận xét riêng để học viên dễ theo dõi kết quả."
   />
   <a class="me10-back" routerLink="/mentor/submissions">← Quay lại danh sách bài nộp</a>
 
@@ -68,22 +68,65 @@
           <section class="mentor-card me10-form">
             <div class="me10-form-heading">
               <h2>Điểm số</h2>
-              <span class="mentor-status">Chỉ xem</span>
+              <span class="mentor-status">{{ gradeStatus() === 'saved' ? 'Đã lưu' : 'Cập nhật điểm' }}</span>
             </div>
             <div class="me10-score-value">
               <span class="mentor-meta">Điểm hiện tại</span>
               <strong>{{ item.score ?? 'Chưa có điểm' }}</strong>
             </div>
-            <p class="mentor-meta">Chưa thể lưu điểm vì thang điểm tối đa và quy tắc chấm chưa được xác nhận.</p>
+            <label class="me10-field-label" for="me10-score">Điểm mới</label>
+            <input
+              id="me10-score"
+              class="me10-input"
+              type="number"
+              min="0"
+              max="2147483647"
+              step="1"
+              inputmode="numeric"
+              [value]="scoreValue()"
+              [disabled]="gradeStatus() === 'saving'"
+              aria-describedby="me10-score-help"
+              (input)="setScore($event)"
+            />
+            <p id="me10-score-help" class="mentor-meta">Nhập số nguyên không âm. Hệ thống kiểm tra theo thang điểm bài tập.</p>
+            @if (gradeError()) { <p class="me10-form-error" role="alert">{{ gradeError() }}</p> }
+            @if (gradeStatus() === 'saved') { <p class="me10-form-success" role="status">Điểm đã được lưu.</p> }
+            <button
+              class="mentor-button mentor-button--primary"
+              type="button"
+              [disabled]="gradeStatus() === 'saving' || !canSaveScore()"
+              (click)="saveGrade()"
+            >
+              {{ gradeStatus() === 'saving' ? 'Đang lưu điểm…' : 'Lưu điểm' }}
+            </button>
           </section>
 
           <section class="mentor-card me10-form">
             <div class="me10-form-heading">
               <h2>Nhận xét</h2>
-              <span class="mentor-status">Chỉ xem</span>
+              <span class="mentor-status">{{ feedbackStatus() === 'saved' ? 'Đã lưu' : 'Gửi phản hồi' }}</span>
             </div>
             <div class="me10-feedback-value">{{ item.feedback || 'Chưa có nhận xét.' }}</div>
-            <p class="mentor-meta">Chưa thể lưu nhận xét vì định dạng đính kèm và cách lưu chưa được xác nhận.</p>
+            <label class="me10-field-label" for="me10-feedback">Nhận xét cho học viên</label>
+            <textarea
+              id="me10-feedback"
+              class="me10-input me10-textarea"
+              rows="4"
+              [value]="feedbackValue()"
+              [disabled]="feedbackStatus() === 'saving'"
+              (input)="setFeedback($event)"
+            ></textarea>
+            <p class="mentor-meta">Nhận xét dạng văn bản sẽ được lưu cùng bài nộp.</p>
+            @if (feedbackError()) { <p class="me10-form-error" role="alert">{{ feedbackError() }}</p> }
+            @if (feedbackStatus() === 'saved') { <p class="me10-form-success" role="status">Nhận xét đã được lưu.</p> }
+            <button
+              class="mentor-button mentor-button--primary"
+              type="button"
+              [disabled]="feedbackStatus() === 'saving' || !feedbackValue().trim()"
+              (click)="saveFeedback()"
+            >
+              {{ feedbackStatus() === 'saving' ? 'Đang lưu nhận xét…' : 'Lưu nhận xét' }}
+            </button>
           </section>
         </aside>
       </div>
