@@ -30,13 +30,6 @@
   user-select: none;
 }
 
-@media (max-width: 600px) {
-  .sowi-launcher {
-    width: 48px;
-    height: 48px;
-  }
-}
-
 .sowi-launcher--dragging {
   cursor: grabbing;
 }
@@ -186,13 +179,6 @@
   justify-content: center;
 }
 
-.sowi-empty-chat__eyebrow {
-  margin: 0 0 6px;
-  color: var(--study-accent);
-  font-size: 12px;
-  font-weight: 750;
-}
-
 .sowi-empty-chat h3 {
   margin: 0 0 6px;
   color: var(--study-ink);
@@ -253,6 +239,10 @@
   font-size: 11px;
   font-weight: 700;
 }
+
+.sowi-thinking-dots { animation: think .9s infinite; }
+
+@keyframes think { 50% { opacity: .35 } }
 
 .sowi-message__content {
   overflow-wrap: anywhere;
@@ -622,3 +612,5 @@ input {
     width: 100%;
   }
 }
+
+@media(prefers-reduced-motion:reduce){.sowi-thinking-dots{animation:none}}

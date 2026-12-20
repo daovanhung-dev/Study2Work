@@ -82,10 +82,9 @@
               </div>
             </section>
           }
-          <div class="sowi-messages" aria-live="polite" aria-relevant="additions text">
+          <div #chatMessages class="sowi-messages" aria-live="polite" aria-relevant="additions">
             @if (messages().length === 0) {
               <div class="sowi-empty-chat">
-                <p class="sowi-empty-chat__eyebrow">Xin chào, mình là Sowi</p>
                 <h3>Bạn muốn tìm hiểu điều gì?</h3>
                 <p>Hỏi về bài học, thuật toán hoặc cách bắt đầu một chủ đề mới.</p>
                 <div class="sowi-suggestions" aria-label="Gợi ý câu hỏi">
@@ -98,15 +97,29 @@
                 </div>
               </div>
             } @else {
-              @for (message of messages(); track $index) {
+              @for (message of messages(); track $index; let last = $last) {
                 <article class="sowi-message" [class.sowi-message--user]="message.role === 'user'">
                   <span class="sowi-message__author">{{ message.role === 'user' ? 'Bạn' : 'Sowi' }}</span>
-                  <div class="sowi-message__content" [innerHTML]="message.content | sowiMarkdown | async"></div>
+                  @let renderedContent = message.content | sowiMarkdown | async;
+                  @if (
+                    message.role === 'assistant'
+                    && last
+                    && (chatResponsePhase() === 'thinking' || (chatResponsePhase() === 'typing' && !message.content))
+                  ) {
+                    <div class="sowi-message__content" role="status">
+                      <span>Sowi đang suy nghĩ</span>
+                      <span class="sowi-thinking-dots" aria-hidden="true">…</span>
+                    </div>
+                  }
+                  @if (message.role === 'assistant' && last && isSendingChat()) {
+                    <div class="sowi-message__content" [style.white-space]="'pre-wrap'">{{ message.content }}</div>
+                  } @else if (message.content && renderedContent === null) {
+                    <div class="sowi-message__content" [style.white-space]="'pre-wrap'">{{ message.content }}</div>
+                  } @else {
+                    <div class="sowi-message__content" [innerHTML]="renderedContent"></div>
+                  }
                 </article>
               }
-            }
-            @if (isSendingChat()) {
-              <p class="sowi-chat-status" role="status">Sowi đang soạn câu trả lời…</p>
             }
             @if (chatError()) {
               <p class="sowi-error" role="alert">{{ chatError() }}</p>
@@ -122,10 +135,14 @@
               placeholder="Viết câu hỏi của bạn…"
               [ngModel]="chatDraft()"
               (ngModelChange)="updateChatDraft($event)"
+              (keydown)="onChatInputKeydown($event)"
               [ngModelOptions]="{ standalone: true }"
             ></textarea>
             <div class="sowi-chat-form__footer">
-              <p>Cuộc trò chuyện chỉ lưu trong phiên này.</p>
+              <p>
+                <span>Enter gửi · Shift+Enter xuống dòng</span>
+                <br />Cuộc trò chuyện chỉ lưu trong phiên này.
+              </p>
               <button class="sowi-primary-button" type="submit" [disabled]="isSendingChat() || !chatDraft().trim()">
                 Gửi
               </button>

@@ -78,6 +78,17 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
   private launcherDrag?: SowiLauncherDrag;
   private suppressLauncherClick = false;
   private chatSubscription: Subscription | null = null;
+  private chatThinkingTimer: ReturnType<typeof setTimeout> | null = null;
+  private chatTypingTimer: ReturnType<typeof setInterval> | null = null;
+  private chatMinimumThinkingElapsed = false;
+  private chatStreamCompleted = false;
+  private bufferedAssistantCharacters: string[] = [];
+  private revealedAssistantCharacters = 0;
+  private chatMessagesElement?: HTMLDivElement;
+  private chatMessagesObserver?: MutationObserver;
+  private chatScrollFrame?: number;
+  private readonly prefersReducedMotion = typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
   private panelPositionFrame?: number;
   private launcherPlacementTimer?: ReturnType<typeof setTimeout>;
   private launcherWasManuallyMoved = false;
@@ -92,6 +103,7 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
   readonly chatDraft = signal('');
   readonly chatError = signal<string | null>(null);
   readonly isSendingChat = signal(false);
+  readonly chatResponsePhase = signal<'idle' | 'thinking' | 'typing'>('idle');
   readonly studentEmailForCv = computed(() => this.currentRole() === 'student'
     ? this.studentSession.profile()?.email.trim().toLowerCase() || null
     : null);
@@ -141,6 +153,26 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
     this.panelElement = element?.nativeElement;
     this.isPanelPositioned.set(false);
     if (this.panelElement) this.schedulePanelPosition();
+  }
+
+  @ViewChild('chatMessages')
+  set chatMessages(element: ElementRef<HTMLDivElement> | undefined) {
+    this.chatMessagesObserver?.disconnect();
+    if (this.chatScrollFrame !== undefined && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.chatScrollFrame);
+      this.chatScrollFrame = undefined;
+    }
+    this.chatMessagesElement = element?.nativeElement;
+    if (!this.chatMessagesElement || typeof MutationObserver === 'undefined') return;
+    this.chatMessagesObserver = new MutationObserver(() => {
+      this.scrollChatToBottom();
+      this.scheduleChatScrollToBottom();
+    });
+    this.chatMessagesObserver.observe(this.chatMessagesElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
   }
 
   private async mountEditor(parent: HTMLDivElement): Promise<void> {
@@ -210,9 +242,9 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
         : null;
       if (activeEmail === this.activeStudentEmail) return;
       this.activeStudentEmail = activeEmail;
+      this.resetChatPresentation();
       this.chatSubscription?.unsubscribe();
       this.chatSubscription = null;
-      this.isSendingChat.set(false);
       this.messages.set([]);
       this.chatDraft.set('');
       this.chatError.set(null);
@@ -239,6 +271,13 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.resetChatPresentation();
+    this.chatSubscription?.unsubscribe();
+    this.chatSubscription = null;
+    this.chatMessagesObserver?.disconnect();
+    if (this.chatScrollFrame !== undefined && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.chatScrollFrame);
+    }
     this.contentObserver?.disconnect();
     if (this.launcherPlacementTimer !== undefined) clearTimeout(this.launcherPlacementTimer);
     if (this.panelPositionFrame !== undefined && typeof cancelAnimationFrame !== 'undefined') {
@@ -274,6 +313,12 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
     if (value.trim()) this.chatError.set(null);
   }
 
+  onChatInputKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || this.isSendingChat()) return;
+    event.preventDefault();
+    this.sendMessage();
+  }
+
   sendMessage(explicitMessage?: string): void {
     const content = (explicitMessage ?? this.chatDraft()).trim();
     if (!content || this.isSendingChat()) return;
@@ -282,26 +327,37 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
     const nextMessages = [...this.messages(), userMessage];
     this.messages.set(nextMessages);
     this.messages.update((messages) => [...messages, { role: 'assistant', content: '' }]);
+    this.scrollChatToBottom();
     this.chatDraft.set('');
     this.chatError.set(null);
+    this.resetChatPresentation();
     this.isSendingChat.set(true);
+    this.chatResponsePhase.set('thinking');
+    this.chatThinkingTimer = setTimeout(() => {
+      this.chatThinkingTimer = null;
+      this.chatMinimumThinkingElapsed = true;
+      this.revealBufferedAssistantResponse();
+    }, 680);
 
     const token$: Observable<string | undefined> = this.currentRole() === 'student'
       ? this.studentSession.getStudentAccessToken()
       : of<string | undefined>(undefined);
-    this.chatSubscription = token$.pipe(
+    const subscription = token$.pipe(
       switchMap((studyToken) => this.api.chatStream(nextMessages, studyToken)),
-      finalize(() => {
-        this.isSendingChat.set(false);
-        this.chatSubscription = null;
-      }))
+    )
       .subscribe({
-        next: (chunk) => this.messages.update((messages) => messages.map((message, index) => (
-          index === messages.length - 1 && message.role === 'assistant'
-            ? { ...message, content: message.content + chunk }
-            : message
-        ))),
+        next: (chunk) => {
+          for (const character of chunk) this.bufferedAssistantCharacters.push(character);
+          this.revealBufferedAssistantResponse();
+        },
+        complete: () => {
+          this.chatStreamCompleted = true;
+          this.revealBufferedAssistantResponse();
+        },
         error: (error: unknown) => {
+          this.resetChatPresentation();
+          this.isSendingChat.set(false);
+          this.chatSubscription = null;
           this.messages.update((messages) => {
             const lastMessage = messages.at(-1);
             return lastMessage?.role === 'assistant' && !lastMessage.content
@@ -309,8 +365,121 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
               : messages;
           });
           this.chatError.set(this.errorMessage(error, 'chat'));
+          this.scrollChatToBottom();
         },
       });
+    this.chatSubscription = subscription.closed ? null : subscription;
+  }
+
+  private revealBufferedAssistantResponse(): void {
+    if (!this.chatMinimumThinkingElapsed || this.chatResponsePhase() === 'idle') return;
+
+    if (this.revealedAssistantCharacters >= this.bufferedAssistantCharacters.length) {
+      if (this.chatStreamCompleted) {
+        this.finishChatResponse();
+      } else {
+        this.chatResponsePhase.set('thinking');
+      }
+      return;
+    }
+
+    if (this.prefersReducedMotion) {
+      if (!this.chatStreamCompleted) {
+        this.chatResponsePhase.set('thinking');
+        return;
+      }
+      this.revealedAssistantCharacters = this.bufferedAssistantCharacters.length;
+      const visibleText = this.bufferedAssistantCharacters.join('');
+      this.messages.update((messages) => messages.map((message, index) => (
+        index === messages.length - 1 && message.role === 'assistant'
+          ? { ...message, content: visibleText }
+          : message
+      )));
+      this.scrollChatToBottom();
+      this.finishChatResponse();
+      return;
+    }
+
+    if (this.chatTypingTimer !== null) return;
+    this.chatResponsePhase.set('typing');
+    this.chatTypingTimer = setInterval(() => {
+      this.revealedAssistantCharacters = Math.min(
+        this.bufferedAssistantCharacters.length,
+        this.revealedAssistantCharacters + 4,
+      );
+      const visibleText = this.bufferedAssistantCharacters
+        .slice(0, this.revealedAssistantCharacters)
+        .join('');
+      this.messages.update((messages) => messages.map((message, index) => (
+        index === messages.length - 1 && message.role === 'assistant'
+          ? { ...message, content: visibleText }
+          : message
+      )));
+      this.scrollChatToBottom();
+
+      if (this.revealedAssistantCharacters >= this.bufferedAssistantCharacters.length) {
+        this.clearChatTypingTimer();
+        this.revealBufferedAssistantResponse();
+      }
+    }, 32);
+  }
+
+  private finishChatResponse(): void {
+    this.clearChatPresentationTimers();
+    if (this.bufferedAssistantCharacters.length === 0) {
+      this.messages.update((messages) => {
+        const lastMessage = messages.at(-1);
+        return lastMessage?.role === 'assistant' && !lastMessage.content
+          ? messages.slice(0, -1)
+          : messages;
+      });
+      this.chatError.set('Sowi chưa gửi được câu trả lời. Bạn thử lại nhé.');
+      this.scrollChatToBottom();
+    }
+    this.chatResponsePhase.set('idle');
+    this.isSendingChat.set(false);
+    this.chatSubscription = null;
+  }
+
+  private resetChatPresentation(): void {
+    this.clearChatPresentationTimers();
+    this.chatMinimumThinkingElapsed = false;
+    this.chatStreamCompleted = false;
+    this.bufferedAssistantCharacters = [];
+    this.revealedAssistantCharacters = 0;
+    this.chatResponsePhase.set('idle');
+    this.isSendingChat.set(false);
+  }
+
+  private clearChatPresentationTimers(): void {
+    if (this.chatThinkingTimer !== null) {
+      clearTimeout(this.chatThinkingTimer);
+      this.chatThinkingTimer = null;
+    }
+    this.clearChatTypingTimer();
+  }
+
+  private clearChatTypingTimer(): void {
+    if (this.chatTypingTimer === null) return;
+    clearInterval(this.chatTypingTimer);
+    this.chatTypingTimer = null;
+  }
+
+  private scrollChatToBottom(): void {
+    const messages = this.chatMessagesElement;
+    if (messages) messages.scrollTop = messages.scrollHeight;
+  }
+
+  private scheduleChatScrollToBottom(): void {
+    if (typeof requestAnimationFrame === 'undefined') {
+      this.scrollChatToBottom();
+      return;
+    }
+    if (this.chatScrollFrame !== undefined) cancelAnimationFrame(this.chatScrollFrame);
+    this.chatScrollFrame = requestAnimationFrame(() => {
+      this.chatScrollFrame = undefined;
+      this.scrollChatToBottom();
+    });
   }
 
   askAboutCurrentCode(): void {
