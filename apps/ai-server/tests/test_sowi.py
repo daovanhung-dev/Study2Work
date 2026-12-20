@@ -51,6 +51,57 @@ class SowiApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(messages[-1], {"role": "user", "content": "Giải thích vòng lặp."})
         self.assertFalse(chat.await_args.kwargs["think"])
 
+    async def test_linked_chat_includes_own_cv_and_work_job_list(self) -> None:
+        with (
+            patch(
+                "app.module.chat.view.get_own_cv_context",
+                new=AsyncMock(return_value={"kynang": "React, TypeScript, PostgreSQL"}),
+            ) as get_cv,
+            patch(
+                "app.module.chat.view.get_open_jobs_context",
+                new=AsyncMock(return_value=[{"ten_vi_tri": "Frontend React Developer", "ky_nang": "React, TypeScript"}]),
+            ) as get_jobs,
+            patch(
+                "app.module.chat.view.ai_service.chat",
+                new=AsyncMock(return_value={"answer": "model response should be bypassed"}),
+            ) as chat,
+        ):
+            response = await self.client.post(
+                "/api/v1/chat",
+                headers={"Authorization": "Bearer local-student-token"},
+                json={"messages": [{"role": "user", "content": "Find a job that matches my CV"}]},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Frontend React Developer", response.json()["response"])
+        self.assertIn("K\u1ef9 n\u0103ng kh\u1edbp", response.json()["response"])
+        get_cv.assert_awaited_once_with("Bearer local-student-token")
+        get_jobs.assert_awaited_once_with()
+        chat.assert_not_awaited()
+
+    async def test_linked_chat_stream_returns_job_matches(self) -> None:
+        with (
+            patch(
+                "app.module.chat.view.get_own_cv_context",
+                new=AsyncMock(return_value={"kynang": "React, TypeScript"}),
+            ),
+            patch(
+                "app.module.chat.view.get_open_jobs_context",
+                new=AsyncMock(return_value=[{"ten_vi_tri": "Frontend React Developer", "ky_nang": "React, TypeScript"}]),
+            ),
+            patch("app.module.chat.view.ai_service.open_chat_stream", new=AsyncMock()) as open_stream,
+        ):
+            response = await self.client.post(
+                "/api/v1/chat/stream",
+                headers={"Authorization": "Bearer local-student-token"},
+                json={"messages": [{"role": "user", "content": "Find a job that matches my CV"}]},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Frontend React Developer", response.text)
+        self.assertIn("event: done", response.text)
+        open_stream.assert_not_awaited()
+
     async def test_readiness_returns_only_safe_available_status(self) -> None:
         with patch("app.main.ai_service.model_is_available", new=AsyncMock(return_value=True)):
             response = await self.client.get("/health/ready")

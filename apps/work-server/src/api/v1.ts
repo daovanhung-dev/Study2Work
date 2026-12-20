@@ -5,6 +5,7 @@ import { createAuthRouter } from "../modules/auth/routes.js";
 import { createBusinessJobsRouter, createJobsRouter } from "../modules/jobs/routes.js";
 import { createBusinessStudentCvRouter, createStudentCvRouter } from "../modules/cv/routes.js";
 import { createStudentRouter } from "../modules/students/routes.js";
+import { createSowiCvRouter } from "../modules/cv/sowi.routes.js";
 import { asyncHandler } from "../core/middleware.js";
 import { sendSuccess } from "../core/responses.js";
 import type { WorkDependencies } from "../core/dependencies.js";
@@ -27,6 +28,7 @@ export function createV1Router(dependencies: WorkDependencies): Router {
   router.use("/auth", createAuthRouter(dependencies));
   router.use("/students", createStudentRouter(dependencies));
   router.use("/jobs", createJobsRouter(dependencies));
+  router.use("/internal/sowi", createSowiCvRouter(dependencies));
 
   router.use(ensureAuthenticated);
 

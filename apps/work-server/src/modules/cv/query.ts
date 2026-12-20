@@ -10,6 +10,10 @@ export function findStudentCv(prisma: PrismaExecutor, studentId: number) {
   return prisma.cv.findFirst({ where: { sinhvien_id: BigInt(studentId) } });
 }
 
+export async function findStudentIdByEmail(prisma: PrismaExecutor, email: string) {
+  return prisma.sinhVien.findUnique({ where: { email }, select: { id: true } });
+}
+
 export function findOwnedCv(prisma: PrismaExecutor, cvId: number, studentId: number) {
   return prisma.cv.findFirst({ where: { id: BigInt(cvId), sinhvien_id: BigInt(studentId) }, select: { id: true } });
 }

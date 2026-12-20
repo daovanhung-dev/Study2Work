@@ -4,6 +4,8 @@ import { loadConfig, type WorkConfig } from "../src/core/config.js";
 
 const originalEnvironment = {
   APP_ENV: process.env.APP_ENV,
+  HOST: process.env.HOST,
+  PORT: process.env.PORT,
   DATABASE_URL: process.env.DATABASE_URL,
   DIRECT_DATABASE_URL: process.env.DIRECT_DATABASE_URL,
   JWT_SECRET: process.env.JWT_SECRET,
@@ -17,6 +19,7 @@ const validOverrides: WorkConfig = {
   directDatabaseUrl: "postgresql://test/direct",
   jwtSecret: "test-secret-that-is-long-enough-for-work-api",
   jwtExpires: "1h",
+  sowiServiceSecret: undefined,
   redisUrl: undefined,
   supabaseUrl: "",
   supabaseAnonKey: "",
@@ -29,24 +32,21 @@ afterEach(() => {
   }
 });
 
-describe("Work static configuration", () => {
-  it("loads the tracked static constants as the default configuration source", () => {
+describe("Work runtime configuration", () => {
+  it("uses environment values for runtime configuration", () => {
     process.env.DATABASE_URL = "postgresql://environment/should-not-win";
     process.env.DIRECT_DATABASE_URL = "postgresql://environment/direct-should-not-win";
     process.env.JWT_SECRET = "environment-secret-that-must-not-win";
 
     const config = loadConfig();
 
-    expect(config.appEnv).toBe("local");
-    expect(config.host).toBe("127.0.0.1");
-    expect(config.port).toBe(3002);
-    expect(config.databaseUrl).toContain("neon.tech");
-    expect(config.directDatabaseUrl).toBe(config.databaseUrl);
-    expect(config.jwtSecret).not.toBe(process.env.JWT_SECRET);
+    expect(config.databaseUrl).toBe(process.env.DATABASE_URL);
+    expect(config.directDatabaseUrl).toBe(process.env.DIRECT_DATABASE_URL);
+    expect(config.jwtSecret).toBe(process.env.JWT_SECRET);
     expect(config.jwtSecret.length).toBeGreaterThanOrEqual(32);
   });
 
-  it("uses explicit typed overrides instead of process.env", () => {
+  it("uses explicit typed overrides ahead of process.env", () => {
     process.env.APP_ENV = "production";
     process.env.DATABASE_URL = "postgresql://environment/should-not-win";
     process.env.DIRECT_DATABASE_URL = "postgresql://environment/direct-should-not-win";

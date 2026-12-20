@@ -23,7 +23,7 @@ async def sowi_chat_router(
 ) -> dict[str, str]:
     return await sowi_chat(
         sowi_chat_request=sowi_chat_request,
-        work_authorization=authorization,
+        study_authorization=authorization,
     )
 
 
@@ -34,7 +34,7 @@ async def sowi_chat_stream_router(
 ) -> StreamingResponse:
     return await sowi_chat_stream(
         sowi_chat_request=sowi_chat_request,
-        work_authorization=authorization,
+        study_authorization=authorization,
     )
 
 

@@ -122,11 +122,13 @@ storage and webhook operations).
 | `SUPABASE_URL`        | Supabase project URL.                                            |
 | `SUPABASE_ANON_KEY`   | Supabase anonymous key for legacy, unwired modules.              |
 
-`DATABASE_URL`, `DIRECT_DATABASE_URL` and `JWT_SECRET` are required static
-constants.
-`JWT_SECRET` must contain at least 32 characters. `PORT` defaults to `3000` and
-`JWT_EXPIRES` defaults to `1d`. Keep all credentials out of logs,
-documentation, tests and tracked source files.
+Work loads `apps/work-server/.env` at startup. `DATABASE_URL` and
+`DIRECT_DATABASE_URL` may be set directly; otherwise Work builds the PostgreSQL
+URL from `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and
+`DB_SCHEMA`, matching the Study Server configuration style. Runtime config can
+also be overridden through environment variables. `JWT_SECRET` must contain
+at least 32 characters. Keep credentials in the ignored local `.env` file, not
+in logs, tests, documentation or tracked source files.
 
 Passwords are stored as bcrypt hashes. Existing legacy plaintext rows remain
 login-compatible and are opportunistically rehashed after a successful login.

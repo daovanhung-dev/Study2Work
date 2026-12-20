@@ -7,7 +7,6 @@ import type {
   SowiChatResponse,
   SowiLanguage,
   SowiRunResult,
-  SowiWorkLoginResponse,
 } from './sowi-assistant.models';
 
 @Injectable({ providedIn: 'root' })
@@ -15,19 +14,15 @@ export class SowiAssistantApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/sowi-api';
 
-  linkWorkAccount(email: string, password: string): Observable<SowiWorkLoginResponse> {
-    return this.http.post<SowiWorkLoginResponse>('/work-api/auth/student/login', { email, password });
-  }
-
-  chat(messages: readonly SowiChatMessage[], workToken?: string): Observable<SowiChatResponse> {
+  chat(messages: readonly SowiChatMessage[], studyToken?: string): Observable<SowiChatResponse> {
     return this.http.post<SowiChatResponse>(
       `${this.baseUrl}/chat`,
       { messages },
-      { headers: workToken ? { Authorization: `Bearer ${workToken}` } : undefined },
+      { headers: studyToken ? { Authorization: `Bearer ${studyToken}` } : undefined },
     );
   }
 
-  chatStream(messages: readonly SowiChatMessage[], workToken?: string): Observable<string> {
+  chatStream(messages: readonly SowiChatMessage[], studyToken?: string): Observable<string> {
     return new Observable((subscriber) => {
       const controller = new AbortController();
       let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
@@ -114,7 +109,7 @@ export class SowiAssistantApiService {
             headers: {
               Accept: 'text/event-stream',
               'Content-Type': 'application/json',
-              ...(workToken ? { Authorization: `Bearer ${workToken}` } : {}),
+              ...(studyToken ? { Authorization: `Bearer ${studyToken}` } : {}),
             },
             body: JSON.stringify({ messages }),
             signal: controller.signal,

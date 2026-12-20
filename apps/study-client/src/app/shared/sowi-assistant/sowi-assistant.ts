@@ -15,7 +15,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { filter, finalize, type Subscription } from 'rxjs';
+import { filter, finalize, of, switchMap, type Observable, type Subscription } from 'rxjs';
 
 import { AdminSessionService } from '../../core/auth/admin-session.service';
 import { MentorSessionService } from '../../core/auth/mentor-session.service';
@@ -92,13 +92,9 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
   readonly chatDraft = signal('');
   readonly chatError = signal<string | null>(null);
   readonly isSendingChat = signal(false);
-  private readonly workAccessToken = signal<string | null>(null);
-  readonly workAccountEmail = signal<string | null>(null);
-  readonly workLoginEmail = signal('');
-  readonly workLoginPassword = signal('');
-  readonly isLinkingWork = signal(false);
-  readonly workLinkError = signal<string | null>(null);
-  private workLinkAttempt = 0;
+  readonly studentEmailForCv = computed(() => this.currentRole() === 'student'
+    ? this.studentSession.profile()?.email.trim().toLowerCase() || null
+    : null);
   readonly language = signal<SowiLanguage>('python');
   readonly stdin = signal('');
   readonly isRunningCode = signal(false);
@@ -214,8 +210,9 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
         : null;
       if (activeEmail === this.activeStudentEmail) return;
       this.activeStudentEmail = activeEmail;
-      this.disconnectWorkAccount();
-      this.workLoginEmail.set('');
+      this.chatSubscription?.unsubscribe();
+      this.chatSubscription = null;
+      this.isSendingChat.set(false);
       this.messages.set([]);
       this.chatDraft.set('');
       this.chatError.set(null);
@@ -277,92 +274,6 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
     if (value.trim()) this.chatError.set(null);
   }
 
-  updateWorkLoginEmail(value: string): void {
-    this.workLoginEmail.set(value);
-    this.workLinkError.set(null);
-  }
-
-  updateWorkLoginPassword(value: string): void {
-    this.workLoginPassword.set(value);
-    this.workLinkError.set(null);
-  }
-
-  connectWorkAccount(): void {
-    const email = this.workLoginEmail().trim();
-    const password = this.workLoginPassword();
-    if (this.currentRole() !== 'student' || this.isLinkingWork()) return;
-    if (!email || !password) {
-      this.workLinkError.set('Nhập email và mật khẩu tài khoản Work.');
-      return;
-    }
-    const studyIdentity = this.studentSession.profile()?.email.trim().toLowerCase() || null;
-    if (!studyIdentity) {
-      this.workLinkError.set('Phiên đăng nhập Study không còn hợp lệ. Hãy đăng nhập lại.');
-      return;
-    }
-    this.activeStudentEmail = studyIdentity;
-    const attempt = ++this.workLinkAttempt;
-
-    this.workLinkError.set(null);
-    this.isLinkingWork.set(true);
-    this.api.linkWorkAccount(email, password)
-      .pipe(finalize(() => {
-        if (attempt !== this.workLinkAttempt) return;
-        this.isLinkingWork.set(false);
-        this.workLoginPassword.set('');
-      }))
-      .subscribe({
-        next: (response) => {
-          if (
-            attempt !== this.workLinkAttempt
-            || this.currentRole() !== 'student'
-            || this.activeStudentEmail !== studyIdentity
-          ) return;
-          const linkedUser = response.success ? response.data?.user : null;
-          const token = response.success ? response.data?.token : null;
-          if (!token || !linkedUser?.email || linkedUser.role !== 'student') {
-            this.workLinkError.set('Work không trả về phiên đăng nhập sinh viên hợp lệ.');
-            return;
-          }
-          this.workAccessToken.set(token);
-          this.workAccountEmail.set(linkedUser.email);
-          this.workLoginEmail.set(linkedUser.email);
-        },
-        error: (error: unknown) => {
-          if (
-            attempt !== this.workLinkAttempt
-            || this.currentRole() !== 'student'
-            || this.activeStudentEmail !== studyIdentity
-          ) return;
-          if (error instanceof HttpErrorResponse && error.status === 401) {
-            this.workLinkError.set('Email hoặc mật khẩu Work không đúng.');
-          } else if (error instanceof HttpErrorResponse && error.status === 0) {
-            this.workLinkError.set('Không kết nối được Work API tại cổng 3002.');
-          } else {
-            this.workLinkError.set('Chưa thể liên kết Work lúc này. Hãy thử lại sau.');
-          }
-        },
-      });
-  }
-
-  disconnectWorkAccount(): void {
-    const currentChat = this.chatSubscription;
-    this.chatSubscription = null;
-    currentChat?.unsubscribe();
-    this.messages.update((messages) => {
-      const lastMessage = messages.at(-1);
-      return lastMessage?.role === 'assistant' && !lastMessage.content
-        ? messages.slice(0, -1)
-        : messages;
-    });
-    this.workLinkAttempt += 1;
-    this.isLinkingWork.set(false);
-    this.workLoginPassword.set('');
-    this.workAccessToken.set(null);
-    this.workAccountEmail.set(null);
-    this.workLinkError.set(null);
-  }
-
   sendMessage(explicitMessage?: string): void {
     const content = (explicitMessage ?? this.chatDraft()).trim();
     if (!content || this.isSendingChat()) return;
@@ -375,9 +286,12 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
     this.chatError.set(null);
     this.isSendingChat.set(true);
 
-    const workToken = this.currentRole() === 'student' ? this.workAccessToken() ?? undefined : undefined;
-    this.chatSubscription = this.api.chatStream(nextMessages, workToken)
-      .pipe(finalize(() => {
+    const token$: Observable<string | undefined> = this.currentRole() === 'student'
+      ? this.studentSession.getStudentAccessToken()
+      : of<string | undefined>(undefined);
+    this.chatSubscription = token$.pipe(
+      switchMap((studyToken) => this.api.chatStream(nextMessages, studyToken)),
+      finalize(() => {
         this.isSendingChat.set(false);
         this.chatSubscription = null;
       }))
@@ -388,9 +302,6 @@ export class SowiAssistant implements AfterViewInit, OnDestroy {
             : message
         ))),
         error: (error: unknown) => {
-          if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403)) {
-            this.disconnectWorkAccount();
-          }
           this.messages.update((messages) => {
             const lastMessage = messages.at(-1);
             return lastMessage?.role === 'assistant' && !lastMessage.content

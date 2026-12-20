@@ -10,7 +10,8 @@
     "prisma:generate": "node --loader ts-node/esm scripts/prisma-with-constants.ts generate",
     "prisma:validate": "node --loader ts-node/esm scripts/prisma-with-constants.ts validate",
     "prisma:migrate:deploy": "node --loader ts-node/esm scripts/prisma-with-constants.ts migrate deploy",
-    "seed:accounts": "node --loader ts-node/esm scripts/seed-accounts.ts"
+    "seed:accounts": "node --loader ts-node/esm scripts/seed-accounts.ts",
+    "seed:sowi:local": "node --loader ts-node/esm scripts/seed-sowi-local.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.3.0",

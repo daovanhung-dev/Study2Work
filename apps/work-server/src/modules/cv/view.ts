@@ -3,7 +3,7 @@ import type { PrismaClient } from "@prisma/client";
 import { ApiError } from "../../core/responses.js";
 import type { UseCaseResult } from "../../core/use-case.js";
 import { isUniqueConstraintError } from "../../utils/prisma-errors.js";
-import { countStudentCvs, findOwnedCv, findStudentCv, insertCv, updateCv as updateCvRecord } from "./query.js";
+import { countStudentCvs, findOwnedCv, findStudentCv, findStudentIdByEmail, insertCv, updateCv as updateCvRecord } from "./query.js";
 import { cvIdSchema } from "./models.js";
 import { normalizeCvData, validateCvData } from "./validate.js";
 
@@ -59,6 +59,13 @@ export async function updateCv(
 export async function getStudentCv(prisma: PrismaClient, rawStudentId: string | string[]): Promise<UseCaseResult> {
   const studentId = parseCvId(rawStudentId, "ID sinh viên không hợp lệ.");
   const data = await findStudentCv(prisma, studentId);
+  if (!data) throw new ApiError({ statusCode: 404, businessCode: "CV_NOT_FOUND", message: "Không tìm thấy CV." });
+  return { statusCode: 200, businessCode: "CV_LOADED", message: "Đã tải CV ứng viên.", data };
+}
+
+export async function getStudentCvByEmail(prisma: PrismaClient, email: string): Promise<UseCaseResult> {
+  const student = await findStudentIdByEmail(prisma, email);
+  const data = student ? await findStudentCv(prisma, Number(student.id)) : null;
   if (!data) throw new ApiError({ statusCode: 404, businessCode: "CV_NOT_FOUND", message: "Không tìm thấy CV." });
   return { statusCode: 200, businessCode: "CV_LOADED", message: "Đã tải CV ứng viên.", data };
 }

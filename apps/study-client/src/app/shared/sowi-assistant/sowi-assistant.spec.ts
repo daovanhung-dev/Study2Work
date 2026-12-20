@@ -20,7 +20,11 @@ async function createAssistant(url: string, sessionState: SessionState = {}) {
     url,
     events: new Subject<NavigationEnd>(),
   } as unknown as Router;
-  const studentSession = { isAuthenticated: vi.fn(() => sessionState.student ?? false) };
+  const studentSession = {
+    isAuthenticated: vi.fn(() => sessionState.student ?? false),
+    profile: vi.fn(() => sessionState.student ? { email: 'sowi.student.local@study2work.dev' } : null),
+    getStudentAccessToken: vi.fn(() => of('study-access-token')),
+  };
   const mentorSession = { isAuthenticated: vi.fn(() => sessionState.mentor ?? false) };
   const adminSession = { isAuthenticated: vi.fn(() => sessionState.admin ?? false) };
   const api = {
@@ -84,6 +88,19 @@ describe('SowiAssistant', () => {
     expect([...mentorRoot.querySelectorAll('.sowi-tab')].some((tab) => tab.textContent?.trim() === 'IDE')).toBe(true);
   });
 
+  it('sends the active Study session token to Sowi without a Work login step', async () => {
+    const { fixture, api } = await createAssistant('/student/courses', { student: true });
+    const assistant = fixture.componentInstance;
+    assistant.toggleAssistant();
+    fixture.detectChanges();
+    assistant.sendMessage('Tìm việc phù hợp với CV của tôi');
+    expect(api.chatStream).toHaveBeenCalledWith(
+      [{ role: 'user', content: 'Tìm việc phù hợp với CV của tôi' }],
+      'study-access-token',
+    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('sowi.student.local@study2work.dev');
+  });
+
   it('keeps Chat for authenticated Admins and hides on Admin login', async () => {
     const admin = await createAssistant('/admin/users', { admin: true });
     const adminRoot = admin.fixture.nativeElement as HTMLElement;
@@ -112,7 +129,7 @@ describe('SowiAssistant', () => {
 
     expect(assistant.isSendingChat()).toBe(true);
     expect(root.querySelectorAll('.sowi-message')).toHaveLength(2);
-    expect(api.chatStream).toHaveBeenCalledWith([{ role: 'user', content: '**VIỆT NAM**' }]);
+    expect(api.chatStream).toHaveBeenCalledWith([{ role: 'user', content: '**VIỆT NAM**' }], undefined);
     expect(root.querySelectorAll('.sowi-message__content')[0]?.querySelector('strong')?.textContent).toBe('VIỆT NAM');
 
     stream.next('Bắt đầu **in ');
