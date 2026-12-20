@@ -317,7 +317,7 @@
 
 .footer-link-group h2 {
   margin: 0 0 12px;
-  color: color-mix(in srgb, var(--study-surface) 78%, var(--study-ink));
+  color: var(--study-surface);
   font-size: var(--study-type-caption);
   font-weight: 700;
   letter-spacing: 0.1em;

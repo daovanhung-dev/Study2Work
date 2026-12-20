@@ -127,6 +127,10 @@ describe('ME02Page', () => {
     harness.fixture.detectChanges();
 
     expect(harness.routeNativeElement?.textContent).toContain('Đã tạo bản nháp');
+    const firstLectureLink = harness.routeNativeElement?.querySelector<HTMLAnchorElement>(
+      'a[href="/mentor/courses/42/lectures/new"]',
+    );
+    expect(firstLectureLink?.textContent).toContain('Tạo bài giảng đầu tiên');
     expect(page.selectedImages()).toEqual([]);
     expect(harness.routeNativeElement?.querySelector('input[name="price"]')).toBeNull();
     expect(harness.routeNativeElement?.textContent?.toLowerCase()).not.toContain('học phí');

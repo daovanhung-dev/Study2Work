@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ActivatedRoute,
@@ -27,9 +28,11 @@ type StudentShellMode = 'portal' | 'focus' | 'custom' | 'legacy' | 'blank';
   styleUrl: './student-layout.css',
   templateUrl: './student-layout.html',
 })
-export class StudentLayout {
+export class StudentLayout implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private studentStylesheet: HTMLLinkElement | null = null;
   readonly session = inject(StudentSessionService);
   readonly loginBusy = signal(false);
   readonly isRestoringSession = signal(false);
@@ -42,6 +45,24 @@ export class StudentLayout {
   isLearningWorkspace = false;
   isWorkspaceDesign = false;
   isWorkspaceChromeOnly = false;
+
+  ngOnInit(): void {
+    const existing = this.document.head.querySelector<HTMLLinkElement>(
+      'link[data-study-student-styles="true"]',
+    );
+    if (existing) return;
+
+    const stylesheet = this.document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = new URL('student.css', this.document.baseURI).href;
+    stylesheet.dataset['studyStudentStyles'] = 'true';
+    this.document.head.appendChild(stylesheet);
+    this.studentStylesheet = stylesheet;
+  }
+
+  ngOnDestroy(): void {
+    this.studentStylesheet?.remove();
+  }
 
   get workspaceSection(): 'overview' | 'courses' | 'discovery' | 'progress' | 'profile' | null {
     const path = this.router.url.split('?')[0];

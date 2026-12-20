@@ -11,8 +11,11 @@
     <p class="mentor-card" role="status">
       Đã tạo bản nháp: <strong>{{ created.title }}</strong>
       @if (safeId(created.id); as createdId) {
-        <a class="mentor-button mentor-button--small" [routerLink]="['/mentor/courses', createdId]">
-          Thêm bài giảng
+        <a
+          class="mentor-button mentor-button--small"
+          [routerLink]="['/mentor/courses', createdId, 'lectures', 'new']"
+        >
+          Tạo bài giảng đầu tiên
         </a>
       }
     </p>
