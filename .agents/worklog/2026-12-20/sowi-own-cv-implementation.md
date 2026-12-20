@@ -180,9 +180,20 @@ The Study and Work accounts are linked by the user's explicit Work sign-in. The 
 
 ## MANUAL_TEST_SCENARIO
 
-1. Keep AI, Work, Study API, and Study Web running at `127.0.0.1:3000`, `:3002`, `:3003`, and `:4200` respectively.
-2. Open `http://127.0.0.1:4200`, sign in to Study with a Student account, open Sowi, and connect the intended Work Student account. Confirm the displayed Work email is the account whose CV should be used.
-3. In browser Network, confirm `POST /work-api/auth/student/login` succeeds and the chat request goes to `/sowi-api/chat/stream`. Ask Sowi: `Tóm tắt CV Work đang liên kết của tôi; nêu vị trí/ngành, kỹ năng và kinh nghiệm có trong CV.` It should use only fields present in that account's CV.
-4. Disconnect Work and ask the same question. Sowi should have no CV context. Reloading the page should also clear the link and require Work sign-in again.
-5. For a Work account without a CV, the CV API returns `CV_NOT_FOUND`; Sowi must not claim it read a CV. For an expired/invalid Work token, expect a relink message.
-6. Do not copy or share the Work Bearer token from Network tools. The authenticated positive path and these outcomes remain unverified until run with a Work account on the intended local DB.
+### Preconditions
+
+- AI `127.0.0.1:3000`, Work `:3002`, Study API `:3003`, and Study Web `:4200` are ready.
+- Use a Study Student account and the Work Student account intended to be linked; check the Work email shown by Sowi.
+- For TC-01, the linked Work student needs a CV containing a distinctive value such as `SOWI-LOCAL-CV-7391` in a professional field. This value has not been seeded yet.
+
+| ID | Scenario | Steps | Expected result |
+|---|---|---|---|
+| TC-01 | Linked student can ask about own CV | Sign into Study; connect the intended Work account; ask Sowi to repeat the distinctive CV value and summarize the CV. | Work login succeeds; Sowi can use the distinctive value and fields from that Work CV only. |
+| TC-02 | Chat without a Work link | Disconnect Work; ask for the same distinctive value. | Sowi does not reveal or claim to know the CV value. Ordinary chat still works. |
+| TC-03 | Invalid Work login | Disconnect; enter an incorrect Work password. | Login fails with a useful error; no Work account appears linked. |
+| TC-04 | Linked Work account has no CV | Link a Work student with no CV; ask Sowi to summarize the CV. | Sowi does not invent a CV; Work responds with `CV_NOT_FOUND`. |
+| TC-05 | Reload clears the link | Link Work, then reload the browser and open Sowi. | Link is cleared because the token is tab-memory only; Work sign-in is required again. |
+| TC-06 | Work token expires or is rejected | Use an expired/revoked Work session and send a chat message. | Sowi asks the user to link Work again and does not continue with CV context. |
+| TC-07 | Study identity changes | Link Work, then sign out or switch Study Student account. | Link and old conversation are cleared; the prior student's CV context is not reused. |
+
+In browser Network, observe the Work login request and Sowi chat request; do not copy or share the Work Bearer token. The authenticated positive path and these outcomes remain unverified until run against the intended local DB.
