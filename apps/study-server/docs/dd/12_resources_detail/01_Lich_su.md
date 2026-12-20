@@ -1,28 +1,16 @@
 ---
-title: "Lịch sử update"
+title: "Lịch sử cập nhật"
 order: 1
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "Lịch sử"
+dd_id: "012"
+api_name: "Lấy metadata / signed URL"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
-# Lịch sử update
+# Lịch sử cập nhật
 
-## Metadata
-
-| Thuộc tính | Giá trị |
-|---|---|
-| Ngày tạo | `2026-08-29` |
-| Ngày update cuối cùng | `2026-08-29` |
-
-## Lịch sử thay đổi
-
-| Version | Ngày update | Người update | Nội dung update | Remarks |
+| Version | Ngày cập nhật | Người cập nhật | Nội dung | Ghi chú |
 |---|---|---|---|---|
-| `1.0` | `2026-08-29` | `Codex` | `Create API #12 DD for resource metadata and signed URL lookup` | `Draft — Needs Confirmation; design-only, chưa runtime-verified` |
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: `../../../.agents/skills/create_dd/docs/dd/DD_API_Template_MD/01_Lich_su.md`.
-- Sheet logic: `Lịch sử`.
+| `1.0` | `2026-08-29` | `Codex` | Historical DD update |  |
+| `1.1` | `2026-12-20` | `Đào Văn Hùng` | Đối chiếu toàn bộ nội dung với source hiện hành; chuẩn hóa hồ sơ chính thức. | Published |

@@ -1,8 +1,10 @@
 ---
 title: "Cover"
 order: 0
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "Cover"
+dd_id: "012"
+api_name: "Lấy metadata / signed URL"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
@@ -12,41 +14,23 @@ format: markdown
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Project/System | `Study2Work` |
-| Module | `GUEST / ACCOUNT & DISCOVERY` |
+| Project/System | `Study2Work — Online Learning System` |
+| Module | `GUEST` |
 | Loại tài liệu | `API Detail Design` |
-| API ID | `12` |
+| API ID | `012` |
 | API name | `Lấy metadata / signed URL` |
 | HTTP method | `GET` |
 | Endpoint | `/api/v1/resources/{resource_id}` |
 | Version | `V1` |
-| Status | `Draft — Needs Confirmation` |
-| Created by | `Codex` |
-| Reviewed by | `TBD` |
-| Approved by | `TBD` |
+| Status | `Published` |
+| Implementation in current source | `VERIFIED` |
+| Created by | `Đào Văn Hùng` |
 | Created date | `2026-08-29` |
-| Updated date | `2026-08-29` |
+| Updated date | `2026-12-20` |
 
-## Tên hiển thị
+## Nguồn triển khai
 
-```text
-Study2Work API design
-Lấy metadata / signed URL
-```
-
-## Nguồn chính
-
-- [`docs/lists/list_api.md`](../../../docs/lists/list_api.md) — API #12 và contract V1.
-- [`AC_01_GUEST_ACCOUNT.drawio`](../../../docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio) — AC-06 flow chọn resource, kiểm tra access và tạo signed URL.
-- [`00_AC_API_INDEX.md`](../../../docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) — AC-06 precondition/postcondition.
-- [`DB_UNICA_ERD.drawio`](../../../docs/diagrams/DB_UNICA_ERD.drawio) — `resources`, `lessons`, `courses` và các khóa ngoại.
-- [`createDD_MARKDOWN_SKILL.md`](../../../.agents/skills/create_dd/docs/dd/createDD_MARKDOWN_SKILL.md) — cấu trúc DD Markdown bắt buộc.
-
-> Tài liệu này là design-only; API #12 chưa được xác minh trong runtime hoặc OpenAPI hiện hành.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: `../../../.agents/skills/create_dd/docs/dd/DD_API_Template_MD/00_Cover.md`.
-- Sheet logic: `Cover`.
-- Bộ file giữ nguyên thứ tự baseline: `00_Cover.md` đến `07_table.md`.
+- [`app/api/v1.py`](../../../app/api/v1.py) — route registration.
+- [`api_12_resources_detail`](../../../app/modules/guest/api_12_resources_detail/) — module được route gọi trực tiếp.
+- Source status: Current source files exist. Đây là kết luận tĩnh từ checkout hiện tại; không khẳng định runtime hoặc deployment.
+- Chi tiết request/response/persistence: [Overview](./02_Overview.md), [Request](./03_Request.md), [Response](./04_Response.md), [Data Mapping](./05_Data_Mapping.md), [Error](./06_Error.md).

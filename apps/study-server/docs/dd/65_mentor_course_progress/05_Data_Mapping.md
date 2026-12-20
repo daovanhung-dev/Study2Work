@@ -1,147 +1,122 @@
 ---
 title: "Data Mapping"
 order: 5
-dd_id: "65"
+dd_id: "065"
 api_name: "Lấy tiến độ toàn lớp"
-source_sheet: "3. Data mapping"
-status: "Draft — Needs Confirmation"
+status: "Published"
+source_status: "VERIFIED"
+format: markdown
 ---
 
 # Data Mapping
 
-## Response Source Matrix — contract trực tiếp
+## SQL statements trong module
 
-| Response field | Contract type | Candidate source | Mapping/null rule | Evidence |
-|---|---|---|---|---|
-| success | boolean | Envelope success branch | true trên success; false trên error | Shared envelope; local HTTP tests. |
-| businessCode | string | Catalog | Success literal DESIGN_RESOURCE_RETRIEVED | DIRECT. |
-| message | string | Application message | `Course progress retrieved.` hoặc `No students found.` | Local runtime; message wording is not direct catalog data. |
-| data.items[] | Course[] | Catalog reusable Course | Giữ nguyên kiểu trực tiếp | DIRECT; lệch intent AC-26. |
-| items[].id | int64 | Legacy candidate courses.id | Course ID, không phải learner ID | Candidate only; live schema chưa xác minh. |
-| items[].title | string | Legacy candidate courses.name | name → title | Candidate mapping; chưa giải quyết progress. |
-| items[].description | string? | courses.description | Giữ optional/null policy cần xác nhận | Legacy candidate. |
-| items[].thumbnail_url | uri? | courses.thumbnail_url | Giữ optional/null policy cần xác nhận | Legacy candidate. |
-| items[].price | decimal-string | courses.price | Serialize decimal theo string | Candidate; decimal precision/currency chưa chốt ở đây. |
-| items[].status | CourseStatus | courses.status | Trả enum được lưu | Enum members/schema deployment chưa xác nhận. |
-| items[].mentor | UserSummary | Course owner relation | id, full_name, avatar_url? | Candidate; JWT/mentor identity mapping unresolved. |
-| items[].category | Category? | Không có relation được phê duyệt | Không tự thêm join hay fabricate object | SOURCE_REQUIRED. |
-| data.pagination | PageMeta | Request/roster query | page, size, total, total_pages | Schema direct; API không khai báo pagination inputs. |
-| meta | object | Envelope | Empty object từ shared success helper | Local HTTP tests. |
-| traceId | uuid | Request trace context | Propagate current trace | Shared convention; local HTTP test. |
-
-## Query Matrix — candidate legacy mapping
-
-`query.py` hiện có hai SQL constants. Đây là local legacy BIGINT mapping; checked-in DDL không chứng minh live schema.
-
-| Query | Type | Candidate relation/columns | Predicate/join | Group/order | Evidence/status |
-|---|---|---|---|---|---|
-| Q1 | SELECT | courses.id, courses.mentor_id | id=:course_id | One owner row | Local direct-owner check uses API #62 pattern; DERIVED. |
-| Q2 | SELECT | enrollments.course_id, enrollments.user_id, users.id/full_name/avatar_url/role | Join course and user; course_id=:course_id, mentor_id=:mentor_id, status ACTIVE, role STUDENT | DISTINCT user; order by user ID | Local SQL; active/role/owner mapping DERIVED from API #62. |
-| Q3 | SELECT | lessons.id, lessons.course_id, lessons.status | Course match; status PUBLISHED | Denominator count | Local SQL; DERIVED from API #9. |
-| Q4 | SELECT | lesson_progress.id, user_id, lesson_id, status, progress_percent, last_accessed_at | Join only to Q3 published lessons | DISTINCT ON pair; latest last_accessed_at DESC NULLS LAST, id DESC | Local SQL; duplicate resolution DERIVED because DDL has no unique pair. |
-| Q5 | SELECT | progress status/percent by student | One chosen row per learner/published lesson; missing row becomes zero | completed count, percent sum, invalid status/range count | Local SQL/view; invalid state returns safe 500. |
-
-## Local aggregation — DERIVED
-
-- Learner set: distinct user IDs reached through `ACTIVE` enrollments for the requested course where `users.role='STUDENT'`.
-- total_lessons: count of course lessons with status='PUBLISHED'.
-- For duplicate progress rows, select the latest by `last_accessed_at DESC NULLS LAST`, then `id DESC`.
-- completed_lessons: count selected rows with status `COMPLETED` within the published denominator.
-- progress_percent: floor of sum of each selected progress percent, treating missing row/NULL percent as zero, divided by total_lessons; if there are no published lessons, return zero.
-- Selected status outside `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, or non-NULL percent outside 0..100 is treated as invalid stored projection and returns safe 500. Legacy DDL does not enforce these checks.
-- A course with no learners returns an empty items list. The one-page metadata uses page=1, size=total=items count, total_pages=1 when nonempty and 0 when empty.
-- These are local DERIVED fallbacks. Legacy DDL is candidate only; live schema, enum policy and business approval remain unverified.
-
-## Local response mapping — not the catalog contract
-
-| Candidate field | Type | Candidate source/transform | Status |
+| Source | SQL symbol/function | Operation | Tables identified |
 |---|---|---|---|
-| student | UserSummary | users reached through active Student enrollment | DERIVED from API #62; direct Course schema has no student member. |
-| completed_lessons | int32 | Count latest selected COMPLETED rows within denominator | DERIVED local status rule. |
-| total_lessons | int32 | Published lesson count | DERIVED from API #9 visibility. |
-| progress_percent | int32 | floor(progress_sum / total_lessons), bounded 0..100 | DERIVED local formula; 0 for empty denominator. |
+| `query.py` | `FIND_MENTOR_COURSE` | `SELECT` | `courses` |
+| `query.py` | `LIST_ACTIVE_STUDENT_PROGRESS` | `SELECT` | `enrollments`, `lessons`, `lesson_progress`, `course_students`, `published_lessons`, `courses`, `users`, `latest_progress`, `lesson_total`, `progress_by_student` |
 
-## Mutation Matrix
+## SQL source excerpts
 
-| Operation | Target | Condition | Fields | Status |
-|---|---|---|---|---|
-| None | N/A | GET is read-only | No INSERT/UPDATE/DELETE | N/A — READ-ONLY API |
+### `FIND_MENTOR_COURSE` — SELECT
 
-## Phụ lục đối chiếu nguồn Excel
-- Workbook nguồn: `DD_API_Template(1).xlsx`
-- Sheet nguồn: `3. Data mapping`
-- Dimension: `B1:BB61`
-- Trạng thái: `visible`
-- Số ô có dữ liệu/công thức: `63`
-- Số vùng merge: `0`
+Source: `query.py`; identified tables: `courses`.
 
-<details>
-<summary>Bản ghi từng ô có dữ liệu hoặc công thức</summary>
+```sql
+SELECT
+    id,
+    mentor_id
+FROM courses
+WHERE id = :course_id
+LIMIT 1
+```
 
-| Hàng | Ô | Giá trị nguồn | Công thức nguồn |
-|---:|---|---|---|
-| 2 | `B2` | Flow xử lý data |  |
-| 4 | `D4` | 0. |  |
-| 4 | `E4` | Check quyền |  |
-| 5 | `E5` | ・ |  |
-| 5 | `F5` | Thực hiện check quyền |  |
-| 6 | `E6` | ・ |  |
-| 6 | `F6` | Get count khi get data từ … |  |
-| 7 | `G7` | Table get |  |
-| 7 | `K7` | : |  |
-| 8 | `G8` | Conditions |  |
-| 8 | `K8` | : |  |
-| 10 | `E10` | ・ |  |
-| 10 | `F10` | Trường hợp giá trị get được lớn hơn 0, thực hiện các xử lý tiếp theo |  |
-| 11 | `E11` | ・ |  |
-| 11 | `F11` | Trường hợp giá trị get được bằng 0, trả về status 2 |  |
-| 13 | `D13` | 1. |  |
-| 13 | `E13` | validate data input |  |
-| 14 | `F14` | refer sheet [４．Error] |  |
-| 16 | `D16` | 2. |  |
-| 16 | `E16` | Get thông tin… |  |
-| 18 | `F18` | Table get |  |
-| 18 | `K18` | Column get |  |
-| 18 | `P18` | Chú thích |  |
-| 18 | `U18` | Remarks |  |
-| 29 | `F29` | Target table / join condition |  |
-| 30 | `F30` | Target table |  |
-| 30 | `N30` | Join condition |  |
-| 30 | `AL30` | 結合種類 |  |
-| 31 | `F31` | txn_ams_t0320 AS a |  |
-| 32 | `F32` | txn_amm_v0002 AS b |  |
-| 32 | `N32` | ON a . chy_typ = b . kbn_typ AND b . dmin_cd = A AND b . kbnknr_cd = 001 |  |
-| 32 | `AL32` | LEFT JOIN |  |
-| 33 | `F33` | txn_amm_v0002 AS c |  |
-| 33 | `N33` | ON a . chy_typ = c . kbn_typ AND c . dmin_cd = A AND c . kbnknr_cd = Z02 |  |
-| 33 | `AL33` | LEFT JOIN |  |
-| 35 | `F35` | ・ |  |
-| 35 | `G35` | Điều kiện get data |  |
-| 37 | `F37` | ・ |  |
-| 37 | `G37` | Điều kiện sort |  |
-| 41 | `D41` | 3. |  |
-| 41 | `E41` | Insert/Update thông tin … |  |
-| 42 | `E42` | Update table…. |  |
-| 43 | `E43` | ・ |  |
-| 43 | `F43` | Items update |  |
-| 44 | `F44` | ・ |  |
-| 44 | `G44` | Refer sheet [xxxx] |  |
-| 45 | `E45` | ・ |  |
-| 45 | `F45` | Điều kiện get data |  |
-| 46 | `F46` | ・ |  |
-| 46 | `G46` | auth_user. id = user hiện tại theo token |  |
-| 48 | `D48` | 4. |  |
-| 48 | `E48` | check kết quả execute query  |  |
-| 49 | `E49` | 1. Thành công |  |
-| 50 | `F50` | HTTPStatus = 200 |  |
-| 51 | `F51` | Trả về kết quả status = 1 |  |
-| 52 | `E52` | 2. Lỗi hệ thống phát sinh |  |
-| 53 | `F53` | HTTPStatus = 500 |  |
-| 54 | `F54` | Trả về kết quả status = 2 |  |
-| 55 | `E55` | 3. Validate lỗi |  |
-| 56 | `F56` | HTTPStatus = 400 |  |
-| 57 | `F57` | Trả về kết quả status = 2 |  |
-| 58 | `E58` | 4. Ngoài trường hợp trên |  |
-| 59 | `F59` | Trả về kết quả status = 2 |  |
+### `LIST_ACTIVE_STUDENT_PROGRESS` — SELECT
 
-</details>
+Source: `query.py`; identified tables: `enrollments`, `lessons`, `lesson_progress`, `course_students`, `published_lessons`, `courses`, `users`, `latest_progress`, `lesson_total`, `progress_by_student`.
+
+```sql
+WITH course_students AS (
+    SELECT DISTINCT
+        u.id,
+        u.full_name,
+        u.avatar_url
+    FROM enrollments AS e
+    JOIN courses AS c ON c.id = e.course_id
+    JOIN users AS u ON u.id = e.user_id
+    WHERE c.id = :course_id
+      AND c.mentor_id = :mentor_id
+      AND e.status = 'ACTIVE'
+      AND u.role = 'STUDENT'
+),
+published_lessons AS (
+    SELECT l.id
+    FROM lessons AS l
+    WHERE l.course_id = :course_id
+      AND l.status = 'PUBLISHED'
+),
+latest_progress AS (
+    SELECT DISTINCT ON (lp.user_id, lp.lesson_id)
+        lp.user_id,
+        lp.lesson_id,
+        lp.status,
+        lp.progress_percent
+    FROM lesson_progress AS lp
+    JOIN published_lessons AS pl ON pl.id = lp.lesson_id
+    ORDER BY
+        lp.user_id,
+        lp.lesson_id,
+        lp.last_accessed_at DESC NULLS LAST,
+        lp.id DESC
+),
+progress_by_student AS (
+    SELECT
+        cs.id AS student_id,
+        COUNT(*) FILTER (WHERE lp.status = 'COMPLETED') AS completed_lessons,
+        COALESCE(SUM(COALESCE(lp.progress_percent, 0)), 0) AS progress_sum,
+        COUNT(*) FILTER (
+            WHERE lp.user_id IS NOT NULL
+              AND (
+                  lp.status IS NULL
+                  OR lp.status NOT IN ('NOT_STARTED', 'IN_PROGRESS', 'COMPLETED')
+                  OR lp.progress_percent < 0
+                  OR lp.progress_percent > 100
+              )
+        ) AS invalid_progress_count
+    FROM course_students AS cs
+    CROSS JOIN published_lessons AS pl
+    LEFT JOIN latest_progress AS lp
+        ON lp.user_id = cs.id
+       AND lp.lesson_id = pl.id
+    GROUP BY cs.id
+),
+lesson_total AS (
+    SELECT COUNT(*) AS total_lessons
+    FROM published_lessons
+)
+SELECT
+    cs.id AS student_id,
+    cs.full_name,
+    cs.avatar_url,
+    lt.total_lessons,
+    COALESCE(pbs.completed_lessons, 0) AS completed_lessons,
+    COALESCE(pbs.progress_sum, 0) AS progress_sum,
+    COALESCE(pbs.invalid_progress_count, 0) AS invalid_progress_count
+FROM course_students AS cs
+CROSS JOIN lesson_total AS lt
+LEFT JOIN progress_by_student AS pbs ON pbs.student_id = cs.id
+ORDER BY cs.id ASC
+```
+
+## Thao tác dữ liệu và nguồn
+
+- Các bảng ở trên được nhận diện từ SQL literal trong module trực tiếp; đây là source evidence, không xác nhận schema live.
+- Query/view calls và transaction boundary cần đọc trong module file links tại [Overview](./02_Overview.md).
+- Không thêm mapping cột hoặc bảng ngoài statement/module hiện hành.
+
+## Response codes trích từ module
+
+- Success business codes: `DESIGN_RESOURCE_RETRIEVED`.
+- Error business codes: `DESIGN_INTERNAL_ERROR`, `DESIGN_RESOURCE_NOT_FOUND`, `DESIGN_ACCESS_DENIED`.
+- HTTP status literals trong response helper: `500`, `404`, `403`.

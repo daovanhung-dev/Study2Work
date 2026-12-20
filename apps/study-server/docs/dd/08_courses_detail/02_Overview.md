@@ -1,92 +1,40 @@
 ---
 title: "Overview"
 order: 2
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "Overview"
+dd_id: "008"
+api_name: "Lấy thông tin khóa học"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
 # Overview
 
-## Khái quát
+## Khái quát theo source
 
 | Thuộc tính | Giá trị |
 |---|---|
-| API ID | `8` |
-| Module | `GUEST / ACCOUNT & DISCOVERY` |
-| Method | `GET` |
-| Endpoint | `/api/v1/courses/{course_id}` |
-| Purpose | `Lấy thông tin chi tiết của một khóa học công khai` |
-| Consumer/Actor | `Guest / course detail UI; Student enrollment flow` |
-| Authentication | `Public; không yêu cầu Bearer token` |
-| Authorization | `N/A — public course access` |
-| Basis | `DIRECT — approved API contract + AC-05 + AC-12 + DB_UNICA_ERD` |
-| Status | `Draft — Needs Confirmation` |
-| Transaction | `N/A — read-only API` |
-| Side effects | `N/A — không có mutation hoặc external side effect` |
+| API ID | `008` |
+| Tên API | `Lấy thông tin khóa học` |
+| Method / endpoint | `GET /api/v1/courses/{course_id}` |
+| Route handler | `course_detail` |
+| HTTP success status khai báo tại route | `200` |
+| Response model khai báo tại route | `dict[str, Any]` |
+| Actor/module namespace | `GUEST` |
+| Source status | `VERIFIED` |
+| Mã route bổ sung cùng API marker | `Không có` |
 
-## Sources
+## Current implementation
 
-- [`docs/lists/list_api.md`](../../../docs/lists/list_api.md) — API #8 endpoint, input, `ApiEnvelope<Page<Course>>` và status/error contract.
-- [`AC_01_GUEST_ACCOUNT.drawio`](../../../docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio) — AC-05 public course detail flow, published visibility và mentor summary.
-- [`AC_02_STUDENT_LEARNING.drawio`](../../../docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) — AC-12 pre-enrollment course lookup reuse.
-- [`DB_UNICA_ERD.drawio`](../../../docs/diagrams/DB_UNICA_ERD.drawio) — `courses` fields và `courses.mentor_id → users.id`.
-- [`createDD-markdown template`](../../../.agents/skills/create_dd/docs/dd/DD_API_Template_MD/) — cấu trúc 8 file DD.
+`GET /api/v1/courses/{course_id}` is registered in current source.
 
-## Tables read
+- Router: [`app/api/v1.py`](../../../app/api/v1.py).
+- Module: [`api_08_courses_detail`](../../../app/modules/guest/api_08_courses_detail/).
+- Module files: [`__init__.py`](../../../app/modules/guest/api_08_courses_detail/__init__.py), [`models.py`](../../../app/modules/guest/api_08_courses_detail/models.py), [`query.py`](../../../app/modules/guest/api_08_courses_detail/query.py), [`validate.py`](../../../app/modules/guest/api_08_courses_detail/validate.py), [`view.py`](../../../app/modules/guest/api_08_courses_detail/view.py).
+- View functions khai báo: `find_published_course_detail`, `_course_not_found_error`, `get_course_detail`.
+- Validation functions khai báo: `validate_course_id`, `parse_course_id`, `_course_not_found_error`.
+- Literal role guard tìm thấy trong module: No literal `role=` value was found in the module files.
 
-- `courses` — đọc course theo `id`, chỉ expose `PUBLISHED`.
-- `users` — đọc mentor summary qua `courses.mentor_id`.
+## Giới hạn bằng chứng
 
-## Tables write
-
-- `N/A — read-only API; không có DB mutation.`
-
-## Mục chú ý
-
-- `Course detail UI dùng API này trước khi nạp curriculum/reviews bằng các API riêng.`
-- `Contract trả Page<Course> dù endpoint không nhận pagination; DD dùng singleton page.`
-
-## Assumptions
-
-- `Một course thành công được đặt trong `data.items` với pagination cố định page=1, size=1, total=1, total_pages=1.`
-- `courses.name` map sang contract field `Course.title` theo alias logic.`
-- `Course.mentor` là object bắt buộc; dùng INNER JOIN tới users và không dựng mentor giả.`
-- `Course.category` omit vì ERD chưa xác nhận category–course relation.`
-
-## Conflicts
-
-- `DISCREPANCY: diagram ghi nhánh 404/403 cho course không public, nhưng list_api.md chỉ khai báo 404/500; DD tuân theo contract list và gom non-PUBLISHED vào 404.`
-- `DISCREPANCY/TBD: contract dùng Course.title, ERD dùng courses.name; mapping được ghi nhận là alias.`
-- `RUNTIME_STATUS: chưa runtime/OpenAPI verified; tài liệu là design-only.`
-
-## Security note
-
-- `Endpoint public nhưng chỉ trả course có status = PUBLISHED; không leak draft/private existence.`
-- `Không trả raw SQL, stack trace hoặc internal storage detail.`
-
-## Performance note
-
-- `Lookup theo primary key courses.id và join mentor theo users.id.`
-- `Index/cache policy chưa được source xác nhận.`
-
----
-## Phụ lục đối chiếu nguồn Excel
-- Workbook nguồn: `DD_API_Template(1).xlsx`
-- Sheet nguồn: `Overview`
-- Dimension: `A1:BA10`
-- Trạng thái: `visible`
-- Số ô có dữ liệu/công thức: `4`
-- Số vùng merge: `0`
-
-<details>
-<summary>Bản ghi từng ô có dữ liệu hoặc công thức</summary>
-
-| Hàng | Ô | Giá trị nguồn | Công thức nguồn |
-|---:|---|---|---|
-| 1 | `A1` | 【Khái quát】 |  |
-| 3 | `B3` | Get thông tin…. |  |
-| 5 | `A5` | 【Mục chú ý】 |  |
-| 7 | `B7` | Không có |  |
-
-</details>
+`VERIFIED` chỉ xác nhận route/module hiện diện trong source checkout. `NOT_FOUND` nghĩa là không tìm thấy route/module cho API này. Nội dung này không xác nhận service đang chạy, deployment, database live schema, hoặc kết quả request thực tế.

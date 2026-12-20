@@ -1,61 +1,31 @@
 ---
 title: "Request"
 order: 3
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "1.Request"
+dd_id: "018"
+api_name: "Theo dõi tác vụ bất đồng bộ"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
 # Request
 
-## API endpoint
+## Route signature
 
-| Thuộc tính | Giá trị |
-|---|---|
-| HTTP method | GET |
-| URI | /api/v1/operations/{operation_id} |
-| Character encoding | UTF-8 |
-| Content-Type | N/A — GET không có request body |
+### `operation_detail` — `GET /api/v1/operations/{operation_id}`
 
-## Request header
+```python
+def operation_detail(request: Request, operation_id: str = Path(include_in_schema=False), authorization: str | None = Header(default=None, alias='Authorization'), db: Session = db_dependency)
+```
 
-| No | Logical name | Field name | Required | Value/Format | Description | Data Mapping reference |
-|---:|---|---|---:|---|---|---|
-| 1 | Authorization | Authorization | Yes | Bearer JWT | Current source requires Student, Mentor or Admin and binds lookup to the authenticated numeric subject. | 05_Data_Mapping.md, step 0 |
-| 2 | Content type | Content-Type | No | N/A — no request body | No JSON request body is sent. | 05_Data_Mapping.md, step 1 |
+## Pydantic/source models
 
-## Path parameters
+Các khai báo dưới đây được trích từ `models.py` trong module hiện hành, gồm kiểu và default/requiredness khai báo trong source.
 
-| No | Logical name | Physical name | Type | Required | Min | Max | Format | Valid values | Default | Description | Data Mapping reference |
-|---:|---|---|---|---:|---:|---:|---|---|---|---|---|
-| 1 | Operation ID | operation_id | UUID | Yes | N/A | N/A | UUID path segment | UUID | N/A | Identifies the owner-bound notification Operation to retrieve in the current Study implementation. | 05_Data_Mapping.md, steps 1.1–1.2 |
+*Không có khai báo model có field trong `models.py` của module này.*
 
-## Query parameters
+## Ghi chú request
 
-| No | Logical name | Physical name | Type | Required | Min | Max | Format | Valid values | Default | Description | Data Mapping reference |
-|---:|---|---|---|---:|---:|---:|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | The catalog declares no query parameters. | N/A |
-
-## Request body
-
-| No | Logical name | Physical name | Type | Required | Min | Max | Character type | Format | Valid values | Default | Description | Data Mapping reference |
-|---:|---|---|---|---:|---:|---:|---|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | GET endpoint has no request body. | N/A |
-
-> Do not add owner_id, user_id, status filters or other inputs that are absent from the catalog.
-
-## Ví dụ Request data
-
-~~~http
-GET /api/v1/operations/{operation_id} HTTP/1.1
-Host: api.example.test
-Authorization: Bearer <token>
-~~~
-
-The route placeholder is not a concrete ID example. Current API #18 source and the reconciled catalog use UUID.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: ../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/03_Request.md.
-- Sheet logic: 1.Request.
+- Route signature và request models trong source là căn cứ cho path/query/header/body. FastAPI dependencies được giữ nguyên như source.
+- Không thêm field, requiredness hoặc validation không có trong module/router hiện tại.
+- Với source status `VERIFIED`, xem [Overview](./02_Overview.md) để biết giới hạn triển khai.

@@ -1,95 +1,26 @@
 ---
 title: "Định nghĩa table"
-order: 7
-dd_id: "54"
+dd_id: "054"
 api_name: "Lấy submissions"
-source_sheet: "table"
-status: "Draft — Needs Confirmation"
+status: "Published"
+source_status: "VERIFIED"
+format: markdown
 ---
 
 # Định nghĩa table
 
-## Table metadata
+## Source-backed mapping
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Physical table | N/A — READ-ONLY API |
-| Logical table | N/A — READ-ONLY API |
-| Operation | N/A — READ-ONLY API |
-| Data Mapping step | N/A — Không có mutation |
+| Source | SQL symbol/function | Operation | Tables identified |
+|---|---|---|---|
+| `query.py` | `FIND_MENTOR_COURSE` | `SELECT` | `courses` |
+| `query.py` | `COUNT_MENTOR_SUBMISSIONS` | `SELECT` | `assignment_submissions`, `assignments`, `courses`, `users` |
+| `query.py` | `LIST_MENTOR_SUBMISSIONS` | `SELECT` | `assignment_submissions`, `uploads`, `assignments`, `courses`, `users`, `LATERAL` |
 
-## Update mapping
+## Source references
 
-**Áp dụng khi**
+- [`api_54_mentor_submissions_list`](../../../app/modules/mentor/api_54_mentor_submissions_list/)
+- [`__init__.py`](../../../app/modules/mentor/api_54_mentor_submissions_list/__init__.py), [`models.py`](../../../app/modules/mentor/api_54_mentor_submissions_list/models.py), [`query.py`](../../../app/modules/mentor/api_54_mentor_submissions_list/query.py), [`view.py`](../../../app/modules/mentor/api_54_mentor_submissions_list/view.py)
+- [`app/api/v1.py`](../../../app/api/v1.py)
 
-- N/A — READ-ONLY API.
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | API #54 không UPDATE dữ liệu. |
-
-## Insert mapping
-
-**Áp dụng khi**
-
-- N/A — READ-ONLY API.
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | API #54 không INSERT dữ liệu. |
-
-## Delete mapping
-
-**Áp dụng khi**
-
-- N/A — READ-ONLY API.
-
-| No | Target column | Operator | Value source | Data Mapping step | Remarks |
-|---:|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | API #54 không DELETE dữ liệu. |
-
-## Phụ lục đối chiếu nguồn Excel
-- Workbook nguồn: `DD_API_Template(1).xlsx`
-- Sheet nguồn: `table`
-- Dimension: `A1:BA35`
-- Trạng thái: `visible`
-- Số ô có dữ liệu/công thức: `19`
-- Số vùng merge: `5`
-
-<details>
-<summary>Danh sách vùng merge</summary>
-
-- `W34:BA34`
-- `W14:BA14`
-- `W15:BA15`
-- `W19:BA19`
-- `W32:BA32`
-
-</details>
-
-<details>
-<summary>Bản ghi từng ô có dữ liệu hoặc công thức</summary>
-
-| Hàng | Ô | Giá trị nguồn | Công thức nguồn |
-|---:|---|---|---|
-| 2 | `A2` | № |  |
-| 2 | `B2` | Tên table |  |
-| 3 | `B3` | SB |  |
-| 3 | `S3` | Độ dài |  |
-| 3 | `T3` | Dấu phẩy thập phân |  |
-| 3 | `U3` | Bắt buộc |  |
-| 3 | `V3` | Main key |  |
-| 3 | `W3` | Nội dung setting |  |
-| 4 | `B4` | № |  |
-| 4 | `C4` | Item ID |  |
-| 4 | `I4` | Item name |  |
-| 4 | `O4` | Kiểu |  |
-| 5 | `A5` | 1 |  |
-| 5 | `B5` | table id |  |
-| 5 | `I5` | table name |  |
-| 6 | `B6` | Update |  |
-| 6 | `I6` | Trường hợp số record get được từ xử lý 3. của sheet [３．Data mapping]  > 0 |  |
-| 21 | `B21` | Insert |  |
-| 21 | `I21` | Trường hợp số record get được từ xử lý 3. của sheet [３．Data mapping]  = 0 |  |
-
-</details>
+This sheet records only statements identified in the current source module. Database live state is not inferred.

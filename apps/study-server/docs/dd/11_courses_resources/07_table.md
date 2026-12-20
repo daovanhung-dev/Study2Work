@@ -1,95 +1,25 @@
 ---
 title: "Định nghĩa table"
-order: 7
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "table"
+dd_id: "011"
+api_name: "Lấy danh sách tài nguyên"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
 # Định nghĩa table
 
-## Table metadata
+## Source-backed mapping
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Physical table | `courses; lessons; resources` |
-| Logical table | `Published course scope, lesson relation và resource metadata` |
-| Operation | `N/A — no DB mutation` |
-| Data Mapping step | `3.1/4.1 — SELECT only` |
+| Source | SQL symbol/function | Operation | Tables identified |
+|---|---|---|---|
+| `query.py` | `FIND_PUBLISHED_COURSE` | `SELECT` | `courses` |
+| `query.py` | `FIND_COURSE_RESOURCES` | `SELECT` | `lessons`, `resources` |
 
-## Update mapping
+## Source references
 
-**Áp dụng khi**
+- [`api_11_courses_resources`](../../../app/modules/guest/api_11_courses_resources/)
+- [`__init__.py`](../../../app/modules/guest/api_11_courses_resources/__init__.py), [`models.py`](../../../app/modules/guest/api_11_courses_resources/models.py), [`query.py`](../../../app/modules/guest/api_11_courses_resources/query.py), [`validate.py`](../../../app/modules/guest/api_11_courses_resources/validate.py), [`view.py`](../../../app/modules/guest/api_11_courses_resources/view.py)
+- [`app/api/v1.py`](../../../app/api/v1.py)
 
-- `N/A — API #11 là read-only.`
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping UPDATE giả |
-
-## Insert mapping
-
-**Áp dụng khi**
-
-- `N/A — API #11 là read-only.`
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping INSERT giả |
-
-## Delete mapping
-
-**Áp dụng khi**
-
-- `N/A — API #11 là read-only.`
-
-| No | Target column | Operator | Value source | Data Mapping step | Remarks |
-|---:|---|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping DELETE giả |
-
----
-## Phụ lục đối chiếu nguồn Excel
-- Workbook nguồn: `DD_API_Template(1).xlsx`
-- Sheet nguồn: `table`
-- Dimension: `A1:BA35`
-- Trạng thái: `visible`
-- Số ô có dữ liệu/công thức: `19`
-- Số vùng merge: `5`
-
-<details>
-<summary>Danh sách vùng merge</summary>
-
-- `W34:BA34`
-- `W14:BA14`
-- `W15:BA15`
-- `W19:BA19`
-- `W32:BA32`
-
-</details>
-
-<details>
-<summary>Bản ghi từng ô có dữ liệu hoặc công thức</summary>
-
-| Hàng | Ô | Giá trị nguồn | Công thức nguồn |
-|---:|---|---|---|
-| 2 | `A2` | № |  |
-| 2 | `B2` | Tên table |  |
-| 3 | `B3` | SB |  |
-| 3 | `S3` | Độ dài |  |
-| 3 | `T3` | Dấu phẩy thập phân |  |
-| 3 | `U3` | Bắt buộc |  |
-| 3 | `V3` | Main key |  |
-| 3 | `W3` | Nội dung setting |  |
-| 4 | `B4` | № |  |
-| 4 | `C4` | Item ID |  |
-| 4 | `I4` | Item name |  |
-| 4 | `O4` | Kiểu |  |
-| 5 | `A5` | 1 |  |
-| 5 | `B5` | table id |  |
-| 5 | `I5` | table name |  |
-| 6 | `B6` | Update |  |
-| 6 | `I6` | Trường hợp số record get được từ xử lý 3. của sheet [３．Data mapping]  > 0 |  |
-| 21 | `B21` | Insert |  |
-| 21 | `I21` | Trường hợp số record get được từ xử lý 3. của sheet [３．Data mapping]  = 0 |  |
-
-</details>
+This sheet records only statements identified in the current source module. Database live state is not inferred.

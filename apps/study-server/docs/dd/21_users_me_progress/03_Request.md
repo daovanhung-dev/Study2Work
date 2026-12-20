@@ -1,61 +1,36 @@
 ---
 title: "Request"
 order: 3
-dd_id: "21"
+dd_id: "021"
 api_name: "Lấy tiến độ tổng hợp"
-source_sheet: "1.Request"
-status: "Draft — Needs Confirmation"
+status: "Published"
+source_status: "VERIFIED"
+format: markdown
 ---
 
 # Request
 
-## API endpoint
+## Route signature
 
-| Thuộc tính | Giá trị |
-|---|---|
-| HTTP method | GET |
-| URI | /api/v1/users/me/progress |
-| Character encoding | UTF-8 |
-| Content-Type | N/A — request không có body |
-| Accept | N/A — contract không khai báo riêng |
+### `user_progress` — `GET /api/v1/users/me/progress`
 
-## Request header
+```python
+def user_progress(request: Request, course_id: str | None = Query(default=None), aggregate: str | None = Query(default=None), authorization: str | None = Header(default=None, alias='Authorization'), db: Session = db_dependency)
+```
 
-| No | Logical name | Field name | Required | Value/Format | Description | Data Mapping reference |
-|---:|---|---|---:|---|---|---|
-| 1 | Authorization | Authorization | Yes | Bearer JWT | Xác thực Student theo contract. | 05_Data_Mapping.md — step 0 |
+## Pydantic/source models
 
-## Path parameters
+Các khai báo dưới đây được trích từ `models.py` trong module hiện hành, gồm kiểu và default/requiredness khai báo trong source.
 
-| No | Logical name | Physical name | Type | Required | Min | Max | Format | Valid values | Default | Description | Data Mapping reference |
-|---:|---|---|---|---:|---|---|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Endpoint không có path parameter. | N/A |
+### `ProgressQuery`
 
-## Query parameters
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `course_id` | `str &#124; None` | `None` |
+| `aggregate` | `str &#124; None` | `None` |
 
-Catalog khai báo nguyên văn: course_id list hoặc aggregate?:string. Cách phân tách field, kiểu course_id list, optionality và semantics chưa rõ; giữ gap này thay vì chuẩn hóa thành một query shape.
+## Ghi chú request
 
-| No | Logical name | Physical name | Type | Required | Min | Max | Format | Valid values | Default | Description | Data Mapping reference |
-|---:|---|---|---|---:|---|---|---|---|---|---|---|
-| 1 | Progress query selector — raw catalog declaration | SOURCE_REQUIRED — see Q-21-01 | string is the declared suffix; course_id list type is SOURCE_REQUIRED | SOURCE_REQUIRED | SOURCE_REQUIRED | SOURCE_REQUIRED | SOURCE_REQUIRED | SOURCE_REQUIRED | SOURCE_REQUIRED | Preserve the catalog phrase course_id list hoặc aggregate?:string; field grammar and behavior are unresolved. | 05_Data_Mapping.md — step 1 |
-
-## Request body
-
-| No | Logical name | Physical name | Type | Required | Min | Max | Character type | Format | Valid values | Default | Description | Data Mapping reference |
-|---:|---|---|---|---:|---:|---:|---|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | GET contract không khai báo request body. | N/A |
-
-## Ví dụ Request
-
-~~~http
-GET /api/v1/users/me/progress HTTP/1.1
-Authorization: Bearer <token>
-~~~
-
-> Không đưa query example vì contract chưa xác định field name/grammar, kiểu course_id list và ý nghĩa aggregate. Bearer token là placeholder.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: [03_Request.md](../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/03_Request.md).
-- Sheet nguồn: 1.Request.
+- Route signature và request models trong source là căn cứ cho path/query/header/body. FastAPI dependencies được giữ nguyên như source.
+- Không thêm field, requiredness hoặc validation không có trong module/router hiện tại.
+- Với source status `VERIFIED`, xem [Overview](./02_Overview.md) để biết giới hạn triển khai.

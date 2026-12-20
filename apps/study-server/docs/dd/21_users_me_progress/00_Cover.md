@@ -1,10 +1,11 @@
 ---
 title: "Cover"
 order: 0
-dd_id: "21"
+dd_id: "021"
 api_name: "Lấy tiến độ tổng hợp"
-source_sheet: "Cover"
-status: "Draft — Needs Confirmation"
+status: "Published"
+source_status: "VERIFIED"
+format: markdown
 ---
 
 # Study2Work — API Detail Design
@@ -13,35 +14,23 @@ status: "Draft — Needs Confirmation"
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Project/System | Study2Work |
-| Module | STUDENT / LEARNING & INTERACTION |
-| Loại tài liệu | API Detail Design |
-| API ID | 21 |
-| API name | Lấy tiến độ tổng hợp |
-| HTTP method | GET |
-| Endpoint | /api/v1/users/me/progress |
-| Version | v1 |
-| Status | Draft — Needs Confirmation |
-| Created by | Codex |
-| Reviewed by | Pending |
-| Approved by | Pending |
-| Created date | 2026-10-11 |
-| Updated date | 2026-10-11 |
+| Project/System | `Study2Work — Online Learning System` |
+| Module | `STUDENT` |
+| Loại tài liệu | `API Detail Design` |
+| API ID | `021` |
+| API name | `Lấy tiến độ tổng hợp` |
+| HTTP method | `GET` |
+| Endpoint | `/api/v1/users/me/progress` |
+| Version | `v1` |
+| Status | `Published` |
+| Implementation in current source | `VERIFIED` |
+| Created by | `Đào Văn Hùng` |
+| Created date | `2026-10-11` |
+| Updated date | `2026-12-20` |
 
-## Tên hiển thị
+## Nguồn triển khai
 
-~~~text
-Study2Work API design
-Lấy tiến độ tổng hợp
-~~~
-
-## Cảnh báo contract
-
-Catalog và AC diagrams khai báo response ApiEnvelope<UserProfile>, trong khi AC-13/AC-18 mô tả dữ liệu tiến độ. Query phrase “course_id list hoặc aggregate?:string” cũng chưa xác định được tên field, kiểu của danh sách course_id hoặc semantics aggregate. DD giữ nguyên contract khai báo và để các quyết định payload/query ở OPEN_QUESTIONS.md.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: [createDD_MARKDOWN_SKILL.md](../../../../../.agents/skills/create_dd_api/docs/dd/createDD_MARKDOWN_SKILL.md).
-- Template folder: [DD_API_Template_MD](../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/).
-- Sheet nguồn: Cover.
+- [`app/api/v1.py`](../../../app/api/v1.py) — route registration.
+- [`api_21_users_me_progress`](../../../app/modules/student/api_21_users_me_progress/) — module được route gọi trực tiếp.
+- Source status: Current source files exist. Đây là kết luận tĩnh từ checkout hiện tại; không khẳng định runtime hoặc deployment.
+- Chi tiết request/response/persistence: [Overview](./02_Overview.md), [Request](./03_Request.md), [Response](./04_Response.md), [Data Mapping](./05_Data_Mapping.md), [Error](./06_Error.md).

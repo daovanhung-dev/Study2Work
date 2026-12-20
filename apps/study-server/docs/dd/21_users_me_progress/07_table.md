@@ -1,59 +1,25 @@
 ---
 title: "Định nghĩa table"
-order: 7
-dd_id: "21"
+dd_id: "021"
 api_name: "Lấy tiến độ tổng hợp"
-source_sheet: "table"
-status: "Draft — Needs Confirmation"
+status: "Published"
+source_status: "VERIFIED"
+format: markdown
 ---
 
 # Định nghĩa table
 
-## Table metadata
+## Source-backed mapping
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Physical table | N/A — READ-ONLY API |
-| Logical table | N/A — READ-ONLY API |
-| Operation | N/A — SELECT only; no INSERT/UPDATE/DELETE mapping |
-| Data Mapping step | 2 |
+| Source | SQL symbol/function | Operation | Tables identified |
+|---|---|---|---|
+| `query.py` | `FIND_CURRENT_USER_PROFILE` | `SELECT` | `users` |
+| `query.py` | `ENROLLED_COURSES` | `SELECT` | `courses`, `enrollments` |
 
-## Update mapping
+## Source references
 
-**Áp dụng khi**
+- [`api_21_users_me_progress`](../../../app/modules/student/api_21_users_me_progress/)
+- [`__init__.py`](../../../app/modules/student/api_21_users_me_progress/__init__.py), [`models.py`](../../../app/modules/student/api_21_users_me_progress/models.py), [`query.py`](../../../app/modules/student/api_21_users_me_progress/query.py), [`validate.py`](../../../app/modules/student/api_21_users_me_progress/validate.py), [`view.py`](../../../app/modules/student/api_21_users_me_progress/view.py)
+- [`app/api/v1.py`](../../../app/api/v1.py)
 
-- N/A — API #21 là GET và không có DB mutation.
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Read-only API. |
-
-## Insert mapping
-
-**Áp dụng khi**
-
-- N/A — API #21 là GET và không có DB mutation.
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | Read-only API. |
-
-## Delete mapping
-
-**Áp dụng khi**
-
-- N/A — API #21 là GET và không có DB mutation.
-
-| No | Target column | Operator | Value source | Data Mapping step | Remarks |
-|---:|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | Read-only API. |
-
-## Read source note
-
-DB design đánh dấu lesson_progress query cho API #21/#37 là DESIGN_ONLY. Query/API-specific projection không được định nghĩa tại sheet mutation template này; xem [05_Data_Mapping.md](./05_Data_Mapping.md).
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: [07_table.md](../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/07_table.md).
-- Sheet nguồn: table.
+This sheet records only statements identified in the current source module. Database live state is not inferred.

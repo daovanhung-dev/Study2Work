@@ -1,174 +1,114 @@
 ---
 title: "Response"
 order: 4
-dd_id: "97"
+dd_id: "097"
 api_name: "Lấy reported discussions"
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "4. Response"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
-status: "Draft — Needs Confirmation"
 ---
 
 # Response
 
-## Success contract
+## Route response declaration
 
-- HTTP status: `200`
-- Business code: `DESIGN_RESOURCE_RETRIEVED`
-- Body: `ApiEnvelope<Page<Discussion>>`
-- Response fields bên dưới theo reusable schema trong API catalog. Các phần chưa có trong legacy DDL được đánh dấu `DERIVED`; migration là candidate và không chứng minh live schema.
+| Thuộc tính | Giá trị |
+|---|---|
+| HTTP status khi route handler trả success | `200` |
+| Response model | `GetAdminReportedDiscussionsEnvelope` |
+| Runtime response type | Xem return type và response helper tại source handler/module |
 
-| Field | Type | Required | Candidate source / mapping | Null / status |
-|---|---|---:|---|---|
-| `success` | boolean | Yes | Envelope success branch | DIRECT envelope convention |
-| `businessCode` | string | Yes | Catalog literal | `DESIGN_RESOURCE_RETRIEVED` |
-| `message` | string | Yes | Application safe message | Exact wording unspecified |
-| `data` | `Page<Discussion>` | Yes | Queue result | One unique discussion per active-report group; `DERIVED` |
-| `data.items` | `Discussion[]` | Yes | Discussion rows linked by `discussion_reports.discussion_id` | Empty when no active report matches |
-| `data.items[].id` | int64 | Yes | `discussions.id` | Legacy Study candidate |
-| `data.items[].course_id` | int64 | Yes | `discussions.course_id` | Required; NULL mapping returns 500 |
-| `data.items[].title` | string | Yes | Normalized `discussions.content` | First 120 characters; `DERIVED` |
-| `data.items[].content` | string | Yes | `discussions.content` | Direct candidate |
-| `data.items[].author` | `UserSummary` | Yes | `users` joined by `discussions.user_id` | Required; missing author returns 500 |
-| `data.items[].author.id` | int64 | Yes | `users.id` | Legacy Study candidate |
-| `data.items[].author.full_name` | string | Yes | `users.full_name` | Legacy Study candidate |
-| `data.items[].author.avatar_url` | uri? | No | `users.avatar_url` | Omit when NULL |
-| `data.items[].status` | `DiscussionStatus` | Yes | `discussions.status` | Returned as stored string |
-| `data.items[].comments` | `DiscussionComment[]` | Yes | Queue summary | Always `[]`; full thread belongs to #98 (`DERIVED`) |
-| `data.pagination` | `PageMeta` | Yes | Page metadata | Fixed size and derived page rules |
-| `data.pagination.page` | int32 | Yes | Request or default | Default 1 |
-| `data.pagination.size` | int32 | Yes | Local constant | 20 |
-| `data.pagination.total` | int64 | Yes | `COUNT(DISTINCT discussions.id)` | Same active-report filters |
-| `data.pagination.total_pages` | int32 | Yes | `ceil(total / 20)` | 0 when total is 0 |
-| `meta` | object | Yes | Envelope | Endpoint-specific members unspecified |
-| `traceId` | uuid | Yes | Request trace | Shared envelope convention |
+## Response model declarations
 
-## Example
+### `GetAdminReportedDiscussionsEnvelope`
 
-Ví dụ sau minh họa implementation fallback `DERIVED`; report values và Discussion projection không phải runtime/live-schema verification.
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `success` | `bool` | `required` |
+| `businessCode` | `str` | `required` |
+| `message` | `str` | `required` |
+| `data` | `AdminReportedDiscussionsPage` | `required` |
+| `meta` | `dict[str, Any]` | `required` |
+| `traceId` | `str` | `required` |
 
-```json
-{
-  "success": true,
-  "businessCode": "DESIGN_RESOURCE_RETRIEVED",
-  "message": "Reported discussions retrieved.",
-  "data": {
-    "items": [
-      {
-        "id": 101,
-        "course_id": 55,
-        "title": "Example discussion content",
-        "content": "Example discussion content",
-        "author": {"id": 8, "full_name": "Example author"},
-        "status": "ACTIVE",
-        "comments": []
-      }
-    ],
-    "pagination": {"page": 1, "size": 20, "total": 1, "total_pages": 1}
-  },
-  "meta": {},
-  "traceId": "00000000-0000-4000-8000-000000000097"
-}
-```
+### `AdminReportedDiscussionsPage`
 
-Report reason/severity không có field trong response schema `Discussion`; không tự thêm. Page values minh họa fallback `DERIVED` đã nêu ở phần mapping.
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `items` | `list[AdminReportedDiscussion]` | `required` |
+| `pagination` | `Pagination` | `required` |
+| `summary` | `AdminReportedDiscussionsSummary` | `required` |
 
-## Error contract
+### `AdminReportedDiscussion`
 
-| HTTP | Business code | Catalog condition |
-|---:|---|---|
-| 401 | `DESIGN_AUTHENTICATION_REQUIRED` | Bearer/JWT authentication failure |
-| 403 | `DESIGN_ACCESS_DENIED` | Authenticated caller lacks Admin authorization |
-| 422 | `DESIGN_VALIDATION_ERROR` | Invalid/non-positive/out-of-int32 page; `DERIVED`, absent from catalog |
-| 500 | `DESIGN_INTERNAL_ERROR` | Internal query/data mapping failure |
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `id` | `PositiveInt64` | `required` |
+| `course_id` | `PositiveInt64` | `required` |
+| `title` | `str` | `required` |
+| `content` | `str` | `required` |
+| `author` | `AdminDiscussionAuthor` | `required` |
+| `status` | `str` | `required` |
+| `comments` | `list[AdminDiscussionComment]` | `required` |
+| `report_count` | `PositiveInt64` | `required` |
+| `latest_report` | `AdminReportedDiscussionReport` | `required` |
 
-Catalog #97 không khai báo 404 hoặc 422. 422 là local `DERIVED` page validation fallback. `error_response(...)` currently serializes absent data as JSON `null`, matching the API guideline.
+### `Pagination`
 
-## Phụ lục đối chiếu nguồn Excel
-- Workbook nguồn: `DD_API_Template(1).xlsx`
-- Sheet nguồn: `2.Response`
-- Dimension: `A2:BR45`
-- Trạng thái: `visible`
-- Số ô có dữ liệu/công thức: `52`
-- Số vùng merge: `15`
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `page` | `int` | `required` |
+| `size` | `int` | `required` |
+| `total` | `int` | `required` |
+| `total_pages` | `int` | `required` |
 
-<details>
-<summary>Danh sách vùng merge</summary>
+### `AdminReportedDiscussionsSummary`
 
-- `B14:C15`
-- `B16:C16`
-- `B21:C21`
-- `B22:BA22`
-- `B23:C23`
-- `B24:C24`
-- `D14:S14`
-- `T14:AK14`
-- `AL14:BA15`
-- `B20:C20`
-- `B17:C17`
-- `B18:C18`
-- `T18:AB18`
-- `AC18:AK18`
-- `B19:BA19`
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `open_reports` | `NonNegativeInt64` | `required` |
+| `in_review_reports` | `NonNegativeInt64` | `required` |
 
-</details>
+### `AdminDiscussionAuthor`
 
-<details>
-<summary>Bản ghi từng ô có dữ liệu hoặc công thức</summary>
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `id` | `PositiveInt64` | `required` |
+| `full_name` | `str` | `required` |
+| `avatar_url` | `str &#124; None` | `None` |
 
-| Hàng | Ô | Giá trị nguồn | Công thức nguồn |
-|---:|---|---|---|
-| 2 | `B2` | Giải thích |  |
-| 4 | `C4` | Giá trị trả về khi call API |  |
-| 9 | `B9` | Format |  |
-| 9 | `L9` | JSON |  |
-| 10 | `B10` | Code ký tự |  |
-| 10 | `L10` | UTF-8 |  |
-| 11 | `B11` | Content-Type |  |
-| 11 | `L11` | application/json |  |
-| 14 | `B14` | No |  |
-| 14 | `D14` | Response item name |  |
-| 14 | `T14` | Refer DB |  |
-| 14 | `AL14` | Remarks |  |
-| 15 | `D15` | Tên logic |  |
-| 15 | `L15` | Tên vật lý |  |
-| 15 | `T15` | Table nguồn get |  |
-| 15 | `AC15` | Field nguồn get |  |
-| 16 | `B16` | 1 |  |
-| 16 | `D16` | HTTP Status |  |
-| 16 | `L16` | HTTPStatus |  |
-| 16 | `AL16` | Thành công: 200/ Phát sinh lỗi: 500/ Validate lỗi: 400 |  |
-| 17 | `B17` | 2 |  |
-| 17 | `D17` | Status |  |
-| 17 | `L17` | status |  |
-| 17 | `AL17` | Thành công: 1/phát sinh error: 2 |  |
-| 18 | `B18` | 3 |  |
-| 18 | `D18` | Nội dung response |  |
-| 18 | `L18` | response |  |
-| 19 | `B19` | Trường hợp thành công |  |
-| 20 | `B20` | 3.1 |  |
-| 21 | `B21` | 3.2 |  |
-| 22 | `B22` | Các trường hợp lỗi của API |  |
-| 23 | `B23` | 3.1 |  |
-| 23 | `D23` | Error code |  |
-| 23 | `M23` | error_code |  |
-| 24 | `B24` | 3.2 |  |
-| 24 | `D24` | Error Message id |  |
-| 24 | `M24` | error_message_id |  |
-| 26 | `B26` | Ví dụ |  |
-| 27 | `M27` | Trường hợp thành công |  |
-| 28 | `N28` | { |  |
-| 29 | `O29` |   "status": 1, |  |
-| 30 | `O30` |   "response":{ |  |
-| 33 | `O33` | } |  |
-| 34 | `N34` | } |  |
-| 36 | `M36` | Trường hợp lỗi |  |
-| 37 | `N37` | { |  |
-| 38 | `O38` | "status" : 2 , |  |
-| 39 | `O39` | "response" : {  |  |
-| 40 | `P40` | "error_code" : "9999", |  |
-| 41 | `P41` | "error_message_id" : "DLG000000" |  |
-| 42 | `O42` |  } |  |
-| 43 | `N43` |  } |  |
+### `AdminDiscussionComment`
 
-</details>
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `id` | `PositiveInt64` | `required` |
+| `discussion_id` | `PositiveInt64` | `required` |
+| `content` | `str` | `required` |
+| `author` | `AdminDiscussionAuthor` | `required` |
+| `created_at` | `datetime` | `required` |
+
+### `AdminReportedDiscussionReport`
+
+| Field | Type | Default/requiredness |
+|---|---|---|
+| `reason_code` | `str` | `required` |
+| `severity` | `str` | `required` |
+| `status` | `ReportQueueStatus` | `required` |
+| `created_at` | `datetime` | `required` |
+
+## Success payload expressions
+
+| Source | Business code | `data` expression in source |
+|---|---|---|
+| `view.py:284` | `'DESIGN_RESOURCE_RETRIEVED'` | `page.model_dump(mode='json', exclude_none=True)` |
+
+> A variable expression is recorded as written in source; its value is owned by the referenced view/query function.
+
+## Response branches hiện diện trong module
+
+| Helper | HTTP status literal | Business code literal |
+|---|---|---|
+| `success_response` | Không trích xuất literal trực tiếp | `DESIGN_RESOURCE_RETRIEVED` |
+| `error_response` | `422`, `500` | `DESIGN_VALIDATION_ERROR`, `DESIGN_INTERNAL_ERROR` |
+
+> Danh sách literal là static extraction từ module trực tiếp; helper được gọi gián tiếp có thể định nghĩa nhánh khác.

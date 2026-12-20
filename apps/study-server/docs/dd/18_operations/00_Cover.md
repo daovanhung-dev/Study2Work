@@ -1,8 +1,10 @@
 ---
 title: "Cover"
 order: 0
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "Cover"
+dd_id: "018"
+api_name: "Theo dõi tác vụ bất đồng bộ"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
@@ -12,31 +14,23 @@ format: markdown
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Project/System | Study2Work Study Server |
-| Module | STUDENT / LEARNING & INTERACTION; shared tracking referenced by Mentor and Admin flows |
-| Loại tài liệu | API Detail Design |
-| API ID | 18 |
-| API name | Theo dõi tác vụ bất đồng bộ |
-| HTTP method | GET |
-| Endpoint | /api/v1/operations/{operation_id} |
-| Version | V1 |
-| Status | Draft — Needs Confirmation |
-| Created by | Codex — documentation draft |
-| Reviewed by | Not reviewed |
-| Approved by | Not approved |
-| Created date | 2026-10-11 |
-| Updated date | 2026-10-11 |
+| Project/System | `Study2Work — Online Learning System` |
+| Module | `SHARED` |
+| Loại tài liệu | `API Detail Design` |
+| API ID | `018` |
+| API name | `Theo dõi tác vụ bất đồng bộ` |
+| HTTP method | `GET` |
+| Endpoint | `/api/v1/operations/{operation_id}` |
+| Version | `V1` |
+| Status | `Published` |
+| Implementation in current source | `VERIFIED` |
+| Created by | `Đào Văn Hùng` |
+| Created date | `2026-10-11` |
+| Updated date | `2026-12-20` |
 
-## Tên hiển thị
+## Nguồn triển khai
 
-~~~text
-Study2Work API design
-Theo dõi tác vụ bất đồng bộ
-GET /api/v1/operations/{operation_id}
-~~~
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: ../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/00_Cover.md.
-- Sheet logic: Cover.
+- [`app/api/v1.py`](../../../app/api/v1.py) — route registration.
+- [`api_18_operations`](../../../app/modules/shared/api_18_operations/) — module được route gọi trực tiếp.
+- Source status: Current source files exist. Đây là kết luận tĩnh từ checkout hiện tại; không khẳng định runtime hoặc deployment.
+- Chi tiết request/response/persistence: [Overview](./02_Overview.md), [Request](./03_Request.md), [Response](./04_Response.md), [Data Mapping](./05_Data_Mapping.md), [Error](./06_Error.md).

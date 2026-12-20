@@ -1,8 +1,10 @@
 ---
 title: "Cover"
 order: 0
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "Cover"
+dd_id: "016"
+api_name: "Tạo đơn hàng cho paid course"
+status: "Published"
+source_status: "NOT_FOUND"
 format: markdown
 ---
 
@@ -12,46 +14,23 @@ format: markdown
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Project/System | Study2Work — Online Learning System |
-| Module | STUDENT / LEARNING & INTERACTION |
-| Loại tài liệu | API Detail Design |
-| API ID | 16 |
-| API name | Tạo đơn hàng cho paid course |
-| HTTP method | POST |
-| Endpoint | /api/v1/orders |
-| Version | V1 |
-| Status | Draft — Needs Confirmation |
-| Created by | Codex (AI authoring agent) |
-| Reviewed by | TBD — chưa được cung cấp |
-| Approved by | TBD — chưa được cung cấp |
-| Created date | 2026-10-11 |
-| Updated date | 2026-10-11 |
+| Project/System | `Study2Work — Online Learning System` |
+| Module | `STUDENT` |
+| Loại tài liệu | `API Detail Design` |
+| API ID | `016` |
+| API name | `Tạo đơn hàng cho paid course` |
+| HTTP method | `POST` |
+| Endpoint | `/api/v1/orders` |
+| Version | `V1` |
+| Status | `Published` |
+| Implementation in current source | `NOT_FOUND` |
+| Created by | `Đào Văn Hùng` |
+| Created date | `2026-10-11` |
+| Updated date | `2026-12-20` |
 
-## Tên hiển thị
+## Nguồn triển khai
 
-```text
-Study2Work API design
-Tạo đơn hàng cho paid course
-```
-
-## Nguồn chính
-
-- [list_api.md](../../../../../docs/lists/list_api.md) — contract thiết kế API #16 và schema dùng chung `Order`.
-- [AC_02_STUDENT_LEARNING.drawio](../../diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) — AC-12, nhánh paid course.
-- [DB_UNICA_TABLES.md](../../diagrams/DB_UNICA_TABLES.md) — trạng thái thiết kế bảng `payments` và ghi chú chưa có bảng `orders`.
-- [DB_UNICA_ERD.drawio](../../diagrams/DB_UNICA_ERD.drawio) — ERD V1 không tách bảng `orders`.
-- [DB.sql](../../../../../infra/postgres/study-server/DB.sql) — schema SQL hiện có bảng `payments`, không có `orders`.
-- [declared-routes.md](../../../../../.agents/server-study/apis/declared-routes.md) — route surface Study hiện hành; API #16 chưa được khai báo.
-
-## Trạng thái tài liệu
-
-- Contract và flow AC-12 là expected design, chưa chứng minh runtime.
-- Persistence của Order và allowed values của `PaymentProvider` là `SOURCE_REQUIRED`.
-- Completion: `PARTIALLY COMPLETED`; decision status: `NEEDS USER DECISION`.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: ../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/00_Cover.md.
-- Sheet logic: Cover.
-
+- [`app/api/v1.py`](../../../app/api/v1.py) — route registration.
+- N/A — module được route gọi trực tiếp.
+- Source status: No current route or module found. Đây là kết luận tĩnh từ checkout hiện tại; không khẳng định runtime hoặc deployment.
+- Chi tiết request/response/persistence: [Overview](./02_Overview.md), [Request](./03_Request.md), [Response](./04_Response.md), [Data Mapping](./05_Data_Mapping.md), [Error](./06_Error.md).

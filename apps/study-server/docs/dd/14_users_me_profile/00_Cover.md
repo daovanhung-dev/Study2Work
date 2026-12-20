@@ -1,8 +1,10 @@
 ---
 title: "Cover"
 order: 0
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "Cover"
+dd_id: "014"
+api_name: "Cập nhật hồ sơ"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
@@ -13,41 +15,22 @@ format: markdown
 | Thuộc tính | Giá trị |
 |---|---|
 | Project/System | `Study2Work — Online Learning System` |
-| Module | `STUDENT / LEARNING & INTERACTION` |
+| Module | `STUDENT` |
 | Loại tài liệu | `API Detail Design` |
-| API ID | `14` |
+| API ID | `014` |
 | API name | `Cập nhật hồ sơ` |
 | HTTP method | `PUT` |
 | Endpoint | `/api/v1/users/me/profile` |
 | Version | `V1` |
-| Status | `Draft — Needs Confirmation` |
-| Created by | `Codex (AI authoring agent)` |
-| Reviewed by | `TBD — chưa được cung cấp` |
-| Approved by | `TBD — chưa được cung cấp` |
+| Status | `Published` |
+| Implementation in current source | `VERIFIED` |
+| Created by | `Đào Văn Hùng` |
 | Created date | `2026-09-23` |
-| Updated date | `2026-09-23` |
+| Updated date | `2026-12-20` |
 
-## Tên hiển thị
+## Nguồn triển khai
 
-```text
-Study2Work API design
-Cập nhật hồ sơ
-```
-
-## Nguồn chính
-
-- [`docs/lists/list_api.md`](../../../../../docs/lists/list_api.md) — API #14 contract, request, response và status/error codes.
-- [`AC_02_STUDENT_LEARNING.drawio`](../../../docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) — AC-11 sequence: validate profile, update profile và reload profile.
-- [`00_AC_API_INDEX.md`](../../../docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) — AC-11 actor, precondition, postcondition và API mapping.
-- [`DB.sql`](../../../../../infra/postgres/study-server/DB.sql) — current checked-in Study schema evidence.
-- [`API #4 current-user source`](../../../app/modules/student/api_04_users_me/query.py) — safe profile projection và current JWT user lookup pattern.
-- [`createDD-markdown skill`](../../../../../.agents/skills/create_dd_api/docs/dd/createDD_MARKDOWN_SKILL.md) — template, traceability và quality gates.
-
-> Tài liệu này là design-only. API #14 chưa được đăng ký trong current Study router, chưa có module runtime và chưa có test runtime.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: `../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/00_Cover.md`.
-- Sheet logic: `Cover`.
-- Bộ file giữ nguyên thứ tự baseline: `00_Cover.md` đến `07_users_update.md`.
+- [`app/api/v1.py`](../../../app/api/v1.py) — route registration.
+- [`api_14_users_me_profile`](../../../app/modules/student/api_14_users_me_profile/) — module được route gọi trực tiếp.
+- Source status: Current source files exist. Đây là kết luận tĩnh từ checkout hiện tại; không khẳng định runtime hoặc deployment.
+- Chi tiết request/response/persistence: [Overview](./02_Overview.md), [Request](./03_Request.md), [Response](./04_Response.md), [Data Mapping](./05_Data_Mapping.md), [Error](./06_Error.md).

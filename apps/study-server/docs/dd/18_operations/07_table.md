@@ -1,54 +1,25 @@
 ---
 title: "Định nghĩa table"
-order: 7
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "table"
+dd_id: "018"
+api_name: "Theo dõi tác vụ bất đồng bộ"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
 # Định nghĩa table
 
-## Table metadata
+## Source-backed mapping
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Physical table | N/A — READ-ONLY API |
-| Logical table | Operation |
-| Operation | N/A — READ-ONLY API |
-| Data Mapping step | 2.1 — logical lookup only; physical mapping SOURCE_REQUIRED |
+| Source | SQL symbol/function | Operation | Tables identified |
+|---|---|---|---|
+| `query.py` | `FIND_NOTIFICATION_OPERATION` | `SELECT` | `notifications`, `notification_deliveries` |
+| `query.py` | `FIND_STUDY_EXPORT_OPERATION` | `SELECT` | `study_operations`, `study_export_assets` |
 
-## Update mapping
+## Source references
 
-**Áp dụng khi**
+- [`api_18_operations`](../../../app/modules/shared/api_18_operations/)
+- [`__init__.py`](../../../app/modules/shared/api_18_operations/__init__.py), [`models.py`](../../../app/modules/shared/api_18_operations/models.py), [`query.py`](../../../app/modules/shared/api_18_operations/query.py), [`validate.py`](../../../app/modules/shared/api_18_operations/validate.py), [`view.py`](../../../app/modules/shared/api_18_operations/view.py)
+- [`app/api/v1.py`](../../../app/api/v1.py)
 
-- N/A — READ-ONLY API.
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A — READ-ONLY API | N/A | N/A | Không tạo mapping UPDATE. |
-
-## Insert mapping
-
-**Áp dụng khi**
-
-- N/A — READ-ONLY API.
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A — READ-ONLY API | N/A | N/A | Không tạo mapping INSERT. |
-
-## Delete mapping
-
-**Áp dụng khi**
-
-- N/A — READ-ONLY API.
-
-| No | Target column | Operator | Value source | Data Mapping step | Remarks |
-|---:|---|---|---|---|---|
-| N/A | N/A | N/A | N/A | N/A | Không tạo mapping DELETE. |
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: ../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/07_table.md.
-- Sheet logic: table.
+This sheet records only statements identified in the current source module. Database live state is not inferred.

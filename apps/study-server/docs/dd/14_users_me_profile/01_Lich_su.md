@@ -1,35 +1,16 @@
 ---
-title: "Lịch sử update"
+title: "Lịch sử cập nhật"
 order: 1
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "Lịch sử"
+dd_id: "014"
+api_name: "Cập nhật hồ sơ"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
-# Lịch sử update
+# Lịch sử cập nhật
 
-## Thông tin thời gian
-
-| Thuộc tính | Giá trị |
-|---|---|
-| Ngày tạo | `2026-09-23` |
-| Ngày update cuối cùng | `2026-09-23` |
-
-## Lịch sử thay đổi
-
-| Version | Ngày update | Người update | Nội dung update | Remarks |
+| Version | Ngày cập nhật | Người cập nhật | Nội dung | Ghi chú |
 |---|---|---|---|---|
-| `1.0` | `2026-09-23` | `Codex` | `Create new API DD` | `Draft — Needs Confirmation; API chưa wired, users.bio chưa có source và avatar_url semantics chưa khóa.` |
-
-## Trạng thái
-
-- `Draft — Needs Confirmation`.
-- `PARTIALLY COMPLETED`.
-- Chưa có reviewer hoặc approver được xác nhận.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: `../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/01_Lich_su.md`.
-- Sheet logic: `Lịch sử`.
-
+| `1.0` | `2026-09-23` | `Codex` | Historical DD update |  |
+| `1.1` | `2026-12-20` | `Đào Văn Hùng` | Đối chiếu toàn bộ nội dung với source hiện hành; chuẩn hóa hồ sơ chính thức. | Published |

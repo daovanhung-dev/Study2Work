@@ -1,56 +1,26 @@
 ---
 title: "Định nghĩa table"
-order: 7
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "table"
+dd_id: "012"
+api_name: "Lấy metadata / signed URL"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
 # Định nghĩa table
 
-## Table metadata
+## Source-backed mapping
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Physical table | `resources; lessons; courses` |
-| Logical table | `Resource metadata, lesson relation và published-course visibility` |
-| Operation | `N/A — no DB mutation` |
-| Data Mapping step | `3.1/3.3 — SELECT only` |
+| Source | SQL symbol/function | Operation | Tables identified |
+|---|---|---|---|
+| `query.py` | `RESOURCE_BY_ID` | `SELECT` | `resources` |
+| `query.py` | `PUBLISHED_PARENT_COURSE` | `SELECT` | `lessons`, `courses` |
+| `query.py` | `ACTIVE_COURSE_ENROLLMENT` | `SELECT` | `enrollments` |
 
-## Update mapping
+## Source references
 
-**Áp dụng khi**
+- [`api_12_resources_detail`](../../../app/modules/guest/api_12_resources_detail/)
+- [`__init__.py`](../../../app/modules/guest/api_12_resources_detail/__init__.py), [`models.py`](../../../app/modules/guest/api_12_resources_detail/models.py), [`query.py`](../../../app/modules/guest/api_12_resources_detail/query.py), [`validate.py`](../../../app/modules/guest/api_12_resources_detail/validate.py), [`view.py`](../../../app/modules/guest/api_12_resources_detail/view.py)
+- [`app/api/v1.py`](../../../app/api/v1.py)
 
-- `N/A — API #12 là read-only.`
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping UPDATE giả. |
-
-## Insert mapping
-
-**Áp dụng khi**
-
-- `N/A — API #12 là read-only.`
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping INSERT giả. |
-
-## Delete mapping
-
-**Áp dụng khi**
-
-- `N/A — API #12 là read-only.`
-
-| No | Target column | Operator | Value source | Data Mapping step | Remarks |
-|---:|---|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping DELETE giả. |
-
-> Các bảng trên chỉ được đọc. Object Storage signer là external read/capability và không tạo DB mapping.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: `../../../.agents/skills/create_dd/docs/dd/DD_API_Template_MD/07_table.md`.
-- Sheet logic: `table`.
+This sheet records only statements identified in the current source module. Database live state is not inferred.

@@ -1,69 +1,25 @@
 ---
 title: "Định nghĩa table"
-order: 7
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "table"
+dd_id: "009"
+api_name: "Lấy chương/bài học public"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
 # Định nghĩa table
 
-## Table metadata
+## Source-backed mapping
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Physical table | `courses; lessons` |
-| Logical table | `Course visibility và public curriculum` |
-| Operation | `N/A — no DB mutation` |
-| Data Mapping step | `2.1/3.1 — SELECT only` |
+| Source | SQL symbol/function | Operation | Tables identified |
+|---|---|---|---|
+| `query.py` | `CHECK_PUBLISHED_COURSE` | `SELECT` | `courses` |
+| `query.py` | `LIST_PUBLISHED_LESSONS` | `SELECT` | `lessons` |
 
-## Update mapping
+## Source references
 
-**Áp dụng khi**
+- [`api_09_courses_curriculum`](../../../app/modules/guest/api_09_courses_curriculum/)
+- [`__init__.py`](../../../app/modules/guest/api_09_courses_curriculum/__init__.py), [`models.py`](../../../app/modules/guest/api_09_courses_curriculum/models.py), [`query.py`](../../../app/modules/guest/api_09_courses_curriculum/query.py), [`validate.py`](../../../app/modules/guest/api_09_courses_curriculum/validate.py), [`view.py`](../../../app/modules/guest/api_09_courses_curriculum/view.py)
+- [`app/api/v1.py`](../../../app/api/v1.py)
 
-- `N/A — API #9 là read-only.`
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping UPDATE giả |
-
-## Insert mapping
-
-**Áp dụng khi**
-
-- `N/A — API #9 là read-only.`
-
-| No | Item ID / Column | Item name | Type | Length | Scale | Required | Main key | Setting content | Source | Data Mapping step | Remarks |
-|---:|---|---|---|---:|---:|---:|---:|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping INSERT giả |
-
-## Delete mapping
-
-**Áp dụng khi**
-
-- `N/A — API #9 là read-only.`
-
-| No | Target column | Operator | Value source | Data Mapping step | Remarks |
-|---:|---|---|---|---|---|
-| `N/A` | `N/A` | `N/A` | `N/A` | `N/A` | Không tạo mapping DELETE giả |
-
----
-## Phụ lục đối chiếu nguồn Excel
-- Workbook nguồn: `DD_API_Template(1).xlsx`
-- Sheet nguồn: `table`
-- Dimension: `A1:BA35`
-- Trạng thái: `visible`
-- Số ô có dữ liệu/công thức: `19`
-- Số vùng merge: `5`
-
-<details>
-<summary>Bản ghi đối chiếu</summary>
-
-| Hàng | Ô | Giá trị nguồn | Công thức nguồn |
-|---:|---|---|---|
-| 2 | `A2` | № |  |
-| 2 | `B2` | Tên table |  |
-| 6 | `B6` | Update |  |
-| 21 | `B21` | Insert |  |
-
-</details>
+This sheet records only statements identified in the current source module. Database live state is not inferred.

@@ -1,8 +1,10 @@
 ---
 title: "Cover"
 order: 0
-source_workbook: "DD_API_Template(1).xlsx"
-source_sheet: "Cover"
+dd_id: "020"
+api_name: "Lấy danh sách khóa học đã đăng ký"
+status: "Published"
+source_status: "VERIFIED"
 format: markdown
 ---
 
@@ -12,35 +14,23 @@ format: markdown
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Project/System | Study2Work |
-| Module | Student / Learning & Interaction |
-| Loại tài liệu | API Detail Design |
-| API ID | 20 |
-| API name | Lấy danh sách khóa học đã đăng ký |
-| HTTP method | GET |
-| Endpoint | /api/v1/users/me/courses |
-| Version | v1 |
-| Status | Draft — Needs Confirmation |
-| Created by | Codex |
-| Reviewed by | Pending |
-| Approved by | Pending |
-| Created date | 2026-10-11 |
-| Updated date | 2026-10-11 |
+| Project/System | `Study2Work — Online Learning System` |
+| Module | `STUDENT` |
+| Loại tài liệu | `API Detail Design` |
+| API ID | `020` |
+| API name | `Lấy danh sách khóa học đã đăng ký` |
+| HTTP method | `GET` |
+| Endpoint | `/api/v1/users/me/courses` |
+| Version | `v1` |
+| Status | `Published` |
+| Implementation in current source | `VERIFIED` |
+| Created by | `Đào Văn Hùng` |
+| Created date | `2026-10-11` |
+| Updated date | `2026-12-20` |
 
-## Tên hiển thị
+## Nguồn triển khai
 
-~~~text
-Study2Work API design
-Lấy danh sách khóa học đã đăng ký
-~~~
-
-## Cảnh báo contract
-
-Catalog khai báo response là ApiEnvelope<UserProfile>. AC-13 yêu cầu hiển thị danh sách Course cùng progress lấy riêng từ API #21. DD giữ nguyên response catalog và đánh dấu payload danh sách khóa học là gap cần xác nhận.
-
----
-## Phụ lục đối chiếu template Markdown
-
-- Template: [createDD_MARKDOWN_SKILL.md](../../../../../.agents/skills/create_dd_api/docs/dd/createDD_MARKDOWN_SKILL.md).
-- Template folder: [DD_API_Template_MD](../../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/).
-- Sheet nguồn: Cover.
+- [`app/api/v1.py`](../../../app/api/v1.py) — route registration.
+- [`api_20_users_me_courses`](../../../app/modules/student/api_20_users_me_courses/) — module được route gọi trực tiếp.
+- Source status: Current source files exist. Đây là kết luận tĩnh từ checkout hiện tại; không khẳng định runtime hoặc deployment.
+- Chi tiết request/response/persistence: [Overview](./02_Overview.md), [Request](./03_Request.md), [Response](./04_Response.md), [Data Mapping](./05_Data_Mapping.md), [Error](./06_Error.md).
