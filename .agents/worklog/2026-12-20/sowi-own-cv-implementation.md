@@ -56,6 +56,7 @@ status: "COMPLETE"
 | `apps/study-client/src/app/shared/sowi-assistant/sowi-assistant.ts` | Student session injection and chat auth usage only | Confirm whether Sowi uses student access token for chat | READ |
 | `.agents/target.md` | Existing 3-column target table and free STT value 17 | Register the implementation leaf before source edits | READ |
 | `git status --short` for all planned source paths | scoped dirty/untracked status only | Preserve unrelated user edits before changes | READ; CLEAN |
+| `.agents/worklog/2026-12-20/sowi-own-cv-implementation.md` | Add a manual Sowi CV integration scenario using existing UI/API behavior | Let the user exercise positive and no-CV/expired-link paths | UPDATED |
 | `apps/work-server/src/modules/auth/routes.ts` | Student login route/body/response | Build explicit Work login link | READ |
 | `apps/work-server/src/core/responses.ts` | Success envelope/data serialization | Parse Work login and CV responses accurately | READ |
 | `apps/work-server/src/modules/auth/models.ts` | Student login input schema | Build login request with exact accepted fields | READ |
@@ -176,3 +177,12 @@ The Study and Work accounts are linked by the user's explicit Work sign-in. The 
 - The local token is tab-memory only; after a browser reload the user links Work again. Docker/production networking still needs its own service address instead of loopback.
 - Work's existing static config should be moved to managed environment secrets before public deployment; the local Work host is bound to loopback.
 - Work dependency installation reported 17 npm advisories (4 critical). No dependency upgrades or audit fixes were applied.
+
+## MANUAL_TEST_SCENARIO
+
+1. Keep AI, Work, Study API, and Study Web running at `127.0.0.1:3000`, `:3002`, `:3003`, and `:4200` respectively.
+2. Open `http://127.0.0.1:4200`, sign in to Study with a Student account, open Sowi, and connect the intended Work Student account. Confirm the displayed Work email is the account whose CV should be used.
+3. In browser Network, confirm `POST /work-api/auth/student/login` succeeds and the chat request goes to `/sowi-api/chat/stream`. Ask Sowi: `Tóm tắt CV Work đang liên kết của tôi; nêu vị trí/ngành, kỹ năng và kinh nghiệm có trong CV.` It should use only fields present in that account's CV.
+4. Disconnect Work and ask the same question. Sowi should have no CV context. Reloading the page should also clear the link and require Work sign-in again.
+5. For a Work account without a CV, the CV API returns `CV_NOT_FOUND`; Sowi must not claim it read a CV. For an expired/invalid Work token, expect a relink message.
+6. Do not copy or share the Work Bearer token from Network tools. The authenticated positive path and these outcomes remain unverified until run with a Work account on the intended local DB.
