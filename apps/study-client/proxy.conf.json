@@ -6,6 +6,13 @@
       "^/sowi-api": "/api/v1"
     }
   },
+  "/work-api": {
+    "target": "http://127.0.0.1:3002",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/work-api": "/api/v1"
+    }
+  },
   "/api/v1": {
     "target": "http://127.0.0.1:3003",
     "changeOrigin": true

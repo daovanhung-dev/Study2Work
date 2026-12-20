@@ -354,7 +354,8 @@
 }
 
 .sowi-chat-form textarea,
-.sowi-stdin textarea {
+.sowi-stdin textarea,
+input {
   width: 100%;
   min-height: 66px;
   max-height: 150px;

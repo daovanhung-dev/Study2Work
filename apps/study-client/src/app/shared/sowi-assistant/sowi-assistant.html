@@ -74,6 +74,51 @@
 
       @if (activeMode() === 'chat') {
         <div class="sowi-chat">
+          @if (currentRole() === 'student') {
+            <section class="sowi-work-link" aria-label="Liên kết CV Work">
+              @if (workAccountEmail()) {
+                <div class="sowi-chat-status" role="status">
+                  <p>Đã liên kết Work: <strong>{{ workAccountEmail() }}</strong></p>
+                  <span>Sowi chỉ đọc CV của tài khoản Work này trong tab hiện tại.</span>
+                  <button class="sowi-secondary-button" type="button" (click)="disconnectWorkAccount()">Ngắt kết nối</button>
+                </div>
+              } @else {
+                <form class="sowi-chat-form" (ngSubmit)="connectWorkAccount()">
+                  <div>
+                    <strong>Kết nối CV Work</strong>
+                    <p>Đăng nhập Work một lần để Sowi dùng thông tin nghề nghiệp trong CV.</p>
+                  </div>
+                  <label for="sowi-work-email">Email Work</label>
+                  <input
+                    id="sowi-work-email"
+                    type="email"
+                    autocomplete="username"
+                    [ngModel]="workLoginEmail()"
+                    (ngModelChange)="updateWorkLoginEmail($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                    required
+                  />
+                  <label for="sowi-work-password">Mật khẩu Work</label>
+                  <input
+                    id="sowi-work-password"
+                    type="password"
+                    autocomplete="current-password"
+                    [ngModel]="workLoginPassword()"
+                    (ngModelChange)="updateWorkLoginPassword($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                    required
+                  />
+                  <p class="sowi-chat-status">Mật khẩu chỉ gửi tới Work để đăng nhập và không được lưu.</p>
+                  @if (workLinkError()) {
+                    <p class="sowi-error" role="alert">{{ workLinkError() }}</p>
+                  }
+                  <button class="sowi-primary-button" type="submit" [disabled]="isLinkingWork()">
+                    {{ isLinkingWork() ? 'Đang kết nối…' : 'Kết nối Work' }}
+                  </button>
+                </form>
+              }
+            </section>
+          }
           <div class="sowi-messages" aria-live="polite" aria-relevant="additions text">
             @if (messages().length === 0) {
               <div class="sowi-empty-chat">

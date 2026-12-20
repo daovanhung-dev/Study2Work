@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Header
 from fastapi.responses import StreamingResponse
 
 from app.module.chat.chat import ChatLogRequest, chat_log_ai
@@ -17,13 +17,25 @@ async def chat_log_ai_router(chat_log_request: ChatLogRequest) -> dict[str, str]
 
 
 @router.post("/chat")
-async def sowi_chat_router(sowi_chat_request: SowiChatRequest) -> dict[str, str]:
-    return await sowi_chat(sowi_chat_request=sowi_chat_request)
+async def sowi_chat_router(
+    sowi_chat_request: SowiChatRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, str]:
+    return await sowi_chat(
+        sowi_chat_request=sowi_chat_request,
+        work_authorization=authorization,
+    )
 
 
 @router.post("/chat/stream")
-async def sowi_chat_stream_router(sowi_chat_request: SowiChatRequest) -> StreamingResponse:
-    return await sowi_chat_stream(sowi_chat_request=sowi_chat_request)
+async def sowi_chat_stream_router(
+    sowi_chat_request: SowiChatRequest,
+    authorization: str | None = Header(default=None),
+) -> StreamingResponse:
+    return await sowi_chat_stream(
+        sowi_chat_request=sowi_chat_request,
+        work_authorization=authorization,
+    )
 
 
 @router.post("/code/run")

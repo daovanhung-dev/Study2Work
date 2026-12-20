@@ -9,6 +9,18 @@ export interface SowiChatResponse {
   readonly response: string;
 }
 
+export interface SowiWorkLoginResponse {
+  readonly success: boolean;
+  readonly data: {
+    readonly token: string;
+    readonly user: {
+      readonly id: number;
+      readonly email: string;
+      readonly role: string;
+    };
+  } | null;
+}
+
 export interface SowiRunResult {
   readonly status: {
     readonly id: number;
