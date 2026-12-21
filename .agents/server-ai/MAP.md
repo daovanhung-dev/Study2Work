@@ -66,6 +66,13 @@ Không nạp toàn bộ `INDEX.md`, source root hoặc registry khi route chỉ 
 - **Skill khi đúng trigger:** [createDD-markdown](../skills/create_dd_api/docs/dd/createDD_MARKDOWN_SKILL.md)
 - **Workflow theo task type:** [docs-dd](../project/workflows.md) — chỉ nạp workflow khớp `primary_task_type`.
 
+### Existing API DD cleanup
+
+- **Chọn khi:** Yêu cầu làm sạch/tối ưu DD API đã có của AI Server.
+- **Context:** [.agents/server-ai/workflows/README.md](workflows/README.md)
+- **Skill khi đúng trigger:** [clear-dd-api](../skills/clear-dd-api/SKILL.md)
+- **Workflow theo task type:** [docs-dd](../project/workflows.md) — chỉ nạp workflow khớp `primary_task_type`.
+
 ### Review source
 
 - **Chọn khi:** Người dùng yêu cầu review source cụ thể.

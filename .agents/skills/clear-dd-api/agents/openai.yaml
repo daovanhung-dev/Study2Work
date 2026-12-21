@@ -1,0 +1,4 @@
+interface:
+  display_name: "Làm sạch tài liệu Detail Design API"
+  short_description: "Làm sạch DD API theo source, giữ nghiệp vụ và format"
+  default_prompt: "Dùng $clear-dd-api để làm sạch DD API được chọn, đối chiếu source hiện hành và giữ nguyên định dạng tài liệu."

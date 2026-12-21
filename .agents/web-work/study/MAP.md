@@ -58,6 +58,13 @@ Không nạp toàn bộ `INDEX.md`, source root hoặc registry khi route chỉ 
 - **Skill khi đúng trigger:** [createDD-markdown](../../skills/create_dd_api/docs/dd/createDD_MARKDOWN_SKILL.md)
 - **Workflow theo task type:** [docs-dd](../../project/workflows.md) — chỉ nạp workflow khớp `primary_task_type`.
 
+### Existing API DD cleanup
+
+- **Chọn khi:** Yêu cầu làm sạch/tối ưu DD API đã có cho Study Web.
+- **Context:** [.agents/web-work/dependencies.md](../dependencies.md)
+- **Skill khi đúng trigger:** [clear-dd-api](../../skills/clear-dd-api/SKILL.md)
+- **Workflow theo task type:** [docs-dd](../../project/workflows.md) — chỉ nạp workflow khớp `primary_task_type`.
+
 ## Registered page tree
 
 - Entry: [.agents/web-work/study/AGENTS.md](AGENTS.md)

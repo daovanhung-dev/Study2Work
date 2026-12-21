@@ -120,6 +120,36 @@
         ".agents/skills/create_dd_api/docs/dd/Examples/VQ2T_PARAM_I01SaveRemovalPart"
       ]
     },
+    "clear-dd-api": {
+      "status": "SOURCE_BACKED",
+      "target": "web-api-dd-cleanup",
+      "excludes": [
+        "new-api-dd-authoring",
+        "mobile-module-dd",
+        "web-ui-only-dd"
+      ],
+      "entry": ".agents/skills/clear-dd-api/SKILL.md",
+      "triggers": [
+        "clean an existing API DD",
+        "remove redundant API DD generation/source metadata",
+        "normalize API DD sheets against current source",
+        "synchronize canonical Markdown DD with paired XLSX"
+      ],
+      "scopeRefs": [
+        "server-study",
+        "server-work",
+        "server-ai",
+        "web-work",
+        "web-work/study-web",
+        "web-work/work-web"
+      ],
+      "workflowRefs": [
+        "docs-dd"
+      ],
+      "resourcePaths": [
+        ".agents/skills/clear-dd-api/references"
+      ]
+    },
     "create-dd-from-bd-mobile": {
       "status": "SOURCE_BACKED",
       "target": "mobile-module-dd",
@@ -515,7 +545,8 @@
       "index": ".agents/server-study/INDEX.md",
       "skillRefs": [
         "createDD-markdown",
-        "code-review"
+        "code-review",
+        "clear-dd-api"
       ],
       "pages": [
         ".agents/server-study/architecture.md",
@@ -1202,6 +1233,19 @@
           ]
         },
         {
+          "intent": "Existing API DD cleanup",
+          "when": "Yêu cầu làm sạch/tối ưu DD API đã có của Study Server.",
+          "pages": [
+            ".agents/server-study/workflows/README.md"
+          ],
+          "skills": [
+            "clear-dd-api"
+          ],
+          "workflows": [
+            "docs-dd"
+          ]
+        },
+        {
           "intent": "Review source",
           "when": "Người dùng yêu cầu review source cụ thể.",
           "pages": [
@@ -1223,7 +1267,8 @@
       "index": ".agents/server-work/INDEX.md",
       "skillRefs": [
         "createDD-markdown",
-        "code-review"
+        "code-review",
+        "clear-dd-api"
       ],
       "pages": [
         ".agents/server-work/architecture.md",
@@ -1355,6 +1400,19 @@
           ]
         },
         {
+          "intent": "Existing API DD cleanup",
+          "when": "Yêu cầu làm sạch/tối ưu DD API đã có của Work Server.",
+          "pages": [
+            ".agents/server-work/workflows/README.md"
+          ],
+          "skills": [
+            "clear-dd-api"
+          ],
+          "workflows": [
+            "docs-dd"
+          ]
+        },
+        {
           "intent": "Review source",
           "when": "Người dùng yêu cầu review source cụ thể.",
           "pages": [
@@ -1376,7 +1434,8 @@
       "index": ".agents/server-ai/INDEX.md",
       "skillRefs": [
         "createDD-markdown",
-        "code-review"
+        "code-review",
+        "clear-dd-api"
       ],
       "pages": [
         ".agents/server-ai/architecture.md",
@@ -1500,6 +1559,19 @@
           ]
         },
         {
+          "intent": "Existing API DD cleanup",
+          "when": "Yêu cầu làm sạch/tối ưu DD API đã có của AI Server.",
+          "pages": [
+            ".agents/server-ai/workflows/README.md"
+          ],
+          "skills": [
+            "clear-dd-api"
+          ],
+          "workflows": [
+            "docs-dd"
+          ]
+        },
+        {
           "intent": "Review source",
           "when": "Người dùng yêu cầu review source cụ thể.",
           "pages": [
@@ -1521,7 +1593,8 @@
       "index": ".agents/web-work/INDEX.md",
       "skillRefs": [
         "createDD-markdown",
-        "code-review"
+        "code-review",
+        "clear-dd-api"
       ],
       "pages": [
         ".agents/web-work/architecture.md",
@@ -1565,7 +1638,8 @@
           "index": ".agents/web-work/study/INDEX.md",
           "skillRefs": [
             "utc-screen",
-            "reviewcode-screen"
+            "reviewcode-screen",
+            "clear-dd-api"
           ],
           "pages": [
             ".agents/web-study/design.md",
@@ -1981,6 +2055,19 @@
               "workflows": [
                 "docs-dd"
               ]
+            },
+            {
+              "intent": "Existing API DD cleanup",
+              "when": "Yêu cầu làm sạch/tối ưu DD API đã có cho Study Web.",
+              "pages": [
+                ".agents/web-work/dependencies.md"
+              ],
+              "skills": [
+                "clear-dd-api"
+              ],
+              "workflows": [
+                "docs-dd"
+              ]
             }
           ]
         },
@@ -2075,7 +2162,23 @@
               "workflows": [
                 "docs-dd"
               ]
+            },
+            {
+              "intent": "Existing API DD cleanup",
+              "when": "Yêu cầu làm sạch/tối ưu DD API đã có cho Work Web.",
+              "pages": [
+                ".agents/web-work/dependencies.md"
+              ],
+              "skills": [
+                "clear-dd-api"
+              ],
+              "workflows": [
+                "docs-dd"
+              ]
             }
+          ],
+          "skillRefs": [
+            "clear-dd-api"
           ]
         }
       },
