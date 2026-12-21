@@ -7,4 +7,9 @@
 | 10 | Rà soát UX mọi màn Study và hoàn tất các blocker còn lại | 95% |
 | 12 | Khảo sát và chạy stack Study trên dev3 từ commit develop | 75% |
 | 16 | Xác minh stack Docker cô lập và luồng AI qua Web | 80% |
+<<<<<<< HEAD
 | 17 | Chuẩn hóa và phát hành DD Screen Study | 10% |
+=======
+| 19 | Redesign Student UI của Work Web | 85% |
+| 20 | Redesign Business UI của Work Web | 85% |
+>>>>>>> 28953184 (Redesign Work Web with sea-blue marketplace UI)

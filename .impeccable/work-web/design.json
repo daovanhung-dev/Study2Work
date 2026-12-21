@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T05:04:29Z",
+  "title": "Design System: Study2Work Work Web",
+  "extensions": {
+    "colorMeta": {
+      "action-blue": { "role": "primary", "displayName": "Recruitment Blue", "canonical": "#0b6fa4", "tonalRamp": ["#050c12", "#0d2433", "#103f5b", "#0d5b86", "#1d79ae", "#5796c3", "#8db3d0", "#e9eff4"] },
+      "link-blue": { "role": "primary", "displayName": "Sea Blue", "canonical": "#075985", "tonalRamp": ["#060c11", "#112431", "#193e57", "#215b80", "#3278a6", "#6196bc", "#92b3cb", "#eaeff3"] },
+      "deep-blue": { "role": "primary", "displayName": "Deep Blue", "canonical": "#123c5a", "tonalRamp": ["#080c0f", "#17232d", "#273d4f", "#375974", "#4d7698", "#7294af", "#9cb1c3", "#ebeff2"] },
+      "hero-wash": { "role": "primary", "displayName": "Hero Wash", "canonical": "#eaf5fb", "tonalRamp": ["#0a0b0c", "#1f2224", "#363b3e", "#4f575b", "#6a7378", "#899195", "#aaafb2", "#eeeeef"] },
+      "sea-mist": { "role": "primary", "displayName": "Sea Mist", "canonical": "#e8f4fb", "tonalRamp": ["#0a0b0c", "#1f2224", "#363b3f", "#4e575c", "#697379", "#889196", "#a9afb2", "#eeeeef"] },
+      "canvas": { "role": "neutral", "displayName": "Cool Canvas", "canonical": "#f4f7fa", "tonalRamp": ["#0b0b0b", "#212222", "#393b3c", "#535558", "#6f7274", "#8d8f91", "#adaeaf", "#eeeeef"] },
+      "surface": { "role": "neutral", "displayName": "White Surface", "canonical": "#ffffff", "tonalRamp": ["#0b0b0b", "#222222", "#3a3a3a", "#555555", "#717171", "#8f8f8f", "#aeaeae", "#eeeeee"] },
+      "surface-muted": { "role": "neutral", "displayName": "Muted Surface", "canonical": "#edf3f7", "tonalRamp": ["#0b0b0c", "#202223", "#383b3d", "#525659", "#6d7276", "#8b9093", "#abaeb0", "#eeeeef"] },
+      "ink": { "role": "neutral", "displayName": "Harbor Ink", "canonical": "#13283b", "tonalRamp": ["#090b0e", "#1c2229", "#2f3c48", "#44576a", "#5d748b", "#7e92a4", "#a3b0bc", "#edeff1"] },
+      "text-muted": { "role": "neutral", "displayName": "Muted Slate", "canonical": "#526779", "tonalRamp": ["#090b0d", "#1c2228", "#313c46", "#465866", "#5f7487", "#8092a1", "#a4b0ba", "#edeff0"] },
+      "text-secondary": { "role": "neutral", "displayName": "Secondary Slate", "canonical": "#334b60", "tonalRamp": ["#090b0e", "#1b2329", "#2f3c48", "#43586a", "#5b758b", "#7d92a5", "#a2b0bc", "#eceff1"] },
+      "border": { "role": "neutral", "displayName": "Soft Divider", "canonical": "#d9e3eb", "tonalRamp": ["#0a0b0c", "#1f2224", "#363b3f", "#4f565c", "#6a737a", "#899096", "#aaafb2", "#eeeeef"] },
+      "footer-navy": { "role": "neutral", "displayName": "Footer Navy", "canonical": "#12354e", "tonalRamp": ["#080c0f", "#19232b", "#2a3d4c", "#3c5970", "#527692", "#7693ab", "#9eb1c0", "#eceff1"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Public home hero heading." },
+      "headline": { "displayName": "Headline", "purpose": "Student and Business workspace hero headings." },
+      "title": { "displayName": "Title", "purpose": "Page and section headings." },
+      "body": { "displayName": "Body", "purpose": "Longer copy, records, and states." },
+      "label": { "displayName": "Label", "purpose": "Primary button text and compact control labels." }
+    },
+    "shadows": [
+      { "name": "home-search", "value": "0 7px 18px rgb(23 66 91 / 8%)", "purpose": "Soft lift around the public home search." },
+      { "name": "hero-scene", "value": "0 16px 36px rgb(23 66 91 / 11%)", "purpose": "Lift behind the public home role-path illustration." },
+      { "name": "primary-button-hover", "value": "0 5px 13px rgb(7 89 133 / 16%)", "purpose": "Small hover lift for the primary action." }
+    ],
+    "motion": [
+      { "name": "control-feedback", "value": "0.16s ease", "purpose": "Header, button, and field feedback." },
+      { "name": "row-feedback", "value": "0.18s ease", "purpose": "Job and role card border/background feedback." },
+      { "name": "reduced-motion", "value": "0.01ms", "purpose": "Reduced-motion transition and animation duration." }
+    ],
+    "breakpoints": [
+      { "name": "mobile-menu", "value": "767px", "purpose": "At and below this width the public/workspace header uses the collapsible menu and pages stack." },
+      { "name": "tablet-range-start", "value": "768px", "purpose": "Start of the intermediate-width header and gutter rules." },
+      { "name": "tablet-range-end", "value": "1023px", "purpose": "End of the intermediate-width header and gutter rules." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The filled blue action used for the clearest next step.",
+      "html": "<button class='ds-btn-primary' type='button'>Search jobs</button>",
+      "css": ".ds-btn-primary{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:1px solid #0b6fa4;border-radius:9px;color:#fff;background:#0b6fa4;font:700 .88rem/1.25 Inter,sans-serif;cursor:pointer;transition:color .16s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease}.ds-btn-primary:hover:not(:disabled){border-color:#075985;background:#075985;box-shadow:0 5px 13px rgb(7 89 133 / 16%)}.ds-btn-primary:focus-visible{outline:3px solid #2a8cc0;outline-offset:3px}.ds-btn-primary:active:not(:disabled){transform:none}.ds-btn-primary:disabled{cursor:not-allowed;opacity:.58}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A white alternate action with a pale-blue hover state.",
+      "html": "<button class='ds-btn-secondary' type='button'>View details</button>",
+      "css": ".ds-btn-secondary{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:1px solid #a9c8da;border-radius:9px;color:#075985;background:#fff;font:700 .88rem/1.25 Inter,sans-serif;cursor:pointer;transition:color .16s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}.ds-btn-secondary:hover:not(:disabled){border-color:#0b6fa4;background:#e8f4fb;transform:translateY(-1px)}.ds-btn-secondary:focus-visible{outline:3px solid #2a8cc0;outline-offset:3px}.ds-btn-secondary:active:not(:disabled){transform:translateY(0)}.ds-btn-secondary:disabled{cursor:not-allowed;opacity:.58}"
+    },
+    {
+      "name": "Public Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-link",
+      "description": "Short public routes in the white Study2Work header.",
+      "html": "<nav class='ds-public-nav' aria-label='Điều hướng chính'><a class='ds-nav-link ds-active' href='/'>Việc làm</a><a class='ds-nav-link' href='/signInBusiness'>Dành cho nhà tuyển dụng</a></nav>",
+      "css": ".ds-public-nav{display:flex;align-items:center;gap:8px}.ds-nav-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-radius:8px;color:#334b60;background:transparent;font:400 .88rem/1.25 Inter,sans-serif;text-decoration:none;transition:color .16s ease,background-color .16s ease}.ds-nav-link:hover{color:#075985;background:#e8f4fb}.ds-nav-link:focus-visible{outline:3px solid #2a8cc0;outline-offset:3px}.ds-nav-link:active{color:#334b60;background:transparent}.ds-nav-link.ds-active{color:#075985;background:#e8f4fb;font-weight:700}"
+    },
+    {
+      "name": "Labeled Input",
+      "kind": "input",
+      "refersTo": "labeled-field",
+      "description": "A visible label above a white bordered field.",
+      "html": "<label class='ds-field'><span class='ds-field-label'>Email</span><input class='ds-input' type='email' placeholder='name@example.com'></label>",
+      "css": ".ds-field{display:grid;gap:7px;color:#253d51;font:650 .85rem/1.4 Inter,sans-serif}.ds-input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #c9d7e1;border-radius:8px;color:#13283b;background:#fff;font:400 .88rem/1.55 Inter,sans-serif;transition:border-color .16s ease,box-shadow .16s ease}.ds-input:hover{border-color:#c9d7e1}.ds-input:focus-visible{border-color:#0b6fa4;outline:0;box-shadow:0 0 0 3px rgb(11 111 164 / 15%)}.ds-input:active{border-color:#c9d7e1}"
+    },
+    {
+      "name": "Home Job Search",
+      "kind": "custom",
+      "refersTo": "home-search",
+      "description": "The public search field paired with its existing primary action.",
+      "html": "<form class='ds-home-search' role='search'><label class='ds-visually-hidden' for='ds-job-query'>Vị trí, công ty hoặc địa điểm</label><input class='ds-search-input' id='ds-job-query' type='search' placeholder='Vị trí, công ty hoặc địa điểm'><button class='ds-search-button' type='submit'>Tìm việc</button></form>",
+      "css": ".ds-home-search{width:min(100%,680px);display:flex;align-items:center;gap:10px;padding:7px 8px 7px 15px;border:1px solid #c3d7e3;border-radius:11px;background:#fff;box-shadow:0 7px 18px rgb(23 66 91 / 8%)}.ds-home-search:focus-within{border-color:#0b6fa4;outline:3px solid rgb(11 111 164 / 20%);outline-offset:3px}.ds-search-input{min-width:0;min-height:46px;flex:1;border:0;color:#13283b;background:transparent;font:400 .92rem/1.55 Inter,sans-serif}.ds-search-input:hover{border:0}.ds-search-input:focus-visible{outline:3px solid #2a8cc0;outline-offset:3px}.ds-search-input:active{border:0;box-shadow:none}.ds-search-button{min-width:128px;min-height:44px;padding:10px 16px;border:1px solid #0b6fa4;border-radius:9px;color:#fff;background:#0b6fa4;font:700 .88rem/1.25 Inter,sans-serif;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease}.ds-search-button:hover{border-color:#075985;background:#075985;box-shadow:0 5px 13px rgb(7 89 133 / 16%)}.ds-search-button:focus-visible{outline:3px solid #2a8cc0;outline-offset:3px}.ds-search-button:active{transform:translateY(0)}.ds-visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}"
+    },
+    {
+      "name": "Job Result Row",
+      "kind": "custom",
+      "refersTo": "job-row",
+      "description": "A flat, scannable listing row with company mark, job facts, and the existing detail action.",
+      "html": "<article class='ds-job-row'><div class='ds-job-logo' aria-hidden='true'>S</div><div class='ds-job-copy'><span class='ds-job-tag'>ĐANG TUYỂN</span><h3>Vị trí tuyển dụng</h3><p>Doanh nghiệp</p><span class='ds-job-meta'>Địa điểm · Toàn thời gian</span></div><a class='ds-job-action' href='/student/JobDescription/1'>Xem chi tiết</a></article>",
+      "css": ".ds-job-row{display:flex;align-items:center;gap:17px;padding:18px;border:1px solid #d9e3eb;border-radius:11px;color:#13283b;background:#fff;transition:border-color .18s ease,background-color .18s ease}.ds-job-row:hover{border-color:#8ab8d1;background:#fbfdff}.ds-job-logo{width:60px;height:60px;flex:0 0 60px;display:grid;place-items:center;border:1px solid #d8e5ed;border-radius:9px;color:#075985;background:#f3f8fb;font:700 1rem Poppins,sans-serif}.ds-job-copy{min-width:0;flex:1}.ds-job-copy h3{margin:2px 0 4px;color:#123c5a;font:700 1rem/1.4 Poppins,sans-serif}.ds-job-copy p{margin:0 0 8px;color:#435b6e;font:400 .87rem/1.4 Inter,sans-serif}.ds-job-tag{color:#086b58;font:750 .68rem/1.3 Inter,sans-serif;letter-spacing:.035em}.ds-job-meta{color:#4f6577;font:400 .78rem/1.4 Inter,sans-serif}.ds-job-action{min-height:44px;display:inline-flex;align-items:center;padding:10px 16px;border:1px solid #a9c8da;border-radius:9px;color:#075985;background:#fff;font:700 .88rem/1.25 Inter,sans-serif;text-decoration:none}.ds-job-action:hover{border-color:#0b6fa4;background:#e8f4fb;transform:translateY(-1px)}.ds-job-action:focus-visible{outline:3px solid #2a8cc0;outline-offset:3px}.ds-job-action:active{transform:translateY(0)}"
+    },
+    {
+      "name": "Role Card",
+      "kind": "card",
+      "refersTo": "role-card",
+      "description": "An existing role chooser card whose action destinations remain defined by the router.",
+      "html": "<article class='ds-role-card'><h2>For job seekers</h2><p>Current role description.</p><a class='ds-role-action' href='/SignInStudent'>Continue</a></article>",
+      "css": ".ds-role-card{padding:22px;border:1px solid #d9e3eb;border-radius:12px;color:#13283b;background:#fff;transition:border-color .18s ease,background-color .18s ease}.ds-role-card:hover{border-color:#8ab8d1;background:#fcfeff}.ds-role-card h2{margin:20px 0 5px;color:#13283b;font:700 1.1rem/1.35 Poppins,sans-serif}.ds-role-card p{min-height:70px;color:#4c6376;font:400 .84rem/1.6 Inter,sans-serif}.ds-role-action{min-height:44px;display:flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid #0b6fa4;border-radius:8px;color:#fff;background:#0b6fa4;font:700 .78rem/1.25 Inter,sans-serif;text-decoration:none}.ds-role-action:hover{border-color:#075985;background:#075985}.ds-role-action:focus-visible{outline:3px solid #2a8cc0;outline-offset:3px}.ds-role-action:active{transform:translateY(0)}"
+    },
+    {
+      "name": "Task Surface",
+      "kind": "card",
+      "refersTo": "task-surface",
+      "description": "A quiet white surface for one task or related data region.",
+      "html": "<section class='ds-task-surface'><h2>Current task</h2><p>Task information and state.</p></section>",
+      "css": ".ds-task-surface{padding:23px;border:1px solid #d9e3eb;border-radius:12px;color:#13283b;background:#fff;box-shadow:none}.ds-task-surface h2{margin:0;color:#13283b;font:700 1.08rem/1.35 Poppins,sans-serif}.ds-task-surface p{margin:8px 0 0;color:#526779;font:400 .88rem/1.55 Inter,sans-serif}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "A noninteractive label for an actual status; the source also defines success, warning, and danger tones.",
+      "html": "<span class='ds-status-badge' role='status'>Information</span>",
+      "css": ".ds-status-badge{display:inline-flex;min-height:26px;align-items:center;padding:4px 10px;border-radius:999px;color:#07556c;background:#e4f3f7;font:800 .7rem/1.3 Inter,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sea-Blue Career Exchange",
+    "overview": "Use a familiar recruitment structure as the craft reference: a white navigation bar, a clear blue job-search opening, readable job rows, and direct paths for job seekers and employers. Keep Study2Work's own name, existing logo, copy, and assets. TopCV is a category and layout reference; the interface remains original to Study2Work.\n\nCarry one sea-blue action language from public browsing into the Student and Business workspaces. Let role labels, current navigation, and task content distinguish each audience. This guide covers presentation in `apps/work-client/web` only. The current React router, auth guards, API calls, form handlers, and local UI state remain the behavior source. Preserve the existing public search and role entry, Student job/CV/application tasks, Business post and applicant tasks, and presentation-only placeholder states. The existing University choice remains a `coming-soon` path.\n\nThe stylesheet retains earlier Cobalt declarations before the final Work Web sea-blue layer. The values below describe that final Work Web layer together with any earlier shared rules that still apply.",
+    "keyCharacteristics": [
+      "One sea-blue action and navigation language across job-seeker and employer tasks.",
+      "White navigation and content surfaces over a quiet cool canvas, with pale blue at the public search opening.",
+      "Poppins headings and Inter body text and controls.",
+      "Readable job rows and low-elevation task surfaces keep attention on the current task."
+    ],
+    "rules": [
+      { "name": "The Shared Sea Rule", "body": "Use the same sea-blue action language in public, Student, and Business views. Let role-specific labels and task navigation provide the distinction.", "section": "colors" },
+      { "name": "The State Truth Rule", "body": "Use semantic colors for an actual info, success, warning, or error state. Keep loading, unavailable, and empty states distinct, and do not let placeholder styling imply saved or remote data.", "section": "colors" }
+    ],
+    "dos": [
+      "**Do** keep the Study2Work name and existing logo, and keep both primary audiences easy to enter from the public home.",
+      "**Do** preserve current public search, role chooser, uppercase and lowercase route aliases, auth guards, form handlers, API calls, and local UI state.",
+      "**Do** keep presentation-only and unwired states truthful; the visual layer must not imply remote persistence or a new capability.",
+      "**Do** retain visible keyboard focus and reduced-motion behavior. The shared `:focus-visible` rule uses a 3px blue outline with a 3px offset, and the homepage search wrapper adds a focus-within ring.",
+      "**Do** use status colors only for their matching state and keep empty, loading, and error presentations distinct."
+    ],
+    "donts": [
+      "**Don't** copy TopCV's logo, assets, or product copy; keep the Study2Work identity original.",
+      "**Don't** add routes, workflows, API behavior, persistence, or unsupported customer, employer-count, performance, or testimonial claims.",
+      "**Don't** style the Student and Business audiences as separate products; keep one shared sea-blue visual language and let existing task content distinguish them.",
+      "**Don't** make placeholder or local-only acknowledgements look like completed remote actions."
+    ]
+  }
+}

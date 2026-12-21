@@ -24,14 +24,14 @@ export function PageHeader({
   title,
   action,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   action?: ReactNode;
 }) {
+  void eyebrow;
   return (
     <div className="section-heading">
       <div>
-        <span className="eyebrow">{eyebrow}</span>
         <h1>{title}</h1>
       </div>
       {action}

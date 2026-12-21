@@ -5,7 +5,7 @@ import { logout } from "./shared/api/work";
 import { useAuth } from "./shared/auth/AuthProvider";
 
 function Brand({ to = "/" }: { to?: string }) {
-  return <Link className="brand" to={to}><img src="/img/logo-nobr.png" alt="Study2Work" /><span>Study2Work</span></Link>;
+  return <Link className="brand" to={to}><img src="/img/logo-nobr.png" alt="" onError={(event) => event.currentTarget.remove()} /><span>Study2Work</span></Link>;
 }
 
 function LogoutButton() {
@@ -17,7 +17,7 @@ function LogoutButton() {
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
-  return <><header className="public-header"><Brand /><button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" aria-label={menuOpen ? "Đóng menu" : "Mở menu"} onClick={() => setMenuOpen((open) => !open)}><i className={menuOpen ? "fa-solid fa-xmark" : "fa-solid fa-bars"} aria-hidden="true" /></button><nav id="public-navigation" className={menuOpen ? "navigation menu-open" : "navigation"}><Link to="/" onClick={closeMenu}>Trang chủ</Link><Link to="/signInRole" onClick={closeMenu}>Đăng nhập</Link><Link className="btn btn-primary" to="/signUpRole" onClick={closeMenu}>Đăng ký</Link></nav></header><main><Outlet /></main><footer className="site-footer"><div><Brand /><p>Nền tảng kết nối sinh viên và doanh nghiệp.</p></div><div><strong>Study2Work</strong><Link to="/coming-soon">Giới thiệu</Link><Link to="/coming-soon">Hỗ trợ</Link></div><div><strong>Liên hệ</strong><span>info@learn2earn.vn</span><span>Hà Nội, Việt Nam</span></div></footer></>;
+  return <><header className="public-header"><Brand /><button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" aria-label={menuOpen ? "Đóng menu" : "Mở menu"} onClick={() => setMenuOpen((open) => !open)}><i className={menuOpen ? "fa-solid fa-xmark" : "fa-solid fa-bars"} aria-hidden="true" /></button><nav id="public-navigation" className={menuOpen ? "navigation menu-open" : "navigation"}><Link to="/" onClick={closeMenu}>Việc làm</Link><Link className="employer-link" to="/signInBusiness" onClick={closeMenu}>Dành cho nhà tuyển dụng</Link><Link to="/signInRole" onClick={closeMenu}>Đăng nhập</Link><Link className="btn btn-primary" to="/signUpRole" onClick={closeMenu}>Đăng ký</Link></nav></header><main><Outlet /></main><footer className="site-footer"><div><Brand /><p>Nền tảng kết nối sinh viên và doanh nghiệp.</p></div><div><strong>Study2Work</strong><Link to="/coming-soon">Giới thiệu</Link><Link to="/coming-soon">Hỗ trợ</Link></div><div><strong>Liên hệ</strong><span>info@learn2earn.vn</span><span>Hà Nội, Việt Nam</span></div></footer></>;
 }
 
 function WorkspaceHeader({ role }: { role: "student" | "business" }) {
