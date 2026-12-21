@@ -1,13 +1,39 @@
 # AD-05 — UI Elements
 
-> **Current source (2026-11-20):** The #69 status chip localizes only `ACTIVE`, `SUSPENDED` and `DELETED`; unknown values use a neutral label. Role stays literal, and #71/#72/reason controls remain disabled.
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-05_markers.json](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item.nav-item--current` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav.actions-toolbar` | Đường dẫn thao tác tài khoản | `284, 93, 1120, 44` |
+| `UI-012` | `a` | `a` | Quản trị người dùng | `284, 104, 144, 22` |
+| `UI-013` | `a` | `a` | Danh sách tài khoản | `451, 104, 143, 22` |
+| `UI-014` | `a` | `a.back-link` | Quay lại hồ sơ người dùng | `1192, 93, 212, 44` |
+| `UI-015` | `header` | `header.actions-hero` | QUẢN TRỊ NGƯỜI DÙNG Kiểm soát trạng thái tài khoản Xem trạng thái, khóa hoặc mở khóa tài khoản và đánh dấu xóa | `284, 159, 960, 197` |
+| `UI-016` | `h1` | `h1` | Kiểm soát trạng thái tài khoản | `321, 251, 528, 38` |
+| `UI-017` | `section` | `section.user-state.user-state--error` | Không thể tải hồ sơ người dùng Study Server không thể tải dữ liệu lúc này. Quay lại chi tiết người dùng | `364, 378, 960, 228` |
+| `UI-018` | `a` | `a` | Quay lại chi tiết người dùng | `732, 536, 224, 44` |
+| `UI-019` | `footer` | `footer.actions-footer` | Danh sách người dùng | `364, 628, 960, 37` |
+| `UI-020` | `a` | `a` | Danh sách người dùng | `364, 642, 159, 22` |
+| `UI-021` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 851, 1192, 49` |
+| `UI-022` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-05-EL-001` | `not supplied in marker JSON` | Study2Work / LMS / Admin Portal brand |
@@ -45,7 +71,7 @@
 | #33 | `AD-05-EL-033` | `not supplied in marker JSON` | Copyright/system footer text |
 | #34 | `AD-05-EL-034` | `not supplied in marker JSON` | Privacy/RBAC/support footer links |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -73,7 +99,7 @@ ID phải trùng marker trên [annotated screenshot](../../screen_stitch/05_admi
 | #18 | Intervention-permission card; cột phải panel. | Mockup “Bị khóa bởi chính sách”. Không có permission-decision API/field trong #69/#71/#72. | Visible; permission pending/allowed/denied chỉ sau auth/permission contract; EV-01/EV-06. Không suy ra từ badge #7. |
 | #19 | Predicted-impact callout; dưới ba account cards. | Static impact copy; phải phản ánh đúng approved session/delete policy trước khi bật action. | Visible; không phải API result; EV-06. |
 | #20 | Action-method label; phía trên tabs. | Static label. | Visible; no event. |
-| #21 | Lock-account tab; tab trái. | `role="tab"`, selected mặc định trong HTML. Candidate action có thể tương ứng #71 `{status:"SUSPENDED"}` chỉ sau khi body/state policy được duyệt. | Visible, selected only in static markup; click chỉ đổi draft action sau khi ready; EV-02. |
+| #21 | Lock-account tab; tab trái. | `role="tab"`, selected mặc định trong HTML. Candidate action có thể tương ứng #71 `{status:"SUSPENDED"}` chỉ sau khi body/state policy được duyệt. | Visible, selected only in static markup; click chỉ đổi prototype action sau khi ready; EV-02. |
 | #22 | Unlock-account tab; tab giữa. | `role="tab"`, unselected. Candidate action #71 `{status:"ACTIVE"}` chỉ sau approval. Local ACTIVE không phục hồi refresh tokens đã revoked. | Visible; no handler in prototype; EV-02. |
 | #23 | Permanent-delete tab; tab phải. | `role="tab"`, unselected; label “Xóa tài khoản vĩnh viễn” lệch local #72 soft marker, không hard delete/anonymize. | Visible; action disabled until deletion/lifecycle policy approved; EV-02. |
 | #24 | Admin-reason label + required audit indicator; đầu form. | Required marker là static; không có body field/audit persistence contract ở #71/#72. | Visible; mandatory status not approved; EV-06. |
@@ -88,9 +114,9 @@ ID phải trùng marker trên [annotated screenshot](../../screen_stitch/05_admi
 | #33 | Copyright/system footer text; page bottom left. | Static text and year. | Visible; no action/data source. |
 | #34 | Privacy/RBAC/support footer links; page bottom right. | Anchor placeholders `#`; destination/content not defined in current source. | Visible; no verified navigation; EV-06. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: no-selection/loading/ready-read-only/mode-selected/submitting/unauthenticated/forbidden/not-found/validation-error/success/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Route in inventory/source: `/admin/users/:userId/edit`
 - Source status: declared in `admin.routes.ts` and renders `AD04Page`; deployment/runtime remains `NOT VERIFIED`.
-- Route params/types: `userId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `userId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: Angular route exists in source; host fallback/deployment and browser runtime are not verified.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -43,7 +42,7 @@ Current Angular source separately has `loading/loaded/error` page states for GET
 | `locked-prototype` | Static HTML/screenshot reference. | Prototype controls and Save are disabled; static badges are not runtime evidence. | Prototype source only; current Angular page status is described above. |
 | `loading` | EV-01 bắt đầu GET #69. | Loading shell; không edit/save. | 200 valid → `ready`; 401/403/404 → state tương ứng; 500/network/invalid response → `load-error`. |
 | `ready` | GET #69 success, actor permission/field policy cho phép xem. | Hiển thị allowed profile; edit có thể vẫn disabled nếu mutation blocker chưa giải quyết. | Change hợp lệ → `dirty`; route leave → EV-04. |
-| `dirty` | Draft khác baseline. | Có thay đổi chưa lưu; Save chỉ khả dụng khi body/policy đã duyệt. | Invalid → `validation-error`; submit hợp lệ → `saving`; cancel → EV-04. |
+| `dirty` | unpublished khác baseline. | Có thay đổi chưa lưu; Save chỉ khả dụng khi body/policy đã duyệt. | Invalid → `validation-error`; submit hợp lệ → `saving`; cancel → EV-04. |
 | `validation-error` | Client validation hoặc PUT 422. | Giữ draft; hiển thị lỗi theo field/message; không tự clear input. | Sửa input → `dirty`/`ready`; retry submit sau khi hợp đồng xác định. |
 | `saving` | PUT #70 đang xử lý. | Disable Save/duplicate submit; giữ draft. | 200 hợp lệ → `saved-refreshing`; 401/403/404/422/500/network → lỗi phù hợp. |
 | `saved-refreshing` | PUT trả 200 `DESIGN_RESOURCE_UPDATED`. | Mutation được xác nhận; GET #69 revalidation đang chạy. | GET 200 → navigate AD-03; GET lỗi → `saved-refresh-error`. |

@@ -20,7 +20,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route param stream reloads the current lecture and cancels a stale request; browser refresh was not exercised.
 - Invalid/missing ID: invalid/overflow ID is shown locally; API #48 maps malformed/out-of-range/missing/deleted IDs to 404.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -94,11 +93,11 @@ Client route, #48 caller, retry và #47 → #48 handoff hiện có trong source.
 |---|---|---|---|
 | Study Web route | `/mentor/lectures/:lectureId` | Registered route, route-param reactive page, #48 service, retry and ME-04 handoff exist. | `SOURCE-WIRED`; browser/deployment not verified. |
 | AC-21 access | Mentor may own or be assigned course | #48 checks only `courses.mentor_id == numeric JWT principal`. | `DISCREPANCY`; assigned-course authorization is unsupported. |
-| API status | Current screen/API matrix marks #48 `R`; API DD remains Draft. | Local route/module/query/validation/test and ME-05 caller exist; deployment/live schema remain unverified. | Source-wired locally; do not equate it with deployment. |
+| API status | Current screen/API matrix marks #48 `R`; API DD remains unpublished. | Local route/module/query/validation/test and ME-05 caller exist; deployment/live schema remain unverified. | Source-wired locally; do not equate it with deployment. |
 | Screenshot projection | Author, video, analytics, discussions, course tree and lesson neighbors | Not fields of #48 response. | `DISCREPANCY`; no fabricated response mapping. |
 | Lecture content | Academic formatted notes/code | T041 approves #47 Markdown string; ME-05 renders escaped text, not formatted Markdown. #48 may return null for older rows. | Content serialization is source-backed; rich Markdown rendering remains intentionally absent. |
 | Status/actions | Read-only status badge; status menu/edit are mockup actions | #48 returns status, filters `DELETED`; #47 creates `PENDING_REVIEW`; Admin #80 publishes after review. ME-05 maps known states. | Badge is wired; status mutation remains unavailable in ME-05. |
 | Resources | Download/open PDF and GitHub | #48 returns UploadAsset URL but access/provider reachability is not verified; page displays metadata only. GitHub destination is mock data. | Download/preview/GitHub actions remain blocked pending URL and destination policy. |
 | Course outline | Current/previous/next lesson tree | #48 has only `course_id` and `order`; no list/detail projection. #49/ME-06 is a separate flow. | `DISCREPANCY`; define navigation and lesson source. |
 | Discussion link | Mockup names ST-25 | Inventory links ME-03/ME-06, and ST-25 is a Student screen. | `DISCREPANCY`; cross-role target is not approved for Mentor. |
-| API DD / schema | Finalized persistence and DTO contract | API #48 DD remains Draft; live schema/migration, assigned-course support, status enum and malformed-path policy remain open. | Local source is used; no claim is made about live DB/deployment. |
+| API DD / schema | Finalized persistence and DTO contract | API #48 DD remains unpublished; live schema/migration, assigned-course support, status enum and malformed-path policy remain open. | Local source is used; no claim is made about live DB/deployment. |

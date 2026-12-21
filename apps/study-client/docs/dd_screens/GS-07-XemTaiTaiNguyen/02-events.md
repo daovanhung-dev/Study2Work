@@ -18,7 +18,7 @@
 | `GS-07-EV-009` | `GS07-EV-08` / `GS07-EV-08` — Footer navigation | See source event detail below |
 | `GS-07-EV-010` | `Source heading` / API #12 request/response và error mapping | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -127,7 +127,7 @@
 | Not found | Declared 404 `DESIGN_RESOURCE_NOT_FOUND`. | Invalid/non-positive/overflow ID, resource missing, hoặc parent check fail trả cùng 404/code. Parent check chỉ chạy nếu `lesson_id` khác null. |
 | Internal failure | Declared 500 `DESIGN_INTERNAL_ERROR`. | SQLAlchemy query error rollback và trả safe 500; Pydantic mapping error trả safe 500. |
 | Access and URL | AC-06 yêu cầu public-or-authorized, 403 khi không có quyền, và Object Storage signed URL cho private resource. | Current route không auth; không visibility/enrollment check, không signer; trả direct `resources.url`. Không có current 403/410/expiry contract. |
-| API DD/runtime label | API DD #12 `Draft — Needs Confirmation`; có dòng `RUNTIME_STATUS: ... DECLARED_NOT_RUNNABLE`. | `v1.py` compose #12 và test source tồn tại; đây là documentation/source discrepancy về local composition. Test source không được chạy; production/deployment/browser runtime vẫn chưa xác minh. |
+| API DD/runtime label | API DD #12 `not published because contract decisions remain open`; có dòng `RUNTIME_STATUS: ... DECLARED_NOT_RUNNABLE`. | `v1.py` compose #12 và test source tồn tại; đây là documentation/source discrepancy về local composition. Test source không được chạy; production/deployment/browser runtime vẫn chưa xác minh. |
 
 Catalog, API DD và current source không hoàn toàn cùng một mức bảo đảm. `resources.url`/`lesson_id` của legacy DDL khác nullable flags của model/contract; V1-PILOT DDL không có generic `resources` table. Live schema vẫn chưa xác minh.
 

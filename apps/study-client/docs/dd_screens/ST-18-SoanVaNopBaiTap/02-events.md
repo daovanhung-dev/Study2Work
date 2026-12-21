@@ -17,7 +17,7 @@
 | `ST-18-EV-012` | `ST18-EV-12` / ST18-EV-12 — Submit assignment qua #35 | See source event detail below |
 | `ST-18-EV-013` | `ST18-EV-13` / ST18-EV-13 — Header/footer navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -36,7 +36,7 @@
 - **Trigger/type:** #33 response mapping/render.
 - **Input:** candidate Assignment{id, course_id, title, description?, due_at?, max_score} plus server access/deadline decision, if defined.
 - **Processing:** (1) validate success envelope; (2) map only fields in the approved Assignment schema; (3) treat countdown as display-only and do not infer authorization from local clock; (4) keep checklist, rubric, mentor, review SLA, progress and history unsourced unless a separate approved projection is provided; (5) do not render screenshot sample values as fetched data.
-- **Output:** loading → editing or server-denied/not-found/error states per future contract. Access/deadline boundary, timezone and submission-rule response are unresolved; #33 DD remains Draft.
+- **Output:** loading → editing or server-denied/not-found/error states per future contract. Access/deadline boundary, timezone and submission-rule response are unresolved; #33 DD remains unpublished.
 
 ### ST18-EV-03 — Nhập GitHub và deployment URLs
 

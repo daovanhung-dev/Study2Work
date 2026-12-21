@@ -29,5 +29,5 @@
 8. **GS01-B08 — Source mismatch:** PNG không có header brand/nav mà HTML lại có brand và markup trùng; HTML còn script hỏng và font/CDN drift. Product/Design cần chốt source-of-truth và sửa prototype trong nguồn quản lý, không sửa source asset trong DD này.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

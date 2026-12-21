@@ -9,7 +9,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Date range, phân khúc, KPI và biểu đồ tác động.
-- Gate/status (giữ nguyên): **D**; #101/#102 catalog/Draft-only, không có Study Server route/query/model/test; Study Client route/page/Admin session gate source-wired nhưng chưa có caller. **DD BLOCKED; IMPLEMENTATION PARTIAL:** KPI formula/population/source; date type/default/validation; segment vocabulary; AC-38 validation order; report permission/live schema; AD-25 filter handoff/#103 response mismatch; report actions remain disabled; **RUNTIME NOT VERIFIED**
+- Gate/status (giữ nguyên): **D**; #101/#102 catalog/unpublished-only, không có Study Server route/query/model/test; Study Client route/page/Admin session gate source-wired nhưng chưa có caller. **DD BLOCKED; IMPLEMENTATION PARTIAL:** KPI formula/population/source; date type/default/validation; segment vocabulary; AC-38 validation order; report permission/live schema; AD-25 filter handoff/#103 response mismatch; report actions remain disabled; **RUNTIME NOT VERIFIED**
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: F. Tiêu chí nghiệm thu và quyết định còn mở
@@ -31,7 +31,7 @@
 1. Approve KPI keys, labels, unit, population, formula, date column, status predicates, denominator/uniqueness, ordering and empty/partial semantics for the four summary cards and chart.
 2. Reconcile prototype's four planned metric cards with the displayed KPI cards and candidate #101/#102 metric sets; approve whether those text cards are explanatory requirements or static placeholders.
 3. Align #101 `from/to:date` and #102 `from/to:string`; define date parsing, timezone, inclusive/exclusive boundaries, defaults, maximum period and approved invalid-range response (catalog currently declares no 400/422).
-4. Define segment meaning and allowed values. Resolve screenshot `all/interns/graduates/alumni` versus #102 Draft `learning/community`; define blank/unknown/case behavior without adding unapproved values.
+4. Define segment meaning and allowed values. Resolve screenshot `all/interns/graduates/alumni` versus #102 unpublished `learning/community`; define blank/unknown/case behavior without adding unapproved values.
 5. Clarify AC-38 order: it places date/report-permission validation after the #102 request; specify which layer validates before data access and how both endpoints share authorization.
 6. Choose executable aggregate relations or report snapshot contract, writer/freshness and consistency requirements; verify live schema/deployment. Resolve AC-19 Comment storage versus legacy `discussions.parent_id` candidate.
 7. Approve report permission, Admin claim mapping and access policy; current shared ADMIN helper capability does not secure endpoints that do not exist.
@@ -42,5 +42,5 @@
 Until these decisions are backed by approved contract and source, retain `DD BLOCKED`, `IMPLEMENTATION BLOCKED`, and `RUNTIME NOT VERIFIED`.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

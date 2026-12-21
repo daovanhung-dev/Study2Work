@@ -36,7 +36,7 @@ Earlier DD plan snapshot: the screen was gated at that time. Current #63 submit 
 - [x] A–F có mặt; expected behavior và current behavior phân tách.
 - [x] 68 marker liên tục, mỗi ID ánh xạ một element record.
 - [x] Prototype interactions, điều kiện, input, xử lý, output và lỗi/unavailable behavior được mô tả tại D.
-- [x] API #63 request/auth/scope/transaction/response/error được đối chiếu source và DD; trạng thái `Draft`/`DERIVED` được giữ rõ.
+- [x] API #63 request/auth/scope/transaction/response/error được đối chiếu source và DD; trạng thái `unpublished`/`DERIVED` được giữ rõ.
 - [x] #62 được giới hạn vào roster step ME-13; không tự thêm fetch ở ME-14.
 - [x] API #64 notification ID và API #18 Operation ID không bị nhập làm một.
 - [x] Attachment, draft, channel mapping, rich text, recipient course binding và retry được đánh dấu blocker.
@@ -80,7 +80,7 @@ Earlier DD plan snapshot: the screen was gated at that time. Current #63 submit 
 - Confirm markers are contiguous from 1 through N, unique, in image bounds, and match exactly N DD element records.
 - Confirm the annotated PNG is readable at full resolution and markers avoid important text.
 - Confirm every identified control and meaningful static claim has a DD element record and relevant event(s).
-- Confirm every API statement cites the exact catalog/DD/source boundary and keeps Draft/DERIVED/UNWIRED/RUNTIME NOT VERIFIED labels separate.
+- Confirm every API statement cites the exact catalog/DD/source boundary and keeps unpublished/DERIVED/UNWIRED/RUNTIME NOT VERIFIED labels separate.
 - Check local links, image paths, Markdown structure, JSON parse, and `git diff --check`.
 - Do not run application tests or claim runtime verification for this docs-only task.
 

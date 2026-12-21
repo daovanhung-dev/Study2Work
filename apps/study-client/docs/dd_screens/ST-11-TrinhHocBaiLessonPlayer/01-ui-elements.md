@@ -1,11 +1,35 @@
 # ST-11 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-11_markers.json](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/ST-11_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a.is-current` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1083, 12, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1139, 14, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1307, 12, 101, 44` |
+| `UI-012` | `nav` | `nav.crumbs` | Vị trí hiện tại | `284, 93, 1120, 19` |
+| `UI-013` | `a` | `a` | Khóa học của tôi | `284, 93, 93, 19` |
+| `UI-014` | `header` | `header.api-heading` | Bài học Nội dung của bài học trong khóa học bạn đã đăng ký. | `284, 134, 1120, 71` |
+| `UI-015` | `h1` | `h1` | Bài học | `284, 134, 325, 42` |
+| `UI-016` | `section` | `section.api-error` | Không thể kết nối lúc này. Vui lòng thử lại. Tải lại bài học | `284, 230, 1120, 109` |
+| `UI-017` | `button` | `button.api-button.secondary` | Tải lại bài học | `301, 278, 124, 44` |
+| `UI-018` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-11-EL-001` | `ST11-EL-01` | Study2Work wordmark in the top-left header |
@@ -23,7 +47,7 @@
 | #13 | `ST-11-EL-013` | `ST11-EL-13` | “Khóa học của tôi” footer anchor |
 | #14 | `ST-11-EL-014` | `ST11-EL-14` | “Tiến độ” footer anchor |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -50,9 +74,9 @@ Các marker #1–#14 ánh xạ một-một tới các hàng dưới đây và [S
 
 Không có video/iframe/player, play/pause/seek, playback speed, subtitles/transcript, loading/buffering UI, current time/duration, progress bar, bookmark/resume position, resources panel/list, completion button/state, quiz/assignment link hoặc Next lesson CTA. Không tạo marker cho control chưa được thiết kế.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/playing/paused/progress-saving/finished
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/ST-11.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

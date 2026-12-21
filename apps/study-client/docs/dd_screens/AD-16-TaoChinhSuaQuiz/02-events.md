@@ -27,7 +27,7 @@
 | `AD-16-EV-009` | `Source heading` / EV-09 — Admin shell, breadcrumb và footer links (Click) | See source event detail below |
 | `AD-16-EV-010` | `Source heading` / EV-10 — Validation, auth và API failure states | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -54,7 +54,7 @@
 - **Element:** #17–#20. Stitch prototype không có listener. Angular create/edit page has input handlers for title/duration/score; edit also preserves the loaded Course as read-only. Values stay in component memory until save.
 - **Đầu vào:** `title` text; Course được chọn từ #73; duration optional; passing score là chuỗi thập phân. Phía server local #88 fallback nhận `course_id` int64, `title` string tối đa 200 ký tự, `duration_minutes` optional int32/null, `passing_score` decimal string biểu diễn được bằng NUMERIC(5,2). Nested shape vẫn `DERIVED`.
 - **Quy trình:** (1) Accept user input only after the edit detail is loaded. (2) Validate title, duration and passing-score using the current #88 client rules. (3) Keep course ID as a decimal string until signed-int64 normalization, avoiding JavaScript rounding. (4) Do not autosave; submit explicitly through the create or update path.
-- **Kết quả/ngoại lệ:** Draft config ở bộ nhớ; lỗi validation cục bộ hiển thị trong form. Course ID vượt safe-integer không được đưa vào select để tránh gửi sai giá trị. API DD còn Draft và chưa có owner sign-off cho embedded schema.
+- **Kết quả/ngoại lệ:** Draft config ở bộ nhớ; lỗi validation cục bộ hiển thị trong form. Course ID vượt safe-integer không được đưa vào select để tránh gửi sai giá trị. API DD còn unpublished và chưa có owner sign-off cho embedded schema.
 
 ### EV-04 — Thêm câu hỏi (Click)
 

@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-02` |
 | Module | Mentor |
-| Route | `/mentor/courses` — source-wired in `mentor.route.ts`; runtime not verified |
+| Current source route | `/mentor/courses` |
 | Actor/role | Mentor đã đăng nhập; `MentorLayout` và API #46 source-backed, runtime chưa xác minh |
-| DD status | `DD BLOCKED` — ownership/assignment, unsupported filters, KPI và một số route/action chưa đủ quyết định để triển khai đầy đủ.<br>`Implementation: PARTIAL_SOURCE` — route, #46 caller, response validation, cancellation, states, source-backed card/pagination, and local routed regressions exist; mockup-only requirements remain gated.<br>`Runtime: RUNTIME NOT VERIFIED` — browser, deployed API/DB and production runtime have not been exercised. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-27 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `DD BLOCKED` — ownership/assignment, unsupported filters, KPI và một số route/action chưa đủ quyết định để triển khai đầy đủ.<br>`Implementation: PARTIAL_SOURCE` — route, #46 caller, response validation, cancellation, states, source-backed card/pagination, and local routed regressions exist; mockup-only requirements remain gated.<br>`Runtime: RUNTIME NOT VERIFIED` — browser, deployed API/DB and production runtime have not been exercised. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-02.md](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/ME-02.md), [ME-02_PLAN.md](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/ME-02_PLAN.md), [ME-02_markers.json](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/ME-02_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/code.html) in `screen_stitch`; retained as the design source. |
 
 ## Current source update — 2026-12-16
 
@@ -23,7 +27,7 @@ The Mentor create form uses API #107 with `title` and optional `description`; it
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-21 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Course list theo ownership/assignment, status/page/size, action manage. |
+| AC-21 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Course list theo ownership/assignment, status/page/size, action manage. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -38,14 +42,13 @@ The Mentor create form uses API #107 with `title` and optional `description`; it
 | Current implementation/runtime | Current source + worklog/context Study Web | `PARTIAL_SOURCE` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-02 source screen.png](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #46; mentor chỉ thao tác course hợp quyền từ server, không tự suy ownership ở client.
 - Priority: P1; Gate/source status: **M** (API #46 and source-backed subset; unsupported design requirements remain gated)
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-21 — Reconciled current Study Client route, #46 caller/guards, page states, source-backed card presentation and remaining contract gates. Runtime not verified.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -92,7 +95,7 @@ evidence.
 
 - Inventory ME-02 ghi AC-21, API #46, lọc `status/page/size`, course ownership/assignment và states `loading/empty/ready/denied`. AC-21 nói Mentor sở hữu **hoặc được phân công** course trước khi chọn course để tạo lecture. Đây là expected behavior, không phải bằng chứng về assignment relation trong current source.
 - PNG 1100×1600 hiển thị ba course sample, bốn KPI tổng, search/status/level/sort, semester chip, pagination và các CTA cấp course. HTML 47,810 bytes chứa cùng nội dung tĩnh, 19 anchors `href="#"`, 11 buttons, 2 text inputs, 4 selects và 3 article mẫu. Không có app router, API fetch hay dữ liệu được hydrate.
-- Current source check (2026-11-21): the Angular route exists under `MentorLayout`, and ME-02 calls #46 through `MentorApiService`; this supersedes the earlier checkout inventory that found only docs/assets. Serving/deployment and runtime remain unverified. Xem [Study Web context](../../../../../.agents/web-work/study/INDEX.md).
+- Current source check (2026-11-21): the Angular route exists under `MentorLayout`, and ME-02 calls #46 through `MentorApiService`; this supersedes the earlier checkout inventory that found only docs/assets. Serving/deployment and runtime remain unverified. Xem [Study Web context](../../../../../../.agents/web-work/study/INDEX.md).
 - API #46 hiện có route/module/tests trong Study Server. API DD snapshot còn ghi route/module/test `UNWIRED / NOT_FOUND` và guard Mentor chưa có; đây là `DISCREPANCY` vì current source đã thay đổi sau snapshot. Current source được ưu tiên khi mô tả behavior.
 - Manifest `.agents/context-manifest.json` loại trừ `web-ui-only-dd` khỏi `createDD-markdown`; registry không có canonical skill cho UI-only DD. Không dùng API-DD template để thay cho screen DD.
 

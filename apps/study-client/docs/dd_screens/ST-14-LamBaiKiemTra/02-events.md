@@ -15,7 +15,7 @@
 | `ST-14-EV-010` | `ST14-EV-10` / ST14-EV-10 — Trạng thái mạng/WebSocket/autosave claim | See source event detail below |
 | `ST-14-EV-011` | `Source heading` / D.1. Bảng error/business code dùng cho events | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

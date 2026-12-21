@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-10` |
 | Module | Mentor |
-| Route | `/mentor/submissions/:submissionId` — route/page source wired; runtime not verified |
+| Current source route | `/mentor/submissions/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | `DD READY` with open contracts; implementation `PARTIAL / SOURCE_WIRED` (#55 read only); #56/#57 writes gated pending approved rubric/score/attachment contracts; runtime `NOT VERIFIED`. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `DD READY` with open contracts; implementation `PARTIAL / SOURCE_WIRED` (#55 read only); #56/#57 writes gated pending approved rubric/score/attachment contracts; runtime `NOT VERIFIED`. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-10.md](../../screen_stitch/04_mentor/ME-10_cham-diem-va-phan-hoi/ME-10.md), [ME-10_PLAN.md](../../screen_stitch/04_mentor/ME-10_cham-diem-va-phan-hoi/ME-10_PLAN.md), [ME-10_markers.json](../../screen_stitch/04_mentor/ME-10_cham-diem-va-phan-hoi/ME-10_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-10_cham-diem-va-phan-hoi/code.html) in `screen_stitch`; retained as the design source. |
 
 ## Current implementation update — 2026-11-20
 
@@ -24,7 +28,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-23 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Đọc bài làm + file, form điểm, rubric, nhận xét; tách 2 thao tác nếu API tách. |
+| AC-23 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Đọc bài làm + file, form điểm, rubric, nhận xét; tách 2 thao tác nếu API tách. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -39,14 +43,13 @@
 | Current source behavior | ME10Page / ME10SubmissionReviewService | #55 read is source-wired; #56/#57 writes are gated; runtime NOT VERIFIED |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-10 source screen.png](../../screen_stitch/04_mentor/ME-10_cham-diem-va-phan-hoi/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-10_cham-diem-va-phan-hoi/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #55 → POST #56 điểm → POST #57 feedback khi người dùng yêu cầu → revalidate #55.
 - Priority: P1; Gate/source status: **D**; **BLOCK:** Rubric fields, score type, atomicity chưa khóa
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -87,9 +90,9 @@
 
 ### A.3. Tách Expected behavior và Current behavior
 
-**Expected behavior** lấy từ [inventory ME-10/F09](../../list_screen.md) và [AC-23 activity/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md): Mentor có quyền chấm; đọc Submission + files + rubric; lưu score/status và feedback; Student có thể nhận kết quả. Flow F09 nói #56 và #57 có thể thành công độc lập và cần hiển thị trạng thái riêng rồi revalidate #55.
+**Expected behavior** lấy từ [inventory ME-10/F09](../../list_screen.md) và [AC-23 activity/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md): Mentor có quyền chấm; đọc Submission + files + rubric; lưu score/status và feedback; Student có thể nhận kết quả. Flow F09 nói #56 và #57 có thể thành công độc lập và cần hiển thị trạng thái riêng rồi revalidate #55.
 
-**Current behavior** lấy từ mockup/HTML và Study Server source: màn hình chỉ có mockup tĩnh. #55–#57 có route/view/query source, nhưng dùng một số fallback `DERIVED`; API DD còn `Draft — Needs Confirmation`, checked-in DDL chỉ là candidate, live DB/deployment chưa được xác minh. Các mô tả “Đang đồng bộ”, `PENDING_AUTH`, AES-256, WCAG, tự kiểm định và thang 0–100 là copy/giá trị mẫu, không phải bằng chứng hoạt động.
+**Current behavior** lấy từ mockup/HTML và Study Server source: màn hình chỉ có mockup tĩnh. #55–#57 có route/view/query source, nhưng dùng một số fallback `DERIVED`; API DD còn `not published because contract decisions remain open`, checked-in DDL chỉ là candidate, live DB/deployment chưa được xác minh. Các mô tả “Đang đồng bộ”, `PENDING_AUTH`, AES-256, WCAG, tự kiểm định và thang 0–100 là copy/giá trị mẫu, không phải bằng chứng hoạt động.
 
 ### A.4. Discrepancy và blocker bắt buộc giữ
 

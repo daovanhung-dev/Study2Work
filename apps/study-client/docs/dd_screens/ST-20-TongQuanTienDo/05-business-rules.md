@@ -56,5 +56,5 @@ record those unresolved decisions; source implementation does not approve them.
 **Kết luận:** DD BLOCKED vì còn quyết định nghiệp vụ/API cần xác nhận; source implementation hiện có; browser/live API/DB/deployed runtime NOT VERIFIED.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

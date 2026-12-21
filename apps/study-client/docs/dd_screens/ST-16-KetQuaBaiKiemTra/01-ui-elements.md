@@ -1,13 +1,43 @@
 # ST-16 — UI Elements
 
-> **Current source (2026-11-20):** ST-16 validates only `PENDING_GRADE` and `GRADED` for #32 and renders them as “Đang chờ chấm” and “Đã chấm”. It does not expose the raw enum, infer pass/fail, or render question answers.
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-16_markers.json](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.portal-header` | Study2Work HỌC VIÊN Tổng quan Khóa học của tôi Tiến độ Diễn đàn S Student Example Học viên Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work HỌC VIÊN | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.portal-navigation` | Điều hướng học viên | `252, 12, 771, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `435, 12, 96, 44` |
+| `UI-005` | `a` | `a` | Khóa học của tôi | `535, 12, 137, 44` |
+| `UI-006` | `a` | `a` | Tiến độ | `676, 12, 74, 44` |
+| `UI-007` | `a` | `a` | Diễn đàn | `754, 12, 85, 44` |
+| `UI-008` | `a` | `a.portal-notice` | Thông báo | `1039, 12, 44, 44` |
+| `UI-009` | `a` | `a.portal-profile` | S Student Example Học viên | `1091, 12, 164, 44` |
+| `UI-010` | `button` | `button.student-logout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-011` | `nav` | `nav.crumbs` | Vị trí hiện tại | `80, 93, 1280, 21` |
+| `UI-012` | `a` | `a` | Trang học tập | `80, 93, 84, 21` |
+| `UI-013` | `header` | `header.api-heading` | KẾT QUẢ BÀI KIỂM TRA Kết quả lượt làm Kết quả được cập nhật sau khi bài làm được chấm. | `80, 134, 1280, 92` |
+| `UI-014` | `h1` | `h1` | Kết quả lượt làm | `80, 155, 307, 41` |
+| `UI-015` | `section` | `section.api-error` | Không thể kết nối lúc này. Vui lòng thử lại. Tải lại kết quả | `80, 246, 1280, 101` |
+| `UI-016` | `button` | `button.api-button.secondary` | Tải lại kết quả | `95, 290, 117, 44` |
+| `UI-017` | `footer` | `footer.portal-footer` | Study2Work Tổng quan Khám phá khóa học Khóa học của tôi Tiến độ Diễn đàn Hồ sơ cá nhân | `0, 823, 1440, 77` |
+| `UI-018` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 840, 138, 44` |
+| `UI-019` | `nav` | `nav` | Điều hướng cuối trang | `798, 840, 562, 44` |
+| `UI-020` | `a` | `a` | Tổng quan | `798, 840, 66, 44` |
+| `UI-021` | `a` | `a` | Khám phá khóa học | `880, 840, 123, 44` |
+| `UI-022` | `a` | `a` | Khóa học của tôi | `1019, 840, 103, 44` |
+| `UI-023` | `a` | `a` | Tiến độ | `1138, 840, 46, 44` |
+| `UI-024` | `a` | `a` | Diễn đàn | `1200, 840, 56, 44` |
+| `UI-025` | `a` | `a` | Hồ sơ cá nhân | `1272, 840, 88, 44` |
+| `UI-026` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-16-EL-001` | `ST16-EL-01` | Study2Work logo and portal brand |
@@ -49,7 +79,7 @@
 | #37 | `ST-16-EL-037` | `ST16-EL-37` | Footer brand and certification badges |
 | #38 | `ST-16-EL-038` | `ST16-EL-38` | Footer navigation and legal links |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -96,9 +126,9 @@ Marker badges được đặt trong gutter trắng của ảnh chú thích; `x/y
 | 37 / `ST16-EL-37` | Footer Study2Work identity and certification badges. | Static marketing/certification claims; no result-data source. | — |
 | 38 / `ST16-EL-38` | Footer navigation/legal link groups. | Static HTML/mockup links include `#` placeholders; destination/content policy not verified. | `EV-06` |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: pending/graded/unavailable/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-15` |
 | Module | Student |
-| Route | `/student/attempts/:attemptId/submit` — khai báo trong Study Client; live runtime chưa xác minh |
+| Current source route | `/student/attempts/1/submit` |
 | Actor/role | Student; client uses Student Bearer; API #31 checks owner and attempt state |
-| DD status | Draft/answer-flush handoff open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished/answer-flush handoff open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-15.md](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15.md), [ST-15_PLAN.md](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15_PLAN.md), [ST-15_markers.json](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Xem số câu chưa làm, xác nhận nộp và khóa chỉnh sửa khi server chấp nhận.
@@ -26,7 +30,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-16 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Xem số câu chưa làm, xác nhận nộp và khóa chỉnh sửa khi server chấp nhận. |
+| AC-16 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Xem số câu chưa làm, xác nhận nộp và khóa chỉnh sửa khi server chấp nhận. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -41,14 +45,13 @@
 | Current source | Study Client ST-15 | `confirm / submitting / error / ambiguous / accepted-result link`; runtime chưa xác minh |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-15 source screen.png](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Expected flow: flush pending #30 writes then submit #31 once. Current ST-14 blocks its submit link during a write/error; ST-15 has no queue/flush source and direct entry can bypass that gate.
 - Priority: P1; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** direct-entry/pending-write handoff and idempotency remain open; #31 checks owner/state and grades locally supported question types, but enrollment/deadline rules are not established; source PNG/HTML differ; live DB/runtime unverified.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Ghi nhận #31 response validation/recovery, route-reactive ID, conflict/timeout handling và direct-entry flush gap.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -72,7 +75,7 @@
 | Screen trước / sau | ST-14 — Làm bài kiểm tra / ST-16 — Kết quả bài kiểm tra |
 | API liên quan | #30 `PUT /api/v1/attempts/{attempt_id}/answers` để hoàn tất answer đang chờ; #31 `POST /api/v1/attempts/{attempt_id}/submit` để nộp; #32 được ST-16 dùng để đọc kết quả. |
 | Element / event | 18 elements `ST15-EL-01`…`ST15-EL-18`; 7 events `ST15-EV-01`…`ST15-EV-07`. |
-| Hiện trạng | Study Web UNWIRED; Student API #31 NOT_FOUND trong source scan; API #31 DD là Draft — Needs Confirmation. Không có runtime verification. |
+| Hiện trạng | Study Web UNWIRED; Student API #31 NOT_FOUND trong source scan; API #31 DD là not published because contract decisions remain open. Không có runtime verification. |
 
 ### A.2. Điều kiện vào/ra
 
@@ -100,7 +103,7 @@
 
 Các API trên là design contract, không phải bằng chứng endpoint đang chạy. Không thêm request body, query parameter, header ngoài Bearer đã nêu, retry policy hoặc cache mutation.
 
-**DISCREPANCY — database candidates:** `infra/postgres/study-server/DB.sql` mô hình hóa legacy `quiz_attempts`/`quiz_answers` bằng BIGSERIAL/BIGINT, `status` mặc định `IN_PROGRESS`, một `choice_id` trên mỗi answer và `is_correct NOT NULL`. `infra/postgres/02_study_db.sql` là DDL V1-PILOT riêng, dùng UUID `assessment_attempts`, yêu cầu `submitted_payload_snapshot` ngay lúc tạo attempt và mô hình hóa `assessment_answers` là immutable với `selected_option_ids`/text fields. V1-PILOT còn mô tả nhánh QUIZ `SUBMITTED → PASSED|FAILED`, khác AC-16 `SUBMITTED → PENDING_GRADE|GRADED`. Chưa có mapping được duyệt từ autosave #30/submit #31 sang các schema này; cả hai chỉ là candidate DDL, không xác nhận live schema.
+**DISCREPANCY — database candidates:** `infra/postgres/study-server/study.sql` mô hình hóa legacy `quiz_attempts`/`quiz_answers` bằng BIGSERIAL/BIGINT, `status` mặc định `IN_PROGRESS`, một `choice_id` trên mỗi answer và `is_correct NOT NULL`. `infra/postgres/02_study_db.sql` là DDL V1-PILOT riêng, dùng UUID `assessment_attempts`, yêu cầu `submitted_payload_snapshot` ngay lúc tạo attempt và mô hình hóa `assessment_answers` là immutable với `selected_option_ids`/text fields. V1-PILOT còn mô tả nhánh QUIZ `SUBMITTED → PASSED|FAILED`, khác AC-16 `SUBMITTED → PENDING_GRADE|GRADED`. Chưa có mapping được duyệt từ autosave #30/submit #31 sang các schema này; cả hai chỉ là candidate DDL, không xác nhận live schema.
 
 ### A.5. Bảo mật và dữ liệu
 

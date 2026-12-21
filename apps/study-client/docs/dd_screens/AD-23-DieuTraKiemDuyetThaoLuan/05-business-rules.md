@@ -7,7 +7,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Đọc full thread/report, action hide/lock/warn/delete có lý do.
-- Gate/status (giữ nguyên): **R #98** local route/module/query/model/validator/view/test and Angular route/page/caller source; API DD #98 stale `UNWIRED`; #99/#100 **D** catalog/Draft only, no local route. **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #98 report projection, #99 action/audit, #100 soft-delete policy, dismissal branch, target grain and Admin permission mapping remain unresolved.
+- Gate/status (giữ nguyên): **R #98** local route/module/query/model/validator/view/test and Angular route/page/caller source; API DD #98 stale `UNWIRED`; #99/#100 **D** Catalog/unpublished DD only, no local route. **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #98 report projection, #99 action/audit, #100 soft-delete policy, dismissal branch, target grain and Admin permission mapping remain unresolved.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: F. Tiêu chí nghiệm thu và quyết định còn mở
@@ -38,5 +38,5 @@
 Until those decisions are source-backed, keep moderation/delete controls locked, preserve the prototype discrepancy, and retain `DD BLOCKED`, `IMPLEMENTATION PARTIAL`, `RUNTIME NOT VERIFIED`.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

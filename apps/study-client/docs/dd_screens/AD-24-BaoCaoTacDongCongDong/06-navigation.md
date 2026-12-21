@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -54,8 +53,8 @@ flowchart LR
 | From / to | Expected link | Data | Current status |
 |---|---|---|---|
 | AD-01 / reporting entry → AD-24 | Registered `/admin/reports/community-impact`; AC-38 places #102 after #101. | Date range and optional segment; exact handoff/defaults remain unresolved. | Study Client route/page/Admin session gate are source-wired; runtime remains unverified. |
-| AD-24 → #101 | `GET /api/v1/admin/reports/summary`. | Optional `from?:date`, `to?:date`. | Catalog + Draft DD; no route/module/query/model/test. |
-| AD-24 → #102 | `GET /api/v1/admin/reports/community-impact`. | Optional `from?:string`, `to?:string`, `segment?:string`. | Catalog + Draft DD; date/segment/metric semantics unapproved; no route/module/query/model/test. |
+| AD-24 → #101 | `GET /api/v1/admin/reports/summary`. | Optional `from?:date`, `to?:date`. | Catalog + unpublished DD; no route/module/query/model/test. |
+| AD-24 → #102 | `GET /api/v1/admin/reports/community-impact`. | Optional `from?:string`, `to?:string`, `segment?:string`. | Catalog + unpublished DD; date/segment/metric semantics unapproved; no route/module/query/model/test. |
 | AD-24 → AD-25 | `/admin/reports/export`. | Inventory expects filters in URL; serialization not defined. | Current Angular export action is disabled; the preserved prototype link drops filters. #103 response/Operation mismatch remains open. |
 | AD-25 → #103 / operations | AC-38 optional export; inventory references #103 then #18 if operation ID exists. | #103 `filters`/`format`; operation ID/format/result contract unresolved. | Cross-screen blocker only; no export call occurs in AD-24. |
 
@@ -65,7 +64,7 @@ flowchart LR
 - Do not expose person-level or discussion-level data from aggregate reports. #102 API DD proposals describe aggregate-only values, but those proposals are not the live response contract.
 - Follow `.agents/web-study/design.md` for eventual implementation: ocean tokens, Inter/system typography, responsive content, accessible controls/focus and reduced motion. The screenshot is preserved evidence, not an approved design exception.
 - The date controls have visible labels and 44px control height in the mockup; an implementation must still supply associated error text, focus/keyboard states and responsive reflow. Do not invent unknown-date or segment messages.
-- “System Normal”, “RBAC”, “v2.4-draft”, and “4 items under validation” remain editorial static labels unless a source-backed field/service is later approved.
+- “System Normal”, “RBAC”, “v2.4-unpublished”, and “4 items under validation” remain editorial static labels unless a source-backed field/service is later approved.
 
 ### Trích từ DD nguồn: B. Mô tả luồng hoạt động tổng thể
 
@@ -83,4 +82,4 @@ flowchart LR
 2. Date/select edits remain native DOM values; no handler validates them or updates URL.
 3. Apply temporarily adds opacity for 300 ms; Reset writes `2025-01-01`, `2025-03-31`, `all`; Refresh replaces label with “Đang đồng bộ máy chủ...” for 900 ms and disables pointer events. None issues a request.
 4. Export follows `/admin/reports/export` with no query string. Main navigation/footer anchors use `#`; the notification bell has no listener.
-5. There is no actual Loading, Ready, Partial, No-data, Unauthorized, Forbidden, Validation-error, Network-error or Export-accepted response state in the HTML. `--`, “v2.4-draft” and the “System Normal” badge are static copy.
+5. There is no actual Loading, Ready, Partial, No-data, Unauthorized, Forbidden, Validation-error, Network-error or Export-accepted response state in the HTML. `--`, “v2.4-unpublished” and the “System Normal” badge are static copy.

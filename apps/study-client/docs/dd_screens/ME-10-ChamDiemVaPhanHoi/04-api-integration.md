@@ -4,7 +4,7 @@
 
 ME10 calls #55 from a route-reactive page, cancels stale reads and validates `DESIGN_RESOURCE_RETRIEVED`, Submission identity and the response/file projection. #56/#57 backend routes/models/tests exist, but the page does not call them: `rubric_items` and `attachments` are not approved serialization/persistence contracts, and #55 does not expose `max_score`. The page does not send placeholder strings or report mutation success. Runtime is NOT VERIFIED.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -22,14 +22,14 @@ ME10 calls #55 from a route-reactive page, cancels stale reads and validates `DE
 
 ### Trích từ DD nguồn: Source trace
 
-- Screen requirements/flow: [screen inventory and F09](../../list_screen.md); [AC-23 API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md); [AC-23 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio).
+- Screen requirements/flow: [screen inventory and F09](../../list_screen.md); [AC-23 API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md); [AC-23 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio).
 - API catalog: [API #55–#57](../../../../../docs/lists/list_api.md).
-- Current routes: [Study API router](../../../../study-server/app/api/v1.py).
-- Body validation/error mapping: [Study validation middleware](../../../../study-server/app/core/middleware.py).
-- Current implementations: [#55 view](../../../../study-server/app/modules/mentor/api_55_mentor_submissions_detail/view.py), [#55 query](../../../../study-server/app/modules/mentor/api_55_mentor_submissions_detail/query.py), [#56 view/query/models](../../../../study-server/app/modules/mentor/api_56_mentor_submissions_grade/view.py), [#57 view/query/models](../../../../study-server/app/modules/mentor/api_57_mentor_submissions_feedback/view.py), reusable [Submission model](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/models.py), [envelope helper](../../../../study-server/app/core/responses.py).
-- Contract status/open questions: [#55](../../../../study-server/docs/dd/55_mentor_submissions_detail/OPEN_QUESTIONS.md), [#56](../../../../study-server/docs/dd/56_mentor_submissions_grade/OPEN_QUESTIONS.md), [#57](../../../../study-server/docs/dd/57_mentor_submissions_feedback/OPEN_QUESTIONS.md).
-- Current schema context: [Study DB context](../../../../../.agents/server-study/database.md), [candidate legacy DDL](../../../../../infra/postgres/study-server/DB.sql); neither establishes live schema/deployment.
-- UI wiring/accessibility context: [Study Web status](../../../../../.agents/web-work/study/AGENTS.md), [intended design target](../../../../../.agents/web-study/design.md).
+- Current routes: [Study API router](../../../../../apps/study-server/app/api/v1.py).
+- Body validation/error mapping: [Study validation middleware](../../../../../apps/study-server/app/core/middleware.py).
+- Current implementations: [#55 view](../../../../../apps/study-server/app/modules/mentor/api_55_mentor_submissions_detail/view.py), [#55 query](../../../../../apps/study-server/app/modules/mentor/api_55_mentor_submissions_detail/query.py), [#56 view/query/models](../../../../../apps/study-server/app/modules/mentor/api_56_mentor_submissions_grade/view.py), [#57 view/query/models](../../../../../apps/study-server/app/modules/mentor/api_57_mentor_submissions_feedback/view.py), reusable [Submission model](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/models.py), [envelope helper](../../../../../apps/study-server/app/core/responses.py).
+- Contract status/open questions: [API DD overview](../../../../../apps/study-server/docs/dd/55_mentor_submissions_detail/02_Overview.md), [API DD overview](../../../../../apps/study-server/docs/dd/56_mentor_submissions_grade/02_Overview.md), [API DD overview](../../../../../apps/study-server/docs/dd/57_mentor_submissions_feedback/02_Overview.md).
+- Current schema context: [Study DB context](../../../../../../.agents/server-study/database.md), [candidate legacy DDL](../../../../../infra/postgres/study-server/study.sql); neither establishes live schema/deployment.
+- UI wiring/accessibility context: [Study Web status](../../../../../../.agents/web-work/study/AGENTS.md), [intended design target](../../../../../../.agents/web-study/design.md).
 
 ### Trích từ DD nguồn: B.4. Mapping lỗi và business code
 

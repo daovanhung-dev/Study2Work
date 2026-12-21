@@ -1,6 +1,6 @@
 # AD-11 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -16,7 +16,7 @@
 - BE/FE source status và gate: #79–#81 and Angular AD-11 read/decision callers are wired in local source with focused tests. #79 includes ordered Lesson assets; AD-11 renders escaped Markdown, HTML5 video controls and safe file links. Browser/runtime/live schema/deployment remain unverified; author/version/rubric and moderation-specific permission remain open.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
-API #79 có DD riêng ở [Study Server API #79](../../../../study-server/docs/dd/79_admin_content_detail/02_Overview.md); status Draft — Needs Confirmation. Angular caller uses Content detail with nullable `lesson_preview`; approval/rejection callers use #80/#81.
+API #79 có DD riêng ở [Study Server API #79](../../../../../apps/study-server/docs/dd/79_admin_content_detail/02_Overview.md); status not published because contract decisions remain open. Angular caller uses Content detail with nullable `lesson_preview`; approval/rejection callers use #80/#81.
 
 
 ## 3. API không sử dụng

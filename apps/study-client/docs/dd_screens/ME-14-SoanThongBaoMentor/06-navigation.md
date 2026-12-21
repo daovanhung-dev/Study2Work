@@ -21,7 +21,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route exists; a direct entry without handoff state shows a return-to-ME-13 gate. Draft title/body are local only and will be lost on refresh/navigation.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -36,7 +35,7 @@ flowchart LR
 
 ### Trích từ DD nguồn: E. Điều hướng và state giữa màn hình
 
-Current source uses Angular router `history.state` for the ME-13 handoff, validates the course and recipient IDs, rejects duplicate IDs, then removes recipient/course fields from the current history entry. Draft/title/body/send/result are not persisted; accepted state is held only until routing to SH-07. An ambiguous send blocks another attempt in the current component. Approval of broader carrier expiry/restore behavior remains open.
+Current source uses Angular router `history.state` for the ME-13 handoff, validates the course and recipient IDs, rejects duplicate IDs, then removes recipient/course fields from the current history entry. unpublished/title/body/send/result are not persisted; accepted state is held only until routing to SH-07. An ambiguous send blocks another attempt in the current component. Approval of broader carrier expiry/restore behavior remains open.
 
 | Handoff | Dữ liệu cần giữ | Current evidence | Quyết định cần có |
 |---|---|---|---|

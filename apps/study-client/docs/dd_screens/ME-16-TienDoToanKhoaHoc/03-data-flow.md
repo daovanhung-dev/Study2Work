@@ -76,7 +76,6 @@ Local #65 requires Mentor role and checks direct course ownership. The screen in
 - Source trace: [ME-16](../../screen_stitch/04_mentor/ME-16_tien-do-toan-khoa-hoc/ME-16.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

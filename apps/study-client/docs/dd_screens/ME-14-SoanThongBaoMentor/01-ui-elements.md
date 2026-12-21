@@ -1,11 +1,35 @@
 # ME-14 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ME-14_markers.json](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/ME-14_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.mentor-header` | Study2Work MENTOR Tổng quan Khóa học Chấm bài Hỗ trợ & hỏi đáp Thông báo M Mentor Example Mentor Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work MENTOR | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.mentor-nav` | Điều hướng Mentor | `252, 12, 834, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `409, 12, 96, 44` |
+| `UI-005` | `a` | `a` | Khóa học | `509, 12, 87, 44` |
+| `UI-006` | `a` | `a` | Chấm bài | `600, 12, 88, 44` |
+| `UI-007` | `a` | `a` | Hỗ trợ & hỏi đáp | `692, 12, 136, 44` |
+| `UI-008` | `a` | `a` | Thông báo | `832, 12, 97, 44` |
+| `UI-009` | `button` | `button.mentor-signout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-010` | `header` | `header.mentor-page-header` | Soạn thông báo Mentor Kiểm tra danh sách học viên đã chọn rồi soạn thông báo. | `80, 97, 1280, 93` |
+| `UI-011` | `h1` | `h1` | Soạn thông báo Mentor | `80, 97, 1280, 44` |
+| `UI-012` | `section` | `section.mentor-card.me14-gate` | Chọn người nhận trước Thông tin khóa học hoặc người nhận không hợp lệ. Hãy chọn lại ở ME-13. Quay lại chọn ngư | `80, 214, 1280, 327` |
+| `UI-013` | `h2` | `#me14-gate-heading` | Chọn người nhận trước | `614, 327, 212, 29` |
+| `UI-014` | `p` | `p` | Thông tin khóa học hoặc người nhận không hợp lệ. Hãy chọn lại ở ME-13. | `527, 378, 387, 40` |
+| `UI-015` | `a` | `a.mentor-button` | Quay lại chọn người nhận | `619, 442, 202, 44` |
+| `UI-016` | `footer` | `footer.mentor-footer` | Study2Work Không gian giảng dạy Mentor | `0, 827, 1440, 73` |
+| `UI-017` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 842, 138, 44` |
+| `UI-018` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ME-14-EL-001` | `not supplied in marker JSON` | Study2Work Mentor brand lockup |
@@ -52,7 +76,7 @@
 | #42 | `ME-14-EL-042` | `not supplied in marker JSON` | Security and communication safety warning heading |
 | #43 | `ME-14-EL-043` | `not supplied in marker JSON` | Security warning copy about unverified audience |
 | #44 | `ME-14-EL-044` | `not supplied in marker JSON` | Back to recipient selection action |
-| #45 | `ME-14-EL-045` | `not supplied in marker JSON` | Save draft button |
+| #45 | `ME-14-EL-045` | `not supplied in marker JSON` | Save for later button |
 | #46 | `ME-14-EL-046` | `not supplied in marker JSON` | Disabled send notification button |
 | #47 | `ME-14-EL-047` | `not supplied in marker JSON` | Preview panel heading |
 | #48 | `ME-14-EL-048` | `not supplied in marker JSON` | Preview channel badge: In-app Feed |
@@ -77,7 +101,7 @@
 | #67 | `ME-14-EL-067` | `not supplied in marker JSON` | Footer link: Tiêu chuẩn đánh giá |
 | #68 | `ME-14-EL-068` | `not supplied in marker JSON` | Footer link: Hỗ trợ kỹ thuật |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -154,9 +178,9 @@ Vị trí tính theo ảnh nguồn 1267×1600. Marker tương ứng cùng ID tro
 | 67 | Footer Tiêu chuẩn đánh giá link | `href="#"`; no destination. | E12 |
 | 68 | Footer Hỗ trợ kỹ thuật link | `href="#"`; no destination. | E12 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: draft/validating/sending/accepted/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/ME-14.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

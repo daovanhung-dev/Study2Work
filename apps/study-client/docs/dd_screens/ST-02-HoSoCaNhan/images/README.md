@@ -1,6 +1,6 @@
-# Ảnh DD Screen
+# Firefox source UI captures — ST-02
 
-- `screen-clean.png` là bản sao byte-for-byte của `screen.png` trong thư mục nguồn.
-- `screen-numbered.png` là bản sao byte-for-byte của `screen_annotated.png` trong thư mục nguồn.
-- Xem [bảng phần tử và marker](../01-ui-elements.md) để tra mapping; JSON marker và DD nguồn được liên kết trong cùng tài liệu.
-- Ảnh là design evidence tĩnh, không chứng minh UI hoặc hành vi runtime.
+- `screen-clean.png` is a full-page screenshot from the current local Study Web route `/student/profile`, captured in Playwright Firefox 162.0 at a 1440×900 viewport on 2026-12-20.
+- `screen-numbered.png` uses the same Firefox capture and marks each visible source DOM record with a `UI-###` label and outline. See [the element table](../01-ui-elements.md) for selectors, text and pixel bounds.
+- Source `screen_stitch` prototypes and design marker files remain unchanged and are linked from [the overview](../00-overview.md).
+- Capture boundary: API traffic was intercepted locally (160 calls across the full 81-screen run; data requests received a local 503 fixture). No live API, database, deployment or production behavior is established. Runtime verification remains NOT VERIFIED.

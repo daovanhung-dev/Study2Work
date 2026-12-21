@@ -33,7 +33,7 @@
 - [x] #74/#75 đối chiếu catalog, AC, route/model/validator/view/query, API DD và test evidence.
 - [x] Auth, candidate body, validation, transaction, response/errors và API limitations được truy vết.
 - [x] States/navigation và expected/current discrepancy được ghi rõ.
-- [x] Angular route/page/GET #74 caller, local-draft behavior and save/upload disabled state được đối chiếu source.
+- [x] Angular route/page/GET #74 caller, local-unpublished behavior and save/upload disabled state được đối chiếu source.
 - [ ] API #75 body, validation, schema và permission mapping được owner xác nhận.
 - [ ] Thumbnail upload/storage contract và return/revalidation behavior được quyết định.
 - [ ] API #75 write flow được implement; browser/deployment runtime verified.
@@ -45,9 +45,9 @@
 3. Mockup mô tả mentor edit nhưng #75 không sửa mentor; thumbnail upload/S3/multipart không có endpoint/contract trong module #75.
 4. Legacy BIGINT schema và V1-PILOT UUID/versioned schema khác nhau; live DB/deployment chưa được xác minh.
 5. Response singleton Page và yêu cầu revalidation thứ hai chưa được owner/client contract xác nhận.
-6. Angular route/read/local-draft source exists; there is no PUT #75 caller or dirty/persistence flow. Prototype Back/Cancel differ from Angular AD-07 links; static metrics/audit/RBAC claims lack source.
+6. Angular route/read/local-unpublished source exists; there is no PUT #75 caller or dirty/persistence flow. Prototype Back/Cancel differ from Angular AD-07 links; static metrics/audit/RBAC claims lack source.
 
-**Completion decision:** Tài liệu mô tả evidence và các quyết định còn mở nhưng chưa đạt `DD READY` vì blocker ảnh hưởng đến body, authorization, persistence, upload và revalidation. Trạng thái màn hình: **DD BLOCKED** · **IMPLEMENTATION PARTIAL SOURCE; WRITE FLOW BLOCKED** · **RUNTIME NOT VERIFIED**. API #75 reverse inventory có thể là `R` cho local route/module/test source; API DD vẫn Draft.
+**Completion decision:** Tài liệu mô tả evidence và các quyết định còn mở nhưng chưa đạt `DD READY` vì blocker ảnh hưởng đến body, authorization, persistence, upload và revalidation. Trạng thái màn hình: **DD BLOCKED** · **IMPLEMENTATION PARTIAL SOURCE; WRITE FLOW BLOCKED** · **RUNTIME NOT VERIFIED**. API #75 reverse inventory có thể là `R` cho local route/module/test source; API DD vẫn unpublished.
 
 ## 4. Current source verification — 2026-11-16
 

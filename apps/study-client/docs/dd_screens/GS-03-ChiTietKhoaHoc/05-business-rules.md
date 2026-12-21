@@ -13,7 +13,7 @@
 ### Trích từ DD nguồn: G. Business rules, security và dependencies
 
 1. Public detail/curriculum chỉ trả dữ liệu course PUBLISHED trong current #08/#09 source. Không render draft/private data, kể cả nếu link đầu vào chứa ID.
-2. #08 current API trả 404 cho invalid/missing/unpublished; AC-05 ghi 404/403. Chốt error mapping với API/UI owner trước runtime. Không lộ trạng thái draft qua nội dung lỗi.
+2. #08 current API trả 404 cho invalid/missing/unpublished; AC-05 ghi 404/403. Chốt error mapping với API/UI owner trước runtime. Không lộ trạng thái draft/private status in the error message.
 3. Catalog #08/#09 khai báo `course_id:int64`; current server validators nhận route text, parse integer và enforce signed-int64 bounds. Client giữ ID dạng string; actual deployment behavior remains unverified.
 4. API #08 current query dùng `LEFT JOIN` nhưng API DD ghi `INNER JOIN`; `mentor_id` có thể nullable trong checked-in DDL, trong khi mapper/model yêu cầu mentor ID/name. Thiếu mentor data được map thành 500. BE cần xác nhận join/data-integrity policy.
 5. `price` từ #08 là string; không suy ra free/paid, payment completion, currency hoặc eligibility nếu chưa có price policy. F03 nói giá #08 không đủ xác minh payment.
@@ -24,5 +24,5 @@
 10. API #08/#09 test source đã đọc để đối chiếu; không chạy test theo giới hạn phiên. Không có live DB/runtime verification.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

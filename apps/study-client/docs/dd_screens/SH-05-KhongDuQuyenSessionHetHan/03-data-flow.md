@@ -21,8 +21,8 @@ On 401, the Student API wrapper clears the local Student session before navigati
 
 1. **Khởi tạo / nhận context:** Router hoặc lớp gọi chung chuyển tới SH-05 sau khi request được bảo vệ nhận lỗi xác thực cuối cùng, hoặc direct navigation vào route. Hợp đồng truyền status/error/return route vào view chưa được triển khai; không gọi #04 chỉ để dựng SH-05 vì có thể lặp lỗi.
 2. **Chuẩn hóa response:** Đọc HTTP status, `businessCode`, `message`, `traceId` từ envelope và `X-Trace-Id` từ header. Chỉ dùng các giá trị server trả; không tạo `reason`, `timestamp`, role, hoặc trace ID giả. Nếu body/header cùng có trace ID nhưng khác nhau, giữ lỗi cho telemetry và không tự chọn giá trị thay thế theo quy tắc chưa được duyệt.
-3. **Xử lý 401 trước khi hiển thị:** Theo intent inventory, auth manager có thể thử R-X01 tối đa một lần nếu có refresh token và policy cho phép. API #04 cũng trả cùng 401 khi profile không tồn tại; client không thể kết luận chỉ từ code rằng access token hết hạn. Nếu refresh thành công, cập nhật phiên theo storage đã duyệt và chỉ retry request gốc theo policy replay an toàn. Nếu request #04 vẫn trả 401, dừng retry; thông điệp/đích tiếp theo cần Product/Backend quyết định, không tự gọi đó là “hết phiên”.
-4. **Xử lý 403:** Không gọi R-X01. Hiển thị thông điệp chung không tiết lộ role/permission nội bộ; giữ route trước đó chỉ khi là route nội bộ an toàn đã allowlist. Không tự điều hướng sang Mentor/Admin hoặc gán quyền.
+3. **Xử lý 401 hiện tại:** API #04 dùng `DESIGN_AUTHENTICATION_REQUIRED` cho token/identity không hợp lệ và hồ sơ không tồn tại. Current StudentApiService không gọi R-X01, không retry, không xóa phiên và không route sang SH-05 cho server-issued #04/401. Trong SH-02 login, kết quả hiện là `STUDENT_PROFILE_UNVERIFIED`. Việc đưa trạng thái này qua SH-05 hay giữ trên SH-02 là publication blocker.
+4. **Xử lý 403:** Không gọi R-X01. Current StudentApiService chuyển #04/403 bằng state đã chuẩn hóa tới SH-05; route chỉ nhận safe internal return target, không đưa role/permission nội bộ vào UI.
 5. **Xử lý lỗi dịch vụ:** 5xx, timeout, lỗi mạng, body không hợp lệ hoặc business code không khớp không được ánh xạ thành 403. Dùng trạng thái service error chung và giữ trace ID nếu có; retry chỉ theo chính sách an toàn của request, không tự lặp refresh.
 6. **Ánh xạ UI:** State quyết định badge, title, mô tả và action. Trace card chỉ hiển thị dữ liệu lỗi allowlist; không render stack trace, token, profile, database detail hoặc payload chưa lọc.
 7. **Tương tác:** Người dùng chọn login hoặc route lui an toàn. Hành động sao chép chỉ copy trace ID thật và thông báo kết quả accessible. Prototype state toggle không xuất hiện trong runtime.
@@ -57,7 +57,7 @@ Quan hệ luồng: SH-05 có thể được gọi sau SH-02/API #04 hoặc bởi
 | Envelope / trace | Error: `{success:false,businessCode,message,data,meta,traceId}`; success dùng `success:true` cùng envelope. `X-Trace-Id` được trả ở response header. Không suy ra `meta` có field cụ thể nếu source không cung cấp. |
 | Side effect | Read-only `CURRENT_USER_PROFILE` query; không commit. SH-05 không render profile data. |
 
-Source path: [`app/api/v1.py`](../../../../study-server/app/api/v1.py) → [`api_04_users_me/view.py`](../../../../study-server/app/modules/student/api_04_users_me/view.py) → [`models.py`](../../../../study-server/app/modules/student/api_04_users_me/models.py), [`query.py`](../../../../study-server/app/modules/student/api_04_users_me/query.py), và [`auth.py`](../../../../study-server/app/utils/auth.py). Test source: [`test_users_me.py`](../../../../study-server/tests/modules/student/api_04_users_me/test_users_me.py); test đã được đọc nhưng không chạy trong phiên docs này.
+Source path: [`app/api/v1.py`](../../../../../apps/study-server/app/api/v1.py) → [`api_04_users_me/view.py`](../../../../../apps/study-server/app/modules/student/api_04_users_me/view.py) → [`models.py`](../../../../../apps/study-server/app/modules/student/api_04_users_me/models.py), [`query.py`](../../../../../apps/study-server/app/modules/student/api_04_users_me/query.py), và [`auth.py`](../../../../../apps/study-server/app/utils/auth.py). Test source: [`test_users_me.py`](../../../../../apps/study-server/tests/modules/student/api_04_users_me/test_users_me.py); test đã được đọc nhưng không chạy trong phiên docs này.
 
 ### 5.2 R-X01 — POST `/api/v1/auth/refresh`
 
@@ -77,7 +77,7 @@ Content-Type: application/json
 - Retry: token cũ là one-time sau rotation. Không gửi lại cùng refresh token khi response outcome không rõ; không tạo vòng lặp hoặc refresh song song. Timeout/retry/reconciliation policy phía client chưa có source và cần quyết định trước khi implement.
 - Persistence: nơi giữ token, CSRF/XSS mitigation, session cleanup và phối hợp nhiều request chưa được quyết định trong Study Web. Không ghi `localStorage`, `sessionStorage` hoặc cookie như contract đã chọn.
 
-Source path: [`app/api/v1.py`](../../../../study-server/app/api/v1.py) và [`api_03_auth_login/view.py`](../../../../study-server/app/modules/guest/api_03_auth_login/view.py), [`models.py`](../../../../study-server/app/modules/guest/api_03_auth_login/models.py), [`validate.py`](../../../../study-server/app/modules/guest/api_03_auth_login/validate.py), [`query.py`](../../../../study-server/app/modules/guest/api_03_auth_login/query.py). Test source: [`test_auth_login.py`](../../../../study-server/tests/modules/guest/api_03_auth_login/test_auth_login.py); test không chạy trong phiên này.
+Source path: [`app/api/v1.py`](../../../../../apps/study-server/app/api/v1.py) và [`api_03_auth_login/view.py`](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/view.py), [`models.py`](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/models.py), [`validate.py`](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/validate.py), [`query.py`](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/query.py). Test source: [`test_auth_login.py`](../../../../../apps/study-server/tests/modules/guest/api_03_auth_login/test_auth_login.py); test không chạy trong phiên này.
 
 ### Trích từ DD nguồn: 7. Ma trận trạng thái và điều hướng
 
@@ -103,7 +103,7 @@ Source path: [`app/api/v1.py`](../../../../study-server/app/api/v1.py) và [`api
 | SH-05 → service error state | 5xx/network/timeout | Safe message và trace ID nếu có; giữ nguyên HTTP/business code, không đổi thành 403. |
 
 ## 4. Luồng đọc (Read)
-- Orchestration từ inventory: Khi 401 có thể thử refresh runtime R-X01 1 lần; 403 KHÔNG refresh vô hạn.
+- Orchestration hiện tại: local token expiry có thể kích hoạt proactive refresh trước request. Server-issued #04/401 không refresh/replay; #04/403 đi tới SH-05 mà không refresh.
 - Chi tiết current/source mapping: xem [API Integration](04-api-integration.md) và DD nguồn.
 
 ## 5. Luồng ghi (Write)
@@ -111,7 +111,6 @@ Source path: [`app/api/v1.py`](../../../../study-server/app/api/v1.py) và [`api
 - Source trace: [SH-05](../../screen_stitch/01_shared_auth_system/SH-05_khong-du-quyen-session-het-han/SH-05.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

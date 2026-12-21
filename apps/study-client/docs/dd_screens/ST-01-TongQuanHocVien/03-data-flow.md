@@ -54,7 +54,7 @@ their response/schema sources.
 | Progress CTA | ST-20 `/student/progress` | Student; progress/course data contract open. | Inventory link; HTML `href="#"`; no route. |
 | Notification CTA | ST-26 `/student/notifications` | Student; no notification ID/deep link supplied. | Inventory link; HTML `href="#"`; no route. |
 | Learner profile/navigation | ST-02 `/student/profile` | Student session; profile source outside ST-01 inventory API set. | Inventory relationship; header nav/profile controls have placeholder links or static sample. |
-| Header discussions/home/legal/help | Destination TBD | No route/data/query assumed. | All anchors are `#`; current Study router absent. |
+| Header discussions/home/legal/help | Destination not defined in the current source | No route/data/query assumed. | All anchors are `#`; current Study router absent. |
 
 API #44/#45 state changes belong to AC-20 notification-center flow; ST-01 does not mark notifications read. No IDs other than approved API inputs are carried between screens.
 
@@ -67,7 +67,6 @@ API #44/#45 state changes belong to AC-20 notification-center flow; ST-01 does n
 - Source trace: [ST-01](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

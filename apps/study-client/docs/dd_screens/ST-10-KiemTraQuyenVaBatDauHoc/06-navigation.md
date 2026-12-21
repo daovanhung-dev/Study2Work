@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/student/lessons/:lessonId/start`
 - Status: wired to `ST10Page` under `StudentLayout`; live runtime is NOT VERIFIED.
-- Route params/types: `lessonId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `lessonId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -104,4 +103,4 @@ flowchart LR
 - API search hiện tại: #22/#23/#24 không có Student route/module/query/test. Router có Admin lesson APIs #82–#86 dưới `/api/v1/admin/lessons...`, nhưng role/path khác và không thực hiện Student access/start flow.
 - API #22–#24 DD và catalog là declaration. Test files riêng cho ba API không có; không chạy test suite.
 - API #09 current source là public, chỉ lấy course/lesson `PUBLISHED`, sắp theo `sort_order,id` và trả `content`/`video_url`; không có JWT/enrollment context. Vì vậy response #09 không thể làm bằng chứng quyền học/media của Student.
-- Hai DDL Study đều chưa xác nhận live: `infra/postgres/study-server/DB.sql` có BIGINT `lesson_progress(user_id, lesson_id, status, progress_percent, last_accessed_at, completed_at)` nhưng không khai báo unique `(user_id,lesson_id)`; V1-PILOT `infra/postgres/02_study_db.sql` có UUID `lesson_progress_facts(enrollment_id, lesson_id, status, first_started_at, completed_at)` và unique `(enrollment_id,lesson_id)`. Mô hình identity/field khác nhau; không suy ra API #23 conflict key, write mapping hoặc transaction từ một trong hai.
+- Hai DDL Study đều chưa xác nhận live: `infra/postgres/study-server/study.sql` có BIGINT `lesson_progress(user_id, lesson_id, status, progress_percent, last_accessed_at, completed_at)` nhưng không khai báo unique `(user_id,lesson_id)`; V1-PILOT `infra/postgres/02_study_db.sql` có UUID `lesson_progress_facts(enrollment_id, lesson_id, status, first_started_at, completed_at)` và unique `(enrollment_id,lesson_id)`. Mô hình identity/field khác nhau; không suy ra API #23 conflict key, write mapping hoặc transaction từ một trong hai.

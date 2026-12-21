@@ -79,7 +79,6 @@ Do not pass lesson ID, tags, user ID, file URLs or editor encoding unless a cano
 - Source trace: [ST-24](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

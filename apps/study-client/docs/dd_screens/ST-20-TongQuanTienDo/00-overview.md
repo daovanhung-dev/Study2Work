@@ -5,19 +5,23 @@
 - Route `/student/progress` is registered under the authenticated Student route group. ST20 requests #21 with `aggregate=true`; the current handler returns `data.courses` by querying the Student's active, published courses and delegating per-course counts to #37. Explicit `aggregate=false` retains the legacy `UserProfile` response.
 - ST20 reads #20 ACTIVE course summaries page by page to join course names, and reads recorded #38 achievements independently. Progress, course-name and achievement loading/errors/retries have separate state. A valid #21 row stays visible by course ID if #20 fails or cannot match it.
 - The screen renders only source fields (`progress_percent`, `has_content` and completed/total lesson, quiz and assignment counts); it computes no overall KPI or certificate state. #38 rows remain recorded awards only.
-- The current handler projection differs from the #21 catalog/DD (`UserProfile` and unresolved selector semantics). This source-backed implementation follows the user's approved plan; the API #21 DD remains Draft/Needs Confirmation. Browser and live API/database behavior are not verified.
+- The current handler projection differs from the #21 catalog/DD (`UserProfile` and unresolved selector semantics). This source-backed implementation follows the user's approved plan; the API #21 DD remains unpublished; contract decisions remain open. Browser and live API/database behavior are not verified.
 - The source Stitch PNG has an empty body and the HTML companion is a static empty state. These assets do not establish the populated dashboard design or API contract.
 
 | Trường | Giá trị |
 |---|---|
 | Screen ID | `ST-20` |
 | Module | Student |
-| Route | `/student/progress` — current Student route is source-wired; runtime not verified |
+| Current source route | `/student/progress` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft/Blocked; current source implements per-course progress and awards, but the #21 projection, award rules and AC-18 orchestration remain unresolved; the empty Stitch body does not specify a populated state. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-12-15 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished/Blocked; current source implements per-course progress and awards, but the #21 projection, award rules and AC-18 orchestration remain unresolved; the empty Stitch body does not specify a populated state. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-20.md](../../screen_stitch/03_student/ST-20_tong-quan-tien-do/ST-20.md), [ST-20_PLAN.md](../../screen_stitch/03_student/ST-20_tong-quan-tien-do/ST-20_PLAN.md), [ST-20_markers.json](../../screen_stitch/03_student/ST-20_tong-quan-tien-do/ST-20_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-20_tong-quan-tien-do/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Tổng số bài học, tiến độ theo course và achievements thực tế.
@@ -27,7 +31,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-18 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Tổng số bài học, tiến độ theo course và achievements thực tế. |
+| AC-18 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Tổng số bài học, tiến độ theo course và achievements thực tế. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào: authenticated Student route group; see API/source trace below. Preserve unresolved API contract questions.
@@ -42,14 +46,13 @@
 | Current source / runtime | Study Web source and task worklog | `SOURCE IMPLEMENTED` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-20 source screen.png](../../screen_stitch/03_student/ST-20_tong-quan-tien-do/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-20_tong-quan-tien-do/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #21 và #38 độc lập; render từng widget theo trạng thái API riêng.
 - Priority: P2; Gate/source status: **D; DD BLOCKED; SOURCE IMPLEMENTED; RUNTIME NOT VERIFIED:** #21 catalog response/selector and AC-18 sequence remain unresolved despite the aggregate branch in current source; #38 award policy/source and empty semantics remain open; Student routes/modules/queries/tests are source-wired but browser/live API/DB behavior is unverified; PNG body is empty and HTML is a static empty state; prototype still differs from the Study Web visual target
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -77,8 +80,8 @@
 ### A.2. Điều kiện vào, dữ liệu và rời màn hình
 
 - Inventory đặt route `/student/progress`, actor Student, AC-18, API #21/#38, tổng số bài học, tiến độ theo course và achievements thực tế; yêu cầu gọi #21/#38 độc lập, render widget theo trạng thái API riêng; links tới ST-21/ST-22; states `loading/partial/empty/error`.
-- API catalog #21 khai báo `GET /api/v1/users/me/progress`, Student Bearer JWT, query ghi nguyên văn `course_id list hoặc aggregate?:string`, response `ApiEnvelope<UserProfile>`, HTTP 200 `DESIGN_RESOURCE_RETRIEVED`, 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 500 `DESIGN_INTERNAL_ERROR`. `UserProfile` không định nghĩa các số liệu tiến độ cần cho màn hình. DD API #21 là Draft/Needs Confirmation.
-- API catalog #38 khai báo `GET /api/v1/users/me/achievements`, Student Bearer JWT, `course_id:int64` optional, response `ApiEnvelope<Page<Achievement>>`, cùng success 200 và errors 401/403/500 ở trên. Request không khai báo pagination/sort dù response là Page. DD API #38 là Draft/Needs Confirmation.
+- API catalog #21 khai báo `GET /api/v1/users/me/progress`, Student Bearer JWT, query ghi nguyên văn `course_id list hoặc aggregate?:string`, response `ApiEnvelope<UserProfile>`, HTTP 200 `DESIGN_RESOURCE_RETRIEVED`, 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 500 `DESIGN_INTERNAL_ERROR`. `UserProfile` không định nghĩa các số liệu tiến độ cần cho màn hình. DD API #21 là unpublished; contract decisions remain open.
+- API catalog #38 khai báo `GET /api/v1/users/me/achievements`, Student Bearer JWT, `course_id:int64` optional, response `ApiEnvelope<Page<Achievement>>`, cùng success 200 và errors 401/403/500 ở trên. Request không khai báo pagination/sort dù response là Page. DD API #38 là unpublished; contract decisions remain open.
 - Candidate logical Achievement fields gồm `id`, `code`, `title`, `awarded_at`, `course_id?`; đây chưa phải rule cấp thành tích. Chưa có award registry/rule/source table được xác nhận. Không tự dựng achievement được cấp/chưa cấp hoặc chứng nhận.
 - `screen.png` (1280×1123) là ảnh nguyên trạng: header, footer và dải nội dung chính trống; không có page title, biểu đồ, danh sách tiến độ hoặc achievement. Hash gốc: `a308a1e1739b155f20abbb6d9269f132a0125997cf06a4f08caf15818559a135`.
 - `code.html` là prototype tĩnh với breadcrumb, tiêu đề/mô tả, card empty state “Chưa có dữ liệu tiến độ để hiển thị.” và link `/student/courses`; có script Tailwind CDN/config nhưng không có script nghiệp vụ/API, form handler, auth guard hoặc route handler. Hash gốc: `0d1cf1f32505c59a712956ff1a11b28355755d0d410658fb9621d2c8f02b5e3e`.
@@ -104,7 +107,7 @@
 | Headers / body | Authorization Bearer theo thiết kế; không khai báo request body hoặc header nghiệp vụ khác. |
 | Success | HTTP 200, `DESIGN_RESOURCE_RETRIEVED`, `ApiEnvelope<UserProfile>`. Không có progress fields trong `UserProfile` đã tra cứu; mapping đang bị chặn. |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 500 `DESIGN_INTERNAL_ERROR`. Catalog không khai báo 404/422. |
-| Current source status | Runtime is not verified. The current handler defaults to aggregate mode; explicit `aggregate=false` returns `UserProfile`. This differs from the Draft API DD/catalog projection. |
+| Current source status | Runtime is not verified. The current handler defaults to aggregate mode; explicit `aggregate=false` returns `UserProfile`. This differs from the unpublished API DD/catalog projection. |
 
 | Thuộc tính | API #38 — achievements |
 |---|---|

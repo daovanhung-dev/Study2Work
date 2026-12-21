@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-20` |
 | Module | Admin |
-| Route | `/admin/notifications/new` — Angular route/page calls #68 for recipients and #93 for dispatch; accepted UUID routes to SH-07; runtime/auth guard behavior not verified |
+| Current source route | `/admin/notifications/new` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | The approved producer slice is source-wired: explicit recipients from #68, text/channel dispatch through #93, then UUID handoff to SH-07. The wider design remains Draft; segment audience, provider delivery and live runtime are not established. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | The approved producer slice is source-wired: explicit recipients from #68, text/channel dispatch through #93, then UUID handoff to SH-07. The wider design remains gated; segment audience, provider delivery and live runtime are not established. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-20.md](../../screen_stitch/05_admin/AD-20_soan-gui-thong-bao-he-thong/AD-20.md), [AD-20_PLAN.md](../../screen_stitch/05_admin/AD-20_soan-gui-thong-bao-he-thong/AD-20_PLAN.md), [AD-20_markers.json](../../screen_stitch/05_admin/AD-20_soan-gui-thong-bao-he-thong/AD-20_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-20_soan-gui-thong-bao-he-thong/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Chọn recipients/segment, channels, preview và xác nhận; accepted không có nghĩa đã delivered.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-36 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Chọn recipients/segment, channels, preview và xác nhận; accepted không có nghĩa đã delivered. |
+| AC-36 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Chọn recipients/segment, channels, preview và xác nhận; accepted không có nghĩa đã delivered. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -30,18 +34,17 @@
 ## 4. UI states
 | State | Nguồn | Giá trị |
 |---|---|---|
-| Inventory states | `list_screen.md` | unwired/initial/editing/preview/draft-blocked/send-blocked/accepted/validation-error/unauthorized/forbidden/dependency-error/server-error/operation-unresolved |
+| Inventory states | `list_screen.md` | unwired/initial/editing/preview/unpublished-blocked/send-blocked/accepted/validation-error/unauthorized/forbidden/dependency-error/server-error/operation-unresolved |
 | Current source state | Angular route/page, recipient API, dispatch caller and focused specs | `SOURCE_WIRED; LIVE RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-20 source screen.png](../../screen_stitch/05_admin/AD-20_soan-gui-thong-bao-he-thong/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-20_soan-gui-thong-bao-he-thong/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng hiện tại: AD-20 pages API #68, lets the administrator select explicit recipient IDs, submits text and explicit `PUSH`/`EMAIL` channels through #93, accepts only the expected HTTP 202 queued response with `meta.operation_id` UUID, then routes to SH-07/#18. No segment selection is offered. Queue acceptance is not delivery.
 - Priority: P1; #68 recipient loading, #93 send caller and SH-07 handoff are source-wired and covered by focused tests. API #18 UUID/owner lookup and API #93 text are reconciled for this notification flow. Generic campaign/segment policy, fine-grained notification permission, live schema, provider delivery and browser runtime remain outside verified scope.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -80,9 +83,9 @@
 
 | Nguồn | Hợp đồng/hành vi | Trạng thái |
 |---|---|---|
-| API catalog #93 và AC-36 n5 | `POST /api/v1/admin/notifications`; Bearer JWT/Admin; body có recipients? hoặc segment?, title/content/channels; HTTP 202 với `ApiEnvelope<Notification>`. | Expected direct contract; API DD vẫn Draft. |
+| API catalog #93 và AC-36 n5 | `POST /api/v1/admin/notifications`; Bearer JWT/Admin; body có recipients? hoặc segment?, title/content/channels; HTTP 202 với `ApiEnvelope<Notification>`. | Expected direct contract; API DD vẫn unpublished. |
 | Phần operation tracking tổng quát trong `list_api.md` | Nói POST #93 trả `data: Operation` ở 202 và client poll #18. | `DISCREPANCY` với row #93 và AC-36 n5. |
-| Current local #93 source | Trả `data` là Notification đầu tiên, thêm `meta.operation_id: UUID` và `meta.notification_ids`; `businessCode=DESIGN_OPERATION_ACCEPTED`. UUID metadata is grouping metadata and creates no generic Operation row. | `CURRENT_SOURCE`; the API remains Draft for broader consumers, while the explicit-recipient producer/consumer handoff is `RESOLVED_FOR_AD-20` in the API DD. |
+| Current local #93 source | Trả `data` là Notification đầu tiên, thêm `meta.operation_id: UUID` và `meta.notification_ids`; `businessCode=DESIGN_OPERATION_ACCEPTED`. UUID metadata is grouping metadata and creates no generic Operation row. | `CURRENT_SOURCE`; the API remains unpublished for broader consumers, while the explicit-recipient producer/consumer handoff is `RESOLVED_FOR_AD-20` in the API DD. |
 | API #18 / SH-07 | API #18 catalog row declares `operation_id:int64`; reusable `Operation.id`, AC diagrams, current OpenAPI/source and #93 metadata use UUID. The current Shared handler queries notification rows by UUID and authenticated sender; there is no generic Study `operations` table. | `DISCREPANCY` for the generic Operation contract; the notification-only owner-bound UUID handoff is resolved for AD-20. |
 
 ### Local #93 fallback (không thay thế contract)

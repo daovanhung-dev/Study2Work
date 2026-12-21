@@ -2,7 +2,7 @@
 
 > **T041/current-source update (2026-11-20):** GS-06 calls #11 after #08 published-course success. #11 returns PUBLIC `Resource[]`, ordered by `id ASC`; a valid course with no public rows returns `200 []`. GS-07 calls #12. PUBLIC returns a validated direct HTTP(S) URL; PRIVATE requires Student Bearer + published parent course + ACTIVE enrollment and returns a signed URL with TTL 300 seconds. Source is local evidence; live DB/runtime remains unverified. T041 approves these behaviors and supersedes the historical T022 statements below.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |

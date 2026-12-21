@@ -14,5 +14,5 @@
 
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: selection behavior if multiple enrollment rows exist for the Student/course; paid flow continues through ST-05/#16–#18.
+- `chưa được nguồn hiện tại xác nhận`: selection behavior if multiple enrollment rows exist for the Student/course; paid flow continues through ST-05/#16–#18.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

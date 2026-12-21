@@ -17,7 +17,7 @@
 | `ME-04-EV-012` | `ME04-EV-12` / ME04-EV-12 — Chọn loại Video/Paper/Lab | See source event detail below |
 | `ME-04-EV-013` | `ME04-EV-13` / ME04-EV-13 — Guest Preview | See source event detail below |
 | `ME-04-EV-014` | `ME04-EV-14` / ME04-EV-14 — Prerequisite | See source event detail below |
-| `ME-04-EV-015` | `ME04-EV-15` / ME04-EV-15 — Chọn Draft hoặc Publish | See source event detail below |
+| `ME-04-EV-015` | `ME04-EV-15` / ME04-EV-15 — Chọn unpublished hoặc Publish | See source event detail below |
 | `ME-04-EV-016` | `ME04-EV-16` / ME04-EV-16 — Lưu bản nháp | See source event detail below |
 | `ME-04-EV-017` | `ME04-EV-17` / ME04-EV-17 — Tạo bài giảng | See source event detail below |
 | `ME-04-EV-018` | `ME04-EV-18` / ME04-EV-18 — Điều hướng sang ME-05 | See source event detail below |
@@ -25,7 +25,7 @@
 | `ME-04-EV-020` | `ME04-EV-20` / ME04-EV-20 — Hủy và quay về ME-03 | See source event detail below |
 | `ME-04-EV-021` | `ME04-EV-21` / ME04-EV-21 — Global nav, search, notification và footer | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -137,18 +137,18 @@ Mọi event mô tả trạng thái mục tiêu dựa trên inventory/backend sou
 - **Xử lý:** không có prerequisite ID, dependency API, cycle validation hoặc server rule; không lưu như `order`.
 - **Kết quả:** chưa persist; cần model/API và validation policy.
 
-### ME04-EV-15 — Chọn Draft hoặc Publish
+### ME04-EV-15 — Chọn unpublished hoặc Publish
 
 - **Kích hoạt:** #50/#51.
 - **Input:** lifecycle choice.
-- **Xử lý:** #47 has no client-selected lifecycle field; current source creates Lesson and root `LESSON` Content as `PENDING_REVIEW`, so the submit action automatically sends it to Admin review. The screenshot's Draft radio is not implemented.
+- **Xử lý:** #47 has no client-selected lifecycle field; current source creates Lesson and root `LESSON` Content as `PENDING_REVIEW`, so the submit action automatically sends it to Admin review. The screenshot's prototype local-save radio is not implemented.
 - **Kết quả:** ME-04 confirms the request is waiting for Admin. Only API #80 approval publishes the linked Lesson; a separate course review can still gate student access.
 
 ### ME04-EV-16 — Lưu bản nháp
 
 - **Kích hoạt:** #57.
 - **Input:** current form state and possibly uploaded IDs.
-- **Xử lý:** no draft-create endpoint/body or local draft storage contract is present. Do not call #47 to save a draft: it submits the Lesson and Content pointer for Admin review. Autosave text #11 does not evidence persistence.
+- **Xử lý:** no unpublished-create endpoint/body or local draft storage contract is present. Do not call #47 to save a draft: it submits the Lesson and Content pointer for Admin review. Autosave text #11 does not evidence persistence.
 - **Kết quả:** unsupported; button must be disabled/removed in implementation until contract approved.
 
 ### ME04-EV-17 — Tạo bài giảng

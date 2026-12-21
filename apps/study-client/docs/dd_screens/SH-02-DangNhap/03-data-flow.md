@@ -164,7 +164,7 @@ HTML hiện chỉ có liên kết đăng ký trong các đích màn hình đư�
 - **API / đầu ra:** Không gọi API trước khi chốt contract và session policy. Ghi nhận kết quả là DISCREPANCY; nếu policy được duyệt thì STUDENT có thể tiếp tục SH02-EV-10, MENTOR/ADMIN dừng theo G-02.
 
 1. Thành công nguồn hiện tại là HTTP 200 success=true, businessCode=DESIGN_RESOURCE_RETRIEVED; data có hồ sơ và trường Bearer token. Danh mục chuẩn vẫn ghi 201/chỉ hồ sơ. Ghi nhận DISCREPANCY; không tự chọn hợp đồng để sinh mã.
-2. Trước khi lưu access/refresh token, cần duyệt chính sách lưu phiên và refresh cho Study Web. Mã apps/study-client hiện không có cơ chế lưu. Không tự chọn localStorage, sessionStorage, cookie hoặc bộ nhớ.
+2. Current source stores access tokens in the role session service memory and persists refresh token plus session ID in role-specific localStorage keys. Session restoration and proactive refresh use that stored refresh token. This documents current source behavior; it does not establish deployment runtime.
 3. Nếu vai trò hồ sơ nguồn hiện tại là STUDENT và chính sách phiên được duyệt, tiếp tục SH02-EV-10.
 4. Nếu vai trò là MENTOR hoặc ADMIN, dừng trước #04. G-02 chưa có endpoint hồ sơ tương thích hay route được duyệt. Không gọi endpoint /users/me dành cho học viên và không chuyển tới /student.
 5. Nếu thiếu/không rõ vai trò hoặc trường token khác envelope nguồn hiện tại, không đánh dấu đăng nhập hoàn tất; hiện lỗi hợp đồng/phiên an toàn và không giữ token ngoài bộ quản lý phiên được duyệt.
@@ -290,7 +290,6 @@ Mã nguồn kiểm thử liên quan gồm test_login_returns_profile_and_tokens_
 - Source trace: [SH-02](../../screen_stitch/01_shared_auth_system/SH-02_dang-nhap/SH-02.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

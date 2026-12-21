@@ -1,6 +1,6 @@
 # AD-24 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 > **T041 approved-policy update (2026-11-19), current-source reconciliation (2026-11-27):** Approved metric keys are `unique_learners`, `completions`, `discussion_topics`, and `discussion_replies`; date bounds are inclusive UTC with a trailing-30-day default; accepted segment tokens are `learning` and `community`. Metric formulas/populations/date columns, permission, concrete #101/#102 mapping, validation/error rules, and export filter serialization remain open. AD-24 still has no report API caller. API #101 now has local route/module/query/model/validator source and is used by AD-01, but it returns created-record counts and does not implement these community-impact keys. API #102 remains absent locally.
 
@@ -22,7 +22,7 @@
 1. Approve KPI keys, labels, unit, population, formula, date column, status predicates, denominator/uniqueness, ordering and empty/partial semantics for the four summary cards and chart.
 2. Reconcile prototype's four planned metric cards with the displayed KPI cards and candidate #101/#102 metric sets; approve whether those text cards are explanatory requirements or static placeholders.
 3. Align #101 `from/to:date` and #102 `from/to:string`; define date parsing, timezone, inclusive/exclusive boundaries, defaults, maximum period and approved invalid-range response (catalog currently declares no 400/422).
-4. Define segment meaning and allowed values. Resolve screenshot `all/interns/graduates/alumni` versus #102 Draft `learning/community`; define blank/unknown/case behavior without adding unapproved values.
+4. Define segment meaning and allowed values. Resolve screenshot `all/interns/graduates/alumni` versus #102 unpublished `learning/community`; define blank/unknown/case behavior without adding unapproved values.
 5. Clarify AC-38 order: it places date/report-permission validation after the #102 request; specify which layer validates before data access and how both endpoints share authorization.
 6. Choose executable aggregate relations or report snapshot contract, writer/freshness and consistency requirements; verify live schema/deployment. Resolve AC-19 Comment storage versus legacy `discussions.parent_id` candidate.
 7. Approve report permission, Admin claim mapping and access policy; current shared ADMIN helper capability does not secure endpoints that do not exist.

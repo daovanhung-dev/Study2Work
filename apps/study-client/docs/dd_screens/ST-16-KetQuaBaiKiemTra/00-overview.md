@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-16` |
 | Module | Student |
-| Route | `/student/attempts/:attemptId/result` — route trong inventory, không phải xác nhận router runtime |
+| Current source route | `/student/attempts/1/result` |
 | Actor/role | Student Bearer; API #32 filters by authenticated `user_id` |
-| DD status | Draft/field-disclosure gaps open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Field-disclosure gaps open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-16.md](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16.md), [ST-16_PLAN.md](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16_PLAN.md), [ST-16_markers.json](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Điểm/trạng thái chấm và feedback nếu được trả; không lộ đáp án ngoài policy.
@@ -27,7 +31,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-16 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Điểm/trạng thái chấm và feedback nếu được trả; không lộ đáp án ngoài policy. |
+| AC-16 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Điểm/trạng thái chấm và feedback nếu được trả; không lộ đáp án ngoài policy. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -42,14 +46,13 @@
 | Current source | Study Client ST-16 | `loading / error+retry / pending / graded score / no per-question detail`; deployed runtime NOT VERIFIED |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-16 source screen.png](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #32 sau accepted #31; pending hiển thị trạng thái, không suy ra score=0; `GRADED` không tự nghĩa là pass; chỉ render field được phép theo response/disclosure policy.
 - Priority: P1; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #32 route/view/query/model and Study Client caller exist; server checks authenticated Student ownership and returns question IDs only; score and computed `passed` are omitted unless status is GRADED. ST-16 currently renders the score but not `passed`. Feedback/correctness/detail disclosure and result-state/CTA design remain open; legacy BIGINT and V1-PILOT UUID schemas differ; PNG and HTML disagree and do not match the Study Web target.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Ghi nhận #32 caller/owner query, response projection và giới hạn điểm/answer; cập nhật retry, route handling và current source status.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -75,7 +78,7 @@
 | Screen trước / liên quan | ST-15 — Xác nhận nộp bài kiểm tra; inventory liệt kê ST-09 và ST-20 là màn hình liên quan. Các CTA trên mockup chưa có destination contract. |
 | API thiết kế | #32 `GET /api/v1/attempts/{attempt_id}/result`. |
 | Element / event | 38 elements `ST16-EL-01`…`ST16-EL-38`; 6 events `ST16-EV-01`…`ST16-EV-06`. |
-| Hiện trạng | Study Web UNWIRED; API #32 route/module/test NOT_FOUND trong current source; API #32 DD `Draft — Needs Confirmation`; không có runtime verification. |
+| Hiện trạng | Study Web UNWIRED; API #32 route/module/test NOT_FOUND trong current source; API #32 DD `not published because contract decisions remain open`; không có runtime verification. |
 
 ### A.2. Điều kiện vào/ra
 
@@ -103,11 +106,11 @@ Study Web checkout hiện có docs/assets và ignored `dist` root-only; không c
 | Authentication | Bearer JWT, role Student | Không truyền `user_id`; backend owner predicate chưa chốt. |
 | Path | `attempt_id:int64!` | Không có min/max/range/parse mapping cụ thể; catalog không có 400/422. |
 | Query/body | Không khai báo | Không thêm query/body/Content-Type. |
-| Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED`; `ApiEnvelope<QuizAttempt>` | Response DD Draft. |
+| Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED`; `ApiEnvelope<QuizAttempt>` | Response DD unpublished. |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 404 `DESIGN_RESOURCE_NOT_FOUND`; 500 `DESIGN_INTERNAL_ERROR` | 403-vs-404 cho attempt của user khác chưa chốt; không thêm 409/422. |
 | Logical fields | `id`, `quiz_id`, `status`, `started_at`, `submitted_at?`, `score?`, `answers[]`; `QuizAnswer` có `question_id`, `choice_ids?`, `text_answer?`, `correct?`, `score?` | Projection, ordering, nullable/omit rule và field disclosure còn mở. |
 
-API #32 DD `Draft — Needs Confirmation` nêu Q-32-01…06: ownership/masking; availability và score khi `PENDING_GRADE`; tiết lộ correctness/điểm câu; feedback field; answer shape/order; path/error mapping. AC-16 có “feedback” nhưng response schema và candidate tables không có feedback. Không tự thêm field hoặc API khác để lấp khoảng trống.
+API #32 DD `not published because contract decisions remain open` nêu Q-32-01…06: ownership/masking; availability và score khi `PENDING_GRADE`; tiết lộ correctness/điểm câu; feedback field; answer shape/order; path/error mapping. AC-16 có “feedback” nhưng response schema và candidate tables không có feedback. Không tự thêm field hoặc API khác để lấp khoảng trống.
 
 ### A.5. Database candidates and visual-system alignment
 

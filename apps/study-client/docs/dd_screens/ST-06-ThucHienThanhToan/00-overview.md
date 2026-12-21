@@ -9,12 +9,16 @@ Retired on 2026-12-16. This payment package is a historical design reference; no
 |---|---|
 | Screen ID | `ST-06` |
 | Module | Student |
-| Route | `/student/pay/:orderId` — route/page cục bộ đã được đăng ký; runtime chưa xác minh |
+| Route status | Deprecated — no active route exists in the current Study Web route graph. |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: **Trạng thái thiết kế:** `DD BLOCKED` · **Trạng thái triển khai:** `IMPLEMENTATION BLOCKED` · **Runtime:** `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Deprecated — màn đã rời route graph; giữ package làm hồ sơ lịch sử. |
+| Source / implementation status | source status: **Trạng thái thiết kế:** `DD BLOCKED` · **Trạng thái triển khai:** `IMPLEMENTATION BLOCKED` · **Runtime:** `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-06.md](../../screen_stitch/03_student/ST-06_thuc-hien-thanh-toan/ST-06.md), [ST-06_PLAN.md](../../screen_stitch/03_student/ST-06_thuc-hien-thanh-toan/ST-06_PLAN.md), [ST-06_markers.json](../../screen_stitch/03_student/ST-06_thuc-hien-thanh-toan/ST-06_markers.json), [list_screen.md](../../list_screen.md) |
+| Historical images | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — original deprecated prototype evidence; not part of the current Firefox captures or Excel workbook. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-06_thuc-hien-thanh-toan/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Theo dõi trạng thái thanh toán và điều hướng ngoài nếu gateway xác nhận; retry chỉ khi có quy tắc an toàn được duyệt.
@@ -24,7 +28,7 @@ Retired on 2026-12-16. This payment package is a historical design reference; no
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-12 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Theo dõi trạng thái thanh toán và điều hướng ngoài nếu gateway xác nhận; retry chỉ khi có quy tắc an toàn được duyệt. |
+| AC-12 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Theo dõi trạng thái thanh toán và điều hướng ngoài nếu gateway xác nhận; retry chỉ khi có quy tắc an toàn được duyệt. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -52,8 +56,7 @@ Retired on 2026-12-16. This payment package is a historical design reference; no
 - UI/API tests cover the static route and verify that no payment result is claimed. Authenticated payment flow, gateway and deployed runtime remain unverified and blocked.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -77,7 +80,7 @@ Retired on 2026-12-16. This payment package is a historical design reference; no
 | Điều kiện trước | ST-05 phải có Order hợp lệ; Student session hợp lệ; Order ownership/eligibility, provider, gateway policy và Order ID mapping phải được chốt. API #16 hiện chưa wired nên không có Order runtime được xác minh. |
 | Kết quả sau | Payment confirmed bởi trusted server/gateway → chuyển ST-07 để tiếp tục kết quả enrollment theo AC-12. Failed/cancelled → dừng flow. HTTP 202 của #17 chỉ xác nhận Operation được accepted, không xác nhận paid. |
 | Màn hình liên quan | Trước: ST-05. Sau: ST-07 và SH-07 operation tracking. Prototype CTA quay về checkout nhưng dùng route placeholder literal, không truyền ID hợp lệ. |
-| API liên quan | #17 `POST /api/v1/payments` — catalog/Draft, `DESIGN_ONLY`. #18 `GET /api/v1/operations/{operation_id}` — catalog/Draft, `DESIGN_ONLY`; AC-12 có node #18 nhưng không nối vào sequence. |
+| API liên quan | #17 `POST /api/v1/payments` — catalog/unpublished, `DESIGN_ONLY`. #18 `GET /api/v1/operations/{operation_id}` — catalog/unpublished, `DESIGN_ONLY`; AC-12 có node #18 nhưng không nối vào sequence. |
 | Hiện trạng | HTML là trang tĩnh báo không có thông tin thanh toán; không có order/operation data, payment action, polling, gateway callback, API client hoặc event handler. `screen.png` 1280×1024 gần như trống; ảnh HTML render được lưu riêng. |
 
 ### Expected behavior và current behavior

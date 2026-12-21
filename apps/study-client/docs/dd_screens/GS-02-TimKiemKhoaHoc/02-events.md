@@ -23,7 +23,7 @@
 | `GS-02-EV-018` | `GS02-EV-18` / GS02-EV-18 — CTA lộ trình / hỏi cố vấn | See source event detail below |
 | `GS-02-EV-019` | `GS02-EV-19` / GS02-EV-19 — Link footer | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

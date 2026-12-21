@@ -1,6 +1,6 @@
 # ST-03 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -38,18 +38,18 @@ Success response hiện dùng các khóa success, businessCode, message, data, m
 
 - [Inventory màn hình và G-03](../../list_screen.md)
 - [API catalog](../../../../../docs/lists/list_api.md)
-- [API #13 DD](../../../../study-server/docs/dd/13_users_me_avatar/00_Cover.md) and [verification report](../../../../study-server/docs/dd/13_users_me_avatar/VERIFICATION_REPORT.md)
-- [API #14 DD](../../../../study-server/docs/dd/14_users_me_profile/00_Cover.md)
-- [AC-11 API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md)
-- [AC student flow diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio)
-- [Study API router](../../../../study-server/app/api/v1.py)
-- [API #04 models/view/query](../../../../study-server/app/modules/student/api_04_users_me/models.py)
-- [API #13 request/validation/view](../../../../study-server/app/modules/student/api_13_users_me_avatar/models.py)
-- [API #13 storage provider](../../../../study-server/app/service/object_storage/avatar.py)
-- [API #14 models/validation/view/query](../../../../study-server/app/modules/student/api_14_users_me_profile/models.py)
-- [Shared auth guard](../../../../study-server/app/utils/auth.py)
-- [Shared response envelope](../../../../study-server/app/core/responses.py)
-- [Checked-in Study DDL](../../../../../infra/postgres/study-server/DB.sql)
+- [API #13 DD](../../../../../apps/study-server/docs/dd/13_users_me_avatar/00_Cover.md) and [verification report](../../../../../apps/study-server/docs/dd/VERIFICATION_REPORT.md)
+- [API #14 DD](../../../../../apps/study-server/docs/dd/14_users_me_profile/00_Cover.md)
+- [AC-11 API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md)
+- [AC student flow diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio)
+- [Study API router](../../../../../apps/study-server/app/api/v1.py)
+- [API #04 models/view/query](../../../../../apps/study-server/app/modules/student/api_04_users_me/models.py)
+- [API #13 request/validation/view](../../../../../apps/study-server/app/modules/student/api_13_users_me_avatar/models.py)
+- [API #13 storage provider](../../../../../apps/study-server/app/service/object_storage/avatar.py)
+- [API #14 models/validation/view/query](../../../../../apps/study-server/app/modules/student/api_14_users_me_profile/models.py)
+- [Shared auth guard](../../../../../apps/study-server/app/utils/auth.py)
+- [Shared response envelope](../../../../../apps/study-server/app/core/responses.py)
+- [Checked-in Study DDL](../../../../../infra/postgres/study-server/study.sql)
 - [ST-02 preceding screen DD](../../screen_stitch/03_student/ST-02_ho-so-ca-nhan/ST-02.md)
 - [Source screen image](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/screen.png); [static HTML](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/code.html)
 

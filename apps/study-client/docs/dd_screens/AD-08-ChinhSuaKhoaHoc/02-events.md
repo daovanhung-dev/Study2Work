@@ -10,7 +10,7 @@
 | `AD-08-EV-005` | `Source heading` / EV-05 — Cancel or return to detail | See source event detail below |
 | `AD-08-EV-006` | `Source heading` / EV-06 — Shell, support, preview and diagnostics affordances | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -22,7 +22,7 @@
 - **Preconditions:** Angular route/page and GET #74 caller are present in source; raw route ID and Admin session are available. AC-32 permission mapping remains open; browser/deployment runtime is unverified.
 - **Inputs:** `courseId` path string from `Course.id`. Target request #74: `GET /api/v1/admin/courses/{course_id}`, no body/query. Header `Authorization: Bearer <JWT>`.
 - **Steps:** (1) Read route ID without substituting course code. (2) Request #74. (3) Validate HTTP/envelope and Course projection according to the confirmed contract. (4) On success, hand data to EV-02. (5) On error, select distinct auth/forbidden/not-found/service/network state. No retry/cache/timeout policy is currently specified.
-- **API/current mapping:** API #74 is locally wired, read-only; its local implementation maps one Course to a singleton `Page<Course>`; API DD remains Draft. Do not call public #08 or infer counters/category/curriculum.
+- **API/current mapping:** API #74 is locally wired, read-only; its local implementation maps one Course to a singleton `Page<Course>`; API DD remains unpublished. Do not call public #08 or infer counters/category/curriculum.
 - **Outcome:** Angular source maps the response into `loaded`; API/network failures map to `error`. The Stitch prototype still renders fixed values without a request. Browser/deployment runtime is unverified.
 
 ### EV-02 — Map successful Course data

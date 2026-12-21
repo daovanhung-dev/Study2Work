@@ -1,13 +1,43 @@
 # AD-18 — UI Elements
 
-> **Current source (2026-11-20):** The Angular page stylesheet is component-wired and responsive. The target record remains a placeholder; reason and destructive controls stay disabled under the unresolved #90 policy. The marker table below describes the Stitch artifact, not runtime data.
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-18_markers.json](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/AD-18_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item.nav-item--current` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn xóa bài kiểm tra | `303, 121, 351, 19` |
+| `UI-012` | `a` | `a` | Danh sách bài kiểm tra | `415, 122, 129, 17` |
+| `UI-013` | `a` | `a.back-link` | Quay lại danh sách bài kiểm tra | `1143, 109, 242, 44` |
+| `UI-014` | `article` | `article.delete-panel` | BẢO VỆ KẾT QUẢ HỌC TẬP Xác nhận xóa bài kiểm tra Chưa thể xác nhận thao tác vì chưa có dữ liệu Quiz, lịch sử l | `364, 191, 960, 931` |
+| `UI-015` | `header` | `header.warning-heading` | BẢO VỆ KẾT QUẢ HỌC TẬP Xác nhận xóa bài kiểm tra Chưa thể xác nhận thao tác vì chưa có dữ liệu Quiz, lịch sử l | `365, 192, 958, 158` |
+| `UI-016` | `h1` | `#delete-heading` | Xác nhận xóa bài kiểm tra | `468, 250, 628, 38` |
+| `UI-017` | `section` | `section.target-card` | BÀI KIỂM TRA ĐƯỢC CHỌN Mã bài kiểm tra 1 Chưa tải được Quiz Tên bài kiểm tra Chưa có dữ liệu. Mã bài kiểm tra | `405, 390, 878, 391` |
+| `UI-018` | `h2` | `#target-heading` | Mã bài kiểm tra 1 | `448, 455, 186, 23` |
+| `UI-019` | `p` | `p.route-validation` | Không thể tải dữ liệu bài kiểm tra lúc này. | `428, 740, 832, 18` |
+| `UI-020` | `aside` | `aside.policy-card` | Chính sách bảo toàn kết quả API kiểm tra lượt làm và câu trả lời trong cùng transaction. Nếu có lịch sử, Quiz | `405, 805, 878, 108` |
+| `UI-021` | `h2` | `#policy-heading` | Chính sách bảo toàn kết quả | `475, 825, 789, 23` |
+| `UI-022` | `a` | `a.cancel-link` | Quay lại an toàn | `405, 952, 156, 44` |
+| `UI-023` | `button` | `button` | Xóa bài kiểm tra | `1146, 952, 136, 44` |
+| `UI-024` | `footer` | `footer.source-boundary` | Chỉ xóa sau khi bạn xác nhận API #90 không nhận lý do thao tác; kết quả xóa và chính sách lịch sử được xác địn | `365, 1037, 958, 84` |
+| `UI-025` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1162, 1192, 49` |
+| `UI-026` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-18-EL-001` | `not supplied in marker JSON` | Study2Work LMS/Admin brand |
@@ -51,7 +81,7 @@
 | #39 | `AD-18-EL-039` | `not supplied in marker JSON` | RBAC standards footer link (href #) |
 | #40 | `AD-18-EL-040` | `not supplied in marker JSON` | Technical support footer link (href #) |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 > Current Angular source (2026-11-20) preserves `quizId` as text and validates it against the positive signed-int64 bounds enforced by API #90. Invalid/missing route IDs show an accessible alert; the delete and audit controls remain disabled. No API call is made.
 
@@ -109,9 +139,9 @@ Tọa độ marker được lưu bằng source pixels trong [AD-18_markers.json]
 - Use semantic heading/labels and accessible disabled state when implementation is designed. Preserve a visible focus target and announce asynchronous result/errors; exact live regions/keyboard behavior are not defined by current source.
 - Responsive layout is present only through Tailwind classes in the mockup; it is not tested in a running client. Narrow-screen order and sticky-shell behavior remain unverified.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: confirm/deleting/deleted/unauthorized/forbidden/not-found/validation-error/service-error/unknown-outcome; current Angular source is read-only with disabled confirm/reason controls; `conflict` unsupported
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/AD-18.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

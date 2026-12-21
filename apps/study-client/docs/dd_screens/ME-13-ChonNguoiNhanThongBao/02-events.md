@@ -12,7 +12,7 @@
 | `ME-13-EV-007` | `Source heading` / E07 — Header, breadcrumb and profile navigation | See source event detail below |
 | `ME-13-EV-008` | `Source heading` / E08 — Footer links | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -59,7 +59,7 @@
 
 - **Trigger:** click disabled/enabled action #44 or next-step label #20 if it later becomes interactive.
 - **Preconditions/input:** approved numeric course context and at least one recipient ID. #63 validator rejects blank recipients; no recipient count may be inferred from the course alone.
-- **Steps:** (1) Revalidate selected course and recipient IDs against the loaded roster. (2) Reject stale, duplicate, malformed or empty selection; display approved inline feedback and remain on ME-13. (3) Preserve the selected IDs and context using the approved handoff mechanism. (4) Navigate to proposed ME-14 route only after state handoff succeeds. (5) ME-14 then resolves the Draft #63 encoding decision; ME-13 does not call POST #63. (6) On handoff/navigation failure, retain ME-13 state without fabricating a successful transition.
+- **Steps:** (1) Revalidate selected course and recipient IDs against the loaded roster. (2) Reject stale, duplicate, malformed or empty selection; display approved inline feedback and remain on ME-13. (3) Preserve the selected IDs and context using the approved handoff mechanism. (4) Navigate to proposed ME-14 route only after state handoff succeeds. (5) ME-14 then resolves the unpublished #63 encoding decision; ME-13 does not call POST #63. (6) On handoff/navigation failure, retain ME-13 state without fabricating a successful transition.
 - **Output:** handoff data logically contains course_id:int64 and recipient_ids:int64[]; exact route-state contract/persistence is not confirmed. #63 currently takes recipients as CSV string and does not accept course_id.
 - **Failure cases:** no course; empty recipients; current #63 403 common-course mismatch; stale route; missing auth. Do not retry a send because no send occurs here.
 - **Blocker:** selected IDs transport, back-navigation restore, selected course relation and string CSV serialization require approval. The button copy says course-only requirement, while #63 also requires recipients.
@@ -68,7 +68,7 @@
 
 - **Trigger:** click Hủy bỏ #42.
 - **Input:** current temporary selections and route/session context.
-- **Steps:** (1) Do not call API. (2) Navigate to the confirmed parent/list route or apply a confirmed draft-discard policy. (3) If unsaved selection should be retained/confirmed, use approved shared flow; no dialog is evidenced in this image.
+- **Steps:** (1) Do not call API. (2) Navigate to the confirmed parent/list route or apply a confirmed unpublished-discard policy. (3) If unsaved selection should be retained/confirmed, use approved shared flow; no dialog is evidenced in this image.
 - **Output:** leave ME-13 only when destination is configured.
 - **Current behavior:** anchor href="#"; browser/app action is not wired. Destination, confirmation and state cleanup are unknown.
 

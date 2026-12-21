@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/mentor/courses/:courseId`
 - Status: route is registered at `/mentor/courses/:courseId`; the page follows `paramMap`, validates a positive int64 path ID and cancels requests for a prior course. Route registration and source handling are not runtime verification.
-- Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `courseId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -26,7 +26,6 @@ Content row ID and lesson ID are interchangeable.
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

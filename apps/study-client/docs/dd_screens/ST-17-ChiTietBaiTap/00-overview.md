@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-17` |
 | Module | Student |
-| Route | `/student/assignments/:assignmentId` — Study Client route; deployed runtime chưa xác minh |
+| Current source route | `/student/assignments/1` |
 | Actor/role | Student Bearer; API #33 currently checks role only |
-| DD status | Eligibility/visual gaps open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED. #33 source and client caller exist. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-12-05 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Eligibility/visual gaps open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED. #33 source and client caller exist. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-17.md](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17.md), [ST-17_PLAN.md](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17_PLAN.md), [ST-17_markers.json](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Đề bài, hạn nộp, điểm tối đa, file liên quan và nút nộp.
@@ -25,7 +29,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-17 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Đề bài, hạn nộp, điểm tối đa, file liên quan và nút nộp. |
+| AC-17 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Đề bài, hạn nộp, điểm tối đa, file liên quan và nút nộp. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -40,14 +44,13 @@
 | Current source | Study Client ST-17 | `loading / error+retry / loaded fields / ST-18 link`; deployed runtime NOT VERIFIED |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-17 source screen.png](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #33 → server quyết định deadline/permission; không dùng clock UI làm nguồn quyền. CTA chỉ handoff `assignmentId` sang ST-18 khi eligibility contract được duyệt.
 - Priority: P1; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #33 caller/source exists but its lookup lacks owner/enrollment/status/deadline predicates; its response covers only assignment ID/course/title/description/due/max score. Stitch fields and eligibility are incomplete; legacy BIGINT assignment DDL differs from V1-PILOT; PNG/HTML state and visual target differ.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Cập nhật caller #33 route/response validation và ghi rõ thiếu kiểm tra enrollment/visibility ở backend.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -73,7 +76,7 @@
 | Màn hình liên quan | ST-18 — Soạn và nộp bài tập; ST-09 — Tổng quan khóa đang học. Inventory chỉ ghi liên quan, không xác định ST-09 là đích của breadcrumb/CTA. |
 | API chính | #33 `GET /api/v1/assignments/{assignment_id}`. API #34/#35/#36 thuộc các bước tiếp theo của AC-17, không phải request của ST-17. |
 | Elements / events | 49 elements `ST17-EL-01`…`ST17-EL-49`; 7 events `ST17-EV-01`…`ST17-EV-07`. |
-| Hiện trạng | Study Web `UNWIRED`; API #33 is catalog/Draft-only with Student route/module/test `NOT_FOUND`; downstream #34 upload is source-backed locally, while Student #35/#36 route/module/test are `NOT_FOUND`; no runtime verification. |
+| Hiện trạng | Study Web `UNWIRED`; API #33 is catalog/unpublished-only with Student route/module/test `NOT_FOUND`; downstream #34 upload is source-backed locally, while Student #35/#36 route/module/test are `NOT_FOUND`; no runtime verification. |
 
 ### A.2. Điều kiện vào, dữ liệu và rời màn hình
 
@@ -103,7 +106,7 @@ Current Study Server source không có Student API #33 route/module/test. Fronte
 | Authentication | Bearer JWT; role Student | API #33 chưa gọi auth helper; direct assignment/course access predicate chưa chốt. |
 | Path | `assignment_id:int64!` | Không có min/max/positivity/parse-failure mapping. |
 | Query / body | Không khai báo | Không thêm filter, `user_id` hoặc request body. |
-| Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED`; `ApiEnvelope<Assignment>` | API DD `Draft — Needs Confirmation`; exact optional/null serialization chưa chốt. |
+| Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED`; `ApiEnvelope<Assignment>` | API DD `not published because contract decisions remain open`; exact optional/null serialization chưa chốt. |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 404 `DESIGN_RESOURCE_NOT_FOUND`; 500 `DESIGN_INTERNAL_ERROR` | AC-17 403/409 nhánh quá hạn/không quyền khác catalog; không thêm 409. |
 | Assignment fields | `id`, `course_id`, `title`, `description?`, `due_at?`, `max_score` | Không chứa những dữ liệu phụ trong mockup; logical `course_id`/`max_score` bắt buộc nhưng DDL cho nullable. |
 

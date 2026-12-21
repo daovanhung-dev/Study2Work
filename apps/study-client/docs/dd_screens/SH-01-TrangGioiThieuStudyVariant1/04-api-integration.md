@@ -6,7 +6,7 @@ Current source (2026-12-14): #05 exposes the active TopCV IT taxonomy. Category 
 
 > **Current client source (2026-11-21):** #05 and #06 are called independently with no auth header; #05 omits `locale` to use the current `vi-VN` default, while #06 sends only `page=1,size=6`. Client readers require `DESIGN_RESOURCE_RETRIEVED`, validate category/course/mentor fields and endpoint pagination, then render only #06 items with status `PUBLISHED`. Malformed projections enter their own error/retry state. Study Server #05/#06 focused tests passed 29/29 and match the current client request/response behavior. API DD approval and live API/DB/deployment remain unverified.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -25,10 +25,10 @@ Current source (2026-12-14): #05 exposes the active TopCV IT taxonomy. Category 
 
 | API | Phương thức và đường dẫn | Trạng thái nguồn | SH-01 sử dụng | Truy vết nguồn |
 |---|---|---|---|---|
-| #05 | GET /api/v1/categories | SOURCE_PRESENT; runtime chưa xác minh | Chỉ dải thông tin danh mục | [route](../../../../study-server/app/api/v1.py) → [view](../../../../study-server/app/modules/guest/api_05_categories/view.py) → [query](../../../../study-server/app/modules/guest/api_05_categories/query.py) → CategoryPage |
-| #06 | GET /api/v1/courses | SOURCE_PRESENT; runtime chưa xác minh | Một trang thẻ khóa học đã xuất bản | [route](../../../../study-server/app/api/v1.py) → [view](../../../../study-server/app/modules/guest/api_06_courses/view.py) → [validator](../../../../study-server/app/modules/guest/api_06_courses/validate.py) → [query](../../../../study-server/app/modules/guest/api_06_courses/query.py) → [mapper](../../../../study-server/app/modules/shared/course_catalog/helpers.py) → CoursePage |
+| #05 | GET /api/v1/categories | SOURCE_PRESENT; runtime chưa xác minh | Chỉ dải thông tin danh mục | [route](../../../../../apps/study-server/app/api/v1.py) → [view](../../../../../apps/study-server/app/modules/guest/api_05_categories/view.py) → [query](../../../../../apps/study-server/app/modules/guest/api_05_categories/query.py) → CategoryPage |
+| #06 | GET /api/v1/courses | SOURCE_PRESENT; runtime chưa xác minh | Một trang thẻ khóa học đã xuất bản | [route](../../../../../apps/study-server/app/api/v1.py) → [view](../../../../../apps/study-server/app/modules/guest/api_06_courses/view.py) → [validator](../../../../../apps/study-server/app/modules/guest/api_06_courses/validate.py) → [query](../../../../../apps/study-server/app/modules/guest/api_06_courses/query.py) → [mapper](../../../../../apps/study-server/app/modules/shared/course_catalog/helpers.py) → CoursePage |
 | #07 | GET /api/v1/courses/search | Có route/module source hiện tại; runtime chưa xác minh | Không gọi ở đây; GS-02 gửi yêu cầu sau điều hướng | F02, list_screen.md, API #007 và current Study route/module |
-| #08 | GET /api/v1/courses/{course_id} | Có route/module source hiện tại; catalog vẫn gắn D | Không gọi ở SH-01; đích chi tiết còn mâu thuẫn điều hướng | [route](../../../../study-server/app/api/v1.py), current detail module/test source tồn tại; trạng thái inventory và next-screen cần xác nhận |
+| #08 | GET /api/v1/courses/{course_id} | Có route/module source hiện tại; catalog vẫn gắn D | Không gọi ở SH-01; đích chi tiết còn mâu thuẫn điều hướng | [route](../../../../../apps/study-server/app/api/v1.py), current detail module/test source tồn tại; trạng thái inventory và next-screen cần xác nhận |
 
 ### 3.1 Chi tiết yêu cầu
 

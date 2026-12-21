@@ -15,7 +15,7 @@
 | `AD-23-EV-008` | `Source heading` / EV-08 — Cancel / return | See source event detail below |
 | `AD-23-EV-009` | `Source heading` / EV-09 — Shell, notification and footer links | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -50,7 +50,7 @@
 - **Preconditions:** controls are disabled in the current prototype; therefore the event cannot be performed.
 - **Input:** HTML radios share `name="moderation_action"`; no `value` attribute is defined. No current selected/default action.
 - **Expected business choices:** AC-37 names hide, lock and warn at a high level. It does not define exact request tokens or state transitions. #99 catalog accepts `action:string!` but has no enum. Permanent deletion is a separate optional #100 flow according to AC; the prototype incorrectly shows it as a #99-group radio.
-- **Processing/output:** no local state changes and no API call. Keep options locked until action tokens, target scope, eligibility and authorization are approved. Do not derive `hide|lock|warn` values from examples in Draft documentation.
+- **Processing/output:** no local state changes and no API call. Keep options locked until action tokens, target scope, eligibility and authorization are approved. Do not derive `hide|lock|warn` values from examples in unpublished documentation.
 
 ### EV-05 — Enter action reason
 
@@ -80,7 +80,7 @@
 
 - **Element / type:** #41, click on anchor/button.
 - **Preconditions/input:** current page has no editable decision state because controls are disabled.
-- **Processing/output:** follows `#ad-22`; no discard dialog, API call or saved-draft state. If future editing becomes possible, unsaved-change behavior needs a separate approved requirement.
+- **Processing/output:** follows `#ad-22`; no discard dialog, API call or saved draft state. If future editing becomes possible, unsaved-change behavior needs a separate approved requirement.
 
 ### EV-09 — Shell, notification and footer links
 

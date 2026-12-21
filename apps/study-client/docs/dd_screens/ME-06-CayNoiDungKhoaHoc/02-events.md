@@ -21,7 +21,7 @@
 | `ME-06-EV-016` | `ME06-EV-16` / ME06-EV-16 — Breadcrumb và handbook | See source event detail below |
 | `ME-06-EV-017` | `ME06-EV-17` / ME06-EV-17 — Quality/audit panels và “xem toàn bộ” | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -45,7 +45,7 @@ Các kết quả dưới đây mô tả current API source hoặc expected behav
 
 - **Trigger/input:** envelope thành công của EV-01.
 - **Processing:** giữ từng `id/course_id/content_type/title/payload/status/parent_id/order`; xác thực unique IDs, course scope, parent existence/cycle and int32 order; dựng thứ tự cha-con theo `parent_id`, preserving sibling order returned by SQL (`order`, then `id`). Không thêm nested field hoặc version.
-- **Status:** giữ đúng giá trị server. Không map `PENDING_REVIEW` thành “Draft”, `APPROVED` thành “Ready”, hoặc hide `PUBLISHED`/`hidden` trước khi enum/lifecycle được duyệt. Không render một node draft dưới badge published từ fixture.
+- **Status:** giữ đúng giá trị server. Không map `PENDING_REVIEW` thành “unpublished”, `APPROVED` thành “Ready”, hoặc hide `PUBLISHED`/`hidden` trước khi enum/lifecycle được duyệt. Không render một node draft dưới badge published từ fixture.
 - **Output/error:** empty tree là 200 rỗng, không lỗi; UI giữ type/status raw và không diễn giải payload subtype. Retry dùng course ID hiện hành; stale responses are cancelled.
 
 ### ME06-EV-03 — Lọc status

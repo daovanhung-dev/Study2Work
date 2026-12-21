@@ -1,18 +1,40 @@
 # SH-05 — UI Elements
 
-## Current source UI (2026-11-20)
+## Firefox capture of current Study Web source
 
-- The page renders an error card with separate neutral headings for 401 and 403, the backend safe message, and a trace card only when the real body/header trace ID is non-conflicting. It does not render the protected profile payload.
-- A validated 401 route handoff shows one `/login` action. No `returnTo` is passed. A 403 currently has no recovery link because no safe-back fallback is approved. Invalid/direct-entry state shows a neutral no-context message.
-- Prototype preview selectors, fabricated diagnostics/JSON and internal policy handoff cards are not rendered. The Trace ID card has one copy action, a ≥44px target, visible focus styling, and accessible success/failure feedback.
-- The source still does not reproduce all prototype content/layout; final user-facing copy and 403 recovery remain open. Responsive/runtime visual review was not run.
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [SH-05_markers.json](../../screen_stitch/01_shared_auth_system/SH-05_khong-du-quyen-session-het-han/SH-05_markers.json).
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.site-header` | Study2Work Trang chủ Khóa học Tìm kiếm Đăng nhập Đăng ký | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work — Trang chủ | `32, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.primary-nav` | Điều hướng chính | `553, 12, 290, 44` |
+| `UI-004` | `a` | `a` | Trang chủ | `553, 12, 95, 44` |
+| `UI-005` | `a` | `a` | Khóa học | `655, 12, 90, 44` |
+| `UI-006` | `a` | `a` | Tìm kiếm | `754, 12, 90, 44` |
+| `UI-007` | `a` | `a.login-link` | Đăng nhập | `1208, 12, 102, 44` |
+| `UI-008` | `a` | `a.register-link` | Đăng ký | `1320, 12, 88, 44` |
+| `UI-009` | `section` | `section.error-card` | Trạng thái chưa xác định Không thể xác định trạng thái truy cập Không có thông tin lỗi hợp lệ để hiển thị. Hãy | `360, 166, 720, 294` |
+| `UI-010` | `span` | `span.error-card__status` | Trạng thái chưa xác định | `397, 203, 169, 30` |
+| `UI-011` | `h1` | `#sh05-title` | Không thể xác định trạng thái truy cập | `397, 249, 451, 73` |
+| `UI-012` | `p` | `p.error-card__message` | Không có thông tin lỗi hợp lệ để hiển thị. Hãy mở lại trang bạn cần truy cập. | `397, 332, 584, 25` |
+| `UI-013` | `nav` | `nav.error-card__actions` | Hành động khôi phục | `397, 379, 646, 44` |
+| `UI-014` | `a` | `a.error-card__back` | Quay lại trang chủ | `397, 379, 154, 44` |
+| `UI-015` | `footer` | `footer.site-footer.site-footer--arrived` | Study2Work KHÁM PHÁ Trang chủ Khóa học Tìm kiếm TÀI KHOẢN Đăng nhập Đăng ký | `0, 573, 1440, 327` |
+| `UI-016` | `a` | `a.study-brand.study-brand--lg` | Study2Work — Trang chủ | `32, 659, 319, 64` |
+| `UI-017` | `nav` | `nav` | Khám phá | `32, 828, 922, 44` |
+| `UI-018` | `a` | `a` | Trang chủ | `32, 828, 95, 44` |
+| `UI-019` | `a` | `a` | Khóa học | `135, 828, 90, 44` |
+| `UI-020` | `a` | `a` | Tìm kiếm | `233, 828, 90, 44` |
+| `UI-021` | `nav` | `nav` | Tài khoản | `1002, 828, 406, 44` |
+| `UI-022` | `a` | `a` | Đăng nhập | `1002, 828, 102, 44` |
+| `UI-023` | `a` | `a` | Đăng ký | `1112, 828, 83, 44` |
 
-## 2. Danh sách phần tử
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `SH-05-EL-001` | `SH05-EL-01` | Handoff metadata bar |
@@ -27,7 +49,7 @@
 | #10 | `SH-05-EL-010` | `SH05-EL-10` | Copy Trace ID icon button |
 | #11 | `SH-05-EL-011` | `SH05-EL-11` | Engineering handoff policy card |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 3. Ảnh và bản đồ marker
 
@@ -38,7 +60,7 @@
 
 ### Trích từ DD nguồn: 4. Đặc tả element
 
-Các kích thước/vị trí dưới đây mô tả vùng trong ảnh nguồn; điều chỉnh responsive theo [Study Web design guide](../../../../../.agents/web-study/design.md). Mọi nội dung `mock` phải được thay bằng state/error context đã chuẩn hóa khi triển khai.
+Các kích thước/vị trí dưới đây mô tả vùng trong ảnh nguồn; điều chỉnh responsive theo [Study Web design guide](../../../../../../.agents/web-study/design.md). Mọi nội dung `mock` phải được thay bằng state/error context đã chuẩn hóa khi triển khai.
 
 | # / Element ID | Tên, loại, vị trí | Thuộc tính, dữ liệu và validation | Hiển thị / trạng thái | Sự kiện |
 |---|---|---|---|---|
@@ -54,9 +76,9 @@ Các kích thước/vị trí dưới đây mô tả vùng trong ảnh nguồn; 
 | **#10 `SH05-EL-10`** | Nút icon copy Trace ID, `button`; cuối hàng trace. | `aria-label` hiện “Sao chép Trace ID”; source 40×40px, nhỏ hơn target tối thiểu 44×44px trong guide. Input là trace ID thật, chuỗi opaque; không tự tạo ID. | Enabled khi có trace ID và clipboard API sẵn dùng; nếu không có ID thì disabled/hidden. Focus visible; target tối thiểu 44×44px; có feedback thành công/lỗi qua live region. | `SH05-EV-06`. |
 | **#11 `SH05-EL-11`** | Thẻ policy hand-off, `card/list`; cột phải phía dưới gồm ba mục refresh, role segregation, accessibility. | Nội dung hiện là ghi chú kỹ thuật, không lấy từ API. Refresh limit là rule trong inventory; role/accessibility text cần chuyển thành requirement không lộ nội bộ. Production có thể bỏ thẻ hand-off. | Prototype: visible. Production: chỉ hiển thị phần user-facing được UX duyệt; không đưa cấu hình kỹ thuật/implementation detail vào trang lỗi. | Không có handler; nội dung phải tương thích state từ `SH05-EV-01`. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: 401/403/token-refresh-failed
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/01_shared_auth_system/SH-05_khong-du-quyen-session-het-han/SH-05.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

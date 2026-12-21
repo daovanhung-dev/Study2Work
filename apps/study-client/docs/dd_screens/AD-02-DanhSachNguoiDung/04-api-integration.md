@@ -1,6 +1,6 @@
 # AD-02 — API Integration
 
-> API/status dưới đây lấy từ inventory, API catalog và các extension được người dùng duyệt. Package-local API IDs chỉ là alias truy vết; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API/status dưới đây lấy từ inventory, API catalog và các extension được người dùng duyệt. Package-local API IDs chỉ là alias truy vết; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `chưa được nguồn hiện tại xác nhận`.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -34,10 +34,10 @@
 
 - [Inventory và flow screen](../../list_screen.md) · [Tracker DD](../../screen_stitch/dd_screens/PLAN.md)
 - [Ảnh gốc](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/screen.png) · [HTML prototype](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/code.html) · [Ảnh marker](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/screen_annotated.png)
-- [API catalog #68](../../../../../docs/lists/list_api.md) · [AC-31 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [API #68 overview](../../../../study-server/docs/dd/68_admin_users_list/02_Overview.md) · [request](../../../../study-server/docs/dd/68_admin_users_list/03_Request.md) · [response](../../../../study-server/docs/dd/68_admin_users_list/04_Response.md) · [open questions](../../../../study-server/docs/dd/68_admin_users_list/OPEN_QUESTIONS.md)
-- [Study Web design target](../../../../../.agents/web-study/design.md) · [Study Web source boundary](../../../../../.agents/web-work/study/AGENTS.md)
-- [Current API route](../../../../study-server/app/api/v1.py) · [API #68 query/view](../../../../study-server/app/modules/admin/api_68_admin_users_list/view.py) · [SQL](../../../../study-server/app/modules/admin/api_68_admin_users_list/query.py) · [validation](../../../../study-server/app/modules/admin/api_68_admin_users_list/validate.py) · [HTTP test source](../../../../study-server/tests/modules/admin/api_68_admin_users_list/test_admin_users_list.py)
+- [API catalog #68](../../../../../docs/lists/list_api.md) · [AC-31 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [API #68 overview](../../../../../apps/study-server/docs/dd/68_admin_users_list/02_Overview.md) · [request](../../../../../apps/study-server/docs/dd/68_admin_users_list/03_Request.md) · [response](../../../../../apps/study-server/docs/dd/68_admin_users_list/04_Response.md) · [API DD overview](../../../../../apps/study-server/docs/dd/68_admin_users_list/02_Overview.md)
+- [Study Web design target](../../../../../../.agents/web-study/design.md) · [Study Web source boundary](../../../../../../.agents/web-work/study/AGENTS.md)
+- [Current API route](../../../../../apps/study-server/app/api/v1.py) · [API #68 query/view](../../../../../apps/study-server/app/modules/admin/api_68_admin_users_list/view.py) · [SQL](../../../../../apps/study-server/app/modules/admin/api_68_admin_users_list/query.py) · [validation](../../../../../apps/study-server/app/modules/admin/api_68_admin_users_list/validate.py) · [HTTP test source](../../../../../apps/study-server/tests/modules/admin/api_68_admin_users_list/test_admin_users_list.py)
 
 ### Trích từ DD nguồn: Screen states và API mapping
 

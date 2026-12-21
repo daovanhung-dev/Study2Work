@@ -17,11 +17,11 @@
 - **Asset isolation:** never accept `owner_id`, URL, `content_type`, `size_bytes` or `status` from the client as authoritative #47 asset metadata. Upload via #34 and submit returned IDs only; server re-resolves owner/purpose/course.
 - **Side effects:** #34 object+metadata persist before #47. #47 atomically writes lesson and relation rows locally. These are not one cross-request transaction.
 - **Sensitive files:** API #34 currently returns a URL from configured public base; link access semantics/expiry and actual storage policy were not verified. Do not claim private/signed playback from screenshot text.
-- **No synthetic values:** do not save sample module/order, duration, rating/QA, course code, encoding status, preview/prerequisite or Draft status until their source/contract exists.
+- **No synthetic values:** do not save sample module/order, duration, rating/QA, course code, encoding status, preview/prerequisite or publication status until their source/contract exists.
 
 ### Trích từ DD nguồn: 7. UI/accessibility target
 
-Use [`Study Web design guide`](../../../../../.agents/web-study/design.md) as intended UI target, not runtime evidence. Apply Ocean semantic tokens, Inter if already available or system sans-serif, responsive gutters/content width, visible focus, semantic controls, reduced-motion support and clear inline errors. The supplied mockup loads remote Plus Jakarta Sans/Tailwind and several toolbar/icon controls are 28–42 px, below the guide's 44 px minimum. The dense two-column form also needs mobile reflow, keyboard accessible file selection/drop fallback, announced upload progress/errors, and status copy that does not rely on color or a percent badge. This was the implementation/design gap at DD creation; current Study Web source addresses the supported two-column form with responsive stack, basic Markdown insertion actions and 44 px toolbar controls while other gaps remain.
+Use [`Study Web design guide`](../../../../../../.agents/web-study/design.md) as intended UI target, not runtime evidence. Apply Ocean semantic tokens, Inter if already available or system sans-serif, responsive gutters/content width, visible focus, semantic controls, reduced-motion support and clear inline errors. The supplied mockup loads remote Plus Jakarta Sans/Tailwind and several toolbar/icon controls are 28–42 px, below the guide's 44 px minimum. The dense two-column form also needs mobile reflow, keyboard accessible file selection/drop fallback, announced upload progress/errors, and status copy that does not rely on color or a percent badge. This was the implementation/design gap at DD creation; current Study Web source addresses the supported two-column form with responsive stack, basic Markdown insertion actions and 44 px toolbar controls while other gaps remain.
 
 ### Trích từ DD nguồn: 8. Blockers và quyết định còn mở
 
@@ -50,5 +50,5 @@ The source excerpts above preserve the original screen-stitch evidence. This sta
 | `RUNTIME VERIFIED` | **NO — `RUNTIME NOT VERIFIED`** | Route/page source is present, but browser, serving, live API/storage and database runtime were not run or verified. |
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

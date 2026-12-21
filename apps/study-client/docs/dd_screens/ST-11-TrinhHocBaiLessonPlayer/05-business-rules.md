@@ -53,5 +53,5 @@
 - Verify reflow at 320px, browser zoom, focus visibility, contrast, target size, screen-reader names, captions/transcript and reduced-motion behavior when actual player/UI is designed. Do not claim WCAG conformance from the asset.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

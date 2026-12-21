@@ -6,12 +6,16 @@
 |---|---|
 | Screen ID | `ST-03` |
 | Module | Student |
-| Route | `/student/profile/edit` — inventory route hiện có source declaration; browser runtime chưa xác minh |
+| Current source route | `/student/profile/edit` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: DD `PARTIAL/BLOCKED` on Bio and Stitch gate mismatch; implementation source `PARTIAL (#04/#13/#14; Bio remains gated)`; runtime `NOT_VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: DD `PARTIAL/BLOCKED` on Bio and Stitch gate mismatch; implementation source `PARTIAL (#04/#13/#14; Bio remains gated)`; runtime `NOT_VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-03.md](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/ST-03.md), [ST-03_PLAN.md](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/ST-03_PLAN.md), [ST-03_markers.json](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/ST-03_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Form chỉnh sửa fullname/phone/bio/avatar, theo dõi upload/save riêng.
@@ -21,7 +25,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-11 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Form chỉnh sửa fullname/phone/bio/avatar, theo dõi upload/save riêng. |
+| AC-11 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Form chỉnh sửa fullname/phone/bio/avatar, theo dõi upload/save riêng. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -36,14 +40,13 @@
 | Current source | Study Web | Route/page calls #04/#13/#14; loading, dirty, upload, save, validation and refresh-error states; bio remains gated; runtime `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-03 source screen.png](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng hiện tại: GET #04 → nếu đổi avatar POST #13 → PUT #14 → GET #04 → quay lại ST-02. Bio chưa được gửi/lưu.
 - Priority: P1; Source status: **PARTIAL**; **BLOCK:** thiết kế AC/inventory yêu cầu bio nhưng API/DB source không hỗ trợ; upload #13 là external write không có transaction/compensation với PUT #14.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Ghi nhận Study Web caller #04/#13/#14 và giữ Bio/asset-storage consistency blocker; không xác minh browser/live runtime.
 
 ## Trạng thái và ranh giới bằng chứng

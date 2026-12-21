@@ -1,6 +1,6 @@
 # AD-04 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -33,10 +33,10 @@
 
 - [Inventory](../../list_screen.md) · [Kế hoạch tổng](../../screen_stitch/dd_screens/PLAN.md) · [AD-04 plan](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04_PLAN.md) · [AD-03](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03.md)
 - [Ảnh gốc](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/screen.png) · [Ảnh chú thích](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/screen_annotated.png) · [HTML prototype](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/code.html) · [Marker map](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04_markers.json) · [SVG overlay](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04_markers.svg)
-- [API catalog](../../../../../docs/lists/list_api.md) · [AC-31 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- API #70 DD: [Overview](../../../../study-server/docs/dd/70_admin_user_update/02_Overview.md) · [Request](../../../../study-server/docs/dd/70_admin_user_update/03_Request.md) · [Response](../../../../study-server/docs/dd/70_admin_user_update/04_Response.md) · [Mapping](../../../../study-server/docs/dd/70_admin_user_update/05_Data_Mapping.md) · [Errors](../../../../study-server/docs/dd/70_admin_user_update/06_Error.md) · [Open questions](../../../../study-server/docs/dd/70_admin_user_update/OPEN_QUESTIONS.md)
-- API #70 source: [route](../../../../study-server/app/api/v1.py) · [model](../../../../study-server/app/modules/admin/api_70_admin_user_update/models.py) · [validation](../../../../study-server/app/modules/admin/api_70_admin_user_update/validate.py) · [query](../../../../study-server/app/modules/admin/api_70_admin_user_update/query.py) · [view](../../../../study-server/app/modules/admin/api_70_admin_user_update/view.py) · [focused test source](../../../../study-server/tests/modules/admin/api_70_admin_user_update/test_admin_user_update.py)
-- [Study Web boundary](../../../../../.agents/web-work/study/AGENTS.md) · [Study Web design target](../../../../../.agents/web-study/design.md) · [Study Server API source status](../../../../../.agents/project/source-status.md)
+- [API catalog](../../../../../docs/lists/list_api.md) · [AC-31 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- API #70 DD: [Overview](../../../../../apps/study-server/docs/dd/70_admin_user_update/02_Overview.md) · [Request](../../../../../apps/study-server/docs/dd/70_admin_user_update/03_Request.md) · [Response](../../../../../apps/study-server/docs/dd/70_admin_user_update/04_Response.md) · [Mapping](../../../../../apps/study-server/docs/dd/70_admin_user_update/05_Data_Mapping.md) · [Errors](../../../../../apps/study-server/docs/dd/70_admin_user_update/06_Error.md) · [API DD overview](../../../../../apps/study-server/docs/dd/70_admin_user_update/02_Overview.md)
+- API #70 source: [route](../../../../../apps/study-server/app/api/v1.py) · [model](../../../../../apps/study-server/app/modules/admin/api_70_admin_user_update/models.py) · [validation](../../../../../apps/study-server/app/modules/admin/api_70_admin_user_update/validate.py) · [query](../../../../../apps/study-server/app/modules/admin/api_70_admin_user_update/query.py) · [view](../../../../../apps/study-server/app/modules/admin/api_70_admin_user_update/view.py) · [focused test source](../../../../../apps/study-server/tests/modules/admin/api_70_admin_user_update/test_admin_user_update.py)
+- [Study Web boundary](../../../../../../.agents/web-work/study/AGENTS.md) · [Study Web design target](../../../../../../.agents/web-study/design.md) · [Study Server API source status](../../../../../../.agents/project/source-status.md)
 
 ### Trích từ DD nguồn: Response và lỗi API
 

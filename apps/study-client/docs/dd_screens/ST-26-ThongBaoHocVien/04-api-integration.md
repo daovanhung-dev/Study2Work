@@ -1,6 +1,6 @@
 # ST-26 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-20
 
@@ -41,9 +41,9 @@ string.
 
 | API | Catalog request/result | API DD hiện hành | UI implication |
 |---|---|---|---|
-| #43 | GET; optional `unread_only:boolean`, `page:int32`; `Page<Notification>`; 200/401/403/500. | `Draft — Needs Confirmation`; 7 open questions. | Chỉ hai query fields được khai báo; category filters và explicit unread count không có trong contract. |
-| #44 | PATCH; `notification_id:int64!`; no body/query; `Page<Notification>`; 200/401/403/404/422/500. | `Draft — Needs Confirmation`; 7 open questions. | Principal/recipient rule, whether repeated mark is idempotent, 404 concealment, response page and read timestamp are unresolved. |
-| #45 | PATCH; catalog `body{}`; `Page<Notification>`; 200/401/403/422/500. | `Draft — Needs Confirmation`; 8 open questions. | Body requiredness/validation, bulk response rows/Page, empty result, recipient scope and state storage are unresolved. |
+| #43 | GET; optional `unread_only:boolean`, `page:int32`; `Page<Notification>`; 200/401/403/500. | `not published because contract decisions remain open`; 7 open questions. | Chỉ hai query fields được khai báo; category filters và explicit unread count không có trong contract. |
+| #44 | PATCH; `notification_id:int64!`; no body/query; `Page<Notification>`; 200/401/403/404/422/500. | `not published because contract decisions remain open`; 7 open questions. | Principal/recipient rule, whether repeated mark is idempotent, 404 concealment, response page and read timestamp are unresolved. |
+| #45 | PATCH; catalog `body{}`; `Page<Notification>`; 200/401/403/422/500. | `not published because contract decisions remain open`; 8 open questions. | Body requiredness/validation, bulk response rows/Page, empty result, recipient scope and state storage are unresolved. |
 
 - Reusable schema `Notification` yêu cầu `id:int64`, `title:string`, `content:string`, `channels:NotificationChannel[]`, `status:NotificationStatus`, `created_at:date-time`; `read_at` và `scheduled_at` optional. Schema không có `is_read`, `type/category`, sender, icon, unread count hay `action_url`.
 - AC-20 gọi logical `NotificationRecipient.read_at`. Checked-in legacy Study DDL candidate có `notifications.id BIGSERIAL`, nullable `user_id`/`sender_id`, `title`, `content`, `type`, `is_read BOOLEAN DEFAULT FALSE`, `created_at TIMESTAMP`, `operation_id`; không có recipient table, `read_at`, `channels`, `status`, `scheduled_at` hoặc `action_url`. `is_read` không khai báo `NOT NULL`.
@@ -60,7 +60,7 @@ string.
 - Principal phải đến từ Student Bearer/JWT theo catalog; không dùng user ID từ query/body, sample avatar/tên, notification payload không tin cậy hoặc URL token.
 - Notification list/mutation phải được scope theo recipient hiện tại sau khi schema/access contract được duyệt. `user_id IS NULL` broadcast rows và per-Student read state chưa có physical model; không mở rộng tới broadcast bằng suy đoán.
 - Destination chỉ được mở khi typed payload, allowed route list, parameter validation và external-link policy được source-backed. Nếu contract thiếu/sai, không route từ content text.
-- Sources: [screen inventory](../../list_screen.md), [API catalog](../../../../../docs/lists/list_api.md), [AC-20 API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-20 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [API #43 overview/request/response/mapping/open questions](../../../../study-server/docs/dd/43_users_me_notifications/02_Overview.md), [API #44 overview/request/mapping/open questions](../../../../study-server/docs/dd/44_notifications_mark_read/02_Overview.md), [API #45 overview/request/mapping/open questions](../../../../study-server/docs/dd/45_notifications_read_all/02_Overview.md), [notification DB guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy Study DDL candidate](../../../../../infra/postgres/study-server/DB.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql), [Study Web visual/accessibility target](../../../../../.agents/web-study/design.md), current [Study router](../../../../study-server/app/api/v1.py).
+- Sources: [screen inventory](../../list_screen.md), [API catalog](../../../../../docs/lists/list_api.md), [AC-20 API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-20 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [API #43 overview/request/response/mapping/open questions](../../../../../apps/study-server/docs/dd/43_users_me_notifications/02_Overview.md), [API #44 overview/request/mapping/open questions](../../../../../apps/study-server/docs/dd/44_notifications_mark_read/02_Overview.md), [API #45 overview/request/mapping/open questions](../../../../../apps/study-server/docs/dd/45_notifications_read_all/02_Overview.md), [notification DB guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy Study DDL candidate](../../../../../infra/postgres/study-server/study.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql), [Study Web visual/accessibility target](../../../../../../.agents/web-study/design.md), current [Study router](../../../../../apps/study-server/app/api/v1.py).
 
 ### Trích từ DD nguồn: B.5. Các control ngoài contract
 

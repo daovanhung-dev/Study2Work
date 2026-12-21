@@ -62,15 +62,15 @@
 - [ST-14 plan](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/ST-14_PLAN.md), [source PNG](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/screen.png), [source HTML](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/code.html)
 - [ST-13 handoff DD](../../screen_stitch/03_student/ST-13_gioi-thieu-bai-kiem-tra/ST-13.md), [ST-15 submit screen](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra)
 - [API catalog #28–#32](../../../../../docs/lists/list_api.md)
-- API #28/#29 open questions: [#28](../../../../study-server/docs/dd/28_quizzes_detail/OPEN_QUESTIONS.md), [#29](../../../../study-server/docs/dd/29_quizzes_attempts/OPEN_QUESTIONS.md)
-- [AC-16 API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-16 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio)
-- API #30 DD: [request](../../../../study-server/docs/dd/30_attempts_answers/03_Request.md), [response](../../../../study-server/docs/dd/30_attempts_answers/04_Response.md), [mapping](../../../../study-server/docs/dd/30_attempts_answers/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/30_attempts_answers/06_Error.md), [open questions](../../../../study-server/docs/dd/30_attempts_answers/OPEN_QUESTIONS.md)
-- [Answer table design](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy candidate Study DDL](../../../../../infra/postgres/study-server/DB.sql), [V1-PILOT schema artifact](../../../../../infra/postgres/02_study_db.sql)
-- [Study Server declared routes](../../../../../.agents/server-study/apis/declared-routes.md), [current API router](../../../../study-server/app/api/v1.py), [Study Web wiring status](../../../../../.agents/web-work/study/INDEX.md), [Study Web design target](../../../../../.agents/web-study/design.md)
+- API #28/#29 open questions: [API DD overview](../../../../../apps/study-server/docs/dd/28_quizzes_detail/02_Overview.md), [API DD overview](../../../../../apps/study-server/docs/dd/29_quizzes_attempts/02_Overview.md)
+- [AC-16 API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-16 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio)
+- API #30 DD: [request](../../../../../apps/study-server/docs/dd/30_attempts_answers/03_Request.md), [response](../../../../../apps/study-server/docs/dd/30_attempts_answers/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/30_attempts_answers/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/30_attempts_answers/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/30_attempts_answers/02_Overview.md)
+- [Answer table design](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy candidate Study DDL](../../../../../infra/postgres/study-server/study.sql), [V1-PILOT schema artifact](../../../../../infra/postgres/02_study_db.sql)
+- [Study Server declared routes](../../../../../../.agents/server-study/apis/declared-routes.md), [current API router](../../../../../apps/study-server/app/api/v1.py), [Study Web wiring status](../../../../../../.agents/web-work/study/INDEX.md), [Study Web design target](../../../../../../.agents/web-study/design.md)
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
-> CẦN_XÁC_NHẬN: Plan nguồn không có section verification/test được nhận diện.
+> chưa được nguồn hiện tại xác nhận: Plan nguồn không có section verification/test được nhận diện.
 
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).

@@ -20,7 +20,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: current route reloads assignment with #33; form/draft and ambiguous submission state are not persisted across reload.
 - Invalid/missing ID: page blocks read/submit for invalid ID; #35 validates assignment and submit eligibility.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

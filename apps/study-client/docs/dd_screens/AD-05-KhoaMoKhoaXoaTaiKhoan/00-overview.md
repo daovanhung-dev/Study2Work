@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-05` |
 | Module | Admin |
-| Route | `/admin/users/:userId/actions` — route đã khai báo trong Angular Admin router; runtime/deployment chưa xác minh |
+| Current source route | `/admin/users/1/actions` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); **DD:** `BLOCKED — status, deletion, permission, session and audit policies need approval`; **Implementation:** `PARTIAL SOURCE — route/page validates signed-int64 IDs before GET #69; #71/#72 client calls and action flow are absent; product decisions remain open` · **Runtime:** `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 (signed-int64 route validation sync) |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | **DD:** `BLOCKED — status, deletion, permission, session and audit policies need approval`; **Implementation:** `PARTIAL SOURCE — route/page validates signed-int64 IDs before GET #69; #71/#72 client calls and action flow are absent; product decisions remain open` · **Runtime:** `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 (signed-int64 route validation sync) |
 | Nguồn đối chiếu | [AD-05.md](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05.md), [AD-05_PLAN.md](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05_PLAN.md), [AD-05_markers.json](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Xem trạng thái user và chỉ cho action theo policy đã duyệt; không mặc định session revoke, audit hoặc hard delete.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-31 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Xem trạng thái user và chỉ cho action theo policy đã duyệt; không mặc định session revoke, audit hoặc hard delete. |
+| AC-31 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Xem trạng thái user và chỉ cho action theo policy đã duyệt; không mặc định session revoke, audit hoặc hard delete. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current source | Angular Admin route/page and API service | Page validates raw `userId` as signed-int64 before GET #69; missing/malformed/out-of-range IDs render a local error and skip the request. Valid IDs are passed unchanged. It labels current-source `ACTIVE`/`SUSPENDED`/`DELETED` as “Đang hoạt động”/“Đã tạm khóa”/“Đã đánh dấu xóa”; unknown status values use a neutral fallback. Role remains raw. #71/#72 mutation callers are absent and action/reason controls are disabled. Runtime/deployment: `NOT VERIFIED`. |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-05 source screen.png](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #69 → PATCH #71 hoặc DELETE #72 → refresh #68/#69 theo AC-31; #71 body/status và #72 delete policy cần duyệt; không tự giả định token effect.
 - Priority: P2; Gate/source status: **R**; **DD BLOCKED; IMPLEMENTATION BLOCKED:** #71 body/status/session, #72 delete/visibility/retention, Admin permission/audit/safeguards and action-flow decisions remain open; current source is partial; RUNTIME NOT VERIFIED
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-16 — Đồng bộ trạng thái source: route/page và GET #69 caller tồn tại; mutation #71/#72 vẫn chưa được gọi; acceptance và runtime vẫn mở.
 - 2026-11-20 — Đồng bộ current source: xác thực raw signed-int64 `userId` trước GET #69; ID thiếu/sai không gọi API và quay về danh sách; mutation #71/#72 vẫn bị khóa.
 
@@ -88,8 +91,8 @@
 - [Screen inventory](../../list_screen.md) · [Global DD plan](../../screen_stitch/dd_screens/PLAN.md) · [AD-05 plan](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05_PLAN.md) · [AD-05 markers](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05_markers.json)
 - [Original screenshot](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/screen.png) · [Annotated screenshot](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/screen_annotated.png) · [HTML prototype](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/code.html) · [SVG marker overlay](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05_markers.svg)
 - [AD-02 list](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/AD-02.md) · [AD-03 detail](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03.md) · [AD-04 update](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04.md)
-- [API catalog](../../../../../docs/lists/list_api.md) · [AC-31 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- #69 local route/source: [v1 router](../../../../study-server/app/api/v1.py) · [API #69 module](../../../../study-server/app/modules/admin/api_69_admin_user_detail)
-- #71 local source: [API #71 module](../../../../study-server/app/modules/admin/api_71_admin_user_status) · [focused test source](../../../../study-server/tests/modules/admin/api_71_admin_user_status/test_admin_user_status.py) · [Draft API DD](../../../../study-server/docs/dd/71_admin_user_status/02_Overview.md)
-- #72 local source: [API #72 module](../../../../study-server/app/modules/admin/api_72_admin_user_delete) · [focused test source](../../../../study-server/tests/modules/admin/api_72_admin_user_delete/test_admin_user_delete.py) · [Draft API DD](../../../../study-server/docs/dd/72_admin_user_delete/02_Overview.md)
-- [API #03 auth source](../../../../study-server/app/modules/guest/api_03_auth_login) · [Study Web boundary](../../../../../.agents/web-work/study/AGENTS.md) · [Study Web design target](../../../../../.agents/web-study/design.md)
+- [API catalog](../../../../../docs/lists/list_api.md) · [AC-31 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- #69 local route/source: [v1 router](../../../../../apps/study-server/app/api/v1.py) · [API #69 module](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail)
+- #71 local source: [API #71 module](../../../../../apps/study-server/app/modules/admin/api_71_admin_user_status) · [focused test source](../../../../../apps/study-server/tests/modules/admin/api_71_admin_user_status/test_admin_user_status.py) · [unpublished API DD](../../../../../apps/study-server/docs/dd/71_admin_user_status/02_Overview.md)
+- #72 local source: [API #72 module](../../../../../apps/study-server/app/modules/admin/api_72_admin_user_delete) · [focused test source](../../../../../apps/study-server/tests/modules/admin/api_72_admin_user_delete/test_admin_user_delete.py) · [unpublished API DD](../../../../../apps/study-server/docs/dd/72_admin_user_delete/02_Overview.md)
+- [API #03 auth source](../../../../../apps/study-server/app/modules/guest/api_03_auth_login) · [Study Web boundary](../../../../../../.agents/web-work/study/AGENTS.md) · [Study Web design target](../../../../../../.agents/web-study/design.md)

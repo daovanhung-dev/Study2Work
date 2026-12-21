@@ -1,13 +1,46 @@
 # AD-15 — UI Elements
 
-> Marker descriptions below map the static Stitch screenshot/prototype, not the current Angular DOM. The prototype is historical design evidence; current route/API behavior is recorded in [Overview](00-overview.md#current-source-addendum--2026-11-20).
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-15_markers.json](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item.nav-item--current` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn điều hướng | `280, 97, 253, 19` |
+| `UI-012` | `header` | `header.catalog-heading` | QUẢN TRỊ KHẢO THÍ Quản lý ngân hàng bài kiểm tra Theo dõi danh sách bài kiểm tra, thời lượng và điểm đạt. + Tạ | `280, 143, 1128, 94` |
+| `UI-013` | `h1` | `h1` | Quản lý ngân hàng bài kiểm tra | `280, 170, 472, 38` |
+| `UI-014` | `a` | `a.create-button` | + Tạo bài kiểm tra | `1233, 189, 175, 48` |
+| `UI-015` | `h2` | `#filter-heading` | Lọc danh sách | `321, 300, 1046, 23` |
+| `UI-016` | `label` | `label.search-field` | Tìm kiếm | `321, 339, 516, 69` |
+| `UI-017` | `input` | `#quiz-search` | Nhập tên bài kiểm tra | `321, 364, 516, 44` |
+| `UI-018` | `label` | `label` | ID khóa học | `851, 339, 516, 69` |
+| `UI-019` | `input` | `#quiz-course` | Nhập ID khóa học | `851, 364, 516, 44` |
+| `UI-020` | `label` | `label` | Trạng thái | `321, 422, 516, 69` |
+| `UI-021` | `input` | `#quiz-status` | Nhập trạng thái | `321, 448, 516, 44` |
+| `UI-022` | `button` | `button.apply-button` | Áp dụng | `851, 448, 103, 44` |
+| `UI-023` | `button` | `button.clear-button` | Xóa lọc | `962, 448, 69, 44` |
+| `UI-024` | `button` | `button.refresh-button` | Làm mới | `1039, 448, 106, 44` |
+| `UI-025` | `table` | `table` | Danh sách bài kiểm tra MÃ BÀI THI TÊN BÀI KIỂM TRA ID KHÓA HỌC THỜI LƯỢNG (PHÚT) ĐIỂM ĐẠT THAO TÁC Không thể t | `281, 592, 1126, 295` |
+| `UI-026` | `td` | `td.table-state.table-state--error` | Không thể tải danh sách bài kiểm tra Study Server không thể tải dữ liệu lúc này. Thử lại | `281, 636, 1126, 250` |
+| `UI-027` | `button` | `button` | Thử lại | `808, 804, 72, 44` |
+| `UI-028` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1034, 1192, 49` |
+| `UI-029` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `12, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-15-EL-001` | `not supplied in marker JSON` | Study2Work Admin brand block |
@@ -61,7 +94,7 @@
 | #49 | `AD-15-EL-049` | `not supplied in marker JSON` | Footer RBAC standards link without route handler |
 | #50 | `AD-15-EL-050` | `not supplied in marker JSON` | Footer technical-support link without route handler |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -120,12 +153,12 @@ Tọa độ là pixel trên ảnh nguồn 1600×1394; ảnh đánh số được
 | 49 | Footer chuẩn RBAC `(1220,1312)` | Anchor `href="#"`; chưa có destination; không thay thế permission check. | EV-12 |
 | 50 | Footer Technical Support `(1480,1312)` | Anchor `href="#"`; chưa có destination/ticket handler. | EV-12 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/empty/ready/error/unauthorized/forbidden/validation/service-error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
 ### Current-source note — 2026-11-20
 - Angular now wires the toolbar refresh (#25) and empty-state refresh (#37) to the same manual GET #87 action. The page repeats the applied query and disables both actions during loading. The marker rows above continue to describe the unchanged Stitch prototype, whose buttons only animate an icon.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

@@ -6,12 +6,16 @@
 |---|---|
 | Screen ID | `AD-18` |
 | Module | Admin |
-| Route | `/admin/quizzes/:quizId/delete` — Angular route/page được đăng ký; validates `quizId` against positive signed-int64 bounds and makes no detail/delete call |
+| Current source route | `/admin/quizzes/1/delete` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: **Trạng thái:** `DD BLOCKED` · `IMPLEMENTATION PARTIAL — read-only route/navigation wired; delete flow blocked` · `RUNTIME NOT VERIFIED` · **API #90:** route/module/query/model/validator/test source có trong Study Server; API DD vẫn `Draft — Needs Confirmation`; live schema/deployment chưa xác minh. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-20 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: **Trạng thái:** `DD BLOCKED` · `IMPLEMENTATION PARTIAL — read-only route/navigation wired; delete flow blocked` · `RUNTIME NOT VERIFIED` · **API #90:** route/module/query/model/validator/test source có trong Study Server; API DD vẫn `not published because contract decisions remain open`; live schema/deployment chưa xác minh. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-18.md](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/AD-18.md), [AD-18_PLAN.md](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/AD-18_PLAN.md), [AD-18_markers.json](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/AD-18_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Admin xem Quiz/tác động history rồi xác nhận; AD-15 là entry và đường quay lại dự kiến.
@@ -21,7 +25,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-35 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Admin xem Quiz/tác động history rồi xác nhận; AD-15 là entry và đường quay lại dự kiến. |
+| AC-35 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Admin xem Quiz/tác động history rồi xác nhận; AD-15 là entry và đường quay lại dự kiến. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -36,14 +40,13 @@
 | Current source | Angular page | Preserves route ID as text, locally checks positive signed-int64 bounds, announces invalid ID, loads its scoped responsive stylesheet, keeps controls disabled and sends no API request; browser runtime `NOT VERIFIED`. |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-18 source screen.png](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Candidate DELETE #90 path-only; on success invalidate/refetch #87 theo inventory. `conflict` không được #90 catalog khai báo (không có 409); 422 local là invalid `quiz_id`, không phải conflict.
-- Priority: P2; Gate/source status: **R** local #90 route/module/query/model/validator/test source; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL:** read-only AD-18 route/navigation is wired; delete flow remains blocked. AC-35 chỉ yêu cầu soft-delete khi có attempts, no-attempt branch không xác định; local hard-delete/no-history và soft-delete on linked answer are DERIVED; tombstone/timestamp/repeat, #29 race, permission, #87/#89/#91 visibility, target data/detail API and live schema remain open; browser/API runtime **NOT VERIFIED**.
+- Priority: P2; Gate/source status: **R** local #90 route/module/query/model/validator/test source; API DD remains unpublished. **DD BLOCKED; IMPLEMENTATION PARTIAL:** read-only AD-18 route/navigation is wired; delete flow remains blocked. AC-35 chỉ yêu cầu soft-delete khi có attempts, no-attempt branch không xác định; local hard-delete/no-history và soft-delete on linked answer are DERIVED; tombstone/timestamp/repeat, #29 race, permission, #87/#89/#91 visibility, target data/detail API and live schema remain open; browser/API runtime **NOT VERIFIED**.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Added client-side positive signed-int64 route validation matching current #90 path validator; invalid IDs receive an accessible warning, while delete remains locked. No tests/build/lint/browser run.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -51,7 +54,7 @@
 # AD-18 — Xác nhận xóa bài kiểm tra
 
 > **Screen:** AD-18 · **Actor theo AC-35:** Admin có quiz-management permission · **Route candidate:** `/admin/quizzes/:quizId/delete` · **API candidate:** #90 `DELETE /api/v1/admin/quizzes/{quiz_id}` · **Entry/handoff:** [AD-15](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15.md).
-> **Trạng thái:** `DD BLOCKED` · `IMPLEMENTATION PARTIAL — read-only route/navigation wired; delete flow blocked` · `RUNTIME NOT VERIFIED` · **Study Web:** route/page source-wired, browser chưa xác minh · **API #90:** route/module/query/model/validator/test source có trong Study Server; API DD vẫn `Draft — Needs Confirmation`; live schema/deployment chưa xác minh.
+> **Trạng thái:** `DD BLOCKED` · `IMPLEMENTATION PARTIAL — read-only route/navigation wired; delete flow blocked` · `RUNTIME NOT VERIFIED` · **Study Web:** route/page source-wired, browser chưa xác minh · **API #90:** route/module/query/model/validator/test source có trong Study Server; API DD vẫn `not published because contract decisions remain open`; live schema/deployment chưa xác minh.
 > **Tài sản:** [ảnh nguyên trạng](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/screen.png) · [ảnh đánh số](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/screen_annotated.png) · [bản đồ marker](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/AD-18_markers.json) · [SVG marker](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/AD-18_markers.svg) · [kế hoạch](../../screen_stitch/05_admin/AD-18_xac-nhan-xoa-bai-kiem-tra/AD-18_PLAN.md) · [inventory](../../list_screen.md).
 
 ## Trích đoạn tổng quan từ DD nguồn
@@ -69,7 +72,7 @@ AD-18 là màn hình xác nhận thao tác xóa quiz được AC-35 nối từ d
 | Điều kiện sau | Inventory kỳ vọng #90 delete và invalidate #87; trạng thái `deleted` được liệt kê. | Chưa có mutation/caching; action đang disabled. Exact success destination chưa được inventory/AC chốt. |
 | Điều hướng | AD-15 → AD-18; quay lại AD-15. | Angular có safe-ID link vào AD-18 và return/cancel link về AD-15; filter/page handoff và browser runtime chưa xác minh. Stitch anchors vẫn là `href="#"`. |
 | Bảo mật | Chỉ Admin có quyền nghiệp vụ; không gửi dữ liệu không có trong contract. | Local API kiểm tra role `ADMIN`, không body/query; authentication/authorization chạy trước parse path/DB. Role chưa chứng minh permission riêng. |
-| Trạng thái triển khai | DD đủ traceable nhưng blocker phải được quyết định trước destructive-flow implementation. | Study Web read-only route/navigation source-wired; API #90 DD Draft; destructive flow, live DB/deployment và browser runtime chưa xác minh. |
+| Trạng thái triển khai | DD đủ traceable nhưng blocker phải được quyết định trước destructive-flow implementation. | Study Web read-only route/navigation source-wired; API #90 DD unpublished; destructive flow, live DB/deployment và browser runtime chưa xác minh. |
 
 ### API #90 — direct contract và local source
 
@@ -92,4 +95,4 @@ AD-18 là màn hình xác nhận thao tác xóa quiz được AC-35 nối từ d
 6. **Visibility/lifecycle:** local #87 ẩn `status='DELETED'`; #89 từ chối sửa history/tombstone; #91 vẫn có thể trả thống kê từ Quiz/tombstone và attempt history. Cần duyệt hành vi sau xóa xuyên AC-35.
 7. **Target data:** không có GET quiz detail. #87 không có course title/attempt count/history summary; HTML hiện hiển thị placeholder. Không thêm API hoặc trường dữ liệu theo suy đoán.
 8. **Audit claim:** textarea/lý do kiểm toán bị disabled trong prototype; API #90 không nhận body. Không gửi reason hoặc khẳng định đã ghi audit event. Copy “ISO-27001”/“SAFE-GUARD” chỉ là nội dung mockup.
-9. **Runtime/schema:** Study Web read-only route/page and navigation are source-wired; browser rendering is not verified. API #90 DD remains Draft; local legacy schema candidate does not prove live deployment. API tests run in T007 use fake sessions and do not prove live DB/runtime.
+9. **Runtime/schema:** Study Web read-only route/page and navigation are source-wired; browser rendering is not verified. API #90 DD remains unpublished; local legacy schema candidate does not prove live deployment. API tests run in T007 use fake sessions and do not prove live DB/runtime.

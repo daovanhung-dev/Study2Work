@@ -63,7 +63,7 @@ Mã nguồn kiểm thử liên quan gồm test_login_returns_profile_and_tokens_
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
-> CẦN_XÁC_NHẬN: Plan nguồn không có section verification/test được nhận diện.
+> chưa được nguồn hiện tại xác nhận: Plan nguồn không có section verification/test được nhận diện.
 
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).

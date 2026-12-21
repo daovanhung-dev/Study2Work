@@ -8,7 +8,7 @@ Current source: #73 filters and returns course category summaries, #104 accepts 
 
 The AD-06 “Khóa học chờ duyệt” action calls API #73 with exact `status=PENDING_REVIEW` and page 1 after clearing other filters. AD-10 links to `/admin/courses?status=PENDING_REVIEW`; the existing Course detail/review flow remains responsible for the Admin decision. This is source and test evidence, not authenticated browser/runtime verification.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -27,10 +27,10 @@ The AD-06 “Khóa học chờ duyệt” action calls API #73 with exact `statu
 ### Trích từ DD nguồn: Nguồn truy vết
 
 - Inventory: [list_screen.md](../../list_screen.md), AD-06 row 64; global tracking: [dd_screens/PLAN.md](../../screen_stitch/dd_screens/PLAN.md).
-- AC/API: [AC-32 Admin Management diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), [API catalog](../../../../../docs/lists/list_api.md), [API #73 DD overview](../../../../study-server/docs/dd/73_admin_courses_list/02_Overview.md), [API #73 open questions](../../../../study-server/docs/dd/73_admin_courses_list/OPEN_QUESTIONS.md).
-- Runtime source: [#73 route](../../../../study-server/app/api/v1.py), [#73 validation](../../../../study-server/app/modules/admin/api_73_admin_courses_list/validate.py), [#73 query](../../../../study-server/app/modules/admin/api_73_admin_courses_list/query.py), [#73 view](../../../../study-server/app/modules/admin/api_73_admin_courses_list/view.py), [shared response model](../../../../study-server/app/modules/shared/course_catalog/models.py), [#77 soft-delete query](../../../../study-server/app/modules/admin/api_77_admin_course_delete/query.py).
-- Test evidence (read only in this session): [#73 test module](../../../../study-server/tests/modules/admin/api_73_admin_courses_list/test_admin_courses_list.py) and [2026-11-01 API test report](../../../../study-server/docs/testing/api-test-report-2026-11-01.md).
-- Persistence/client boundary: [legacy candidate DB.sql](../../../../../infra/postgres/study-server/DB.sql), [Study Web design guide](../../../../../.agents/web-study/design.md), `.agents/web-work/study/` source-status context.
+- AC/API: [AC-32 Admin Management diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), [API catalog](../../../../../docs/lists/list_api.md), [API #73 DD overview](../../../../../apps/study-server/docs/dd/73_admin_courses_list/02_Overview.md), [API #73 overview](../../../../../apps/study-server/docs/dd/73_admin_courses_list/02_Overview.md).
+- Runtime source: [#73 route](../../../../../apps/study-server/app/api/v1.py), [#73 validation](../../../../../apps/study-server/app/modules/admin/api_73_admin_courses_list/validate.py), [#73 query](../../../../../apps/study-server/app/modules/admin/api_73_admin_courses_list/query.py), [#73 view](../../../../../apps/study-server/app/modules/admin/api_73_admin_courses_list/view.py), [shared response model](../../../../../apps/study-server/app/modules/shared/course_catalog/models.py), [#77 soft-delete query](../../../../../apps/study-server/app/modules/admin/api_77_admin_course_delete/query.py).
+- Test evidence (read only in this session): [#73 test module](../../../../../apps/study-server/tests/modules/admin/api_73_admin_courses_list/test_admin_courses_list.py) and [2026-11-01 API test report](../../../../../apps/study-server/docs/testing/api-test-report-2026-11-01.md).
+- Persistence/client boundary: [legacy candidate DB.sql](../../../../../infra/postgres/study-server/study.sql), [Study Web design guide](../../../../../../.agents/web-study/design.md), `.agents/web-work/study/` source-status context.
 
 ### Trích từ DD nguồn: Luồng mục tiêu theo contract (sau khi blockers được giải quyết)
 
@@ -68,7 +68,7 @@ API #73 catalog không liệt kê 404. Không có mutation, idempotency key ho�
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 422 `DESIGN_VALIDATION_ERROR`; 500 `DESIGN_INTERNAL_ERROR`. API catalog không liệt kê 404. |
 | Ordering/dependency | Local count query trước page query, cùng status/mentor filters; LEFT JOIN users; read-only/no commit. Không phụ thuộc một API khác. Empty/out-of-range page đều 200; out-of-range giữ total. |
 | Retry/cache | API DD chưa khóa retry/timeout/cache semantics. Không có mutation/idempotency key; client retry/cache policy chưa được xác nhận. |
-| Runtime evidence | API route/module/test source có trong checkout. Test report 2026-11-01 ghi 20/20 isolated HTTP requests pass sau fix nullable cast; không chứng minh live DB/deploy. API DD `Draft — Needs Confirmation`. |
+| Runtime evidence | API route/module/test source có trong checkout. Test report 2026-11-01 ghi 20/20 isolated HTTP requests pass sau fix nullable cast; không chứng minh live DB/deploy. API DD `not published because contract decisions remain open`. |
 
 ## 3. API không sử dụng
 - No additional API is inferred from AC-32 or the original DD. API #104 is the explicit user-approved extension documented below; other absent APIs remain gated.

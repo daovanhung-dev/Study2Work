@@ -13,7 +13,7 @@
 | `ME-16-EV-008` | `Source heading` / EV-08 — Header, breadcrumb, help and footer navigation | See source event detail below |
 | `ME-16-EV-009` | `Source heading` / EV-09 — Tự động refresh theo cadence copy | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

@@ -19,12 +19,16 @@
 |---|---|
 | Screen ID | `ST-26` |
 | Module | Student |
-| Route | `/student/notifications` — current Student route is source-wired; runtime not verified |
+| Current source route | `/student/notifications` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; list/read actions are source-wired. Safe deep links, category filters, metrics and catalog #45 response alignment remain unresolved. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished; list/read actions are source-wired. Safe deep links, category filters, metrics and catalog #45 response alignment remain unresolved. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-26.md](../../screen_stitch/03_student/ST-26_thong-bao-hoc-vien/ST-26.md), [ST-26_PLAN.md](../../screen_stitch/03_student/ST-26_thong-bao-hoc-vien/ST-26_PLAN.md), [ST-26_markers.json](../../screen_stitch/03_student/ST-26_thong-bao-hoc-vien/ST-26_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-26_thong-bao-hoc-vien/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Lọc chưa đọc, mở deep link an toàn, mark-one/mark-all.
@@ -34,7 +38,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-20 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Lọc chưa đọc, mở deep link an toàn, mark-one/mark-all. |
+| AC-20 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Lọc chưa đọc, mở deep link an toàn, mark-one/mark-all. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -49,14 +53,13 @@
 | Current source | Study Web / Study Server | #43–#45 callers/routes are source-wired; runtime not verified |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-26 source screen.png](../../screen_stitch/03_student/ST-26_thong-bao-hoc-vien/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-26_thong-bao-hoc-vien/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #43 → khi user mở POST? Không, PATCH #44; PATCH #45 khi user bấm tất cả → refresh #43.
 - Priority: P2; Gate/source status: **D**; **BLOCK:** Payload deep-link thông báo chưa định nghĩa
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -102,9 +105,9 @@
 
 | API | Catalog request/result | API DD hiện hành | UI implication |
 |---|---|---|---|
-| #43 | GET; optional `unread_only:boolean`, `page:int32`; `Page<Notification>`; 200/401/403/500. | `Draft — Needs Confirmation`; 7 open questions. | Chỉ hai query fields được khai báo; category filters và explicit unread count không có trong contract. |
-| #44 | PATCH; `notification_id:int64!`; no body/query; `Page<Notification>`; 200/401/403/404/422/500. | `Draft — Needs Confirmation`; 7 open questions. | Principal/recipient rule, whether repeated mark is idempotent, 404 concealment, response page and read timestamp are unresolved. |
-| #45 | PATCH; catalog `body{}`; `Page<Notification>`; 200/401/403/422/500. | `Draft — Needs Confirmation`; 8 open questions. | Body requiredness/validation, bulk response rows/Page, empty result, recipient scope and state storage are unresolved. |
+| #43 | GET; optional `unread_only:boolean`, `page:int32`; `Page<Notification>`; 200/401/403/500. | `not published because contract decisions remain open`; 7 open questions. | Chỉ hai query fields được khai báo; category filters và explicit unread count không có trong contract. |
+| #44 | PATCH; `notification_id:int64!`; no body/query; `Page<Notification>`; 200/401/403/404/422/500. | `not published because contract decisions remain open`; 7 open questions. | Principal/recipient rule, whether repeated mark is idempotent, 404 concealment, response page and read timestamp are unresolved. |
+| #45 | PATCH; catalog `body{}`; `Page<Notification>`; 200/401/403/422/500. | `not published because contract decisions remain open`; 8 open questions. | Body requiredness/validation, bulk response rows/Page, empty result, recipient scope and state storage are unresolved. |
 
 - Reusable schema `Notification` yêu cầu `id:int64`, `title:string`, `content:string`, `channels:NotificationChannel[]`, `status:NotificationStatus`, `created_at:date-time`; `read_at` và `scheduled_at` optional. Schema không có `is_read`, `type/category`, sender, icon, unread count hay `action_url`.
 - AC-20 gọi logical `NotificationRecipient.read_at`. Checked-in legacy Study DDL candidate có `notifications.id BIGSERIAL`, nullable `user_id`/`sender_id`, `title`, `content`, `type`, `is_read BOOLEAN DEFAULT FALSE`, `created_at TIMESTAMP`, `operation_id`; không có recipient table, `read_at`, `channels`, `status`, `scheduled_at` hoặc `action_url`. `is_read` không khai báo `NOT NULL`.
@@ -121,4 +124,4 @@
 - Principal phải đến từ Student Bearer/JWT theo catalog; không dùng user ID từ query/body, sample avatar/tên, notification payload không tin cậy hoặc URL token.
 - Notification list/mutation phải được scope theo recipient hiện tại sau khi schema/access contract được duyệt. `user_id IS NULL` broadcast rows và per-Student read state chưa có physical model; không mở rộng tới broadcast bằng suy đoán.
 - Destination chỉ được mở khi typed payload, allowed route list, parameter validation và external-link policy được source-backed. Nếu contract thiếu/sai, không route từ content text.
-- Sources: [screen inventory](../../list_screen.md), [API catalog](../../../../../docs/lists/list_api.md), [AC-20 API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-20 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [API #43 overview/request/response/mapping/open questions](../../../../study-server/docs/dd/43_users_me_notifications/02_Overview.md), [API #44 overview/request/mapping/open questions](../../../../study-server/docs/dd/44_notifications_mark_read/02_Overview.md), [API #45 overview/request/mapping/open questions](../../../../study-server/docs/dd/45_notifications_read_all/02_Overview.md), [notification DB guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy Study DDL candidate](../../../../../infra/postgres/study-server/DB.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql), [Study Web visual/accessibility target](../../../../../.agents/web-study/design.md), current [Study router](../../../../study-server/app/api/v1.py).
+- Sources: [screen inventory](../../list_screen.md), [API catalog](../../../../../docs/lists/list_api.md), [AC-20 API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-20 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [API #43 overview/request/response/mapping/open questions](../../../../../apps/study-server/docs/dd/43_users_me_notifications/02_Overview.md), [API #44 overview/request/mapping/open questions](../../../../../apps/study-server/docs/dd/44_notifications_mark_read/02_Overview.md), [API #45 overview/request/mapping/open questions](../../../../../apps/study-server/docs/dd/45_notifications_read_all/02_Overview.md), [notification DB guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy Study DDL candidate](../../../../../infra/postgres/study-server/study.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql), [Study Web visual/accessibility target](../../../../../../.agents/web-study/design.md), current [Study router](../../../../../apps/study-server/app/api/v1.py).

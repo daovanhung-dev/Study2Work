@@ -15,7 +15,7 @@
 | `ME-07-EV-010` | `ME07-EV-10` / ME07-EV-10 — Header, breadcrumb and footer navigation | See source event detail below |
 | `ME-07-EV-011` | `ME07-EV-11` / ME07-EV-11 — Render side panels and session message | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

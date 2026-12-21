@@ -39,29 +39,29 @@
 - **Screen DD:** `DD BLOCKED` — blockers trong A/D/F còn quyết định trực tiếp field mapping, status action, delete eligibility và permission.
 - **Implementation:** `IMPLEMENTATION BLOCKED` — Study Web source/router/client không có; screen/API contract còn mở.
 - **Runtime:** `RUNTIME NOT VERIFIED` — không chạy frontend/API hoặc live database trong phiên.
-- API #84–#86: current local route/module/test source is present (`R` inventory classification); API DD folders remain `Draft — Needs Confirmation`.
+- API #84–#86: current local route/module/test source is present (`R` inventory classification); API DD folders remain `not published because contract decisions remain open`.
 
 ### Sources
 
 - [Screen inventory, AC-34 flow and reverse API index](../../list_screen.md)
 - [AD-13 handoff DD](../../screen_stitch/05_admin/AD-13_chi-tiet-bai-hoc-quan-tri/AD-13.md)
 - [API catalog #83–#86](../../../../../docs/lists/list_api.md)
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md)
-- [AC-34 Admin management diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [API routes](../../../../study-server/app/api/v1.py)
-- [API #84 update module](../../../../study-server/app/modules/admin/api_84_admin_lesson_update)
-- [API #85 status module](../../../../study-server/app/modules/admin/api_85_admin_lesson_status)
-- [API #86 delete module](../../../../study-server/app/modules/admin/api_86_admin_lesson_delete)
-- [API #84 focused test source](../../../../study-server/tests/modules/admin/api_84_admin_lesson_update/test_admin_lesson_update.py)
-- [API #85 focused test source](../../../../study-server/tests/modules/admin/api_85_admin_lesson_status/test_admin_lesson_status.py)
-- [API #86 focused test source](../../../../study-server/tests/modules/admin/api_86_admin_lesson_delete/test_admin_lesson_delete.py)
-- [API #84 Draft DD and questions](../../../../study-server/docs/dd/84_admin_lesson_update/OPEN_QUESTIONS.md)
-- [API #85 Draft DD and questions](../../../../study-server/docs/dd/85_admin_lesson_status/OPEN_QUESTIONS.md)
-- [API #86 Draft DD and questions](../../../../study-server/docs/dd/86_admin_lesson_delete/OPEN_QUESTIONS.md)
-- [Legacy Study DDL](../../../../../infra/postgres/study-server/DB.sql)
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md)
+- [AC-34 Admin management diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [API routes](../../../../../apps/study-server/app/api/v1.py)
+- [API #84 update module](../../../../../apps/study-server/app/modules/admin/api_84_admin_lesson_update)
+- [API #85 status module](../../../../../apps/study-server/app/modules/admin/api_85_admin_lesson_status)
+- [API #86 delete module](../../../../../apps/study-server/app/modules/admin/api_86_admin_lesson_delete)
+- [API #84 focused test source](../../../../../apps/study-server/tests/modules/admin/api_84_admin_lesson_update/test_admin_lesson_update.py)
+- [API #85 focused test source](../../../../../apps/study-server/tests/modules/admin/api_85_admin_lesson_status/test_admin_lesson_status.py)
+- [API #86 focused test source](../../../../../apps/study-server/tests/modules/admin/api_86_admin_lesson_delete/test_admin_lesson_delete.py)
+- [API #84 overview](../../../../../apps/study-server/docs/dd/84_admin_lesson_update/02_Overview.md)
+- [API #85 overview](../../../../../apps/study-server/docs/dd/85_admin_lesson_status/02_Overview.md)
+- [API #86 overview](../../../../../apps/study-server/docs/dd/86_admin_lesson_delete/02_Overview.md)
+- [Legacy Study DDL](../../../../../infra/postgres/study-server/study.sql)
 - [API #85 audit migration candidate](../../../../../infra/postgres/study-server/migrations/012_lesson_status_audit_logs.sql)
 - [V1-PILOT Study DDL](../../../../../infra/postgres/02_study_db.sql)
-- [Study Web design target](../../../../../.agents/web-study/design.md)
+- [Study Web design target](../../../../../../.agents/web-study/design.md)
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
@@ -72,7 +72,7 @@
 3. [x] Save this plan before marker JSON/SVG, annotated image, or AD-14 DD.
 4. [x] Create 72 ordered marker entries in JSON and SVG; render annotated image 2× and inspect it directly.
 5. [x] Author A–F DD with exactly 72 §C rows; fully specify observed events, inputs, local processing, API boundaries, responses/errors, states, navigation and explicit blockers.
-6. [x] Update AD-14 inventory and API reverse index #084–#086 based on local route/module/test source; append global checkpoint and finalize worklog. Keep API DDs Draft and do not alter AD-15.
+6. [x] Update AD-14 inventory and API reverse index #084–#086 based on local route/module/test source; append global checkpoint and finalize worklog. Keep API DD remains unpublished and do not alter AD-15.
 7. [x] Static audit source hashes/dimensions, JSON/XML, marker sequence/coords/stroke bounds, 1:1 rows, local links, 83 IDs/folders/core artifact count, image review, whitespace and `git diff --check`. Do not run app tests/runtime.
 8. [x] End after AD-14; preserve `DD BLOCKED`, `IMPLEMENTATION BLOCKED`, `RUNTIME NOT VERIFIED` wherever current evidence requires them.
 

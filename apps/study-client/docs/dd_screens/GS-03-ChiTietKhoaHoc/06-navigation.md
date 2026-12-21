@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/courses/:courseId`
 - Status: Guest router maps `/courses/:courseId` to GS03Page; `tab=curriculum` selects the GS04 panel. Source-wired; browser runtime unverified.
-- Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `courseId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: direct `?tab=curriculum` entry is source-tested; browser/server runtime is unverified.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

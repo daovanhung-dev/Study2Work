@@ -18,7 +18,7 @@
 | Static element/layout/hrefs | `code.html`, original and Firefox render | Current asset only; no app runtime |
 | #09 route/view/query/model and error/empty mapping | Study Server current source listed in §F | `SOURCE_BACKED`; deployment unverified |
 | #09 tests | `apps/study-server/tests/modules/guest/api_09_courses_curriculum/test_courses_curriculum.py` | 11 passed on 2026-11-17; fake-session tests only |
-| Published visibility/response shape design status | API #09 Draft DD | `Draft — Needs Confirmation`; does not settle access |
+| Published visibility/response shape design status | API #09 unpublished DD | `not published because contract decisions remain open`; does not settle access |
 | Actual database schema in deployment | Two incompatible checked-in DDL artifacts; `.agents/server-study/database.md` marks live status unverified | `NOT VERIFIED` |
 | Study Web route/UI wiring | `guest.route.ts`, GS03Page, GS03 tests and current checkout | GS03 route and `?tab=curriculum`/#09 caller source-wired; browser/live runtime unverified |
 
@@ -43,5 +43,5 @@
 - `RUNTIME NOT VERIFIED`: static render and backend source do not demonstrate deployed end-to-end behavior.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

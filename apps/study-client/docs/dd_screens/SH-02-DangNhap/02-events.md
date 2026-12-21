@@ -17,7 +17,7 @@
 | `SH-02-EV-012` | `SH02-EV-12` / SH02-EV-12 — Xử lý #04 trả 403 / 500 | See source event detail below |
 | `SH-02-EV-013` | `SH02-EV-13` / SH02-EV-13 — Chuyển tới đăng ký | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 >
 > Current source (2026-11-20): SH02Page validates the form, prevents duplicate submits, maps #03 HTTP/business/field errors, and calls `SH02LoginService`; #03 dispatches by role and only Student proceeds through #04. Runtime was not checked. Detailed excerpts below retain expected/historical event contracts where they conflict with implementation.
 
@@ -147,7 +147,7 @@
 - **API / đầu ra:** Không gọi API trước khi chốt contract và session policy. Ghi nhận kết quả là DISCREPANCY; nếu policy được duyệt thì STUDENT có thể tiếp tục SH02-EV-10, MENTOR/ADMIN dừng theo G-02.
 
 1. Thành công nguồn hiện tại là HTTP 200 success=true, businessCode=DESIGN_RESOURCE_RETRIEVED; data có hồ sơ và trường Bearer token. Danh mục chuẩn vẫn ghi 201/chỉ hồ sơ. Ghi nhận DISCREPANCY; không tự chọn hợp đồng để sinh mã.
-2. Trước khi lưu access/refresh token, cần duyệt chính sách lưu phiên và refresh cho Study Web. Mã apps/study-client hiện không có cơ chế lưu. Không tự chọn localStorage, sessionStorage, cookie hoặc bộ nhớ.
+2. Current source keeps access tokens in role session service memory and writes refresh token plus session ID to role-specific localStorage keys. Restoration and proactive refresh use that stored refresh token.
 3. Nếu vai trò hồ sơ nguồn hiện tại là STUDENT và chính sách phiên được duyệt, tiếp tục SH02-EV-10.
 4. Nếu vai trò là MENTOR hoặc ADMIN, dừng trước #04. G-02 chưa có endpoint hồ sơ tương thích hay route được duyệt. Không gọi endpoint /users/me dành cho học viên và không chuyển tới /student.
 5. Nếu thiếu/không rõ vai trò hoặc trường token khác envelope nguồn hiện tại, không đánh dấu đăng nhập hoàn tất; hiện lỗi hợp đồng/phiên an toàn và không giữ token ngoài bộ quản lý phiên được duyệt.

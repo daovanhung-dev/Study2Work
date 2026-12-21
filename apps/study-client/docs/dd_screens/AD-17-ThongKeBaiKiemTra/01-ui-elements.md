@@ -1,12 +1,36 @@
 # AD-17 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- This marker table describes the separate Stitch HTML/screenshot prototype; it is not a pixel-level inventory of the current Angular `AD17Page`.
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-17_markers.json](../../screen_stitch/05_admin/AD-17_thong-ke-bai-kiem-tra/AD-17_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item.nav-item--current` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn thống kê bài kiểm tra | `280, 97, 358, 19` |
+| `UI-012` | `a` | `a` | Danh sách bài kiểm tra | `392, 98, 129, 17` |
+| `UI-013` | `header` | `header.statistics-heading` | KẾT QUẢ BÀI KIỂM TRA Thống kê bài kiểm tra Tổng hợp lượt làm, số lượt đã chấm và kết quả đạt của bài kiểm tra. | `280, 143, 1128, 93` |
+| `UI-014` | `h1` | `h1` | Thống kê bài kiểm tra | `280, 166, 507, 38` |
+| `UI-015` | `a` | `a.back-link` | Quay lại danh sách bài kiểm tra | `1166, 192, 242, 44` |
+| `UI-016` | `section` | `section.statistics-state.statistics-state--error` | Không thể tải thống kê Study Server không thể tải dữ liệu lúc này. Quay về danh sách bài kiểm tra | `280, 258, 1128, 235` |
+| `UI-017` | `a` | `a` | Quay về danh sách bài kiểm tra | `750, 418, 188, 40` |
+| `UI-018` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 851, 1192, 49` |
+| `UI-019` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-17-EL-001` | `not supplied in marker JSON` | Study2Work LMS brand |
@@ -43,7 +67,7 @@
 | #32 | `AD-17-EL-032` | `not supplied in marker JSON` | Footer RBAC link |
 | #33 | `AD-17-EL-033` | `not supplied in marker JSON` | Footer technical support link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -85,11 +109,11 @@ Marker positions là tâm theo ảnh gốc `screen.png` 1600×1440. `screen_anno
 | 32 | (1190,1357) | Footer RBAC link | `href="#"`; no destination. | Hover CSS; EV-08. |
 | 33 | (1450,1357) | Footer technical support link | `href="#"`; no destination. | Hover CSS; EV-08. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory là design expectations: no-data/ready semantics remain blocked by the API contract.
 - Current Angular source states: `loading`, `loaded` (Quiz ID plus six values from the local projection), and `error`; shared error handling includes 401/403/404/network cases. Browser/runtime behavior is not verified.
 - Current route behavior (2026-11-20): missing or invalid `quizId` shows the shared route error without calling #91; valid raw IDs remain unchanged.
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-17_thong-ke-bai-kiem-tra/AD-17.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

@@ -22,7 +22,7 @@
 | `AD-06-EV-009` | `Source heading` / API request/response matrix | See source event detail below |
 | `AD-06-EV-010` | API #104 — Tạo khóa học từ dialog | Current implementation follow-up below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -119,7 +119,7 @@
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 422 `DESIGN_VALIDATION_ERROR`; 500 `DESIGN_INTERNAL_ERROR`. API catalog không liệt kê 404. |
 | Ordering/dependency | Local count query trước page query, cùng status/mentor filters; LEFT JOIN users; read-only/no commit. Không phụ thuộc một API khác. Empty/out-of-range page đều 200; out-of-range giữ total. |
 | Retry/cache | API DD chưa khóa retry/timeout/cache semantics. Không có mutation/idempotency key; client retry/cache policy chưa được xác nhận. |
-| Runtime evidence | API route/module/test source có trong checkout. Test report 2026-11-01 ghi 20/20 isolated HTTP requests pass sau fix nullable cast; không chứng minh live DB/deploy. API DD `Draft — Needs Confirmation`. |
+| Runtime evidence | API route/module/test source có trong checkout. Test report 2026-11-01 ghi 20/20 isolated HTTP requests pass sau fix nullable cast; không chứng minh live DB/deploy. API DD `not published because contract decisions remain open`. |
 
 ## Trace links
 - [UI Elements](01-ui-elements.md) · [API Integration](04-api-integration.md) · [Business Rules](05-business-rules.md) · [Navigation](06-navigation.md) · [Test Cases](07-test-cases.md)

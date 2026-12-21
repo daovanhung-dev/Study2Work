@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route: `/student/enroll/:courseId`
 - Status: registered in Study Web; page calls #08 then Student-authenticated #15, offers the source-backed free #19→#20 path, and hands paid courses to ST-05. API #15 catalog and source auth now agree; browser/runtime is unverified.
-- Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `courseId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: page maps protected API #15 401/403 to `login-required`; route-level guard and return path are absent. See [Business Rules](05-business-rules.md).

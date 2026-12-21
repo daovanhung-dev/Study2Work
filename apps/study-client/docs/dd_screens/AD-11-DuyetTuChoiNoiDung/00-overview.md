@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-11` |
 | Module | Admin |
-| Route | `/admin/content/:contentId/review` — đăng ký trong Angular router; runtime chưa xác minh |
+| Current source route | `/admin/content/1/review` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Source status: **Detailed Design:** `DD BLOCKED` · **Implementation:** `REVIEW FLOW WIRED IN SOURCE` · **Study Web runtime/deployment:** `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-12-16 (Lesson preview and Admin review flow source) |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Source status: **Detailed Design:** `DD BLOCKED` · **Implementation:** `REVIEW FLOW WIRED IN SOURCE` · **Study Web runtime/deployment:** `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 (Lesson preview and Admin review flow source) |
 | Nguồn đối chiếu | [AD-11.md](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11.md), [AD-11_PLAN.md](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11_PLAN.md), [AD-11_markers.json](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Admin xem nội dung, video và tệp của Lesson trước khi quyết định; Admin duyệt sẽ xuất bản bài giảng ngay.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-33 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Preview Content được chọn; metadata chỉ hiển thị field có contract; form reason theo #81 sau khi thống nhất validation. |
+| AC-33 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Preview Content được chọn; metadata chỉ hiển thị field có contract; form reason theo #81 sau khi thống nhất validation. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current source/runtime | Angular route, AD11Page, #79 caller/spec | `WIRED SOURCE` / `RUNTIME NOT VERIFIED`; loading/loaded/error states exist |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-11 source screen.png](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Candidate `Content.id` từ AD-10 → GET #79 (Lesson Markdown/assets/video preview) → PATCH #80 hoặc PATCH #81 với `{reason}`. #80 publishes LESSON rows; generic Content remains `APPROVED`; #81 rejects Lesson and pointer. Successful decision appears in AD-11; Mentor returns to queue to refresh.
 - Priority: P1; gate/source status: **local review flow wired and focused source tests pass**. Remaining DD blockers: author/version/rubric, moderation-specific permission, queue refresh semantics and live schema/migration; **BROWSER/DEPLOYMENT NOT VERIFIED**.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-12-16 — Add Lesson preview, native video/file links, explicit review actions and status transitions. Focused source tests pass; browser/runtime, live schema and deployment were not verified.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -99,4 +102,4 @@ API catalog `docs/lists/list_api.md` quy định:
 - **Điều kiện vào expected/current:** AD-10 có link tới route AD-11 bằng `Content.id` an toàn; `AD11Page` validates the complete raw route ID as signed-int64 before #79 and passes valid strings unchanged; invalid IDs stop locally without a request. #79 local có thể trả một Content active ở status bất kỳ; không có status gate phía Web.
 - **Dữ liệu canonical local:** #79 `data` là Content hiện tại; `lesson_preview` supplies the linked Lesson and upload metadata for LESSON rows. Markdown is rendered as text, never as HTML.
 - **Dữ liệu không có:** author identity/display name, course name, submitted timestamp, review version/audit history, rubric/result, ownership grant hay moderator permission details.
-- **Source of truth:** AC/index + API catalog cho expected flow; direct router/modules/query/models/tests cho current local behavior; screenshot/HTML chỉ cho presentation. API DD #79–#81 đều còn Draft/Needs Confirmation.
+- **Source of truth:** AC/index + API catalog cho expected flow; direct router/modules/query/models/tests cho current local behavior; screenshot/HTML chỉ cho presentation. API DD #79–#81 đều còn unpublished; contract decisions remain open.

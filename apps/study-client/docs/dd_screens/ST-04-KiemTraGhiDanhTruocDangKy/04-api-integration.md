@@ -4,7 +4,7 @@
 
 API #8 now includes optional nullable `category:{id,name,slug}`; ST-04 displays the returned category while enrollment status and eligibility continue to use their existing API contracts. Earlier category-absent statements below are superseded.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -36,10 +36,10 @@ Không có handler/event logic trong HTML. Các event dưới đây phân loại
 ### EV-02 — Đọc course đã xuất bản bằng API #08
 
 - **Trigger / loại:** Route đã có `course_id` hợp lệ; GET dữ liệu.
-- **API contract:** `GET /api/v1/courses/{course_id}`; Public/no Bearer theo [`list_api.md`](../../../../../docs/lists/list_api.md); `course_id:int64!`; không query/body. API #08 có route trong [`v1.py`](../../../../study-server/app/api/v1.py) và handler [`view.py`](../../../../study-server/app/modules/guest/api_08_courses_detail/view.py).
+- **API contract:** `GET /api/v1/courses/{course_id}`; Public/no Bearer theo [`list_api.md`](../../../../../docs/lists/list_api.md); `course_id:int64!`; không query/body. API #08 có route trong [`v1.py`](../../../../../apps/study-server/app/api/v1.py) và handler [`view.py`](../../../../../apps/study-server/app/modules/guest/api_08_courses_detail/view.py).
 - **Trình tự:** (1) Lấy raw path string. (2) Backend `validate_course_id` parse integer; nếu parse thất bại, trả 404. (3) Query chỉ tìm course có `status="PUBLISHED"`, hiện dùng `LEFT JOIN users` mentor. (4) Không tìm thấy hoặc chưa publish → 404; SQLAlchemy error → rollback rồi 500. (5) Map `id`, `title`, nullable `description`, nullable `thumbnail_url`, decimal-string `price`, `status`, `mentor{id,full_name,avatar_url?}`. Thiếu mentor ID/name hoặc giá invalid/missing làm mapping trả 500. (6) Thành công trả standard envelope `success=true`, `businessCode=DESIGN_RESOURCE_RETRIEVED`, `data.items=[Course]`, `pagination={page:1,size:1,total:1,total_pages:1}`, `meta={}`, `traceId`. Category không có trong response. (7) UI mapping/price display chưa implement; không suy luận eligibility.
 - **Response/error hiện hành:** 200 `DESIGN_RESOURCE_RETRIEVED`; 404 `DESIGN_RESOURCE_NOT_FOUND` cho ID sai hoặc course không tồn tại/không PUBLISHED; 500 `DESIGN_INTERNAL_ERROR` cho query/mapping error. Error envelope có `success=false`, `message`, `data=null`, `meta`, `traceId` theo `core/responses.py`.
-- **DISCREPANCY:** API #08 Draft DD mô tả `INNER JOIN`; source SQL đang dùng `LEFT JOIN`, sau đó mapper coi mentor thiếu là lỗi 500. Current source được dùng để mô tả hiện trạng. Catalog #08 khai báo 404/500; route khai báo HTTP success default 200 và view trả JSONResponse status thực tế.
+- **DISCREPANCY:** API #08 unpublished DD mô tả `INNER JOIN`; source SQL đang dùng `LEFT JOIN`, sau đó mapper coi mentor thiếu là lỗi 500. Current source được dùng để mô tả hiện trạng. Catalog #08 khai báo 404/500; route khai báo HTTP success default 200 và view trả JSONResponse status thực tế.
 - **Side effects:** Read-only; không sửa enrollment/order.
 - **Retry/cache:** Không có chính sách được xác nhận; không tự thêm.
 - **Current UI behavior:** ST-04 calls public #08, then Student-authenticated #15; it renders course title/price and loading, not-found, login-required and error states. Focused tests pass for auth errors and the 404 price branches. Browser and live DB runtime remain unverified.

@@ -67,7 +67,7 @@ Body key/semantics là `DERIVED`: cả bốn key đều bắt buộc; descriptio
   9. Quyết định dùng response, gọi GET #74 thêm lần nữa, invalidate cache, hiển thị success, điều hướng/giữ form và retry chưa được client contract chốt.
 
 - **Kết quả/lỗi:** Catalog khai báo 200/401/403/404/422/500. Mapping current local: 401 authentication, 403 role, 404 missing Course, 422 body/path/title/price validation, 500 query/readback/projection/commit. Không có 409/conflict contract hoặc optimistic version field trong #75. Không tự đặt timeout/retry/idempotency; PUT lặp lại còn đổi `updated_at`.
-- **Current result:** Save disabled, không request nào được gửi. API source locally wired nhưng API DD Draft; fake DB tests không xác nhận live table/deployment.
+- **Current result:** Save disabled, không request nào được gửi. API source locally wired nhưng API DD remains unpublished; fake DB tests không xác nhận live table/deployment.
 
 ### EV-05 — Hủy / quay lại
 
@@ -112,7 +112,6 @@ Body key/semantics là `DERIVED`: cả bốn key đều bắt buộc; descriptio
 - Source trace: [AD-08](../../screen_stitch/05_admin/AD-08_chinh-sua-khoa-hoc/AD-08.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

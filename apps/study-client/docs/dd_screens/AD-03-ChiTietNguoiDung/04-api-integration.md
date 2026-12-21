@@ -1,6 +1,6 @@
 # AD-03 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -32,10 +32,10 @@
 
 - [Inventory và screen flow](../../list_screen.md) · [Kế hoạch tổng](../../screen_stitch/dd_screens/PLAN.md) · [Plan AD-03](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03_PLAN.md)
 - [Ảnh gốc](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/screen.png) · [Ảnh đánh số](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/screen_annotated.png) · [HTML prototype](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/code.html) · [Marker map](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03_markers.json)
-- [API catalog #69](../../../../../docs/lists/list_api.md) · [AC-31 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [API #69 Overview](../../../../study-server/docs/dd/69_admin_user_detail/02_Overview.md) · [Request](../../../../study-server/docs/dd/69_admin_user_detail/03_Request.md) · [Response](../../../../study-server/docs/dd/69_admin_user_detail/04_Response.md) · [Error](../../../../study-server/docs/dd/69_admin_user_detail/06_Error.md) · [Open questions](../../../../study-server/docs/dd/69_admin_user_detail/OPEN_QUESTIONS.md)
-- [API #69 route](../../../../study-server/app/api/v1.py) · [API #69 view](../../../../study-server/app/modules/admin/api_69_admin_user_detail/view.py) · [query](../../../../study-server/app/modules/admin/api_69_admin_user_detail/query.py) · [validation](../../../../study-server/app/modules/admin/api_69_admin_user_detail/validate.py) · [model](../../../../study-server/app/modules/admin/api_69_admin_user_detail/models.py) · [focused test source](../../../../study-server/tests/modules/admin/api_69_admin_user_detail/test_admin_user_detail.py)
-- [Study Web design target](../../../../../.agents/web-study/design.md) · [Study Web boundary](../../../../../.agents/web-work/study/AGENTS.md) · [Project API source status](../../../../../.agents/project/source-status.md)
+- [API catalog #69](../../../../../docs/lists/list_api.md) · [AC-31 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [API #69 Overview](../../../../../apps/study-server/docs/dd/69_admin_user_detail/02_Overview.md) · [Request](../../../../../apps/study-server/docs/dd/69_admin_user_detail/03_Request.md) · [Response](../../../../../apps/study-server/docs/dd/69_admin_user_detail/04_Response.md) · [Error](../../../../../apps/study-server/docs/dd/69_admin_user_detail/06_Error.md) · [API DD overview](../../../../../apps/study-server/docs/dd/69_admin_user_detail/02_Overview.md)
+- [API #69 route](../../../../../apps/study-server/app/api/v1.py) · [API #69 view](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail/view.py) · [query](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail/query.py) · [validation](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail/validate.py) · [model](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail/models.py) · [focused test source](../../../../../apps/study-server/tests/modules/admin/api_69_admin_user_detail/test_admin_user_detail.py)
+- [Study Web design target](../../../../../../.agents/web-study/design.md) · [Study Web boundary](../../../../../../.agents/web-work/study/AGENTS.md) · [Project API source status](../../../../../../.agents/project/source-status.md)
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

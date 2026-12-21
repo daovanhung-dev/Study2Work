@@ -1,11 +1,46 @@
 # GS-01 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [GS-01_markers.json](../../screen_stitch/02_guest_discovery/GS-01_danh-sach-khoa-hoc/GS-01_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.site-header` | Study2Work Trang chủ Khóa học Tìm kiếm Đăng nhập Đăng ký | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work — Trang chủ | `32, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.primary-nav` | Điều hướng chính | `552, 12, 292, 44` |
+| `UI-004` | `a` | `a` | Trang chủ | `552, 12, 95, 44` |
+| `UI-005` | `a` | `a.is-active` | Khóa học | `654, 12, 92, 44` |
+| `UI-006` | `a` | `a` | Tìm kiếm | `755, 12, 90, 44` |
+| `UI-007` | `a` | `a.login-link` | Đăng nhập | `1208, 12, 102, 44` |
+| `UI-008` | `a` | `a.register-link` | Đăng ký | `1320, 12, 88, 44` |
+| `UI-009` | `h1` | `#gs01-heading` | Khám phá khóa học | `71, 138, 960, 40` |
+| `UI-010` | `label` | `label.visually-hidden` | Tìm khóa học | `71, 233, 720, 48` |
+| `UI-011` | `input` | `#gs01-course-search` | Bạn muốn học gì? | `801, 233, 230, 48` |
+| `UI-012` | `button` | `button.search-button` | Tìm khóa học | `71, 291, 720, 44` |
+| `UI-013` | `h2` | `#gs01-categories-heading` | Danh mục khóa học | `32, 400, 173, 24` |
+| `UI-014` | `div` | `div.category-message.category-message--error` | Danh mục chưa thể tải.Thử lại | `32, 441, 1376, 44` |
+| `UI-015` | `button` | `button` | Thử lại | `182, 441, 75, 44` |
+| `UI-016` | `h2` | `#gs01-courses-heading` | Tất cả khóa học | `32, 511, 135, 24` |
+| `UI-017` | `div` | `div.state-panel.state-panel--error` | Chưa thể tải danh sách khóa học Vui lòng thử lại sau. Thử lại | `32, 551, 1376, 206` |
+| `UI-018` | `h3` | `h3` | Chưa thể tải danh sách khóa học | `55, 624, 245, 21` |
+| `UI-019` | `button` | `button.primary-button` | Thử lại | `55, 690, 75, 44` |
+| `UI-020` | `footer` | `footer.site-footer.site-footer--arrived` | Study2Work KHÁM PHÁ Trang chủ Khóa học Tìm kiếm TÀI KHOẢN Đăng nhập Đăng ký | `0, 813, 1440, 327` |
+| `UI-021` | `a` | `a.study-brand.study-brand--lg` | Study2Work — Trang chủ | `32, 899, 319, 64` |
+| `UI-022` | `nav` | `nav` | Khám phá | `32, 1068, 922, 44` |
+| `UI-023` | `a` | `a` | Trang chủ | `32, 1068, 95, 44` |
+| `UI-024` | `a` | `a` | Khóa học | `135, 1068, 90, 44` |
+| `UI-025` | `a` | `a` | Tìm kiếm | `233, 1068, 90, 44` |
+| `UI-026` | `nav` | `nav` | Tài khoản | `1002, 1068, 406, 44` |
+| `UI-027` | `a` | `a` | Đăng nhập | `1002, 1068, 102, 44` |
+| `UI-028` | `a` | `a` | Đăng ký | `1112, 1068, 83, 44` |
+| `UI-029` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `GS-01-EL-001` | `GS01-EL-01` | Header nav item Khóa học (active) |
@@ -25,7 +60,7 @@
 | #15 | `GS-01-EL-015` | `GS01-EL-15` | Footer link Đăng nhập |
 | #16 | `GS-01-EL-016` | `GS01-EL-16` | Footer link Đăng ký |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 3. Element được đánh số
 
@@ -52,9 +87,9 @@ Marker #1–#16 ánh xạ một-một với 16 vùng nhìn thấy trong ảnh g�
 
 **Quy tắc element:** PNG không chứa card, select, category chips, result count, pagination hoặc reset-filter control. Không có điều kiện enable/disable, hover/focus, loading card hay validation contract được xác nhận ngoài trạng thái nhìn thấy. Element mới cần source/design approval trước khi bổ sung vào map.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/empty/ready/query-error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/02_guest_discovery/GS-01_danh-sach-khoa-hoc/GS-01.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

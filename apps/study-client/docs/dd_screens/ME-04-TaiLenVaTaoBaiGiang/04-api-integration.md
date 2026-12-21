@@ -5,7 +5,7 @@
 - The #47 caller now exits immediately when a create request is in flight. This is a local duplicate-submit guard; no server idempotency behavior is claimed.
 - Routed local tests (2026-11-27) verify authenticated #46 load/retry, #34 multipart `file`/`purpose=LECTURE`/`course_id` fields and response mapping, the exact #47 body and ME-05 navigation, invalid route rejection, and fail-closed ambiguous upload/create outcomes. These HTTP mocks do not verify deployed API, DB or storage.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -54,7 +54,7 @@
 - View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT/lock course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PENDING_REVIEW` → INSERT `lesson_uploads` theo thứ tự (nếu có) → insert root `LESSON` Content pointer with matching status → commit atomically → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
-- API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the older int64 content decision and approves Markdown string content; current source and client use decimal-string upload IDs inside the ordered `asset_refs` JSON string, while the source retains legacy integer elements.
+- API #47 local DD remains `not published because contract decisions remain open` because live schema/migration is unverified. T041 supersedes the older int64 content decision and approves Markdown string content; current source and client use decimal-string upload IDs inside the ordered `asset_refs` JSON string, while the source retains legacy integer elements.
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

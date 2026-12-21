@@ -1,17 +1,63 @@
 # AD-25 — UI Elements
 
-### Current Study Client source — 2026-11-20
+## Firefox capture of current Study Web source
 
-- The registered `/admin/reports/export` route renders the current configuration and unavailable-export panels. Format, scope and period inputs update local component signals only; submit/download remain disabled.
-- The back link routes to AD-24 without query state; the SH-07 callout is not a link. No operation ID, progress value, artifact URL or API result is rendered.
-- `ad25-page.css` is loaded from `angular.json` and applies Ocean semantic tokens, responsive breakpoints and visible keyboard focus. The element table below remains a one-to-one description of the preserved Stitch screenshot, not proof that every mockup shell/footer element appears on this route.
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-25_markers.json](../../screen_stitch/05_admin/AD-25_xuat-bao-cao-va-theo-doi-tien-trinh/AD-25_markers.json).
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item.nav-item--current` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn báo cáo | `280, 104, 257, 19` |
+| `UI-012` | `a` | `a.export-back` | Quay lại báo cáo tác động | `1202, 93, 206, 46` |
+| `UI-013` | `header` | `header.export-hero` | Trích xuất dữ liệu và theo dõi tiến trình xuất báo cáo Xuất báo cáo tác động cộng đồng theo định dạng, phân kh | `280, 161, 1128, 89` |
+| `UI-014` | `h1` | `h1` | Trích xuất dữ liệu và theo dõi tiến trình xuất báo cáo | `280, 161, 784, 38` |
+| `UI-015` | `header` | `header.export-panel-heading` | Cấu hình trích xuất dữ liệu BƯỚC 1 / 2 | `301, 400, 188, 335` |
+| `UI-016` | `h2` | `#config-heading` | Cấu hình trích xuất dữ liệu | `321, 418, 51, 298` |
+| `UI-017` | `label` | `label.format-option.format-option--selected` | CSV Dữ liệu bảng (.csv) ✓ | `529, 364, 63, 156` |
+| `UI-018` | `label` | `label.format-option` | Excel Bảng tính (.xlsx) | `604, 364, 63, 156` |
+| `UI-019` | `label` | `label.format-option` | PDF Tài liệu PDF | `679, 364, 63, 156` |
+| `UI-020` | `label` | `label.scope-option.scope-option--selected` | Tất cả dữ liệu Chỉ số học tập và cộng đồng | `756, 364, 213, 85` |
+| `UI-021` | `input` | `input` | Tất cả dữ liệu Chỉ số học tập và cộng đồng | `775, 399, 17, 17` |
+| `UI-022` | `label` | `label.scope-option` | Học tập Ghi danh và hoàn thành khóa học | `756, 457, 213, 85` |
+| `UI-023` | `input` | `input` | Học tập Ghi danh và hoàn thành khóa học | `775, 492, 17, 17` |
+| `UI-024` | `label` | `label.scope-option` | Cộng đồng Chủ đề thảo luận và lượt phản hồi | `756, 549, 213, 85` |
+| `UI-025` | `input` | `input` | Cộng đồng Chủ đề thảo luận và lượt phản hồi | `775, 584, 17, 17` |
+| `UI-026` | `label` | `label` | Tuần này | `529, 719, 63, 56` |
+| `UI-027` | `input` | `input` | Tuần này | `545, 742, 14, 14` |
+| `UI-028` | `label` | `label.period-option--selected` | Tháng này | `604, 719, 63, 56` |
+| `UI-029` | `input` | `input` | Tháng này | `620, 742, 14, 14` |
+| `UI-030` | `label` | `label` | Tùy chỉnh | `679, 719, 63, 56` |
+| `UI-031` | `input` | `input` | Tùy chỉnh | `695, 742, 14, 14` |
+| `UI-032` | `button` | `button` | Bắt đầu xuất báo cáo | `881, 692, 88, 81` |
+| `UI-033` | `header` | `header.export-panel-heading` | Theo dõi tiến trình | `1048, 287, 341, 70` |
+| `UI-034` | `h2` | `#monitor-heading` | Theo dõi tiến trình | `1068, 310, 183, 23` |
+| `UI-035` | `div` | `div.operation-cards` | MÃ TÁC VỤ Chưa phát sinh tác vụ Mã tác vụ sẽ hiển thị sau khi yêu cầu được chấp nhận. TRẠNG THÁI Chưa phát sin | `1048, 371, 341, 157` |
+| `UI-036` | `article` | `article` | MÃ TÁC VỤ Chưa phát sinh tác vụ Mã tác vụ sẽ hiển thị sau khi yêu cầu được chấp nhận. | `1048, 371, 165, 157` |
+| `UI-037` | `article` | `article` | TRẠNG THÁI Chưa phát sinh tác vụ Chọn bộ lọc và định dạng, sau đó bắt đầu tác vụ xuất. | `1224, 371, 165, 157` |
+| `UI-038` | `h3` | `h3` | Vùng kết quả tải về | `1151, 681, 135, 20` |
+| `UI-039` | `button` | `button.download-button` | Tải tệp báo cáo | `1144, 761, 149, 44` |
+| `UI-040` | `header` | `header.export-panel-heading` | Thông tin xử lý tệp | `301, 1123, 172, 83` |
+| `UI-041` | `h2` | `#policy-heading` | Thông tin xử lý tệp | `321, 1141, 132, 46` |
+| `UI-042` | `article` | `article` | 1. Bộ lọc dữ liệu Tất cả gồm chỉ số học tập và cộng đồng. Bộ lọc học tập/cộng đồng dùng đúng segment của báo c | `513, 1039, 419, 108` |
+| `UI-043` | `article` | `article` | 2. Tác vụ nền Yêu cầu được xác nhận trước; hệ thống tạo CSV, XLSX hoặc PDF rồi cập nhật trạng thái. | `944, 1039, 419, 108` |
+| `UI-044` | `article` | `article` | 3. Liên kết tải Mỗi lần kiểm tra có thể cấp liên kết mới. Tệp được lưu tối đa 24 giờ; liên kết tải có hiệu lực | `513, 1159, 419, 108` |
+| `UI-045` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1352, 1192, 49` |
+| `UI-046` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
 
-## 2. Danh sách phần tử
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-25-EL-001` | `AD25-EL-01` | Study2Work brand / portal mark |
@@ -61,7 +107,7 @@
 | #45 | `AD-25-EL-045` | `AD25-EL-45` | RBAC-standards footer link |
 | #46 | `AD-25-EL-046` | `AD25-EL-46` | System-support footer link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -116,9 +162,9 @@ Marker centers are source `screen.png` pixels; `screen_annotated.png` is a 2× r
 | #45 / AD25-EL-45 | RBAC-standards footer link. | `href="#"`; no destination. | EV-09 |
 | #46 / AD25-EL-46 | System-support footer link. | `href="#"`; no destination. | EV-09 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: expected: queued/processing/ready/failed/expired; current: static/submit-blocked/download-disabled
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-25_xuat-bao-cao-va-theo-doi-tien-trinh/AD-25.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

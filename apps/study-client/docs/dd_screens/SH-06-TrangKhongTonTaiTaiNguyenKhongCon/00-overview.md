@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `SH-06` |
 | Module | Shared / Auth / System |
-| Route | `/not-found` — explicit route được đăng ký trong Angular source; runtime chưa xác minh |
+| Current source route | `/not-found` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | SH-06 hoàn thiện 100% theo rubric tĩnh UI/UX/logic/API trong phạm vi generic 404 với `/courses` và `/`; #08 404/500 are distinguished; focused tests pass; browser/static-host runtime is not verified. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | SH-06 hoàn thiện 100% theo rubric tĩnh UI/UX/logic/API trong phạm vi generic 404 với `/courses` và `/`; #08 404/500 are distinguished; focused tests pass; browser/static-host runtime is not verified. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [SH-06.md](../../screen_stitch/01_shared_auth_system/SH-06_trang-khong-ton-tai-tai-nguyen-khong-con/SH-06.md), [SH-06_PLAN.md](../../screen_stitch/01_shared_auth_system/SH-06_trang-khong-ton-tai-tai-nguyen-khong-con/SH-06_PLAN.md), [SH-06_markers.json](../../screen_stitch/01_shared_auth_system/SH-06_trang-khong-ton-tai-tai-nguyen-khong-con/SH-06_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/01_shared_auth_system/SH-06_trang-khong-ton-tai-tai-nguyen-khong-con/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Thông báo trang/tài nguyên không tồn tại, không tiết lộ tài nguyên riêng tư, và đưa người dùng về nơi an toàn.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-05 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Thông báo 404 không tiết lộ draft/private, cung cấp quay về khóa học. |
+| AC-05 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Thông báo 404 không tiết lộ draft/private, cung cấp quay về khóa học. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -35,8 +39,8 @@
 | Runtime | Worklog/context Study Web | `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [SH-06 source screen.png](../../screen_stitch/01_shared_auth_system/SH-06_trang-khong-ton-tai-tai-nguyen-khong-con/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/01_shared_auth_system/SH-06_trang-khong-ton-tai-tai-nguyen-khong-con/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Router 404 hoặc resource 404 chuyển state; không chuyển 500 thành 404.
 - Priority: P0; route handoff and navigation are source-wired; runtime not verified.
 
@@ -47,8 +51,7 @@
 - SH-06 static implementation is complete under the repository's UI/UX/logic/API rubric. Focused test covers the real navigation links; browser/static-host behavior remains unverified.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -71,7 +74,7 @@ SH-06 hiển thị một state 404 chung cho hai trường hợp: router không 
 | Mục tiêu | Giải thích rằng route/tài nguyên không khả dụng và đưa người dùng tới nơi công khai tiếp theo. |
 | Actor/Role | Khách hoặc người dùng bất kỳ. API #08 là public, không yêu cầu Bearer token. |
 | Route | `/not-found` được đăng ký tường minh trong Shared route group; không có wildcard. GS-03/#08 404 hiện hiển thị inline, chưa chuyển sang SH-06. |
-| API | API #08 `GET /api/v1/courses/{course_id}` khi flow từ course detail. SH-06 không tự gọi #08 khi mở route lỗi. Trạng thái được ghi khác nhau: dòng SH-06 trong inventory ghi BE `D`, API index §5 ghi #008 `R`, API contract tổng thể đã được duyệt nhưng chưa runtime-verified, còn API DD #08 ghi `Draft — Needs Confirmation`; route/module/test source hiện có. |
+| API | API #08 `GET /api/v1/courses/{course_id}` khi flow từ course detail. SH-06 không tự gọi #08 khi mở route lỗi. Trạng thái được ghi khác nhau: dòng SH-06 trong inventory ghi BE `D`, API index §5 ghi #008 `R`, API contract tổng thể đã được duyệt nhưng chưa runtime-verified, còn API DD #08 ghi `not published because contract decisions remain open`; route/module/test source hiện có. |
 | Điều kiện trước | Direct route: router xác định path không khớp. Resource: request #08 từ flow GS-03 nhận HTTP 404 `DESIGN_RESOURCE_NOT_FOUND`. Không lấy 500/mạng làm điều kiện mở SH-06. |
 | Điều kiện sau | Người dùng có thể tới GS-01 `/courses` hoặc SH-01 `/`. 200 từ #08 ở flow course detail phải tiếp tục GS-03; 403 đi theo state access-denied (SH-05); 500/mạng ở service-error state riêng. |
 | Liên kết màn hình | [GS-01 prototype](../../screen_stitch/02_guest_discovery/GS-01_danh-sach-khoa-hoc/code.html), [SH-01 DD](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/SH-01.md). GS-01 là target route nhưng chưa có DD trong checkout. |
@@ -83,7 +86,7 @@ SH-06 hiển thị một state 404 chung cho hai trường hợp: router không 
 |---|---|---|
 | Route 404 | Route `/not-found`; cung cấp link tới GS-01 và SH-01. | Shared route table registers `/not-found`; the page links to source-backed `/courses` and `/`. No wildcard or static-host fallback is established. |
 | Resource 404 | API #08 404 không tiết lộ draft/private; route hoặc resource 404 dẫn tới SH-06. | API #08 current source trả 404 `DESIGN_RESOURCE_NOT_FOUND` cho invalid/missing/unpublished. GS-03 API #08 detail 404 now navigates to SH-06 without forwarding the course ID or response body. |
-| API #08 status/shape | API contract khai báo `ApiEnvelope<Page<Course>>`, 200/404/500; API DD #08 còn ở trạng thái draft. Dòng SH-06 ghi BE `D`, trong khi API index §5 ghi #008 `R`. | `app/api/v1.py`, module #08 và test source đều có. Current success envelope có `data: Page<Course>` singleton. Đây là sai khác giữa các nhãn trạng thái và source hiện hành; source không chứng minh deployment/runtime. |
+| API #08 status/shape | API contract khai báo `ApiEnvelope<Page<Course>>`, 200/404/500; API DD #08 chưa được xuất bản. Dòng SH-06 ghi BE `D`, trong khi API index §5 ghi #008 `R`. | `app/api/v1.py`, module #08 và test source đều có. Current success envelope có `data: Page<Course>` singleton. Đây là sai khác giữa các nhãn trạng thái và source hiện hành; source không chứng minh deployment/runtime. |
 | 403 | AC-05 diagram thể hiện nhánh `404/403` khi course không tồn tại/PUBLISHED; API catalog chỉ liệt kê 404/500. | #08 hiện public, không có 403 branch. Invalid/missing/unpublished là 404; query/mapping error là 500. Cần owner xác nhận/sửa AC; nếu guard khác thật sự trả 403, giữ riêng theo access-denied flow. |
 | Service error | 500/mạng không bị biến thành 404. | Module #08 trả 500 `DESIGN_INTERNAL_ERROR` khi query/mapping lỗi. Inventory global yêu cầu service error riêng; current Study Web routes have no shared service-error screen. |
 | Khóa học gợi ý | Cần quyết định giữ/bỏ section và xác nhận nguồn, schema, ID, copy, thứ tự; không render dữ liệu giả. | HTML có ba card viết cứng, không có course ID/API mapping. API #06 có trong catalog nhưng chưa là dependency SH-06 và không quy định recommendation semantics. `BLOCKER`. |

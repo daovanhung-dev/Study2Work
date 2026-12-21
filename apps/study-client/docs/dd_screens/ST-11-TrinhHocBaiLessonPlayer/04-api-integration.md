@@ -1,6 +1,6 @@
 # ST-11 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-20
 
@@ -26,7 +26,7 @@ source excerpt below preserves the original design snapshot.
 
 - API refs trong inventory: #24, #25, #26, #27
 - Orchestration/data notes: current ST-11 calls #24 and links to ST-12; it does not call #25/#27. Declared later actions remain design expectations, not implemented screen behavior.
-- BE/source status and gate: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** page/player UI does not match all Stitch states; progress/position and completion rules remain unresolved; #27 does not yet establish a complete authorized/terminal flow; API DDs remain Draft and checked-in candidate DDL does not establish live schema.
+- BE/source status and gate: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** page/player UI does not match all Stitch states; progress/position and completion rules remain unresolved; #27 does not yet establish a complete authorized/terminal flow; API DD remains unpublished and checked-in candidate DDL does not establish live schema.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: API, authorization và bảo mật

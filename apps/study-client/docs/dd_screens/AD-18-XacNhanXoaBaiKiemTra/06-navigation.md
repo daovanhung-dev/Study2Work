@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: Angular route is registered; browser deep-link behavior has not been verified.
 - Invalid/missing ID: current page announces invalid/missing IDs locally and sends no request; #90 server validator remains authoritative if invoked.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -44,7 +43,7 @@ flowchart LR
 | `deleted` (inventory) | Valid HTTP 200 `DESIGN_RESOURCE_DELETED` and response ID matches | Show approved success result; invalidate/refetch #87 per inventory | Destination/cache behavior unresolved | Expected state; exact transition/copy not defined. |
 | `unauthenticated` | #90 returns 401 | Follow shared auth/session flow | Sign-in/session recovery | Catalog + local source; UI transition not wired. |
 | `forbidden` | #90 returns 403 | Show safe access denial | Remain/return per shared policy | Catalog + local role guard; fine-grained permission unresolved. |
-| `not-found` | #90 returns 404 for an absent/hard-deleted Quiz, or approved route lookup cannot resolve target | Avoid showing success; approved recovery link needed | AD-15 or safe page TBD | Catalog/local source. A tombstoned Quiz returns 200 on repeated DELETE in local code, but this is DERIVED. |
+| `not-found` | #90 returns 404 for an absent/hard-deleted Quiz, or approved route lookup cannot resolve target | Avoid showing success; approved recovery link needed | AD-15 or safe page not defined in the current source | Catalog/local source. A tombstoned Quiz returns 200 on repeated DELETE in local code, but this is DERIVED. |
 | `validation-error` | #90 returns 422 | Present ID/path validation failure; never call it a history conflict | Correct route/selection | Current local 422 applies to invalid positive-int64 path. |
 | `service-error` | #90 returns 500 | Safe error; no raw database details | Remain/retry only under approved retry policy | Catalog/local safe error mapping; retry policy open. |
 | `unknown-outcome` | Network failure/timeout after possible request | Do not claim deleted/not deleted or automatically repeat | Reconciliation behavior needs owner decision | Not in catalog or inventory state list; design decision required before client implementation. |
@@ -58,8 +57,8 @@ flowchart LR
 | AD-15 | Delete a Quiz | AD-18 | Positive safe integer `quizId`; no row detail object is passed | Angular router link; target/detail/history source remains unavailable. |
 | AD-18 | Top return/list breadcrumb | AD-15 | No API data | Angular router link to `/admin/quizzes`; filter/page preservation unspecified; browser runtime unverified. |
 | AD-18 | Safe cancel | AD-15 | None required by API | Angular router link to `/admin/quizzes`; no mutation; browser runtime unverified. |
-| AD-18 | Successful #90 | `deleted` then destination TBD | `DeleteResult`; invalidate #87 per inventory | No #90 caller or success-state/cache invalidation/navigation is implemented. |
-| AD-18 | #90 401/403/404/422/500 | Error/recovery UI TBD | Error envelope / trace ID | Status set known; exact shared UI recovery is outside current source. |
+| AD-18 | Successful #90 | `deleted` then destination not defined in the current source | `DeleteResult`; invalidate #87 per inventory | No #90 caller or success-state/cache invalidation/navigation is implemented. |
+| AD-18 | #90 401/403/404/422/500 | Error/recovery UI not defined in the current source | Error envelope / trace ID | Status set known; exact shared UI recovery is outside current source. |
 
 ### Authorization and data-handling controls
 

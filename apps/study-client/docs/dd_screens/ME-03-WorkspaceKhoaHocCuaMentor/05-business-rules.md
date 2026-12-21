@@ -49,5 +49,5 @@
 **Readiness:** `DD BLOCKED` until unresolved business/data grains and interaction boundaries are decided or excluded from this screen. `IMPLEMENTATION BLOCKED` remains a separate delivery status. `RUNTIME NOT VERIFIED` remains separate evidence status.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

@@ -11,7 +11,7 @@
 | `AD-05-EV-006` | `Source heading` / EV-06 — Reason, policy, shell and footer controls | See source event detail below |
 | `AD-05-EV-007` | `Source heading` / API request/response matrix | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -41,9 +41,9 @@
 - **Ordered processing:**
   1. Read selected tab; do not send mutation while changing tabs.
   2. Check that the target user and permitted action policy are available; do not use static gate/RBAC badges.
-  3. Set local draft action and update selected/focus state. Candidate mapping to #71 `SUSPENDED`/`ACTIVE` or #72 is DERIVED and requires approval.
+  3. Set local prototype action and update selected/focus state. Candidate mapping to #71 `SUSPENDED`/`ACTIVE` or #72 is DERIVED and requires approval.
   4. Keep reason/confirm disabled unless reason persistence and mutation requirements are approved.
-- **Output:** selected draft action only; no network effect/cache write. Leaving this view or changing tabs does not mutate the account.
+- **Output:** selected prototype action only; no network effect/cache write. Leaving this view or changing tabs does not mutate the account.
 - **Current prototype:** tab roles/classes exist but there is no click listener or dynamic selection update.
 
 ### EV-03 — Xác nhận khóa hoặc mở khóa trạng thái

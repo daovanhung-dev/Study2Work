@@ -24,7 +24,7 @@
 | Entry/return contract for GS-06 and ST-12 including course/lesson context. | Source carries `courseId`/`lessonId` query and returns to the matching panel. Browser/runtime unverified. | `SOURCE-WIRED / RUNTIME NOT VERIFIED` |
 | Resource detail behavior, API #12 client, and verified runtime. | #12 caller and current data flow exist; deployment/runtime remains unverified. | `PARTIAL SOURCE / RUNTIME NOT VERIFIED` |
 | Prototype/design-system alignment and measured accessibility. | Prototype uses remote fonts/Tailwind, Plus Jakarta Sans/cobalt/1440px, 32×32 toolbar controls and hides nav below `md`; current guide has different tokens/layout and requires ≥44px controls/reflow/focus/reduced-motion. | `DESIGN DISCREPANCY` / `NOT VERIFIED` |
-| API DD #12 and live schema approval. | Visibility/URL/database fields remain unconfirmed. | `Draft — Needs Confirmation`; live schema `NOT_VERIFIED` |
+| API DD #12 and live schema approval. | Visibility/URL/database fields remain unconfirmed. | `not published because contract decisions remain open`; live schema `NOT_VERIFIED` |
 
 ### Phân loại cuối
 
@@ -33,5 +33,5 @@
 - `RUNTIME NOT VERIFIED`: source review does not prove live schema/storage/API or deployed browser behavior. Tests were not run in this task.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

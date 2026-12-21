@@ -44,19 +44,19 @@
 - [Screen inventory / AC-34 flow](../../list_screen.md)
 - [AD-12 handoff DD](../../screen_stitch/05_admin/AD-12_danh-sach-bai-hoc-quan-tri/AD-12.md)
 - [API catalog #83](../../../../../docs/lists/list_api.md)
-- [AC-34 Admin management diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [API #83 route](../../../../study-server/app/api/v1.py)
-- [API #83 module](../../../../study-server/app/modules/admin/api_83_admin_lesson_detail)
-- [API #83 focused test source](../../../../study-server/tests/modules/admin/api_83_admin_lesson_detail/test_admin_lesson_detail.py)
-- [API #83 DD overview and open questions (Draft)](../../../../study-server/docs/dd/83_admin_lesson_detail/02_Overview.md)
-- [API #86 dependency check source](../../../../study-server/app/modules/admin/api_86_admin_lesson_delete/query.py)
-- [Legacy Study DDL candidate](../../../../../infra/postgres/study-server/DB.sql)
+- [AC-34 Admin management diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [API #83 route](../../../../../apps/study-server/app/api/v1.py)
+- [API #83 module](../../../../../apps/study-server/app/modules/admin/api_83_admin_lesson_detail)
+- [API #83 focused test source](../../../../../apps/study-server/tests/modules/admin/api_83_admin_lesson_detail/test_admin_lesson_detail.py)
+- [API #83 DD overview and open questions (unpublished)](../../../../../apps/study-server/docs/dd/83_admin_lesson_detail/02_Overview.md)
+- [API #86 dependency check source](../../../../../apps/study-server/app/modules/admin/api_86_admin_lesson_delete/query.py)
+- [Legacy Study DDL candidate](../../../../../infra/postgres/study-server/study.sql)
 - [V1-PILOT Study DDL](../../../../../infra/postgres/02_study_db.sql)
-- [Study Web design target](../../../../../.agents/web-study/design.md)
+- [Study Web design target](../../../../../../.agents/web-study/design.md)
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
-> CẦN_XÁC_NHẬN: Plan nguồn không có section verification/test được nhận diện.
+> chưa được nguồn hiện tại xác nhận: Plan nguồn không có section verification/test được nhận diện.
 
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).

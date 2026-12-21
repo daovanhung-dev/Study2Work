@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/mentor/courses/:courseId/lectures/new`
 - Status: registered in `mentor.route.ts`; route behavior is source-backed, browser runtime not verified.
-- Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `courseId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -40,7 +39,7 @@ flowchart LR
 - **Asset isolation:** never accept `owner_id`, URL, `content_type`, `size_bytes` or `status` from the client as authoritative #47 asset metadata. Upload via #34 and submit returned IDs only; server re-resolves owner/purpose/course.
 - **Side effects:** #34 object+metadata persist before #47. #47 atomically writes lesson and relation rows locally. These are not one cross-request transaction.
 - **Sensitive files:** API #34 currently returns a URL from configured public base; link access semantics/expiry and actual storage policy were not verified. Do not claim private/signed playback from screenshot text.
-- **No synthetic values:** do not save sample module/order, duration, rating/QA, course code, encoding status, preview/prerequisite or Draft status until their source/contract exists.
+- **No synthetic values:** do not save sample module/order, duration, rating/QA, course code, encoding status, preview/prerequisite or publication status until their source/contract exists.
 
 ### Trích từ DD nguồn: 2. Luồng tổng thể và ranh giới dữ liệu
 
@@ -107,7 +106,7 @@ sequenceDiagram
 - View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT/lock course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PENDING_REVIEW` → INSERT `lesson_uploads` theo thứ tự (nếu có) → insert root `LESSON` Content pointer with matching status → commit atomically → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
-- API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.
+- API #47 local DD remains `not published because contract decisions remain open` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.
 
 ### 2.4 Đọc sau khi tạo — API #48 / ME-05
 

@@ -9,7 +9,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Dùng lại trạng thái job thanh toán/gửi thông báo/export theo ownership.
-- Generic API #18 DD status remains **Draft** for non-notification kinds/lifecycle. The notification-only UUID/owner mapping used by SH-07 is implemented and tested locally.
+- Generic API #18 DD status remains **unpublished** for non-notification kinds/lifecycle. The notification-only UUID/owner mapping used by SH-07 is implemented and tested locally.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: 9. Bảo mật, accessibility và design system
@@ -39,5 +39,5 @@
 | `SH07-B05` | Generic operation tracking is broader than current screen scope | Notification-only #18 UUID lookup and owner-bound client caller are wired; payment/export lifecycle, generic result schema and polling policy are not implemented. | Keep the screen scoped to notification data; do not add generic kinds until their contracts are approved. |
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

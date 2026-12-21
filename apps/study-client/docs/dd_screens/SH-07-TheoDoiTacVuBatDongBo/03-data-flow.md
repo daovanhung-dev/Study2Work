@@ -51,7 +51,7 @@
 | Polling | Inventory yêu cầu dừng theo terminal; cadence/retry/terminal enum chưa có. | Không poll. 3000ms/backoff và `/operations/{id}/stream` là HTML prototype only. |
 | Persistence | Study `Operation` là logical schema. | `DB.sql` không có generic `operations` table. Current query derives notification operations from `notifications` and `notification_deliveries`; migration 009 adds notification `operation_id UUID`. Work Server `operations` table is not used. Live DB chưa xác minh. |
 
-`API #18` DD hiện ở trạng thái Draft/Needs Confirmation. Các câu hỏi Q-18-01…Q-18-05 (ID, owner, storage/enums/lifecycle, per-kind result/producers, 403/404) phải được quyết định ở nguồn contract trước khi SH-07 chuyển sang DD READY.
+`API #18` DD hiện ở trạng thái unpublished; contract decisions remain open. Các câu hỏi Q-18-01…Q-18-05 (ID, owner, storage/enums/lifecycle, per-kind result/producers, 403/404) phải được quyết định ở nguồn contract trước khi SH-07 chuyển sang DD READY.
 
 ### Trích từ DD nguồn: 8. Ma trận trạng thái và điều hướng
 
@@ -80,7 +80,6 @@ Notification status mapping is source-tested for the notification-only slice. Br
 - Source trace: [SH-07](../../screen_stitch/01_shared_auth_system/SH-07_theo-doi-tac-vu-bat-dong-bo/SH-07.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

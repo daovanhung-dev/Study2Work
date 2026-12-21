@@ -35,7 +35,7 @@ contract where it differs from current source.
 | `ST-20-EV-010` | `ST20-EV-10` / ST20-EV-10 — Header, breadcrumb và footer navigation | See source event detail below |
 | `ST-20-EV-011` | `ST20-EV-11` / ST20-EV-11 — Xử lý lỗi request và session | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

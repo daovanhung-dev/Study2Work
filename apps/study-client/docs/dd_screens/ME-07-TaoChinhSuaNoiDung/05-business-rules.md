@@ -23,7 +23,7 @@
 | `payload` | No source UI value; must be a JSON object | Current `Content.payload` object from #49 | Required by #50/#51; subtype/schema/editor/asset URI rules are `OPEN`. Placeholder is not payload data. |
 | `sort_order` UI / `order` response | #50 generates root order | #49 returns int32 `order`; #51 preserves current order | UI’s positive-number field cannot be written through #50/#51. Create starts at root order 0; reordering/update order needs contract/API. Disable or remove the editable field until approved. |
 | `parent_id` | #50 always writes `NULL` | #51 preserves current value | Not in either mutation request. Cannot choose/change parent from this form. |
-| `status` / “Lưu bản nháp” | #50 sets `PENDING_REVIEW` | #51 resets current row to `PENDING_REVIEW` | No status field in body. “Draft” label is not a current approved enum mapping. |
+| `status` / “Lưu bản nháp” | #50 sets `PENDING_REVIEW` | #51 resets current row to `PENDING_REVIEW` | No status field in body. prototype status label is not a current approved enum mapping. |
 | `version` | No initial version returned | #51 writes a prior-state snapshot | No version number/current-version pointer in #49/#50/#51 response; no concurrency token. |
 
 ### Error and side-effect boundary
@@ -80,5 +80,5 @@ Security and accessibility notes:
 | Live DB/runtime | Content tables exist in repository | DDL/migrations 006/007 local; live migration not verified; Study Web source wired | No runtime/deployment claim. |
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

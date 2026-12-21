@@ -1,6 +1,6 @@
 # AD-23 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 > **T122 current-source update (2026-11-20):** AD-23 applies the backend-matching positive signed-int64 route-ID guard before GET #98. Data access then validates the success envelope/business code, exact one-item Page metadata and response identity, plus Discussion/comment parent and author projections before rendering. #99/#100 actions remain blocked. `screen_complete.md` remains 62.5%; report evidence and moderation controls remain incomplete. No tests/build/lint/browser checks were run for this update.
 
@@ -15,7 +15,7 @@
 
 - API refs trong inventory: #98, #99, #100
 - Orchestration/data notes: GET #98 → PATCH #99 với action/reason hoặc DELETE #100 → refresh #97.
-- BE/source status và gate: **R #98** local route/module/query/model/validator/view/test source; API DD #98 stale `UNWIRED`; #99/#100 **D** catalog/Draft only, no local route. **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #98 report projection, #99 action/audit, #100 soft-delete policy, dismissal branch, target grain and Admin permission mapping remain unresolved.
+- BE/source status và gate: **R #98** local route/module/query/model/validator/view/test source; API DD #98 stale `UNWIRED`; #99/#100 **D** Catalog/unpublished DD only, no local route. **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #98 report projection, #99 action/audit, #100 soft-delete policy, dismissal branch, target grain and Admin permission mapping remain unresolved.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: Blockers requiring contract decisions

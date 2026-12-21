@@ -1,12 +1,34 @@
 # ME-06 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ME-06_markers.json](../../screen_stitch/04_mentor/ME-06_cay-noi-dung-khoa-hoc/ME-06_markers.json).
-- Bảng dưới đây mô tả marker của Stitch snapshot. Current Study Web chỉ hiện thực route/course ID, trạng thái tải/lỗi/rỗng, tree từ `Content[]`, raw status/order/parent ID, Add/Edit/Actions và workspace links; sample KPI, filter/search, expand/collapse, reorder và audit panels vẫn là design-only.
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.mentor-header` | Study2Work MENTOR Tổng quan Khóa học Chấm bài Hỗ trợ & hỏi đáp Thông báo M Mentor Example Mentor Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work MENTOR | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.mentor-nav` | Điều hướng Mentor | `252, 12, 834, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `409, 12, 96, 44` |
+| `UI-005` | `a` | `a.is-current` | Khóa học | `509, 12, 87, 44` |
+| `UI-006` | `a` | `a` | Chấm bài | `600, 12, 88, 44` |
+| `UI-007` | `a` | `a` | Hỗ trợ & hỏi đáp | `692, 12, 136, 44` |
+| `UI-008` | `a` | `a` | Thông báo | `832, 12, 97, 44` |
+| `UI-009` | `button` | `button.mentor-signout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-010` | `header` | `header.mentor-page-header` | Cây nội dung khóa học Xem nội dung khóa học theo thứ tự và cấp mục. | `80, 97, 1280, 93` |
+| `UI-011` | `h1` | `h1` | Cây nội dung khóa học | `80, 97, 1280, 44` |
+| `UI-012` | `section` | `section.mentor-card.mentor-state` | Chưa thể tải cây nội dung Local screenshot fixture intentionally unavailable. Thử tải lại | `80, 214, 1280, 113` |
+| `UI-013` | `h2` | `h2` | Chưa thể tải cây nội dung | `361, 254, 270, 33` |
+| `UI-014` | `button` | `button.mentor-button.mentor-button--light` | Thử tải lại | `979, 248, 100, 44` |
+| `UI-015` | `footer` | `footer.mentor-footer` | Study2Work Không gian giảng dạy Mentor | `0, 827, 1440, 73` |
+| `UI-016` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 842, 138, 44` |
+| `UI-017` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ME-06-EL-001` | `ME06-EL-01` | Logo Study2Work Mentor Portal |
@@ -54,7 +76,7 @@
 | #43 | `ME-06-EL-043` | `ME06-EL-43` | Footer brand và nội dung giới thiệu |
 | #44 | `ME-06-EL-044` | `ME06-EL-44` | Footer policy, liên kết và hỗ trợ |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 4. Element specification — 44 markers
 
@@ -95,7 +117,7 @@ Tọa độ nằm trong [ME-06_markers.json](../../screen_stitch/04_mentor/ME-06
 | 31 `ME06-EL-31` | Auto-Grading Rubric, Cấu hình, menu Lab | Không có API/event mapping trong #49–#53; route `href`/handler không gắn. EV-11/EV-17 `BLOCKED`. |
 | 32 `ME06-EL-32` | Quiz 02 row và số câu hỏi | Không có quiz type/payload schema/count trong #49. |
 | 33 `ME06-EL-33` | Bộ đề và menu Quiz | Không có API/route trong ME-06 trace; block tới khi có source. EV-11/EV-17. |
-| 34 `ME06-EL-34` | Bài 17 row trạng thái draft | API #49 trả raw `status`; `PENDING_REVIEW` là status được #50/#51 dùng, nhưng label “Draft” và draft/published distinction cần owner-approved mapping. EV-12. |
+| 34 `ME06-EL-34` | Bài 17 row trạng thái draft | API #49 trả raw `status`; `PENDING_REVIEW` là status được #50/#51 dùng, nhưng label “unpublished” và draft/published distinction cần owner-approved mapping. EV-12. |
 | 35 `ME06-EL-35` | “Xuất bản ngay (ME-08)” | JS mock đổi nhãn và row `data-status` tại browser. API #52 chỉ publish `APPROVED`; `PENDING_REVIEW→PUBLISHED` trả 422. EV-13 `BLOCKED` cho row draft hiện tại. |
 | 36 `ME06-EL-36` | Chapter 03 row và menu | Tên/count/18h là fixture; raw Content type và status mapping chưa có. Toggle/menu như #21. EV-05/EV-17. |
 | 37 `ME06-EL-37` | Chapter 04 row, capstone badge và menu | Tên/project/40h là fixture; không có project/chapter subtype trong #49. EV-05/EV-17. |
@@ -107,10 +129,10 @@ Tọa độ nằm trong [ME-06_markers.json](../../screen_stitch/04_mentor/ME-06
 | 43 `ME06-EL-43` | Footer brand/mô tả LMS | Static copy, không phải response #49. |
 | 44 `ME06-EL-44` | Footer policy, partner và hỗ trợ | Static link-like text; không có URL/event. Không tạo route từ nhãn hiển thị. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - Current states: invalid course ID, loading, ready, empty, not-found, forbidden, recoverable error/retry.
 - Actions thêm/sửa/hành động chỉ hiện sau phản hồi #49 hợp lệ xác nhận direct owner; không hiển thị khi đang tải, 403/404 hoặc lỗi.
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/04_mentor/ME-06_cay-noi-dung-khoa-hoc/ME-06.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

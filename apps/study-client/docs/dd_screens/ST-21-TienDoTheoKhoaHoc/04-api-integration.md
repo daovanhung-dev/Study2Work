@@ -1,6 +1,6 @@
 # ST-21 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-12-05
 
@@ -35,10 +35,10 @@ catalog/server/client use `ApiEnvelope<CourseProgress>`.
 - [Inventory / ST-21 / F07](../../list_screen.md)
 - [Original PNG](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/screen.png), [HTML companion](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/code.html), [render tĩnh](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/screen_rendered.png), [annotated image](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/screen_annotated.png), [marker map](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/ST-21_markers.json), [plan](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/ST-21_PLAN.md)
 - [API catalog](../../../../../docs/lists/list_api.md)
-- [API #37 overview](../../../../study-server/docs/dd/37_users_me_progress_course/02_Overview.md), [request](../../../../study-server/docs/dd/37_users_me_progress_course/03_Request.md), [response](../../../../study-server/docs/dd/37_users_me_progress_course/04_Response.md), [data mapping](../../../../study-server/docs/dd/37_users_me_progress_course/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/37_users_me_progress_course/06_Error.md), [open questions](../../../../study-server/docs/dd/37_users_me_progress_course/OPEN_QUESTIONS.md)
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-18 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio)
-- [DB table guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy Study DDL](../../../../../infra/postgres/study-server/DB.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql)
-- [Current Study route inventory](../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../.agents/web-study/design.md)
+- [API #37 overview](../../../../../apps/study-server/docs/dd/37_users_me_progress_course/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/37_users_me_progress_course/03_Request.md), [response](../../../../../apps/study-server/docs/dd/37_users_me_progress_course/04_Response.md), [data mapping](../../../../../apps/study-server/docs/dd/37_users_me_progress_course/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/37_users_me_progress_course/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/37_users_me_progress_course/02_Overview.md)
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-18 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio)
+- [DB table guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy Study DDL](../../../../../infra/postgres/study-server/study.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql)
+- [Current Study route inventory](../../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../../.agents/web-study/design.md)
 
 ### Trích từ DD nguồn: A.4. API và trạng thái source
 

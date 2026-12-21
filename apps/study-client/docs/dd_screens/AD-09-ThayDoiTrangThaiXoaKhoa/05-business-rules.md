@@ -7,7 +7,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Confirmation đổi trạng thái và cảnh báo enrollment/content phụ thuộc.
-- Gate/status: **R** local source #74/#76/#77 route/module/test; Angular route/page/#74 read caller exists and write actions remain gated. API DDs Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE; WRITE FLOW BLOCKED:** #76 body/enum/transition DERIVED; `archive` has no mapping; #77 dependency/repeat/restore/audit policy, AC-32 permission vs `ADMIN`, and live schema remain open; post-write reload is undecided. **RUNTIME NOT VERIFIED**
+- Gate/status: **R** local source #74/#76/#77 route/module/test; Angular route/page/#74 read caller exists and write actions remain gated. API DD remains unpublished. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE; WRITE FLOW BLOCKED:** #76 body/enum/transition DERIVED; `archive` has no mapping; #77 dependency/repeat/restore/audit policy, AC-32 permission vs `ADMIN`, and live schema remain open; post-write reload is undecided. **RUNTIME NOT VERIFIED**
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: F. Tiêu chí nghiệm thu và blocker
@@ -33,8 +33,8 @@
 5. Angular route/page/#74 caller and loading/loaded/error states exist; status/delete/reason controls remain disabled and there is no #76/#77 Web caller. API error/session handling and post-mutation GET/revalidation remain gated/open.
 6. Mockup enrollment/RBAC/protection/lifetime-retention claims are static. #74 counters are absent; #77's dependency check does not define a complete owner-approved policy.
 
-**Completion decision:** The screen DD records the evidence and open decisions, but cannot be `DD READY` while body/enum, delete policy, permission, persistence and write-navigation decisions remain unresolved. Final screen status: **DD BLOCKED** · **IMPLEMENTATION PARTIAL SOURCE; WRITE FLOW BLOCKED** · **RUNTIME NOT VERIFIED**. Local API #76/#77 source status can be `R`; their API DDs remain Draft.
+**Completion decision:** The screen DD records the evidence and open decisions, but cannot be `DD READY` while body/enum, delete policy, permission, persistence and write-navigation decisions remain unresolved. Final screen status: **DD BLOCKED** · **IMPLEMENTATION PARTIAL SOURCE; WRITE FLOW BLOCKED** · **RUNTIME NOT VERIFIED**. Local API #76/#77 source status can be `R`; their API DD remains unpublished.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

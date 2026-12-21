@@ -56,7 +56,7 @@
 
 - **Trigger/type:** Click disabled “Xem danh sách bài học liên kết (AD-12)” (#42); target click only after route/query handoff is defined.
 - **Current behavior:** HTML button is disabled. It does not navigate.
-- **Target handoff:** API #82 catalog declares optional `course:int64`; local #82 route/view validates it and binds it to `lessons.course_id`. Thus `/admin/lessons?course=<Course.id>` is a source-supported route/query candidate. Inventory lists only `/admin/lessons`, so whether AD-07 should append this query still needs route approval. API #82 DD is Draft because catalog response `ApiEnvelope<Lesson>` conflicts with local list response `ApiEnvelope<Lesson[]>`.
+- **Target handoff:** API #82 catalog declares optional `course:int64`; local #82 route/view validates it and binds it to `lessons.course_id`. Thus `/admin/lessons?course=<Course.id>` is a source-supported route/query candidate. Inventory lists only `/admin/lessons`, so whether AD-07 should append this query still needs route approval. API #82 DD is unpublished because catalog response `ApiEnvelope<Lesson>` conflicts with local list response `ApiEnvelope<Lesson[]>`.
 - **Result:** Current button remains disabled. If the candidate handoff is approved, AD-12 calls #82 with the selected ID; AD-07 itself does not call #82. No #82 request is made by #74.
 
 ### EV-06 — Ánh xạ các trường Course
@@ -128,7 +128,6 @@
 - Source trace: [AD-07](../../screen_stitch/05_admin/AD-07_chi-tiet-khoa-hoc-quan-tri/AD-07.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

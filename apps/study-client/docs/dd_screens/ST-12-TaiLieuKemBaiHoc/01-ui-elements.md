@@ -1,11 +1,36 @@
 # ST-12 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-12_markers.json](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/ST-12_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a.is-current` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1083, 12, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1139, 14, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1307, 12, 101, 44` |
+| `UI-012` | `nav` | `nav.crumbs` | Vị trí hiện tại | `284, 93, 1120, 19` |
+| `UI-013` | `a` | `a` | Khóa học của tôi | `284, 93, 93, 19` |
+| `UI-014` | `a` | `a` | Bài học | `397, 93, 41, 19` |
+| `UI-015` | `header` | `header.api-heading` | Tài liệu kèm bài học Tài liệu kèm theo bài học | `284, 134, 1120, 71` |
+| `UI-016` | `h1` | `h1` | Tài liệu kèm bài học | `284, 134, 318, 42` |
+| `UI-017` | `section` | `section.api-error` | Không thể kết nối lúc này. Vui lòng thử lại. Tải lại tài liệu | `284, 230, 1120, 109` |
+| `UI-018` | `button` | `button.api-button.secondary` | Tải lại tài liệu | `301, 278, 121, 44` |
+| `UI-019` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-12-EL-001` | `ST12-EL-01` | Study2Work LMS brand and the primary navigation in the top header |
@@ -36,7 +61,7 @@
 | #26 | `ST-12-EL-026` | `ST12-EL-26` | Static WCAG 2.1 AA Compliant badge in the footer |
 | #27 | `ST-12-EL-027` | `ST12-EL-27` | Terms, privacy and help anchors at lower-right |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -59,7 +84,7 @@
 | #13 `ST12-EL-13` | Heading “Trạng thái kiểm định khả năng kết nối”. | Static section title/icon; không có diagnostic API/source. | Không có event. |
 | #14 `ST12-EL-14` | Badge “Tự động làm mới mỗi 30s”. | Static text. Không có `setInterval`, timer, request hoặc focus/visibility behavior trong HTML. | Không tạo polling event nếu chưa có yêu cầu/cost/error policy. |
 | #15 `ST12-EL-15` | Thẻ API #26: “Schema Mismatch (Blocked)”, “Type: Lesson”. | Phản ánh mismatch catalog/DD, không phải runtime health check. Catalog: Student Bearer; GET; `lesson_id:int64!`; response `ApiEnvelope<Lesson>`; declared 200/401/403/404/500. Runtime route/module/test không tìm thấy. | `ST12-EV-01`; không thể đọc dữ liệu hiện tại. |
-| #16 `ST12-EL-16` | Thẻ API #12: “Design Only (Locked)”, “Pending Auth”. | Nhãn `Pending Auth` sai với current #12 route/catalog public/no Bearer. API DD còn Draft; source trả direct stored URL và thiếu auth/visibility/signer. | `ST12-EV-02`; không khẳng định auth pending là server behavior. |
+| #16 `ST12-EL-16` | Thẻ API #12: “Design Only (Locked)”, “Pending Auth”. | Nhãn `Pending Auth` sai với current #12 route/catalog public/no Bearer. API DD còn unpublished; source trả direct stored URL và thiếu auth/visibility/signer. | `ST12-EV-02`; không khẳng định auth pending là server behavior. |
 | #17 `ST12-EL-17` | Header Hand-off Technical Notes và subtitle. | Static annotation hướng frontend, không cấu hình/capability contract. | Không có event. |
 | #18 `ST12-EL-18` | Note cấm mở URL ngoài chính sách bảo mật. | Design recommendation; allowlist domain, URL parser, scheme, redirects và behavior chưa định nghĩa. | Liên quan `ST12-EV-02`; chưa đủ để triển khai an toàn. |
 | #19 `ST12-EL-19` | Note không giả lập tên/extension/size/URL. | Quy tắc prototype phù hợp yêu cầu không bịa dữ liệu; metadata thật chưa có do #26 contract/source thiếu. | Áp dụng khi thiết kế resource item; hiện không có item. |
@@ -72,9 +97,9 @@
 | #26 `ST12-EL-26` | Badge “WCAG 2.1 AA Compliant”. | Static claim; chưa có runtime accessibility audit. | Không có event. |
 | #27 `ST12-EL-27` | Nhóm Điều khoản dịch vụ/Chính sách bảo mật/Trợ giúp. | Ba anchors `href="#"`, `data-path` tĩnh; destination chưa được wire. | `ST12-EV-05`; không suy ra route. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: empty/loading/available/forbidden
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/ST-12.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

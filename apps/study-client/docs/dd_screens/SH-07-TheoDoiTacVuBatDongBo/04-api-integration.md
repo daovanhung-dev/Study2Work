@@ -1,6 +1,6 @@
 # SH-07 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -14,7 +14,7 @@
 - API #18 is `GET /api/v1/operations/{operation_id}` with a UUID path. It permits Student, Mentor and Admin sessions; query ownership is bound to the authenticated caller. Missing and non-owner operations return 404; invalid role/auth and internal errors retain their source error behavior.
 - SH-07 validates the UUID before calling #18, accepts only `NOTIFICATION_DISPATCH` with `QUEUED`, `FAILED` or `SENT`, and renders validated timestamps. It fetches on route entry and only on explicit manual refresh; there is no polling.
 - ME-14/#63 submits explicit selected recipients and text `content`; AD-20 obtains explicit Admin recipient choices through #68 and submits them to #93. Both producer responses return an Operation UUID used for SH-07 navigation.
-- API #18's general payment/export/result contract remains broader than this screen and stays Draft. API #63/#93 acceptance does not prove provider delivery. Focused UI/API tests pass; live DB/deployment/browser are unverified.
+- API #18's general payment/export/result contract remains broader than this screen and stays unpublished. API #63/#93 acceptance does not prove provider delivery. Focused UI/API tests pass; live DB/deployment/browser are unverified.
 
 - API refs trong inventory: #18
 - Orchestration/data notes: Chỉ GET #18 nếu đã có operation_id do BE xác nhận; không tự sinh ID, stop theo terminal state.
@@ -38,13 +38,13 @@
 | Polling | Inventory yêu cầu dừng theo terminal; cadence/retry/terminal enum chưa có. | Không poll. 3000ms/backoff và `/operations/{id}/stream` là HTML prototype only. |
 | Persistence | Study `Operation` là logical schema. | `DB.sql` không có generic `operations` table. Current query derives notification operations from `notifications` and `notification_deliveries`; migration 009 adds notification `operation_id UUID`. Work Server `operations` table is not used. Live DB chưa xác minh. |
 
-`API #18` DD hiện ở trạng thái Draft/Needs Confirmation. Các câu hỏi Q-18-01…Q-18-05 (ID, owner, storage/enums/lifecycle, per-kind result/producers, 403/404) phải được quyết định ở nguồn contract trước khi SH-07 chuyển sang DD READY.
+`API #18` DD hiện ở trạng thái unpublished; contract decisions remain open. Các câu hỏi Q-18-01…Q-18-05 (ID, owner, storage/enums/lifecycle, per-kind result/producers, 403/404) phải được quyết định ở nguồn contract trước khi SH-07 chuyển sang DD READY.
 
 ### Trích từ DD nguồn: Discrepancy và mapping producer
 
 | Nguồn | Current evidence | Ý nghĩa với SH-07 |
 |---|---|---|
-| API #18 | Catalog row `int64`; global ID convention, reusable `Operation.id` và AC-12/25/36/38 dùng UUID. API #18 DD Draft giữ cả hai. | Không thể chốt parse/validation của route ID hoặc đảm bảo ID từ producer gọi được endpoint. Không ép UUID sang int64 hoặc ngược lại. |
+| API #18 | Catalog row `int64`; global ID convention, reusable `Operation.id` và AC-12/25/36/38 dùng UUID. API #18 DD unpublished giữ cả hai. | Không thể chốt parse/validation của route ID hoặc đảm bảo ID từ producer gọi được endpoint. Không ép UUID sang int64 hoặc ngược lại. |
 | Payment API #17 | Catalog nói POST trả 202 `ApiEnvelope<Operation>`; hiện không có route/module/test payment #17. | Không có producer runtime chứng minh ID/result cho nhánh ST-06. |
 | Mentor notification #63 | Current source sinh UUID, ghi UUID đó vào notification rows, trả 202 `DESIGN_OPERATION_ACCEPTED` với `data:OperationResponse` (`NOTIFICATION_DISPATCH`, `QUEUED`) và `meta.notification_ids`; test source assert UUID. | Đây là source-backed producer shape cho notification Mentor, nhưng không chứng minh generic API #18 tồn tại. |
 | Mentor status #64 | Current GET dùng path `notification_id:int64`, kiểm tra MENTOR sender, đọc delivery outbox và trả Operation-like data với UUID ID; local states `QUEUED`, `FAILED`, `SENT`. | #64 không dùng operation UUID làm path và không cung cấp enum tổng quát (`RUNNING/SUCCEEDED/EXPIRED`). Không thay #18 bằng #64. |
@@ -57,7 +57,7 @@
 1. Caller (ST-06/ME-14/AD-20/AD-25 theo contract tương ứng) nhận một ID từ backend. Client chỉ điều hướng tới SH-07 sau khi ID field/path và producer response được thống nhất; không tự tạo ID và không suy từ notification ID sang operation ID.
 2. Router xác thực format theo kiểu ID đã được contract owner chốt. Hiện không có quyết định giữa UUID và int64; do đó chưa thể viết validator/canonicalizer.
 3. Backend phải thực thi Bearer authentication, role/ownership policy và lookup operation. SH-07 không tự xác thực quyền bằng `owner_id` trên client.
-4. The notification-only client/API mapping is now implemented: one GET on route entry and explicit manual refresh, with no query/body or polling. Generic ID/kind/result/producer contract questions remain open outside this screen slice.
+4. The notification-only client/API mapping is source-wired: one GET on route entry and explicit manual refresh, with no query/body or polling. Generic payment/export questions remain outside this screen scope.
 5. Client kiểm tra HTTP status, business code, envelope, field types và Operation status/kind theo canonical schema. Hiện các enum/result/ownership field mapping còn SOURCE_REQUIRED.
 6. Chỉ khi mapping status được phê duyệt mới render status thật, timestamp và hành động được phép. Không dựng %, countdown, kết quả thanh toán, sent count hoặc download URL nếu API không trả field được contract định nghĩa.
 7. Polling/SSE, cache, retry/backoff, interval, visibility/reconnect và điểm dừng phải được quyết định trước. HTML gợi ý hai cách nhưng không tạo contract.

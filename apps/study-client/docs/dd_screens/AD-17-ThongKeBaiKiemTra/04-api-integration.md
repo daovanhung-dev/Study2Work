@@ -1,6 +1,6 @@
 # AD-17 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -12,17 +12,17 @@
 - API refs trong inventory: #91
 - Orchestration/data notes: Angular route/page/caller invoke GET #91; direct catalog `ApiEnvelope<Quiz>` has no metric fields, while local source returns derived `AdminQuizStatistics` (counts/average/pass metrics). The page displays the local projection with a contract notice; it is not an approved API schema.
 - Before #91, the page validates raw `quizId` using the local server parser's full-string positive signed-int64 rules; invalid/missing values do not reach the API, and valid strings are not converted through JavaScript `Number`.
-- BE/source status and gate: **R** local #91 route/module/query/model/validator/test source and Angular route/page/API caller; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** direct Quiz vs local derived statistics response, metric/NULL/rounding approval, AC-35 quiz-management permission vs shared `ADMIN`, legacy schema/live DB remain open; screenshot distribution/completion/duration/background/connectivity claims unsupported; **RUNTIME NOT VERIFIED**
+- BE/source status and gate: **R** local #91 route/module/query/model/validator/test source and Angular route/page/API caller; API DD remains unpublished. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** direct Quiz vs local derived statistics response, metric/NULL/rounding approval, AC-35 quiz-management permission vs shared `ADMIN`, legacy schema/live DB remain open; screenshot distribution/completion/duration/background/connectivity claims unsupported; **RUNTIME NOT VERIFIED**
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: Nguồn truy vết
 
 - [Screen inventory row 75](../../list_screen.md) and [AD-15 DD](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15.md).
-- [AC-35 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), nodes n4 and n11–n13, edge STATISTICS.
+- [AC-35 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), nodes n4 and n11–n13, edge STATISTICS.
 - [API catalog #91](../../../../../docs/lists/list_api.md), row #91.
-- [API #91 overview](../../../../study-server/docs/dd/91_admin_quizzes_statistics/02_Overview.md), [request](../../../../study-server/docs/dd/91_admin_quizzes_statistics/03_Request.md), [response](../../../../study-server/docs/dd/91_admin_quizzes_statistics/04_Response.md), [data mapping](../../../../study-server/docs/dd/91_admin_quizzes_statistics/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/91_admin_quizzes_statistics/06_Error.md), and [open questions](../../../../study-server/docs/dd/91_admin_quizzes_statistics/OPEN_QUESTIONS.md); all Draft — Needs Confirmation.
-- Current server source: [route](../../../../study-server/app/api/v1.py), [models](../../../../study-server/app/modules/admin/api_91_admin_quizzes_statistics/models.py), [validator](../../../../study-server/app/modules/admin/api_91_admin_quizzes_statistics/validate.py), [query](../../../../study-server/app/modules/admin/api_91_admin_quizzes_statistics/query.py), [handler](../../../../study-server/app/modules/admin/api_91_admin_quizzes_statistics/view.py), and [HTTP test source](../../../../study-server/tests/modules/admin/api_91_admin_quizzes_statistics/test_admin_quizzes_statistics.py).
-- [Existing API test report](../../../../study-server/docs/testing/api-test-report-2026-11-01.md) records #91 success path PASS. T006 focused results: Angular AD-17 page/route 5/5 and #91 API pytest 19/19 (fake session/query; one Starlette/httpx deprecation warning).
+- [API #91 overview](../../../../../apps/study-server/docs/dd/91_admin_quizzes_statistics/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/91_admin_quizzes_statistics/03_Request.md), [response](../../../../../apps/study-server/docs/dd/91_admin_quizzes_statistics/04_Response.md), [data mapping](../../../../../apps/study-server/docs/dd/91_admin_quizzes_statistics/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/91_admin_quizzes_statistics/06_Error.md), and [API DD overview](../../../../../apps/study-server/docs/dd/91_admin_quizzes_statistics/02_Overview.md); all not published because contract decisions remain open.
+- Current server source: [route](../../../../../apps/study-server/app/api/v1.py), [models](../../../../../apps/study-server/app/modules/admin/api_91_admin_quizzes_statistics/models.py), [validator](../../../../../apps/study-server/app/modules/admin/api_91_admin_quizzes_statistics/validate.py), [query](../../../../../apps/study-server/app/modules/admin/api_91_admin_quizzes_statistics/query.py), [handler](../../../../../apps/study-server/app/modules/admin/api_91_admin_quizzes_statistics/view.py), and [HTTP test source](../../../../../apps/study-server/tests/modules/admin/api_91_admin_quizzes_statistics/test_admin_quizzes_statistics.py).
+- [Existing API test report](../../../../../apps/study-server/docs/testing/api-test-report-2026-11-01.md) records #91 success path PASS. T006 focused results: Angular AD-17 page/route 5/5 and #91 API pytest 19/19 (fake session/query; one Starlette/httpx deprecation warning).
 - Angular source: route in `src/app/features/admin/admin.routes.ts`, page/service in `src/app/features/admin/AD17/`, and current focused page/route specs. Separate UI prototype files: [original screenshot](../../screen_stitch/05_admin/AD-17_thong-ke-bai-kiem-tra/screen.png), [HTML](../../screen_stitch/05_admin/AD-17_thong-ke-bai-kiem-tra/code.html), [marker map](../../screen_stitch/05_admin/AD-17_thong-ke-bai-kiem-tra/AD-17_markers.json), [marker overlay](../../screen_stitch/05_admin/AD-17_thong-ke-bai-kiem-tra/AD-17_markers.svg), [annotated screenshot](../../screen_stitch/05_admin/AD-17_thong-ke-bai-kiem-tra/screen_annotated.png). The prototype does not call the API.
 
 ### Trích từ DD nguồn: API #91 — direct catalog contract
@@ -34,7 +34,7 @@
 | Path | `quiz_id:int64!`; API catalog không khai báo body hoặc query parameter. |
 | Success | HTTP 200, `DESIGN_RESOURCE_RETRIEVED`, `ApiEnvelope<Quiz>`. Schema Quiz không khai báo analytics fields. |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 404 `DESIGN_RESOURCE_NOT_FOUND`; 500 `DESIGN_INTERNAL_ERROR`. |
-| API DD status | `Draft — Needs Confirmation`; response schema, metrics, thresholds, schema và permission vẫn mở. |
+| API DD status | `not published because contract decisions remain open`; response schema, metrics, thresholds, schema và permission vẫn mở. |
 
 ### Trích từ DD nguồn: Local API #91 behavior — không thay direct contract
 

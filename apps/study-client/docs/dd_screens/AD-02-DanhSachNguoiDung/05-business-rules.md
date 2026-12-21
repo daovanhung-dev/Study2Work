@@ -36,7 +36,7 @@
 1. `ADMIN` JWT claim hiện là fallback cho AC-31 user-management permission; permission/tenant policy chưa được owner duyệt.
 2. UI role/status values không có enum contract. Không tự map `instructor→MENTOR`, `locked→SUSPENDED`, hoặc chữ thường sang uppercase.
 3. Search-by-ID trong placeholder không được API #68 hỗ trợ; API chỉ tìm full_name/email.
-4. PII email/phone, audit access, lifecycle/deleted visibility và null/omit policy còn mở trong API #68 Draft DD.
+4. PII email/phone, audit access, lifecycle/deleted visibility và null/omit policy còn mở trong API #68 unpublished DD.
 5. User creation is implemented through the approved API #105 extension; user export, guide target, server sync và audit/health claims remain unsupported.
 6. Local #68/#105 query legacy BIGINT `users`; live schema/migration/deployment chưa xác minh và V1-PILOT UUID model khác cấu trúc.
 7. Focused AD-02 tests cover local #105 form/error/success behavior; browser reached the login gate only. API #105 tests use fake DB sessions and do not verify authenticated frontend, live schema, or deployment.
@@ -55,5 +55,5 @@
 - Open: fine-grained user-management permission, approved PII export audit policy, live DB/schema verification, Chrome/browser acceptance and deployment remain unverified.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

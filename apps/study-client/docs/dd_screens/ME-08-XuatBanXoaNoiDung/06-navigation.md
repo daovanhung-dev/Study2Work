@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: navigation state may not be present on direct entry; the page shows the invalid-context state and links to the course list. Browser/runtime is not verified.
 - Invalid/missing ID: missing or malformed `contentId`/`courseId` blocks hydration; an ID absent from the current #49 collection shows not-found.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -32,4 +31,4 @@ flowchart LR
 
 ## Source navigation and flow detail
 
-> CẦN_XÁC_NHẬN: DD nguồn không có section navigation riêng; inventory links dưới đây là expected links, chưa chứng minh router runtime.
+> chưa được nguồn hiện tại xác nhận: DD nguồn không có section navigation riêng; inventory links dưới đây là expected links, chưa chứng minh router runtime.

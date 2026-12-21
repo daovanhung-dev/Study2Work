@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/student/enroll/result/:courseId`
 - Status: candidate/design route; Study Web `UNWIRED` unless source code proves otherwise.
-- Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `courseId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -90,7 +89,7 @@ Không được hiển thị `enrolled`, gọi #19 lặp lại, hay chuyển th�
 
 | API | Request / quyền | Success | Errors | Runtime/effect boundary |
 |---|---|---|---|---|
-| #18 | `GET /api/v1/operations/{operation_id}`; Bearer JWT; row path `int64!`, AC/shared schema `uuid` | 200 `DESIGN_OPERATION_RETRIEVED`; `ApiEnvelope<Operation>` | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR` | Catalog/Draft only; no Study route/store/query/test. Owner vs owner/Admin, Operation fields/lifecycle/result, ID handoff and poll cadence unresolved; AC-12 node detached. |
+| #18 | `GET /api/v1/operations/{operation_id}`; Bearer JWT; row path `int64!`, AC/shared schema `uuid` | 200 `DESIGN_OPERATION_RETRIEVED`; `ApiEnvelope<Operation>` | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR` | Catalog/unpublished DD only; no Study route/store/query/test. Owner vs owner/Admin, Operation fields/lifecycle/result, ID handoff and poll cadence unresolved; AC-12 node detached. |
 | #19 | `POST /api/v1/courses/{course_id}/enrollments`; Bearer Student; path `course_id:int64!`; body `{course_id:int64!, user từ JWT:string!}` per catalog notation | 201 `DESIGN_RESOURCE_CREATED`; `ApiEnvelope<Enrollment>` | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 422 `DESIGN_VALIDATION_ERROR`, 409 `DESIGN_STATE_CONFLICT`, 500 `DESIGN_INTERNAL_ERROR` | Catalog/API DD only. AC describes Enrollment + Progress transaction; no runtime route/query/model/test. Identity field, eligibility, duplicates/transaction, status/lesson initialization and DDL/live schema remain unresolved. |
 | #20 | `GET /api/v1/users/me/courses`; Bearer Student; optional query `status:string`, `page:int32`; no body | 200 `DESIGN_RESOURCE_RETRIEVED`; `ApiEnvelope<UserProfile>` | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR` | Catalog/API DD only. AC-13 requires Enrollment+Course list and separate #21 progress; schema/filter/page/empty/identity mismatch; no runtime route/query/model/test. |
 

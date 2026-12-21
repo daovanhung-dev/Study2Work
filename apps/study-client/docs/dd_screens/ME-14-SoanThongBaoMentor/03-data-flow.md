@@ -79,7 +79,6 @@ Các luồng/code excerpts trong phần này mô tả prototype và quyết đ�
 - Source trace: [ME-14](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/ME-14.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.
@@ -89,7 +88,7 @@ Các luồng/code excerpts trong phần này mô tả prototype và quyết đ�
 - ME14 reads the ME13 handoff from Angular router state, removes `courseId` and `recipients` from the current history entry, and validates positive safe-ID course/Student values, unique recipients and string display names. Missing/invalid state is gated with a link back to ME13. The selected values remain only in component memory.
 - Title and body are editable in local signal state; preview, title character count and body word count update from that local state. Editing is local only; no draft persistence or #63 request occurs until explicit submit.
 - Current source submits trimmed text content and explicit `PUSH`/`EMAIL` values through #63, accepts only a validated HTTP 202 response, and routes the accepted UUID to SH-07. Accepted state locks the form. Ambiguous network or malformed-success outcomes block blind resend for the current page because the API has no idempotency key; a confirmed HTTP failure is shown separately.
-- API #63 has no `course_id`, so it cannot bind the recipients to the exact ME-13 course. Focused Mentor tests pass; browser/live API/DB/provider runtime is unverified. Draft persistence is not implemented.
+- API #63 has no `course_id`, so it cannot bind the recipients to the exact ME-13 course. Focused Mentor tests pass; browser/live API/DB/provider runtime is unverified. draft persistence is not implemented.
 
 ## 8. Trace
 [Events](02-events.md) · [API](04-api-integration.md) · [Rules](05-business-rules.md)

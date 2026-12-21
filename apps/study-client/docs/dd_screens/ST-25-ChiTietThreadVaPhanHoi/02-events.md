@@ -22,7 +22,7 @@
 | `ST-25-EV-017` | `ST25-EV-17` / ST25-EV-17 — Quay lại ST-23 | See source event detail below |
 | `ST-25-EV-018` | `ST25-EV-18` / ST25-EV-18 — Session/access/API/transport and moderation errors | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -36,7 +36,7 @@ Mọi event dưới đây mô tả `EXPECTED` flow; `CURRENT` UI/API không đư
 - **Điều kiện:** Expected Student signed in và được phép tham gia course discussion theo AC-19; permission predicate chưa có contract cụ thể.
 - **Input:** Route `/student/discussions/:discussionId`; `discussionId` dự kiến là `discussion_id:int64!`; Student Bearer token nếu session layer được xây dựng. Param lấy từ route, không từ screenshot.
 - **Xử lý:** (1) Route/auth guard hiện chưa tồn tại; (2) không suy user/session từ header mẫu; (3) khi contract được duyệt, kiểm tra parse/path semantics theo catalog; (4) gọi GET #42, không thêm query/body.
-- **API:** `GET /api/v1/discussions/{discussion_id}`; Student Bearer; success 200 `DESIGN_RESOURCE_RETRIEVED`; errors 401/403/404/500 theo catalog. Page detail semantics vẫn Draft.
+- **API:** `GET /api/v1/discussions/{discussion_id}`; Student Bearer; success 200 `DESIGN_RESOURCE_RETRIEVED`; errors 401/403/404/500 theo catalog. Page detail semantics vẫn unpublished.
 - **Output:** Expected chuyển `loading → ready` khi hợp đồng trả thread; current route/request không tồn tại.
 - **Ngoại lệ:** Invalid/missing ID mapping, expired session UX, inaccessible-vs-not-found concealment, network retry và error copy chưa được quyết định. API #42 DD đề xuất malformed ID → 404 nhưng là DERIVED.
 
@@ -115,7 +115,7 @@ Mọi event dưới đây mô tả `EXPECTED` flow; `CURRENT` UI/API không đư
 - **Element / loại:** Click ST25-EL-20 rows or see-more control.
 - **Điều kiện:** Related rows exist only in screenshot.
 - **Input:** No relation, ranking, discussion IDs or pagination source identified.
-- **Xử lý:** Do not query #39 based only on visual placement; #39 is a list API with draft query semantics and this screen does not specify related filter/route contract.
+- **Xử lý:** Do not query #39 based only on visual placement; #39 is a list API with proposed query semantics and this screen does not specify related filter/route contract.
 - **API:** No related discussion API/parameter is approved.
 - **Output:** Navigation is unverified and disabled from implementable DD.
 - **Ngoại lệ:** Missing item, ordering, inaccessible thread and return context are unspecified.
@@ -158,7 +158,7 @@ Mọi event dưới đây mô tả `EXPECTED` flow; `CURRENT` UI/API không đư
 - **Xử lý:** (1) Keep text local while editing; (2) F07 disallows assumed autosave; (3) required/blank/min/max/trim/normalization rules are not set; (4) do not cast/encode string into catalog `content:int64`; (5) do not derive author from screenshot avatar.
 - **API:** No request until #41 content representation is resolved.
 - **Output:** Visual draft may be described, but persistence/validation cannot be specified as approved.
-- **Ngoại lệ:** Refresh/loss-of-draft, empty text and character-limit errors have no contract.
+- **Ngoại lệ:** Refresh/loss-of-unpublished, empty text and character-limit errors have no contract.
 
 ### ST25-EV-14 — Formatting toolbar / Markdown help
 
@@ -176,7 +176,7 @@ Mọi event dưới đây mô tả `EXPECTED` flow; `CURRENT` UI/API không đư
 - **Điều kiện:** Expected active Student, permitted thread, valid `discussion_id`, non-empty valid content and no in-flight submit. Content/access validation contracts are still open; screenshot includes enabled-looking CTA but is not runtime evidence.
 - **Input:** Path `discussion_id:int64!`; body `{content:int64!}`; Bearer JWT. UI value is a string and cannot safely populate the catalog integer field.
 - **Xử lý:** (1) Read UI string without normalization rule; (2) verify no request can be formed until contract approval; (3) if approved later, one local in-flight guard can prevent concurrent double click per inventory; no idempotency key or safe retry is cataloged; (4) send POST only after a confirmed mapping exists; (5) parse exact success/error code, without inventing status codes.
-- **API:** `POST /api/v1/discussions/{discussion_id}/comments`; Student Bearer; 201 `DESIGN_RESOURCE_CREATED`; 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR`. Response `ApiEnvelope<Page<Discussion>>`; item/page semantics Draft.
+- **API:** `POST /api/v1/discussions/{discussion_id}/comments`; Student Bearer; 201 `DESIGN_RESOURCE_CREATED`; 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR`. Response `ApiEnvelope<Page<Discussion>>`; item/page semantics unpublished.
 - **Output:** Current result is `BLOCKED` before network request. If a future approved implementation receives 201, proceed to EV-16; do not take sample comments/counts as response.
 - **Ngoại lệ:** Ambiguous network after server commit can duplicate if blindly retried; API has no idempotency contract. Draft retention, error copy and retry policy are unconfirmed.
 

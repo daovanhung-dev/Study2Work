@@ -1,13 +1,63 @@
 # AD-01 — UI Elements
 
-> **Current source note (2026-12-05):** `AdminLayout` supplies the authenticated identity and route navigation. `AD01Page` calls API #101 on entry, preset selection and refresh, then displays four created-record counts. The three date presets are active outside loading and the current default is 30 inclusive Vietnam-calendar days. Activity, audit and service-health data remain unavailable; screenshot-only status/compliance claims are not verified. KPI meaning, date policy, report-specific permission and live runtime remain open or unverified.
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-01_markers.json](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/AD-01_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item.nav-item--current` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn quản trị | `280, 99, 129, 19` |
+| `UI-012` | `h1` | `#page-title` | Tổng quan quản trị | `305, 193, 427, 41` |
+| `UI-013` | `h2` | `#shortcuts-title` | Lối tắt quản lý trực tiếp | `280, 308, 274, 31` |
+| `UI-014` | `a` | `a.shortcut-card` | Quản lý người dùng Hồ sơ và trạng thái người dùng | `280, 350, 368, 88` |
+| `UI-015` | `a` | `a.shortcut-card` | Quản lý khóa học Chương trình và nội dung học | `660, 350, 368, 88` |
+| `UI-016` | `a` | `a.shortcut-card` | Hàng đợi kiểm duyệt Bài nộp và học liệu cần xem xét | `1040, 350, 368, 88` |
+| `UI-017` | `h2` | `#insights-title` | Người học và khóa học | `280, 489, 190, 23` |
+| `UI-018` | `button` | `button` | Hôm nay | `1023, 464, 77, 44` |
+| `UI-019` | `button` | `button` | 7 ngày qua | `1103, 464, 89, 44` |
+| `UI-020` | `button` | `button.is-selected` | 30 ngày qua | `1194, 464, 96, 44` |
+| `UI-021` | `button` | `button.refresh-button` | Làm mới | `1302, 464, 106, 44` |
+| `UI-022` | `article` | `article.insight-card` | Chưa tải được Tài khoản học viên — Không thể tải tài khoản học viên. Hãy thử làm mới số liệu. | `280, 522, 273, 176` |
+| `UI-023` | `div` | `div.insight-card-heading` | Chưa tải được | `296, 538, 241, 34` |
+| `UI-024` | `article` | `article.insight-card` | Chưa tải được Khóa học — Không thể tải khóa học. Hãy thử làm mới số liệu. | `565, 522, 273, 176` |
+| `UI-025` | `div` | `div.insight-card-heading` | Chưa tải được | `581, 538, 241, 34` |
+| `UI-026` | `article` | `article.insight-card` | Chưa tải được Lượt hoàn thành khóa học — Không thể tải lượt hoàn thành trong kỳ. Hãy thử làm mới số liệu. | `850, 522, 273, 176` |
+| `UI-027` | `div` | `div.insight-card-heading` | Chưa tải được | `866, 538, 241, 34` |
+| `UI-028` | `article` | `article.insight-card.insight-card--unavailable` | Chưa có dữ liệu Khóa học được quan tâm Chưa khả dụng API hiện chưa cung cấp xếp hạng mức độ quan tâm theo khóa | `1135, 522, 273, 176` |
+| `UI-029` | `div` | `div.insight-card-heading` | Chưa có dữ liệu | `1151, 538, 241, 34` |
+| `UI-030` | `h2` | `#progress-title` | Tiến độ học tập | `325, 837, 133, 22` |
+| `UI-031` | `div` | `div.progress-message.progress-message--error` | Không thể tải tiến độ học. Hãy thử làm mới số liệu. Thử lại | `305, 895, 1078, 76` |
+| `UI-032` | `button` | `button` | Thử lại | `1297, 911, 70, 44` |
+| `UI-033` | `div` | `div.report-error` | Không thể tải số liệu. Hãy kiểm tra kết nối rồi thử lại. Thử lại | `298, 1128, 1092, 74` |
+| `UI-034` | `button` | `button` | Thử lại | `1301, 1144, 70, 44` |
+| `UI-035` | `h2` | `#activity-title` | Hoạt động hệ thống gần đây | `363, 1302, 194, 19` |
+| `UI-036` | `button` | `button.activity-refresh` | Làm mới hoạt động gần đây | `854, 1368, 106, 44` |
+| `UI-037` | `div` | `div.activity-state.activity-state--error` | Chưa thể tải hoạt động Chưa thể tải hoạt động. Hãy kiểm tra kết nối rồi thử lại. Thử lại | `303, 1434, 673, 200` |
+| `UI-038` | `h3` | `h3` | Chưa thể tải hoạt động | `559, 1508, 162, 20` |
+| `UI-039` | `button` | `button.activity-retry` | Thử lại | `606, 1569, 68, 44` |
+| `UI-040` | `h2` | `#services-title` | Tình trạng dịch vụ | `1096, 1302, 123, 19` |
+| `UI-041` | `button` | `button.activity-refresh` | Kiểm tra ngay | `1231, 1368, 137, 44` |
+| `UI-042` | `div` | `div.activity-state.activity-state--error` | Chưa thể tải tình trạng dịch vụ Chưa thể cập nhật tình trạng hệ thống. Hãy thử lại. Thử lại | `1036, 1428, 349, 150` |
+| `UI-043` | `h3` | `h3` | Chưa thể tải tình trạng dịch vụ | `1096, 1464, 81, 78` |
+| `UI-044` | `button` | `button.activity-retry` | Thử lại | `1295, 1488, 68, 44` |
+| `UI-045` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1698, 1192, 49` |
+| `UI-046` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `12, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-01-EL-001` | `not supplied in marker JSON` | Study2Work LMS Admin brand |
@@ -46,7 +96,7 @@
 | #34 | `AD-01-EL-034` | `not supplied in marker JSON` | RBAC standards footer link |
 | #35 | `AD-01-EL-035` | `not supplied in marker JSON` | Technical support footer link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -90,9 +140,9 @@ Mỗi marker đại diện một component/control. Label, icon và nội dung c
 | 34 | RBAC standards — footer link | “Tiêu chuẩn phân quyền RBAC”; `href="#"`. | Placeholder anchor, destination chưa xác định. | EV-08 |
 | 35 | Technical support — footer link | “Hỗ trợ kỹ thuật hệ thống”; `href="#"`. | Placeholder anchor, destination chưa xác định. | EV-08 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/partial/no-data/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/AD-01.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

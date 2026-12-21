@@ -20,7 +20,7 @@
 | `AD-20-EV-011` | `Source heading` / EV-11 — Accepted/Correlation/Delivered panel | See source event detail below |
 | `AD-20-EV-012` | `Source heading` / EV-12 — Health, bell, account và footer status | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -93,7 +93,7 @@
 - **Element/type:** #36; button click.
 - **Precondition/input:** Không có handler; form có thể chứa title/content và native choices.
 - **Xử lý hiện tại:** Click không tạo side effect, không có loading/success/error state.
-- **API:** Không có draft-create endpoint/field được xác nhận. #93 không có `action`, `status` hoặc `scheduled_at`; #94 update draft/scheduled không xác định cách tạo draft mới.
+- **API:** Không có unpublished-create endpoint/field được xác nhận. #93 không có `action`, `status` hoặc `scheduled_at`; #94 update draft/scheduled không xác định cách tạo draft mới.
 - **Output/ngoại lệ:** Không có dữ liệu được lưu. Không hiển thị thành công. Chức năng bị block tới khi owner chỉ rõ API/body/lifecycle của draft.
 
 ### EV-09 — Gửi thông báo ngay

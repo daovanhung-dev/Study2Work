@@ -34,10 +34,10 @@
 | ST12-B08 | Không có danh sách resource hoặc trigger chọn item, mặc dù inventory định tuyến #26 → #12. | `screen.png`/`code.html`. | Không có `resource_id` hợp lệ để gọi #12; cần loaded-state design/contract. |
 | ST12-B09 | Back, discussion, header/footer destinations chưa wire/context. | HTML `href="#"`, `data-path`; ST-11/GS-07 DD. | Không xác định lesson position, course discussion hay return destination. |
 | ST12-B10 | Candidate schema/contract khác nhau; live schema chưa xác minh. | Resource contract có `visibility`; legacy `DB.sql` không có field đó và `lesson_id` nullable; V1-PILOT UUID model không có `resources` table declaration. | Không suy đoán visibility, mandatory parent, schema mapping hoặc production DB behavior. |
-| ST12-B11 | API #12 DD cover nói chưa có runtime/OpenAPI verification, không phản ánh route/test source hiện tại. | Current `app/api/v1.py`, API #12 module và focused test source có route/response/OpenAPI-path assertion; API DD vẫn Draft; test chưa chạy. | Giữ `SOURCE_BACKED LOCALLY` khác với DD approval/test/runtime verification; không dùng stale cover làm trạng thái source. |
+| ST12-B11 | API #12 DD cover nói chưa có runtime/OpenAPI verification, không phản ánh route/test source hiện tại. | Current `app/api/v1.py`, API #12 module và focused test source có route/response/OpenAPI-path assertion; API DD vẫn unpublished; test chưa chạy. | Giữ `SOURCE_BACKED LOCALLY` khác với DD approval/test/runtime verification; không dùng stale cover làm trạng thái source. |
 
 **Phân loại cuối:** `DD BLOCKED`; `IMPLEMENTATION BLOCKED`; `RUNTIME NOT VERIFIED`. Tài liệu này ghi trace hiện có và quyết định còn thiếu; không tuyên bố đạt DD READY.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

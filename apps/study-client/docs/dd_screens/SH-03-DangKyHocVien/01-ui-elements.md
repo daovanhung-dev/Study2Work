@@ -1,11 +1,47 @@
 # SH-03 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [SH-03_markers.json](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/SH-03_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.site-header` | Study2Work Trang chủ Khóa học Tìm kiếm Đăng nhập Đăng ký | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work — Trang chủ | `32, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.primary-nav` | Điều hướng chính | `553, 12, 290, 44` |
+| `UI-004` | `a` | `a` | Trang chủ | `553, 12, 95, 44` |
+| `UI-005` | `a` | `a` | Khóa học | `655, 12, 90, 44` |
+| `UI-006` | `a` | `a` | Tìm kiếm | `754, 12, 90, 44` |
+| `UI-007` | `a` | `a.login-link` | Đăng nhập | `1208, 12, 102, 44` |
+| `UI-008` | `a` | `a.register-link.is-active` | Đăng ký | `1320, 12, 88, 44` |
+| `UI-009` | `section` | `section.register-card` | Đăng ký tài khoản học viên Nhập thông tin để tạo tài khoản mới trên hệ thống Study2Work. Họ và tên Địa chỉ ema | `460, 101, 520, 566` |
+| `UI-010` | `header` | `header.register-heading` | Đăng ký tài khoản học viên Nhập thông tin để tạo tài khoản mới trên hệ thống Study2Work. | `495, 136, 450, 67` |
+| `UI-011` | `h1` | `#register-title` | Đăng ký tài khoản học viên | `495, 136, 450, 36` |
+| `UI-012` | `label` | `label` | Họ và tên | `495, 227, 450, 21` |
+| `UI-013` | `input` | `#register-fullname` | Nhập họ và tên | `495, 254, 450, 46` |
+| `UI-014` | `label` | `label` | Địa chỉ email | `495, 318, 450, 21` |
+| `UI-015` | `input` | `#register-email` | example@domain.com | `495, 345, 450, 46` |
+| `UI-016` | `label` | `label` | Mật khẩu | `495, 408, 450, 21` |
+| `UI-017` | `input` | `#register-password` | Nhập mật khẩu | `508, 437, 384, 44` |
+| `UI-018` | `button` | `button.password-toggle` | Hiện mật khẩu | `896, 437, 44, 44` |
+| `UI-019` | `button` | `button.submit-button` | Tạo tài khoản | `495, 526, 450, 46` |
+| `UI-020` | `footer` | `footer.login-prompt` | Đã có tài khoản? Đăng nhập | `495, 594, 450, 38` |
+| `UI-021` | `a` | `a` | Đăng nhập | `737, 612, 71, 20` |
+| `UI-022` | `footer` | `footer.site-footer.site-footer--arrived` | Study2Work KHÁM PHÁ Trang chủ Khóa học Tìm kiếm TÀI KHOẢN Đăng nhập Đăng ký | `0, 715, 1440, 327` |
+| `UI-023` | `a` | `a.study-brand.study-brand--lg` | Study2Work — Trang chủ | `32, 801, 319, 64` |
+| `UI-024` | `nav` | `nav` | Khám phá | `32, 970, 922, 44` |
+| `UI-025` | `a` | `a` | Trang chủ | `32, 970, 95, 44` |
+| `UI-026` | `a` | `a` | Khóa học | `135, 970, 90, 44` |
+| `UI-027` | `a` | `a` | Tìm kiếm | `233, 970, 90, 44` |
+| `UI-028` | `nav` | `nav` | Tài khoản | `1002, 970, 406, 44` |
+| `UI-029` | `a` | `a` | Đăng nhập | `1002, 970, 102, 44` |
+| `UI-030` | `a` | `a` | Đăng ký | `1112, 970, 83, 44` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `SH-03-EL-001` | `SH03-EL-01` | Logo S2W và nhận diện Study2Work |
@@ -16,7 +52,7 @@
 | #6 | `SH-03-EL-006` | `SH03-EL-06` | Nút tạo tài khoản |
 | #7 | `SH-03-EL-007` | `SH03-EL-07` | Liên kết đăng nhập tới SH-02 |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 4. Thuộc tính phần tử được đánh số
 
@@ -34,9 +70,9 @@ Số marker khớp [ảnh chú thích](../../screen_stitch/01_shared_auth_system
 
 Thẻ trắng bo góc và nền trang là vùng trình bày, không được đánh số riêng vì không có sự kiện. HTML mẫu còn chứa đoạn mô phỏng lỗi dùng cho kiểm tra chất lượng nhưng đang rỗng; hàm `setFormState` tham chiếu `alert-409` và các nút trạng thái nhưng các phần tử đó không tồn tại trong tài liệu. Không coi bộ mô phỏng này là bộ xử lý lỗi thực.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: validating/submitting/409/422/201
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/SH-03.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

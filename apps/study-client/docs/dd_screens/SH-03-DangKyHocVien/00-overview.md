@@ -4,12 +4,25 @@
 |---|---|
 | Screen ID | `SH-03` |
 | Module | Shared / Auth / System |
-| Route | `/register` — route unit test pass; local Chrome headless đã render sau hydration ở desktop/mobile; deployment/deep-link chưa xác minh |
+| Current source route | `/register` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | SH-03 hoàn thiện 100% theo rubric tĩnh UI/UX/logic/API; API #01 registration, validated result and one-use SH-04 handoff are source-wired and focused tests pass; email delivery/account lifecycle and deployment remain outside verified runtime |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Published — đối chiếu với Study Web source; không còn blocker thiết kế/API/nghiệp vụ trong phạm vi DD. |
+| Source / implementation status | #01 registration and explicit one-use SH-04 handoff are source-wired. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [SH-03.md](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/SH-03.md), [SH-03_PLAN.md](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/SH-03_PLAN.md), [SH-03_markers.json](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/SH-03_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/code.html) in `screen_stitch`; retained as the design source. |
+
+## Current source reconciliation — 2026-12-20
+
+The current source behavior below is authoritative for publication scope. Historical snapshots later in the package are retained only as evidence and are superseded where they differ.
+
+- POST #01 creates the registration. The page accepts only HTTP 201, `DESIGN_RESOURCE_CREATED`, and a valid registration result.
+- After success, an explicit action passes the returned user ID and email through the one-use in-memory handoff to `/register/verification`. SH-04 calls API #02 only after the user explicitly requests verification.
+- API #02 uses the current accepted stub provider. This DD does not claim an email was delivered or a real verification token was created. Runtime remains NOT VERIFIED.
+- Publication decision: no open design, API or business decision remains within this screen scope.
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Nhập tên/email/password và xác nhận điều khoản nếu có contract; không tự thêm CAPTCHA/OTP.
@@ -20,7 +33,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-01 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Nhập tên/email/password và xác nhận điều khoản nếu có contract; không tự thêm CAPTCHA/OTP. |
+| AC-01 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Nhập tên/email/password và xác nhận điều khoản nếu có contract; không tự thêm CAPTCHA/OTP. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -36,8 +49,8 @@
 | Browser runtime | Worklog T018 | Local route render verified; form submit, live API and deployed runtime remain unverified |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [SH-03 source screen.png](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Current flow: POST #01 → validate HTTP 201 envelope + `data.id/email` → user-controlled in-memory handoff to SH-04; #02 is called only from SH-04. 409 email trùng trở lại form. Focused tests cover local validation, duplicate-submit protection, success projection, handoff disclaimers and safe error states.
 - Priority: P0; Gate/source status: **R**
 
@@ -47,17 +60,16 @@
 - The successful registration result presents an explicit action; it never claims that API #02 sent email. Browser/live API/DB/deployment remain unverified.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-16 — Thêm presentation Angular và route `/register`; unit test xác nhận route/form và không gọi API. (Ghi nhận trạng thái trước đó; được cập nhật bởi mục triển khai API #01 bên dưới.)
 
 ## Trạng thái và ranh giới bằng chứng
 
 # Tài liệu thiết kế chi tiết màn hình — SH-03 Đăng ký học viên
 
-> **Trạng thái DD:** DD READY · **Trạng thái triển khai:** API #01 WIRED / SH-04 HANDOFF BLOCKED · **Focused tests:** VERIFIED · **Local route render:** VERIFIED desktop/mobile · **Live API/deployment:** NOT VERIFIED · **Mã màn hình:** SH-03 · **Bề mặt:** Trang · **Tác nhân:** Khách · **Đường dẫn:** `/register` · **Tiêu chí:** AC-01 · **Ưu tiên:** P0.
+> **Trạng thái DD:** DD READY · **Trạng thái triển khai:** API #01 WIRED / SH-04 HANDOFF SOURCE-WIRED · **Focused tests:** VERIFIED · **Local route render:** VERIFIED desktop/mobile · **Live API/deployment:** NOT VERIFIED · **Mã màn hình:** SH-03 · **Bề mặt:** Trang · **Tác nhân:** Khách · **Đường dẫn:** `/register` · **Tiêu chí:** AC-01 · **Ưu tiên:** P0.
 
-## Trích đoạn tổng quan từ DD nguồn
+## Historical source snapshot — superseded where it conflicts with current source reconciliation
 
 ### Trích từ DD nguồn: 1. Tổng quan
 
@@ -91,7 +103,7 @@ Tài liệu tách riêng thiết kế đích và hiện trạng mã nguồn:
 - [Ảnh có đánh số](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/screen_annotated.png) được tạo từ chính ảnh gốc, ở kích thước gấp đôi. Số trên ảnh khớp bảng phần tử tại §4 và [bản đồ marker](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/SH-03_markers.json).
 - Ảnh gốc và HTML gốc được giữ nguyên. Vì ảnh gốc đã hiển thị đầy đủ giao diện, không tạo ảnh dựng thay thế.
 - Ảnh/HTML sử dụng nền `#F6FAFC`, điểm nhấn xanh biển `#0B5F8A`, thẻ trắng và Plus Jakarta Sans. Đây là mô tả tài sản hiện có, không phải bằng chứng về giao diện khi chạy.
-- [Hướng dẫn Study Web](../../../../../.agents/web-study/design.md) là đích giao diện chuẩn: ưu tiên `Inter` có sẵn hoặc sans-serif hệ thống, không thêm phông chữ tải từ xa, lề và điều khiển phải thích ứng, chiều cao điều khiển tối thiểu 44px. `DESIGN.md` tham khảo có các giá trị màu khác nhau giữa phần YAML, văn xuôi và HTML; không sao chép nguyên các giá trị mâu thuẫn đó.
+- [Hướng dẫn Study Web](../../../../../../.agents/web-study/design.md) là đích giao diện chuẩn: ưu tiên `Inter` có sẵn hoặc sans-serif hệ thống, không thêm phông chữ tải từ xa, lề và điều khiển phải thích ứng, chiều cao điều khiển tối thiểu 44px. `DESIGN.md` tham khảo có các giá trị màu khác nhau giữa phần YAML, văn xuôi và HTML; không sao chép nguyên các giá trị mâu thuẫn đó.
 
 ### 1.3. Tác nhân, quyền và đường dẫn
 

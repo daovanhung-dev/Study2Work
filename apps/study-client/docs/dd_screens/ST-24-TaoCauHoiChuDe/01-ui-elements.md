@@ -1,11 +1,43 @@
 # ST-24 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-24_markers.json](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.portal-header` | Study2Work HỌC VIÊN Tổng quan Khóa học của tôi Tiến độ Diễn đàn S Student Example Học viên Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work HỌC VIÊN | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.portal-navigation` | Điều hướng học viên | `252, 12, 771, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `435, 12, 96, 44` |
+| `UI-005` | `a` | `a` | Khóa học của tôi | `535, 12, 137, 44` |
+| `UI-006` | `a` | `a` | Tiến độ | `676, 12, 74, 44` |
+| `UI-007` | `a` | `a.is-active` | Diễn đàn | `754, 12, 85, 44` |
+| `UI-008` | `a` | `a.portal-notice` | Thông báo | `1039, 12, 44, 44` |
+| `UI-009` | `a` | `a.portal-profile` | S Student Example Học viên | `1091, 12, 164, 44` |
+| `UI-010` | `button` | `button.student-logout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-011` | `nav` | `nav.crumbs` | Vị trí hiện tại | `80, 105, 1280, 33` |
+| `UI-012` | `a` | `a` | Diễn đàn & thảo luận | `80, 111, 129, 21` |
+| `UI-013` | `header` | `header.api-heading` | TẠO CÂU HỎI HOẶC CHỦ ĐỀ Tạo chủ đề thảo luận Chia sẻ câu hỏi hoặc chủ đề để cùng trao đổi. | `80, 158, 1280, 92` |
+| `UI-014` | `h1` | `h1` | Tạo chủ đề thảo luận | `80, 179, 340, 41` |
+| `UI-015` | `section` | `section.api-error` | Không thể kết nối lúc này. Vui lòng thử lại. Tải lại khóa học | `80, 270, 1280, 101` |
+| `UI-016` | `button` | `button.api-button.secondary` | Tải lại khóa học | `95, 314, 126, 44` |
+| `UI-017` | `footer` | `footer.portal-footer` | Study2Work Tổng quan Khám phá khóa học Khóa học của tôi Tiến độ Diễn đàn Hồ sơ cá nhân | `0, 823, 1440, 77` |
+| `UI-018` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 840, 138, 44` |
+| `UI-019` | `nav` | `nav` | Điều hướng cuối trang | `798, 840, 562, 44` |
+| `UI-020` | `a` | `a` | Tổng quan | `798, 840, 66, 44` |
+| `UI-021` | `a` | `a` | Khám phá khóa học | `880, 840, 123, 44` |
+| `UI-022` | `a` | `a` | Khóa học của tôi | `1019, 840, 103, 44` |
+| `UI-023` | `a` | `a` | Tiến độ | `1138, 840, 46, 44` |
+| `UI-024` | `a` | `a` | Diễn đàn | `1200, 840, 56, 44` |
+| `UI-025` | `a` | `a` | Hồ sơ cá nhân | `1272, 840, 88, 44` |
+| `UI-026` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-24-EL-001` | `ST24-EL-01` | Study2Work brand/logo |
@@ -35,7 +67,7 @@
 | #25 | `ST-24-EL-025` | `ST24-EL-25` | Rich-text/Markdown toolbar |
 | #26 | `ST-24-EL-026` | `ST24-EL-26` | Editor content area |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết element
 
@@ -72,9 +104,9 @@
 
 **Không có marker vì không hiện diện:** submit/create/save button, cancel button, error message, validation helper, loading state/skeleton, attachment list/progress, confirmation modal. Inventory expects create, nhưng nút gửi và UX của state đó cần thiết kế bổ sung; không gắn marker cho phần tử chưa có.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: draft/invalid/submitting/created
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

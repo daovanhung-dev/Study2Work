@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: `adminRouteState` renders a local error for a missing parameter; `isSignedInt64RouteId` blocks malformed/out-of-range values before #83. Valid raw IDs remain unchanged.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

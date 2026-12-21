@@ -23,7 +23,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -61,7 +60,7 @@ Navigation links from inventory are ST-09/ST-17/ST-25. Screenshot links ST-19/ST
 1. Expected route is `/student/notifications`; actor must be an authenticated Student per AC-20/catalog. Current Study Web has no router/component/guard, so no runtime redirect or previous-route behavior is known.
 2. Expected list load is `GET /api/v1/users/me/notifications` with Student Bearer token; only catalog inputs are optional `unread_only:boolean` and `page:int32`. Catalog gives no `size`, sort, category, date, or notification-type query. API #43 DD's omitted page=1, size=20 and newest-first sort are `DERIVED` and need approval.
 3. On 200 `DESIGN_RESOURCE_RETRIEVED`, expected envelope is `ApiEnvelope<Page<Notification>>`. Map only approved fields. Required `channels/status` have no approved physical source; read state, sender, category, count and deep link are absent. A complete populated card cannot currently be projected without resolution.
-4. Empty result is a possible Page state, but exact pagination/empty metadata is still in Draft API DD. HTTP 401/403/500 retain catalog codes. Client network/timeout/malformed envelope behavior and display copy are not defined by current Study Web.
+4. Empty result is a possible Page state, but exact pagination/empty metadata is still in unpublished API DD. HTTP 401/403/500 retain catalog codes. Client network/timeout/malformed envelope behavior and display copy are not defined by current Study Web.
 
 ### B.2. Bộ lọc và danh sách
 

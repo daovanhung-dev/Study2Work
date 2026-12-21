@@ -1,6 +1,6 @@
 # ME-08 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-17
 
@@ -43,7 +43,7 @@ Lỗi hiện tại: 401 auth; 403 role/direct-owner mismatch; 404 course path sa
 | Hạng mục | Current route/module source | Catalog/AC/API DD |
 |---|---|---|
 | Method/path | `PATCH /api/v1/mentor/content/{content_id}/publish` | Cùng route. |
-| Request | Strict JSON `{published:boolean}`; bool strict, field thừa bị cấm. | Catalog #52 và AC-22 chỉ nêu path, không có body/action. Body là `DERIVED`; #52 DD vẫn `Draft — Needs Confirmation`. |
+| Request | Strict JSON `{published:boolean}`; bool strict, field thừa bị cấm. | Catalog #52 và AC-22 chỉ nêu path, không có body/action. Body là `DERIVED`; #52 DD vẫn `not published because contract decisions remain open`. |
 | Auth/access | Bearer + role `MENTOR`; khóa Content/Course rồi yêu cầu JWT numeric `sub == courses.mentor_id`. | AC-22 nói có quyền quản lý course; assignment/co-owner mapping chưa được source xác nhận. |
 | Local transition fallback | `APPROVED → PUBLISHED` khi `published=true`; `PUBLISHED → APPROVED` khi `published=false`. Target giống trạng thái hiện tại là no-op và vẫn trả 200. Các trạng thái khác trả 422. | Catalog chỉ nói validate readiness; không định nghĩa enum, readiness, publish vs approval hay unpublish target. |
 | Side effect | Chỉ đổi `contents.status`; không đổi payload/order/parent, không ghi `content_versions` hay audit row. | AC-22 nói update publication status; AC-33 gộp `APPROVED/PUBLISHED` khi Admin approve nên lifecycle đang mâu thuẫn/mở. |

@@ -13,12 +13,16 @@
 |---|---|
 | Screen ID | `ST-24` |
 | Module | Student |
-| Route | `/student/discussions/new` — current Student route is source-wired; runtime not verified |
+| Current source route | `/student/discussions/new` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; source-backed text submission is implemented. The current catalog/client/server text contract is aligned; the older AC-19 diagram still says `int64`. Stitch-only fields and durable mutation recovery remain open. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Source-backed text submission is implemented. The current catalog/client/server text contract is aligned; the older AC-19 diagram still says `int64`. Stitch-only fields and durable mutation recovery remain open. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-24.md](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24.md), [ST-24_PLAN.md](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_PLAN.md), [ST-24_markers.json](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Soạn title/body, chọn course đã ghi danh, lưu và quay về danh sách.
@@ -28,7 +32,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-19 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Soạn title/body, chọn course đã ghi danh, lưu và quay về danh sách. |
+| AC-19 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Soạn title/body, chọn course đã ghi danh, lưu và quay về danh sách. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -43,14 +47,13 @@
 | Current source | Worklog/context Study Web | `/student/discussions/new` and #20/#40/#39 callers are source-wired; course options are ACTIVE-enrollment scoped. Count/list mismatch state preserves returned options and suppresses empty/pagination claims. Runtime is unverified. |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-24 source screen.png](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: POST #40 with text content after the current string contract → refresh #39; no numeric content conversion.
 - Priority: P2; Gate/source status: **SOURCE_WIRED; RUNTIME NOT VERIFIED**; the older AC-19 `int64` notation needs owner confirmation.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -83,7 +86,7 @@
 - F07 xác định ST-23 #39 → ST-24 #40; nhánh trả lời riêng là ST-25 #42 → #41 → reload #42. Không tạo autosave mutation.
 - AC-19 xác định actor Student, precondition đăng nhập + có quyền course discussion, và postcondition topic/comment được tạo, thread cập nhật. Activity diagram có GET #39 trước nhánh quyết định tạo topic hay trả lời; create branch gọi POST #40 rồi thao tác `INSERT Discussion`.
 - Current catalog #40 declares `POST /api/v1/discussions`; Student Bearer; body `course_id:int64!`, `title:string!`, `content:string!`; response `ApiEnvelope<Page<Discussion>>`; success HTTP 201 and existing catalog errors. The older AC-19 activity diagram still shows `content:int64`.
-- API #40 DD remains `Draft — Needs Confirmation`. The text editor sends `content:string` directly; no numeric cast or encoding is used. `Discussion.title` still has no physical source. Enrollment ACTIVE, topic ACTIVE, timestamps, author/comments, transaction and one-item Page remain DERIVED proposals pending approval.
+- API #40 DD remains `not published because contract decisions remain open`. The text editor sends `content:string` directly; no numeric cast or encoding is used. `Discussion.title` still has no physical source. Enrollment ACTIVE, topic ACTIVE, timestamps, author/comments, transaction and one-item Page remain DERIVED proposals pending approval.
 
 ### A.3. Current behavior và tài sản
 
@@ -116,7 +119,7 @@
 | PNG và HTML khác state | PNG có form mẫu; HTML là unavailable fallback. | Giữ cả hai nguyên trạng; không tuyên bố HTML đang thực hiện form. |
 | Không có nút submit/save/cancel trong ảnh | Ảnh kết thúc ở vùng editor; inventory yêu cầu tạo/lưu. | Current Angular form adds a create CTA and calls #40/#39; this differs from the design assets and remains a product/DD approval gate. |
 | Older AC-19 content notation | Activity diagram says `content:int64`; the current catalog/client/server use text `string` and DDL uses `TEXT`. | Current request mapping is resolved; owner confirmation of the older diagram notation remains open. |
-| Thiếu title source và response mapping | DDL không có `title`; author/comments/page/status còn Draft. | Không thể xác định response binding sau create. |
+| Thiếu title source và response mapping | DDL không có `title`; author/comments/page/status remain undefined. | Không thể xác định response binding sau create. |
 | Course/module option source | Screenshot có course và lesson mẫu; current Angular page loads ACTIVE enrolled courses through #20 for the course selector. API #40 accepts only `course_id`; no lesson selector/source is implemented. | The current course picker is source-wired; lesson options and screenshot sample values remain unsupported. |
 | Tags, GFM, attachments, counter và mẫu SLA | Chỉ xuất hiện trên PNG; API #40 không có tags/files, không định nghĩa editor/parser, title max hoặc SLA/mentor data. | Không tự tạo API, validation limit, sanitization/upload flow hoặc business claim. |
 | Study Web và Student API runtime | Current Angular route/page calls #20/#40/#39; current Study Server route/module/query sources exist for #39/#40. | Local source/tests do not verify deployed UI/API/auth/database persistence; runtime remains unverified. |
@@ -126,6 +129,6 @@
 ### A.6. Nguồn truy vết
 
 - [Inventory ST-24/F07](../../list_screen.md); [PNG nguồn](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/screen.png), [HTML nguồn](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/code.html), [marker map](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_markers.json), [overlay](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_markers_overlay.svg), [plan](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_PLAN.md).
-- [API catalog #39–#42](../../../../../docs/lists/list_api.md); [API #39](../../../../study-server/docs/dd/39_discussions/02_Overview.md); API #40 [overview](../../../../study-server/docs/dd/40_discussions_create/02_Overview.md), [request](../../../../study-server/docs/dd/40_discussions_create/03_Request.md), [response](../../../../study-server/docs/dd/40_discussions_create/04_Response.md), [mapping](../../../../study-server/docs/dd/40_discussions_create/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/40_discussions_create/06_Error.md), [open questions](../../../../study-server/docs/dd/40_discussions_create/OPEN_QUESTIONS.md).
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [DB guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [checked-in DDL](../../../../../infra/postgres/study-server/DB.sql).
-- [Current declared routes](../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../.agents/web-study/design.md), [previous ST-23 DD](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23.md).
+- [API catalog #39–#42](../../../../../docs/lists/list_api.md); [API #39](../../../../../apps/study-server/docs/dd/39_discussions/02_Overview.md); API #40 [overview](../../../../../apps/study-server/docs/dd/40_discussions_create/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/40_discussions_create/03_Request.md), [response](../../../../../apps/study-server/docs/dd/40_discussions_create/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/40_discussions_create/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/40_discussions_create/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/40_discussions_create/02_Overview.md).
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [DB guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [checked-in DDL](../../../../../infra/postgres/study-server/study.sql).
+- [Current declared routes](../../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../../.agents/web-study/design.md), [previous ST-23 DD](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23.md).

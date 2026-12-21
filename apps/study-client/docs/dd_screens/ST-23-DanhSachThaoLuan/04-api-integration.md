@@ -1,6 +1,6 @@
 # ST-23 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-21
 
@@ -53,9 +53,9 @@ API #39 DD đề xuất các quy tắc DERIVED sau, tất cả cần xác nhận
 ### Trích từ DD nguồn: A.6. Nguồn truy vết
 
 - [Inventory ST-23 và F07](../../list_screen.md); [PNG nguồn](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/screen.png), [HTML nguồn](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/code.html), [HTML static render](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/screen_rendered.png), [marker map](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23_markers.json), [overlay](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23_markers_overlay.svg), [plan](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23_PLAN.md).
-- [API catalog](../../../../../docs/lists/list_api.md); [API #39 overview](../../../../study-server/docs/dd/39_discussions/02_Overview.md), [request](../../../../study-server/docs/dd/39_discussions/03_Request.md), [response](../../../../study-server/docs/dd/39_discussions/04_Response.md), [data mapping](../../../../study-server/docs/dd/39_discussions/05_Data_Mapping.md), [open questions](../../../../study-server/docs/dd/39_discussions/OPEN_QUESTIONS.md).
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-19 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [DB table guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy DDL](../../../../../infra/postgres/study-server/DB.sql).
-- [Current declared routes](../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../.agents/web-study/design.md).
+- [API catalog](../../../../../docs/lists/list_api.md); [API #39 overview](../../../../../apps/study-server/docs/dd/39_discussions/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/39_discussions/03_Request.md), [response](../../../../../apps/study-server/docs/dd/39_discussions/04_Response.md), [data mapping](../../../../../apps/study-server/docs/dd/39_discussions/05_Data_Mapping.md), [API DD overview](../../../../../apps/study-server/docs/dd/39_discussions/02_Overview.md).
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-19 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [DB table guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy DDL](../../../../../infra/postgres/study-server/study.sql).
+- [Current declared routes](../../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../../.agents/web-study/design.md).
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

@@ -10,12 +10,16 @@
 |---|---|
 | Screen ID | `ST-25` |
 | Module | Student |
-| Route | `/student/discussions/:discussionId` — current Student route is source-wired; runtime not verified |
+| Current source route | `/student/discussions/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; source-backed thread/reply flow is implemented. Screenshot-only interactions and the catalog/backend #41 payload mismatch remain open. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Source-backed thread/reply flow is implemented. Screenshot-only interactions and the catalog/backend #41 payload mismatch remain open. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-25.md](../../screen_stitch/03_student/ST-25_chi-tiet-thread-va-phan-hoi/ST-25.md), [ST-25_PLAN.md](../../screen_stitch/03_student/ST-25_chi-tiet-thread-va-phan-hoi/ST-25_PLAN.md), [ST-25_markers.json](../../screen_stitch/03_student/ST-25_chi-tiet-thread-va-phan-hoi/ST-25_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-25_chi-tiet-thread-va-phan-hoi/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Danh sách nội dung phản hồi theo thứ tự; composer bình luận và trạng thái gửi.
@@ -25,7 +29,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-19 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Danh sách nội dung phản hồi theo thứ tự; composer bình luận và trạng thái gửi. |
+| AC-19 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Danh sách nội dung phản hồi theo thứ tự; composer bình luận và trạng thái gửi. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -40,14 +44,13 @@
 | Current runtime | Worklog/context Study Web | `UNWIRED` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-25 source screen.png](../../screen_stitch/03_student/ST-25_chi-tiet-thread-va-phan-hoi/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-25_chi-tiet-thread-va-phan-hoi/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #42 → POST #41 → reload #42; xử lý double-send/ownership.
 - Priority: P2; Gate/source status: **D**; **BLOCK:** Response thảo luận Page<Discussion> không đồng nhất
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -87,7 +90,7 @@
 
 ### A.4. API DD status và giới hạn
 
-- API #41 DD: `Draft — Needs Confirmation`, Q-41-01…Q-41-08; #42 DD: `Draft — Needs Confirmation`, Q-42-01…Q-42-08. Cả hai có 8 open questions và chưa có Student runtime.
+- API #41 DD: `not published because contract decisions remain open`, Q-41-01…Q-41-08; #42 DD: `not published because contract decisions remain open`, Q-42-01…Q-42-08. Cả hai có 8 open questions và chưa có Student runtime.
 - API #41 request `content:int64` xung đột với editor text, reusable `DiscussionComment.content:string` và DDL `TEXT`. Không cast hoặc encode text thành integer.
 - `Discussion.title` required trong reusable schema nhưng không có cột ở DB guide/ERD/DDL; không suy title từ content.
 - API DD đề xuất `discussion_id` chỉ nhận root, reply là direct child, enrollment/topic/comment `ACTIVE`, comments sort `created_at ASC, id ASC`, response Page một thread và timestamp từ server. Đây là `DERIVED`, cần xác nhận; UI không được biến thành contract.
@@ -99,7 +102,7 @@
 |---|---|---|
 | Screenshot/HTML | PNG là thread populated; HTML là fallback unavailable và Guest header. | `DISCREPANCY`; giữ nguồn, annotate PNG, không diễn giải HTML thành thread implementation. |
 | Study Web | Editable source/router/package/Student screen không có. | `UNWIRED`; không thể xác nhận route, auth guard, state, event hay navigation runtime. |
-| API #41/#42 | API DD đều Draft và mỗi API có 8 open questions; chỉ thấy Student contract trong catalog/AC/DD. | `DECLARED_NOT_RUNNABLE` / `NOT_FOUND`; mọi request/response flow chỉ là expected design. |
+| API #41/#42 | API DD đều unpublished và mỗi API có 8 open questions; chỉ thấy Student contract trong catalog/AC/DD. | `DECLARED_NOT_RUNNABLE` / `NOT_FOUND`; mọi request/response flow chỉ là expected design. |
 | Admin API #98 precedent | Current Admin route derives a title from normalized content and reads all direct children without a Student visibility gate. | `CURRENT ADMIN ONLY`; không sao chép quy tắc này cho Student #42. |
 | Thread projection | Required `title` thiếu nguồn; `Page<Discussion>` dùng cho detail nhưng metadata/item semantics chưa chốt; profile, visibility và timestamp mapping còn mở. | `SOURCE_REQUIRED` / `BLOCKER`; chưa thể khẳng định populated UI map từ response. |
 | Reply payload | Body là string trong editor; catalog #41 bắt buộc `content:int64`, còn schema comment và DDL là string/TEXT. | `DISCREPANCY` / `BLOCKER`; không serialize hoặc gửi body cho đến khi contract được quyết định. |
@@ -111,8 +114,8 @@ Security: catalog quy định Student Bearer; principal/access predicate cụ th
 ### A.6. Truy vết nguồn
 
 - [Screen inventory và F07](../../list_screen.md), [API catalog #39–#42](../../../../../docs/lists/list_api.md).
-- [AC API index / AC-19](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
-- [API #41 overview](../../../../study-server/docs/dd/41_discussions_comment/02_Overview.md), [request](../../../../study-server/docs/dd/41_discussions_comment/03_Request.md), [response](../../../../study-server/docs/dd/41_discussions_comment/04_Response.md), [mapping](../../../../study-server/docs/dd/41_discussions_comment/05_Data_Mapping.md), [open questions](../../../../study-server/docs/dd/41_discussions_comment/OPEN_QUESTIONS.md).
-- [API #42 overview](../../../../study-server/docs/dd/42_discussions_detail/02_Overview.md), [request](../../../../study-server/docs/dd/42_discussions_detail/03_Request.md), [response](../../../../study-server/docs/dd/42_discussions_detail/04_Response.md), [mapping](../../../../study-server/docs/dd/42_discussions_detail/05_Data_Mapping.md), [open questions](../../../../study-server/docs/dd/42_discussions_detail/OPEN_QUESTIONS.md).
-- [Discussion DDL candidate](../../../../../infra/postgres/study-server/DB.sql), [DB guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [Study Web visual/accessibility target](../../../../../.agents/web-study/design.md).
+- [AC API index / AC-19](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
+- [API #41 overview](../../../../../apps/study-server/docs/dd/41_discussions_comment/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/41_discussions_comment/03_Request.md), [response](../../../../../apps/study-server/docs/dd/41_discussions_comment/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/41_discussions_comment/05_Data_Mapping.md), [API DD overview](../../../../../apps/study-server/docs/dd/41_discussions_comment/02_Overview.md).
+- [API #42 overview](../../../../../apps/study-server/docs/dd/42_discussions_detail/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/42_discussions_detail/03_Request.md), [response](../../../../../apps/study-server/docs/dd/42_discussions_detail/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/42_discussions_detail/05_Data_Mapping.md), [API DD overview](../../../../../apps/study-server/docs/dd/42_discussions_detail/02_Overview.md).
+- [Discussion DDL candidate](../../../../../infra/postgres/study-server/study.sql), [DB guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [Study Web visual/accessibility target](../../../../../../.agents/web-study/design.md).
 - Current route source: `apps/study-server/app/api/v1.py` registers Admin `/admin/discussions/{discussion_id}` for #98, not Student #42; current `app/modules/admin/api_98_admin_discussions_detail/` and its tests are Admin-only.

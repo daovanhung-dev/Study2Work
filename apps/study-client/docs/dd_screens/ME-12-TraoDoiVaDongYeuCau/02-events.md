@@ -11,7 +11,7 @@
 | `ME-12-EV-006` | `Source heading` / E05 — Resolve support request | See source event detail below |
 | `ME-12-EV-007` | `Source heading` / E06 — Header, help and footer navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -53,7 +53,7 @@ The exact safe message comes from the API response. Do not expose SQL/database d
 - **Success output:** One mapped request. #59 has no commit; the API reads request/course/student and full message/attachment data. Response order is created_at ASC NULLS FIRST then id ASC; attachment links are ordered by asset_position. No pagination or cursor.
 - **Errors:** 401 shared session flow; 403 owner-scope denied; 404 absent or invalid request; 500 query/projection failure. Network failure is a client transport condition, not an API business code. Keep error state distinct from messages:[].
 - **Retry/cache:** No automatic retry is specified. User retry repeats GET. Do not cache data across owner/session changes without shared auth cache policy.
-- **Trace:** inventory row ME-12 and F09; API #59 route/module/query/view/models; API #59 test and Draft DD; AC-24 precondition.
+- **Trace:** inventory row ME-12 and F09; API #59 route/module/query/view/models; API #59 test and unpublished DD; AC-24 precondition.
 
 ### E02 — Return to ME-11
 
@@ -70,7 +70,7 @@ The exact safe message comes from the API response. Do not expose SQL/database d
 - **Inputs:** User-entered string; initial draft is empty. #24 currently displays a static 0 / 2000.
 - **Processing:** (1) Keep draft in local page state. (2) Update a future counter from a documented counting rule. (3) Determine empty-only validation using trim/strip semantics compatible with #60. (4) Do not truncate text or enforce 2000 until BA/BE approves UI/API maximum and Unicode counting semantics. (5) Enable #27 only after request/status policy and service readiness are approved.
 - **API:** None.
-- **Success output:** Draft retained locally. The current HTML does not bind counter or validation.
+- **Success output:** draft retained locally. The current HTML does not bind counter or validation.
 - **Errors/edge cases:** Whitespace-only input is rejected by #60 with 422 if sent; prevent the request in the UI once the approved validation copy exists. Very long messages have no API maximum; this policy must be decided before release.
 - **Trace:** code.html textarea id instructor-response-textarea, rows=5, no maxlength; literal static counter; #60 validate.py/message validation; API #60 OPEN_QUESTIONS Q60-05.
 
@@ -95,7 +95,7 @@ The exact safe message comes from the API response. Do not expose SQL/database d
 - **Processing:** (1) Confirm user intent only through a BA-approved UI interaction; do not invent a modal. (2) Send PATCH /api/v1/mentor/support/{request_id}/resolve with Authorization and optional X-Trace-Id, no body/query. (3) Backend authenticates, parses signed int64, locks the request, verifies ownership, and checks lifecycle. (4) Active allowed status is conditionally updated to RESOLVED with resolved_at set once using COALESCE semantics. (5) A RESOLVED retry returns the request without a second transition; a CANCELLED/unsupported state returns 422. (6) Backend reloads the full thread, validates response and commits. (7) Map returned status/resolved_at and update local view. Do not assert settlement/survey side effects.
 - **Success output:** Full SupportRequest, status RESOLVED for a new transition. resolved_at may be omitted/null on an idempotent retry of an existing row with no timestamp.
 - **Errors:** 401 auth; 403 role/owner; 404 missing request; 422 invalid path/state; 500 DB/projection/commit error. Backend rolls back on failure. Network error is ambiguous; PATCH is idempotent for already RESOLVED state in current source, but client retry policy still needs confirmation.
-- **Trace:** AC-24 decision YES→resolve, NO→keep OPEN; inventory ME-12; API #61 route/module/query/view/validate/tests and Draft DD; API #61 OPEN_QUESTIONS Q-61-02.
+- **Trace:** AC-24 decision YES→resolve, NO→keep OPEN; inventory ME-12; API #61 route/module/query/view/validate/tests and unpublished DD; API #61 OPEN_QUESTIONS Q-61-02.
 
 ### E06 — Header, help and footer navigation
 

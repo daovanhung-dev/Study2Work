@@ -1,11 +1,43 @@
 # GS-07 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [GS-07_markers.json](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/GS-07_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.site-header` | Study2Work Trang chủ Khóa học Tìm kiếm Đăng nhập Đăng ký | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work — Trang chủ | `32, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.primary-nav` | Điều hướng chính | `552, 12, 292, 44` |
+| `UI-004` | `a` | `a` | Trang chủ | `552, 12, 95, 44` |
+| `UI-005` | `a` | `a.is-active` | Khóa học | `654, 12, 92, 44` |
+| `UI-006` | `a` | `a` | Tìm kiếm | `755, 12, 90, 44` |
+| `UI-007` | `a` | `a.login-link` | Đăng nhập | `1208, 12, 102, 44` |
+| `UI-008` | `a` | `a.register-link` | Đăng ký | `1320, 12, 88, 44` |
+| `UI-009` | `nav` | `nav.resource-crumbs` | Vị trí hiện tại | `160, 99, 1120, 32` |
+| `UI-010` | `a` | `a` | Khóa học | `160, 99, 54, 32` |
+| `UI-011` | `a` | `a` | Quay lại tài nguyên | `234, 99, 114, 32` |
+| `UI-012` | `header` | `header.resource-header` | Xem tài liệu Mở tệp sau khi hệ thống xác nhận quyền truy cập. | `160, 157, 1120, 70` |
+| `UI-013` | `h1` | `h1` | Xem tài liệu | `160, 157, 1120, 40` |
+| `UI-014` | `section` | `section.resource-state.resource-state--error` | Không thể tải tài liệu Không thể tải tài liệu từ Study Server. Vui lòng thử lại. Thử tải lại | `160, 253, 1120, 163` |
+| `UI-015` | `h2` | `h2` | Không thể tải tài liệu | `183, 276, 183, 24` |
+| `UI-016` | `button` | `button.resource-action` | Thử tải lại | `183, 349, 96, 44` |
+| `UI-017` | `footer` | `footer.site-footer.site-footer--arrived` | Study2Work KHÁM PHÁ Trang chủ Khóa học Tìm kiếm TÀI KHOẢN Đăng nhập Đăng ký | `0, 573, 1440, 327` |
+| `UI-018` | `a` | `a.study-brand.study-brand--lg` | Study2Work — Trang chủ | `32, 659, 319, 64` |
+| `UI-019` | `nav` | `nav` | Khám phá | `32, 828, 922, 44` |
+| `UI-020` | `a` | `a` | Trang chủ | `32, 828, 95, 44` |
+| `UI-021` | `a` | `a` | Khóa học | `135, 828, 90, 44` |
+| `UI-022` | `a` | `a` | Tìm kiếm | `233, 828, 90, 44` |
+| `UI-023` | `nav` | `nav` | Tài khoản | `1002, 828, 406, 44` |
+| `UI-024` | `a` | `a` | Đăng nhập | `1002, 828, 102, 44` |
+| `UI-025` | `a` | `a` | Đăng ký | `1112, 828, 83, 44` |
+| `UI-026` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `GS-07-EL-001` | `GS07-EL-01` | Header brand, primary navigation, authentication links and profile icon |
@@ -35,7 +67,7 @@
 | #25 | `GS-07-EL-025` | `GS07-EL-25` | Static WCAG and Ocean rhythm badge |
 | #26 | `GS-07-EL-026` | `GS07-EL-26` | Footer brand, navigation and copyright |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -70,9 +102,9 @@ Marker IDs và target coordinates được lưu trong `GS-07_markers.json`; ản
 | #25 `GS07-EL-25` | Badge chất lượng `WCAG AA Contrast Verified` / `Ocean 4px Rhythm`. | Static badge; không chứng minh contrast/focus/touch-target audit. `.agents/web-study/design.md` là target design, không phải runtime proof. | Không có event. |
 | #26 `GS07-EL-26` | Footer brand, navigation và copyright. | Text tĩnh; bốn footer anchors có `href="#"`/`data-path`; copyright `© 2025`. Không có footer route/config source. | `GS07-EV-08`. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/ready/403-unclear/404/link-expired
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/GS-07.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

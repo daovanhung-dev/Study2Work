@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-12` |
 | Module | Admin |
-| Route | `/admin/lessons` — route trong inventory, không phải xác nhận router runtime |
+| Current source route | `/admin/lessons` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; source status: **Detailed Design:** `DD BLOCKED` · **Implementation source:** `PARTIAL SOURCE; FILTERS/ACTIONS BLOCKED` · **Study Web runtime:** `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-16 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Source status: **Detailed Design:** `DD BLOCKED` · **Implementation source:** `PARTIAL SOURCE; FILTERS/ACTIONS BLOCKED` · **Study Web runtime:** `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-12.md](../../screen_stitch/05_admin/AD-12_danh-sach-bai-hoc-quan-tri/AD-12.md), [AD-12_PLAN.md](../../screen_stitch/05_admin/AD-12_danh-sach-bai-hoc-quan-tri/AD-12_PLAN.md), [AD-12_markers.json](../../screen_stitch/05_admin/AD-12_danh-sach-bai-hoc-quan-tri/AD-12_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-12_danh-sach-bai-hoc-quan-tri/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: List lesson; mở AD-13 bằng numeric `Lesson.id`; không bật search/course/type/status/paging/action mapping khi contract chưa chốt.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-34 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | List lesson; mở AD-13 bằng numeric `Lesson.id`; không bật search/course/type/status/paging/action mapping khi contract chưa chốt. |
+| AC-34 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | List lesson; mở AD-13 bằng numeric `Lesson.id`; không bật search/course/type/status/paging/action mapping khi contract chưa chốt. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current source | Angular route/page/service/spec and local API source | `loading/error/empty/loaded`; browser/runtime `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-12 source screen.png](../../screen_stitch/05_admin/AD-12_danh-sach-bai-hoc-quan-tri/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-12_danh-sach-bai-hoc-quan-tri/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #82; catalog singleton `Lesson` khác local `Lesson[]`; course cần int64 nhưng mockup dùng slug, type trả 422, status exact raw string, không có pagination; CTA Add chưa có API.
-- Priority: P1; Gate/source status: **R** Angular route/page/GET #82 caller and API route/module/query/model/test source; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE; FILTERS/ACTIONS BLOCKED:** cardinality, UI filter mapping, pagination contract, Add API, lesson-management permission, legacy nullability/live schema remain open; **RUNTIME NOT VERIFIED**
+- Priority: P1; Gate/source status: **R** Angular route/page/GET #82 caller and API route/module/query/model/test source; API DD remains unpublished. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE; FILTERS/ACTIONS BLOCKED:** cardinality, UI filter mapping, pagination contract, Add API, lesson-management permission, legacy nullability/live schema remain open; **RUNTIME NOT VERIFIED**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -59,7 +62,7 @@
 
 AD-12 là danh sách bài học trong vùng quản trị đào tạo. Inventory row 70 đề xuất route `/admin/lessons`, Admin có quyền quản lý bài học, lọc danh sách theo khóa học/trạng thái/loại, mở chi tiết AD-13 và tiếp tục sang AD-14 cho update/status/delete. AC-34 mô tả chuỗi API #82 list → #83 detail → #84 update, #85 status hoặc #86 delete → reload list. Đây là expected design; Angular route/page/GET #82 caller có trong source, còn browser/runtime chưa xác minh.
 
-Catalog #82 quy định `GET /api/v1/admin/lessons`, Bearer/Admin, query tùy chọn `course:int64`, `status:string`, `type:string`, response `ApiEnvelope<Lesson>` (singular), lỗi 401/403/500. Local route hiện trả `ApiEnvelope<Lesson[]>`; catalog cardinality cần được chủ contract giải quyết. API #82 DD vẫn `Draft — Needs Confirmation`.
+Catalog #82 quy định `GET /api/v1/admin/lessons`, Bearer/Admin, query tùy chọn `course:int64`, `status:string`, `type:string`, response `ApiEnvelope<Lesson>` (singular), lỗi 401/403/500. Local route hiện trả `ApiEnvelope<Lesson[]>`; catalog cardinality cần được chủ contract giải quyết. API #82 DD vẫn `not published because contract decisions remain open`.
 
 ### Current behavior đã xác minh từ source (không phải browser/runtime evidence)
 
@@ -83,7 +86,7 @@ Catalog #82 quy định `GET /api/v1/admin/lessons`, Bearer/Admin, query tùy ch
 | API | Catalog contract | Local source behavior | Tình trạng |
 |---|---|---|---|
 | #82 `GET /api/v1/admin/lessons` | Bearer/Admin; query `course?:int64`, `status?:string`, `type?:string`; `ApiEnvelope<Lesson>`; catalog 401/403/500 | Role `ADMIN`; `course` signed int64; `type` unsupported→422; `status` exact; local `Lesson[]`; SQL excludes `DELETED`; DB/projection failures safe 500 | `R` source-backed locally; FE spec 3/3 and fake-DB API tests 15/15 passed 2026-11-16; contract discrepancy remains |
-| #83 `GET /api/v1/admin/lessons/{lesson_id}` | Handoff đến AD-13 theo AC-34; path ID là numeric int64 | AD-12 links safe integer `id` tới AD-13; page AD-13 gọi #83 và hiển thị Lesson projection. Client dùng JS `number`, nên không tạo link cho ID ngoài safe integer range | Source flow có; API DD vẫn Draft, permission/schema gates và browser/runtime còn mở |
+| #83 `GET /api/v1/admin/lessons/{lesson_id}` | Handoff đến AD-13 theo AC-34; path ID là numeric int64 | AD-12 links safe integer `id` tới AD-13; page AD-13 gọi #83 và hiển thị Lesson projection. Client dùng JS `number`, nên không tạo link cho ID ngoài safe integer range | Source flow có; API DD vẫn unpublished, permission/schema gates và browser/runtime còn mở |
 
 Liên kết thiết kế: AD-01/Admin shell → AD-12 → AD-13/#83 → AD-14; AD-14 thành công thì AC-34 dự kiến reload AD-12. Angular source có route/page/GET #82 caller và safe-ID link từ AD-12 tới AD-13; chính AD-13 gọi #83. Filter preservation, post-AD-14 reload và browser/runtime chưa được xác minh.
 

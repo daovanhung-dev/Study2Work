@@ -48,7 +48,7 @@ ST-17 route /student/assignments/:assignmentId
 
 | State | Entry condition | Visible behavior | Exit |
 |---|---|---|---|
-| `loading` | Proposed route load; #33 request pending. | Loading UI is not represented by current PNG/HTML; design treatment TBD. | Approved 200 or error. |
+| `loading` | Proposed route load; #33 request pending. | Loading UI is not represented by current PNG/HTML; design treatment not defined in the current source. | Approved 200 or error. |
 | `open` | #33 result plus approved access/deadline policy permits submission. | Show supported assignment fields; CTA may continue to ST-18. Current schema has no `status` field. | Approved ST-18 handoff. |
 | `closed` | Approved server policy says submission window closed or unavailable. | Honest closed state; no local clock-only decision. Exact #33 response/error mapping unresolved. | Product-approved return/recovery action. |
 | `not-found` | #33 returns 404 `DESIGN_RESOURCE_NOT_FOUND`. | Safe unavailable state; do not expose hidden assignment existence. | Approved return route. |
@@ -75,7 +75,6 @@ ST-17 route /student/assignments/:assignmentId
 - Source trace: [ST-17](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

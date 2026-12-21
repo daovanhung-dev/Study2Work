@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -56,7 +55,7 @@ flowchart LR
 | Progress CTA | ST-20 `/student/progress` | Student; progress/course data contract open. | Inventory link; HTML `href="#"`; no route. |
 | Notification CTA | ST-26 `/student/notifications` | Student; no notification ID/deep link supplied. | Inventory link; HTML `href="#"`; no route. |
 | Learner profile/navigation | ST-02 `/student/profile` | Student session; profile source outside ST-01 inventory API set. | Inventory relationship; header nav/profile controls have placeholder links or static sample. |
-| Header discussions/home/legal/help | Destination TBD | No route/data/query assumed. | All anchors are `#`; current Study router absent. |
+| Header discussions/home/legal/help | Destination not defined in the current source | No route/data/query assumed. | All anchors are `#`; current Study router absent. |
 
 API #44/#45 state changes belong to AC-20 notification-center flow; ST-01 does not mark notifications read. No IDs other than approved API inputs are carried between screens.
 

@@ -2,7 +2,7 @@
 
 > **T041/current-source update (2026-11-20):** GS-07 calls #12. PUBLIC resources require a valid direct HTTP(S) URL and no auth; PRIVATE resources require a Student Bearer, a published parent course and ACTIVE enrollment, then receive a signed URL with TTL 300 seconds. Response includes `visibility`. Local source includes 401/403/404/500/503 handling; live schema/storage/runtime is not verified. The catalog/API DD still needs contract synchronization; the historical source claims below are superseded where they conflict.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -35,7 +35,7 @@
 | Not found | Declared 404 `DESIGN_RESOURCE_NOT_FOUND`. | Invalid/out-of-range ID, missing resource, missing/deleted lesson, unpublished parent, PRIVATE without a parent, or missing storage key return 404. |
 | Internal failure | Declared 500 `DESIGN_INTERNAL_ERROR`. | SQLAlchemy query error rollback và trả safe 500; Pydantic mapping error trả safe 500. |
 | Access and URL | T041-approved PUBLIC/PRIVATE rule; private access requires ACTIVE enrollment and short-lived signed URL. | PRIVATE requires Student role/token, published parent and ACTIVE enrollment; 403 when not enrolled; object storage signer TTL is 300s. PUBLIC URL must pass HTTP(S) validation. |
-| API DD/runtime label | API DD #12 `Draft — Needs Confirmation`; có dòng `RUNTIME_STATUS: ... DECLARED_NOT_RUNNABLE`. | `v1.py` compose #12 và test source tồn tại; đây là documentation/source discrepancy về local composition. Test source không được chạy; production/deployment/browser runtime vẫn chưa xác minh. |
+| API DD/runtime label | API DD #12 `not published because contract decisions remain open`; có dòng `RUNTIME_STATUS: ... DECLARED_NOT_RUNNABLE`. | `v1.py` compose #12 và test source tồn tại; đây là documentation/source discrepancy về local composition. Test source không được chạy; production/deployment/browser runtime vẫn chưa xác minh. |
 
 Catalog, API DD và current source không hoàn toàn cùng một mức bảo đảm. `resources.url`/`lesson_id` của legacy DDL khác nullable flags của model/contract; V1-PILOT DDL không có generic `resources` table. Live schema vẫn chưa xác minh.
 

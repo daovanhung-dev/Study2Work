@@ -36,5 +36,5 @@
 9. API #01 bỏ qua status, checked-in DDL default ACTIVE, API #03 đòi ACTIVE: cần chốt live schema và quy tắc nào gắn email verification với trạng thái tài khoản; không kết luận người chưa xác minh được login hay không.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

@@ -18,7 +18,7 @@
 | `ST-26-EV-013` | `ST26-EV-13` / ST26-EV-13 — Điều hướng header, breadcrumb, search và profile | See source event detail below |
 | `ST-26-EV-014` | `ST26-EV-14` / ST26-EV-14 — Footer navigation, policy và contact | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## Current implementation status — 2026-11-21
 
@@ -100,7 +100,7 @@ The event rows below preserve the original design snapshot and are not current r
 - **Điều kiện:** Student activates one notification whose identity and recipient relation have been supplied by an approved #43 response. Screenshot labels/dots are inconsistent and cannot be used to decide unread.
 - **Input:** `notification_id:int64!` from a trusted API item; Student Bearer; no catalog body/query/header.
 - **Xử lý:** (1) Confirm row identity/state using approved contract; (2) avoid starting a duplicate in-flight mutation; (3) call #44; (4) on 200, follow expected GET #43 refresh; (5) do not update local read state from sample dot/“Đã đọc”; (6) navigation timing is separate EV-08 and is not decided here.
-- **API:** `PATCH /api/v1/notifications/{notification_id}/read`; 200 `DESIGN_RESOURCE_UPDATED`, 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR`. Direct-recipient predicate, 404 concealment, `is_read` vs `read_at`, repeat behavior and singleton Page are Draft/DERIVED.
+- **API:** `PATCH /api/v1/notifications/{notification_id}/read`; 200 `DESIGN_RESOURCE_UPDATED`, 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR`. Direct-recipient predicate, 404 concealment, `is_read` vs `read_at`, repeat behavior and singleton Page are unpublished/DERIVED.
 - **Output:** Expected read state/list sync only after approved response + #43 refresh; no current handler exists.
 - **Ngoại lệ:** #44 may have committed even if refresh fails; do not blindly repeat. 404 may conceal non-ownership by proposal only; exact feedback/retry requires approval.
 
@@ -120,7 +120,7 @@ The event rows below preserve the original design snapshot and are not current r
 - **Điều kiện:** Student activates mark-all after the #43 list and unread-count requests complete with a known nonzero unread total. The page disables the action while either request is loading or the count is unknown/zero, and the handler rechecks before #45.
 - **Input:** Student Bearer; catalog `body{}`; no path/query. API DD proposes `{}` but body requiredness/unknown-key rule is unresolved.
 - **Xử lý:** (1) Do not run on page load; user action is required; (2) use only approved request body semantics; (3) submit #45 once per active UI action; (4) parse success; (5) refetch #43 per inventory; (6) derive badge/list from approved refreshed response, not local decrement or returned sample count.
-- **API:** `PATCH /api/v1/notifications/read-all`; 200 `DESIGN_RESOURCE_UPDATED`, 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR`. Candidate atomic bulk `is_read=TRUE` and all-changed rows Page are Draft/DERIVED.
+- **API:** `PATCH /api/v1/notifications/read-all`; 200 `DESIGN_RESOURCE_UPDATED`, 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR`. Candidate atomic bulk `is_read=TRUE` and all-changed rows Page are unpublished/DERIVED.
 - **Output:** Expected unread list/badge synchronization after refresh; present screenshot count “5” is not authoritative. No current route/mutation is wired.
 - **Ngoại lệ:** No unread rows may be success/no-op under a DD proposal but has no approved response projection; if mutation outcome is uncertain, do not blindly resubmit; body validation and retry policy are open.
 

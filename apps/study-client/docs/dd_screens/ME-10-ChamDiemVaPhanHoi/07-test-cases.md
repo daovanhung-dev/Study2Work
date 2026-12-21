@@ -27,12 +27,12 @@ ME10 source-wires the #55 read and validates route/response identity. Grade/feed
 
 ## 3. Source acceptance / test plan (not run)
 
-> CẦN_XÁC_NHẬN: DD nguồn không có section test/acceptance được nhận diện.
+> chưa được nguồn hiện tại xác nhận: DD nguồn không có section test/acceptance được nhận diện.
 
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
-> CẦN_XÁC_NHẬN: Plan nguồn không có section verification/test được nhận diện.
+> chưa được nguồn hiện tại xác nhận: Plan nguồn không có section verification/test được nhận diện.
 
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).

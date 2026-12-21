@@ -12,7 +12,7 @@
 | `AD-24-EV-007` | `Source heading` / EV-07 — Export to AD-25 | See source event detail below |
 | `AD-24-EV-008` | `Source heading` / EV-08 — Shell and footer navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -28,7 +28,7 @@
   - #102 `GET /api/v1/admin/reports/community-impact`; Bearer JWT, role Admin; `ApiEnvelope<Report>`; same declared success/error set.
 - **AC order:** diagram edges are `open → #101 → aggregate KPI → #102 → validate date range + report permission → aggregate learning/community metrics → render`. The position of validation after the #102 call is an unresolved sequence discrepancy; do not reorder silently.
 - **Current processing:** nothing is called; static placeholders remain. No #101/#102 route/query/model/test exists locally.
-- **Response and UI mapping:** Draft API DDs describe `Report.period`, `metrics[{key,value,label}]` and `generated_at`; concrete metric keys/formulas/empty semantics are not approved. Do not map `metrics[]` to the four KPI cards or chart without owner-approved semantics.
+- **Response and UI mapping:** unpublished API DDs describe `Report.period`, `metrics[{key,value,label}]` and `generated_at`; concrete metric keys/formulas/empty semantics are not approved. Do not map `metrics[]` to the four KPI cards or chart without owner-approved semantics.
 - **Errors/edge cases:** catalog lists only 401/403/500. Date parse/reversed-range errors have no declared 400/422; network timeout/retry, partial response, empty metrics, cache/freshness and duplicate-load policy are unspecified. Current page has no response states.
 
 ### EV-02 — Change date bounds

@@ -4,7 +4,7 @@
 
 ME11 calls #58 with optional `course_id` and exact `status` filters. Query changes cancel stale requests; exact success code and nested SupportRequest/student/message/attachment projections are validated before display. A selected validated `request.id` opens ME-12. The page does not infer counts, SLA, paging or live updates; runtime is NOT VERIFIED.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -21,7 +21,7 @@ ME11 calls #58 with optional `course_id` and exact `status` filters. Query chang
 ### Trích từ DD nguồn: A.2. Điều kiện vào/ra và API boundary
 
 - **Expected entry:** Mentor mở ME-11 từ ME-01 hoặc điều hướng được duyệt. AC-24 bắt đầu bằng GET #58; inventory cho phép `loading/empty/ready/error` và yêu cầu danh sách theo khóa học Mentor phụ trách.
-- **Current API #58:** route nhận `course_id` tùy chọn kiểu positive signed-int64, `status` tùy chọn string; Bearer header; response `ApiEnvelope<SupportRequest[]>`. API DD #58 vẫn `Draft — Needs Confirmation`; collection shape, BIGINT schema, lifecycle và attachment mapping là fallback được chọn cho local implementation, chưa phải contract-owner approval.
+- **Current API #58:** route nhận `course_id` tùy chọn kiểu positive signed-int64, `status` tùy chọn string; Bearer header; response `ApiEnvelope<SupportRequest[]>`. API DD #58 vẫn `not published because contract decisions remain open`; collection shape, BIGINT schema, lifecycle và attachment mapping là fallback được chọn cho local implementation, chưa phải contract-owner approval.
 - **Expected exit:** khi chọn request đã hiển thị, chuyển `data[].id` sang ME-12. F09 định tuyến tiếp #59 → #60 → #61 trong ME-12. Không gọi #59 từ ME-11 theo inventory hiện hành.
 - **Không có Student producer xác nhận:** source route hiện có các Mentor support APIs #58–#61, nhưng không tìm thấy endpoint Student tạo support request. Không suy ra CTA/tạo mới cho Student từ empty-state copy.
 - **Dữ liệu trả về:** #58 gồm toàn bộ `messages[]` cho từng request, dù #59 cũng đọc thread. Không phân trang/giới hạn; trước khi triển khai inbox cần chốt payload grain và cách dùng thread từ list.
@@ -43,7 +43,7 @@ ME11 calls #58 with optional `course_id` and exact `status` filters. Query chang
 | Response field mapping | Request: `id`, `course_id`, `student`, `status`, full `messages[]`, `created_at`, optional `resolved_at`. Student/author summary: `id`, `full_name`, optional `avatar_url`. Message: `id`, `author`, `content`, `attachments[]`, `created_at`. UploadAsset chỉ được ghép khi upload ID/author/course/role-purpose/`UPLOADED` match. Optional null fields bị loại khỏi JSON. |
 | Giới hạn projection | Không có `course_title`, count, unread state, last activity, SLA timestamp, student contact data, pagination hoặc summary-only thread. Payload toàn bộ messages có thể lớn. |
 
-**Source trace:** [#58 route](../../../../study-server/app/api/v1.py) → [view/auth/query orchestration](../../../../study-server/app/modules/mentor/api_58_mentor_support_requests/view.py) → [SQL](../../../../study-server/app/modules/mentor/api_58_mentor_support_requests/query.py) → [models](../../../../study-server/app/modules/mentor/api_58_mentor_support_requests/models.py). API DD [verification](../../../../study-server/docs/dd/58_mentor_support_requests/VERIFICATION_REPORT.md) reports route/module/model/test source wired, while retaining Draft status and derived local fallback decisions. Historical focused tests are recorded there; they use fake sessions and do not verify live DB/migration deployment.
+**Source trace:** [#58 route](../../../../../apps/study-server/app/api/v1.py) → [view/auth/query orchestration](../../../../../apps/study-server/app/modules/mentor/api_58_mentor_support_requests/view.py) → [SQL](../../../../../apps/study-server/app/modules/mentor/api_58_mentor_support_requests/query.py) → [models](../../../../../apps/study-server/app/modules/mentor/api_58_mentor_support_requests/models.py). API DD [verification](../../../../../apps/study-server/docs/dd/VERIFICATION_REPORT.md) reports route/module/model/test source wired, while retaining publication status and derived local fallback decisions. Historical focused tests are recorded there; they use fake sessions and do not verify live DB/migration deployment.
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

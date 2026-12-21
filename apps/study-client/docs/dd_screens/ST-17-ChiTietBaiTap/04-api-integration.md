@@ -1,6 +1,6 @@
 # ST-17 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-12-05
 
@@ -51,7 +51,7 @@ source-DD tables below retain historical contract assumptions.
 - [x] Original `screen.png` and `code.html` preserved; hashes/dimensions recorded.
 - [x] 49 ordered markers map one-to-one to 49 elements in section C.
 - [x] Route load, response mapping, deadline, checklist, resource/contact, ST-18 handoff and auth/error/navigation events described.
-- [x] API catalog, API #33 Draft DD, AC-17, candidate DDL and current missing Student route/source kept distinct.
+- [x] API catalog, API #33 unpublished DD, AC-17, candidate DDL and current missing Student route/source kept distinct.
 - [x] Screenshot/HTML discrepancy, unsupported fields/actions and API 403/409 discrepancy recorded.
 - [x] Legacy BIGINT vs V1-PILOT assignment-schema gap and Study Web design-target mismatch recorded.
 - [ ] Resolve F.1 contract/source blockers before declaring DD READY or implementation-ready.
@@ -62,11 +62,11 @@ source-DD tables below retain historical contract assumptions.
 - [ST-17 plan](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17_PLAN.md), [marker map](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17_markers.json), [annotated screen](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/screen_annotated.png), [source PNG](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/screen.png), [HTML companion](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/code.html).
 - [Screen inventory / ST-17 and linked ST-18/ST-09](../../list_screen.md).
 - [API catalog #33 and Assignment schema](../../../../../docs/lists/list_api.md).
-- API #33 DD: [overview](../../../../study-server/docs/dd/33_assignments_detail/02_Overview.md), [request](../../../../study-server/docs/dd/33_assignments_detail/03_Request.md), [response](../../../../study-server/docs/dd/33_assignments_detail/04_Response.md), [mapping](../../../../study-server/docs/dd/33_assignments_detail/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/33_assignments_detail/06_Error.md), [open questions](../../../../study-server/docs/dd/33_assignments_detail/OPEN_QUESTIONS.md), [verification report](../../../../study-server/docs/dd/33_assignments_detail/VERIFICATION_REPORT.md).
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-17 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
-- [Candidate assignment table design](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy candidate DDL](../../../../../infra/postgres/study-server/DB.sql), [V1-PILOT schema artifact](../../../../../infra/postgres/02_study_db.sql).
-- [Current Study route inventory](../../../../../.agents/server-study/apis/declared-routes.md), [Study Web status](../../../../../.agents/web-work/study/INDEX.md), [Study Web design target](../../../../../.agents/web-study/design.md).
-- Current downstream upload source: [API #34 route](../../../../study-server/app/api/v1.py), [upload flow](../../../../study-server/app/modules/shared/api_34_uploads/view.py). This does not establish current #35/#36 Student routes.
+- API #33 DD: [overview](../../../../../apps/study-server/docs/dd/33_assignments_detail/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/33_assignments_detail/03_Request.md), [response](../../../../../apps/study-server/docs/dd/33_assignments_detail/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/33_assignments_detail/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/33_assignments_detail/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/33_assignments_detail/02_Overview.md), [verification report](../../../../../apps/study-server/docs/dd/VERIFICATION_REPORT.md).
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-17 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
+- [Candidate assignment table design](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy candidate DDL](../../../../../infra/postgres/study-server/study.sql), [V1-PILOT schema artifact](../../../../../infra/postgres/02_study_db.sql).
+- [Current Study route inventory](../../../../../../.agents/server-study/apis/declared-routes.md), [Study Web status](../../../../../../.agents/web-work/study/INDEX.md), [Study Web design target](../../../../../../.agents/web-study/design.md).
+- Current downstream upload source: [API #34 route](../../../../../apps/study-server/app/api/v1.py), [upload flow](../../../../../apps/study-server/app/modules/shared/api_34_uploads/view.py). This does not establish current #35/#36 Student routes.
 
 ### Trích từ DD nguồn: A.4. API #33 contract và giới hạn
 
@@ -76,7 +76,7 @@ source-DD tables below retain historical contract assumptions.
 | Authentication | Bearer JWT; role Student | API #33 chưa gọi auth helper; direct assignment/course access predicate chưa chốt. |
 | Path | `assignment_id:int64!` | Không có min/max/positivity/parse-failure mapping. |
 | Query / body | Không khai báo | Không thêm filter, `user_id` hoặc request body. |
-| Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED`; `ApiEnvelope<Assignment>` | API DD `Draft — Needs Confirmation`; exact optional/null serialization chưa chốt. |
+| Success | HTTP 200 `DESIGN_RESOURCE_RETRIEVED`; `ApiEnvelope<Assignment>` | API DD `not published because contract decisions remain open`; exact optional/null serialization chưa chốt. |
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 404 `DESIGN_RESOURCE_NOT_FOUND`; 500 `DESIGN_INTERNAL_ERROR` | AC-17 403/409 nhánh quá hạn/không quyền khác catalog; không thêm 409. |
 | Assignment fields | `id`, `course_id`, `title`, `description?`, `due_at?`, `max_score` | Không chứa những dữ liệu phụ trong mockup; logical `course_id`/`max_score` bắt buộc nhưng DDL cho nullable. |
 

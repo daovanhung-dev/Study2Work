@@ -17,13 +17,13 @@
 | `ST-10-EV-012` | `Source heading` / Security rules for this screen | See source event detail below |
 | `ST-10-EV-013` | `Source heading` / Required decisions | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
 ### Trích từ DD nguồn: D. Đặc tả chi tiết từng sự kiện
 
-> Các bước expected dưới đây chỉ trở thành implementation contract sau khi các API Draft và state/error decisions được duyệt. Không tự thêm retry, timeout, redirect, token, cache hoặc permission field.
+> Các bước expected dưới đây chỉ trở thành implementation contract sau khi các API unpublished và state/error decisions được duyệt. Không tự thêm retry, timeout, redirect, token, cache hoặc permission field.
 
 ### ST10-EV-01 — Mở route và nhận lesson context
 
@@ -56,7 +56,7 @@
 | Declared response | ApiEnvelope<Lesson>. Catalog codes: 200 DESIGN_RESOURCE_RETRIEVED; 401 DESIGN_AUTHENTICATION_REQUIRED; 403 DESIGN_ACCESS_DENIED; 404 DESIGN_RESOURCE_NOT_FOUND; 500 DESIGN_INTERNAL_ERROR. |
 | Expected sequence | 1) Gửi request với lesson_id đã chọn. 2) API theo AC-14 kiểm tra enrollment/prerequisite. 3) Diagram dùng nhánh allow/deny; catalog chỉ khai báo 200 success và 403 denied, không có `allowed` field trong `Lesson`. 4) Không suy ra allow từ lesson.status hoặc public #09. 5) 403 reason cần payload contract được duyệt; không đọc reason từ message tự do theo giả định. |
 | Open contract | Enrollment status đủ quyền, JWT claim/user binding, prerequisite source/order, 404 resource semantics, query/projection, 403 reason field/type/value chưa chốt. Body Lesson không có explicit access boolean; response schema/example chưa xác nhận. |
-| Current result/error | #22 Draft, không có Study Server route/module/query/test. Network/timeout/retry/cache/cancellation policy chưa xác định. API catalog không khai 423; text 423_LOCKED trong #8 không phải response mapping. |
+| Current result/error | #22 unpublished, không có Study Server route/module/query/test. Network/timeout/retry/cache/cancellation policy chưa xác định. API catalog không khai 423; text 423_LOCKED trong #8 không phải response mapping. |
 
 ### ST10-EV-04 — Chặn luồng khi access bị từ chối/lỗi
 
@@ -78,7 +78,7 @@
 | Declared response/status | ApiEnvelope<Lesson>; 201 DESIGN_RESOURCE_CREATED; 401 DESIGN_AUTHENTICATION_REQUIRED; 403 DESIGN_ACCESS_DENIED; 404 DESIGN_RESOURCE_NOT_FOUND; 422 DESIGN_VALIDATION_ERROR; 500 DESIGN_INTERNAL_ERROR. Catalog không khai 409/idempotency key. |
 | Expected side effect | AC-14 diagram nói UPSERT lesson progress = IN_PROGRESS. Inventory nói chống submit lặp. DDL BIGINT `lesson_progress` có status/progress_percent/last_accessed_at/completed_at nhưng không có UNIQUE(user_id,lesson_id); V1-PILOT có UUID `lesson_progress_facts` với UNIQUE(enrollment_id,lesson_id), nhưng khác identity/fields. Cả hai là schema artifacts, không phải API #23 mapping/live schema. |
 | Quy trình | 1) Chỉ chạy sau access allowed theo flow đã duyệt. 2) Gửi lesson_id và Bearer token; không thêm request body. 3) Chờ response theo catalog. 4) Không coi mọi POST retry là an toàn: repeated-start/new-row vs existing-row behavior, key, timestamp/progress preservation và 201 semantics còn mở. 5) Chỉ GET #24 sau start success theo sequence inventory. |
-| Output/ngoại lệ | #23 Draft; transaction, rollback, direct-call entitlement, response projection Lesson và 404/422 conditions chưa chốt. Không retry mù khi network ambiguity; chưa có idempotency contract. |
+| Output/ngoại lệ | #23 unpublished; transaction, rollback, direct-call entitlement, response projection Lesson và 404/422 conditions chưa chốt. Không retry mù khi network ambiguity; chưa có idempotency contract. |
 
 ### ST10-EV-06 — Gọi API #24 lấy lesson content
 
@@ -90,7 +90,7 @@
 | Lesson schema | id:int64, course_id:int64, title:string, content?:string, video_url?:uri, order:int32, status:LessonStatus theo reusable/catalog schema. #24 nullable/omit serialization và enum values chưa xác nhận. |
 | Quy trình | 1) Không prefetch content/video trước access. 2) Gửi path/token. 3) Backend phải có contract authorization/publish check áp dụng cho lời gọi trực tiếp; việc client đã gọi #22 không đủ bảo vệ endpoint. 4) Chỉ map Lesson/media field khi #24 success và policy/projection được duyệt. 5) 403/404 không tự phân biệt denied, unpublished hay missing cho đến khi mapping chốt. |
 | Security/open | AC-15 nói check access + publish; chưa rõ lesson, parent course hay cả hai; enrollment/prerequisite/JWT identity, query, projection, 403/404, schema baseline/course_id nullability và video_url behavior còn mở. Public #09 hiện trả content/video_url không auth/enrollment context; không dùng thay #24, đồng thời cần Product/Security xác nhận mức độ truy cập nội dung public curriculum. |
-| Current result | #24 Draft, không có route/module/query/test. Error payload/null rules, retry/cache/timeout chưa source-backed. |
+| Current result | #24 unpublished, không có route/module/query/test. Error payload/null rules, retry/cache/timeout chưa source-backed. |
 
 ### ST10-EV-07 — Mở ST-11 sau content success
 

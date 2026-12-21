@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-01` |
 | Module | Admin |
-| Route | `/admin` — current Admin router maps this route to `AD01Page` inside `AdminLayout`; runtime deployment chưa xác minh |
+| Current source route | `/admin` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); current source: **IMPLEMENTATION PARTIAL** (AD-01 calls #101 and renders its source-backed count metrics; KPI/date/UI approval and report-specific permission remain blocked) · **Runtime:** `RUNTIME NOT VERIFIED`. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | current source: **IMPLEMENTATION PARTIAL** (AD-01 calls #101 and renders its source-backed count metrics; KPI/date/UI approval and report-specific permission remain blocked) · **Runtime:** `RUNTIME NOT VERIFIED`. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-01.md](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/AD-01.md), [AD-01_PLAN.md](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/AD-01_PLAN.md), [AD-01_markers.json](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/AD-01_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Tổng quan hệ thống theo khoảng ngày: học viên, khóa, tác động và các KPI.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-38 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Tổng quan hệ thống theo khoảng ngày: học viên, khóa, tác động và các KPI. |
+| AC-38 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Tổng quan hệ thống theo khoảng ngày: học viên, khóa, tác động và các KPI. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -35,15 +39,14 @@
 | Runtime | Worklog/context Study Web | `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-01 source screen.png](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #101 với from/to; không tự bịa KPI từ bảng nếu BE chưa trả.
 - Current source: the route/layout/page and three safe shortcut links are wired. `AD01Page` calls #101, computes inclusive Vietnam-calendar date ranges for three presets, validates the report envelope/period/four metric keys, and renders returned counts. #101 route/module/query/model/validator/test sources exist locally. Audit/service-health data is not supplied. API DD/metric semantics, preset approval, report-specific permission, and live runtime remain unresolved.
 - Priority: P1; Gate/source status: **R / IMPLEMENTATION PARTIAL**; **BLOCK:** #101 DD and UI/KPI mapping remain pending confirmation despite local source wiring.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -65,7 +68,7 @@
 | Actor | `Admin`. AC-38 yêu cầu Admin có quyền xem report/analytics. API catalog #101 khai báo Bearer JWT, role Admin. Report-specific permission policy chưa được xác nhận. |
 | Route đề xuất | `/admin`; inventory route, không phải route runtime đã đăng ký. |
 | Điều kiện vào | Phiên Admin hợp lệ và được phép truy cập dashboard; cần định nghĩa nguồn principal/profile. Không có Study Web router hoặc Admin profile route hiện hành. |
-| API nghiệp vụ | API #101 `GET /api/v1/admin/reports/summary`; direct design contract xem dưới đây. Current local route/module/query/model/validator/test sources and a Web caller exist; API DD remains `Draft — Needs Confirmation`. |
+| API nghiệp vụ | API #101 `GET /api/v1/admin/reports/summary`; direct design contract xem dưới đây. Current local route/module/query/model/validator/test sources and a Web caller exist; API DD remains `not published because contract decisions remain open`. |
 | Handoff | AD-02 users, AD-06 courses, AD-10 moderation là ba quick link trong HTML. Inventory cũng liên kết AD-24; AC-38 tiếp tục #102, và có thể gọi #103 export. Không có bằng chứng các route UI này đã hoạt động. |
 | Kết quả | Khi có contract và client mapping được duyệt, dashboard hiển thị report theo kỳ. Không có side effect được xác nhận; #101 được mô tả là read-only trong API DD. |
 
@@ -80,7 +83,7 @@
 | Errors | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 500 `DESIGN_INTERNAL_ERROR`. Catalog không khai báo 400/422 cho date input. |
 | Kỳ báo cáo / metric | `from` và `to` đều optional nhưng `Report.period` cần cả hai. Default range, timezone, inclusive/exclusive boundary, metric keys/formulas, population, unit, thứ tự và empty/partial semantics còn mở. |
 
-API #101 DD hiện `Draft — Needs Confirmation`. Bốn metric `user_records_created`, `course_records_created`, `enrollment_records_created`, `discussion_records_created` và default 30 ngày trong DD chỉ là proposal `DERIVED`; chưa được phê duyệt và không khớp trực tiếp bốn card trên ảnh. Không dùng chúng để tự gán card.
+API #101 DD hiện `not published because contract decisions remain open`. Bốn metric `user_records_created`, `course_records_created`, `enrollment_records_created`, `discussion_records_created` và default 30 ngày trong DD chỉ là proposal `DERIVED`; chưa được phê duyệt và không khớp trực tiếp bốn card trên ảnh. Không dùng chúng để tự gán card.
 
 ### Tách expected behavior và current behavior
 
@@ -98,11 +101,11 @@ API #101 DD hiện `Draft — Needs Confirmation`. Bốn metric `user_records_cr
 - [Ảnh gốc](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/screen.png): 1600×1594, SHA-256 `93304b0a9846047a5e21a90bdb44fb197d4449e9dc725ec13b4239f416a0c25f`.
 - [HTML gốc](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/code.html): 26,680 bytes, SHA-256 `e9c678cee115f8ac83b9d73779420005d411ad7918846696ff4c6fe8484df979`.
 - [Ảnh đánh số](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/screen_annotated.png), [marker map](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/AD-01_markers.json) và [SVG overlay](../../screen_stitch/05_admin/AD-01_dashboard-quan-tri/AD-01_markers.svg) giữ kích thước/tỷ lệ của ảnh gốc.
-- [Study Web Design System](../../../../../.agents/web-study/design.md) là visual target; mockup hiện dùng cobalt palette và remote Plus Jakarta Sans, khác token ocean-blue và font Inter/system. Đây là `DESIGN DISCREPANCY`, không được coi screenshot là ngoại lệ đã được duyệt.
+- [Study Web Design System](../../../../../../.agents/web-study/design.md) là visual target; mockup hiện dùng cobalt palette và remote Plus Jakarta Sans, khác token ocean-blue và font Inter/system. Đây là `DESIGN DISCREPANCY`, không được coi screenshot là ngoại lệ đã được duyệt.
 
 ### Nguồn truy vết
 
 - [Master screen inventory](../../list_screen.md), [global DD plan](../../screen_stitch/dd_screens/PLAN.md)
-- [API catalog](../../../../../docs/lists/list_api.md), [AC-38 index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-38 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [API #101 cover](../../../../study-server/docs/dd/101_admin_reports_summary/00_Cover.md), [request](../../../../study-server/docs/dd/101_admin_reports_summary/03_Request.md), [response](../../../../study-server/docs/dd/101_admin_reports_summary/04_Response.md), [data mapping](../../../../study-server/docs/dd/101_admin_reports_summary/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/101_admin_reports_summary/06_Error.md), [open questions](../../../../study-server/docs/dd/101_admin_reports_summary/OPEN_QUESTIONS.md)
-- [Current Study router](../../../../study-server/app/api/v1.py), [shared JWT/role helper](../../../../study-server/app/utils/auth.py), [Admin #68 validator](../../../../study-server/app/modules/admin/api_68_admin_users_list/validate.py), [Student-only #04 profile](../../../../study-server/app/modules/student/api_04_users_me/view.py), [health readiness source](../../../../study-server/app/main.py)
+- [API catalog](../../../../../docs/lists/list_api.md), [AC-38 index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-38 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [API #101 cover](../../../../../apps/study-server/docs/dd/101_admin_reports_summary/00_Cover.md), [request](../../../../../apps/study-server/docs/dd/101_admin_reports_summary/03_Request.md), [response](../../../../../apps/study-server/docs/dd/101_admin_reports_summary/04_Response.md), [data mapping](../../../../../apps/study-server/docs/dd/101_admin_reports_summary/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/101_admin_reports_summary/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/101_admin_reports_summary/02_Overview.md)
+- [Current Study router](../../../../../apps/study-server/app/api/v1.py), [shared JWT/role helper](../../../../../apps/study-server/app/utils/auth.py), [Admin #68 validator](../../../../../apps/study-server/app/modules/admin/api_68_admin_users_list/validate.py), [Student-only #04 profile](../../../../../apps/study-server/app/modules/student/api_04_users_me/view.py), [health readiness source](../../../../../apps/study-server/app/main.py)

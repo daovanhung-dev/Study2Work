@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-19` |
 | Module | Student |
-| Route | `/student/submissions/:submissionId` — Study Client route; deployed runtime chưa xác minh |
+| Current source route | `/student/submissions/1` |
 | Actor/role | Student Bearer; API #36 queries by authenticated owner |
-| DD status | Full feedback/visual contract remains open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED. #36 and client caller exist. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Full feedback/visual contract remains open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED. #36 and client caller exist. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-19.md](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/ST-19.md), [ST-19_PLAN.md](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/ST-19_PLAN.md), [ST-19_markers.json](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/ST-19_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Hiển thị timestamp, file, trạng thái chấm, score/feedback khi có.
@@ -27,7 +31,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-17 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Hiển thị timestamp, file, trạng thái chấm, score/feedback khi có. |
+| AC-17 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Hiển thị timestamp, file, trạng thái chấm, score/feedback khi có. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -42,14 +46,13 @@
 | Current source | Study Client ST-19 | `loading / error+retry / submitted-or-graded receipt / attachment metadata`; deployed runtime NOT VERIFIED |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-19 source screen.png](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #36 cho Student; inventory yêu cầu kiểm tra ownership nhưng predicate trong API #36 DD còn SOURCE_REQUIRED. Không tự hiển thị GRADED nếu response chỉ là SUBMITTED; score/feedback cần disclosure policy.
 - Priority: P1; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #36 caller/source exists and enforces owner-scoped lookup; score/feedback are returned only for GRADED; one legacy `file_url` maps to a files array. File URL policy, status lifecycle/timezone, live schema, `data.id`/`submission_id`, detailed Stitch metrics and the screenshot/HTML visual discrepancy remain open.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Ghi nhận caller #36, ownership/graded projection, safe file metadata, route validation and current design gaps.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -79,14 +82,14 @@
 
 ### A.2. Điều kiện vào, dữ liệu và rời màn hình
 
-- Theo F06, ST-18 gửi bài qua API #35 rồi chuyển submission ID sang ST-19; inventory gọi khóa này là `submission_id`. API #35 DD draft mô tả `data.id`. Đây là **DISCREPANCY**; chưa có quy tắc handoff để xác định `:submissionId`.
+- Theo F06, ST-18 gửi bài qua API #35 rồi chuyển submission ID sang ST-19; inventory gọi khóa này là `submission_id`. unpublished API #35 DD describes `data.id`. Đây là **DISCREPANCY**; chưa có quy tắc handoff để xác định `:submissionId`.
 - Inventory ST-19 yêu cầu GET #36 theo owner, hiển thị timestamp, file, trạng thái chấm, điểm/feedback khi có và không tự nâng `SUBMITTED` thành `GRADED`.
 - API catalog #36 khai báo `GET /api/v1/submissions/{submission_id}`, Student Bearer JWT, `submission_id:int64!`, response `ApiEnvelope<Submission>`, HTTP 200 `DESIGN_RESOURCE_RETRIEVED`, và đúng các lỗi 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`.
-- API #36 DD là `Draft — Needs Confirmation`. Chưa có rule chốt Student chỉ đọc bài của mình hay thêm điều kiện enrollment/course; chưa chốt cách phân biệt 403 với 404 khi row thuộc người khác.
+- API #36 DD là `not published because contract decisions remain open`. Chưa có rule chốt Student chỉ đọc bài của mình hay thêm điều kiện enrollment/course; chưa chốt cách phân biệt 403 với 404 khi row thuộc người khác.
 - Logical Submission có `id`, `assignment_id`, `user_id`, `content?`, `files: UploadAsset[]`, `status`, `submitted_at`, `score?` dạng decimal-string và `feedback?`. Candidate DDL `assignment_submissions` có một `file_url` đơn, score/feedback nullable và status string; không map đủ `files[]`, và DDL không xác nhận live schema.
 - Screenshot có nhiều nội dung không thuộc logical Submission: tên course/assignment, rubric, thống kê lớp, điểm từng tiêu chí, skill index, link GitHub/deployment/report, ảnh preview, CTA comments/meeting/next assignment. Các nội dung này là design sample; không tạo mapping hoặc API phụ cho chúng.
 - Screenshot `screen.png` là loaded, graded sample UI. `code.html` là Guest/unavailable fallback với copy “Chưa có thông tin bài nộp để hiển thị.” và link `/student/courses`. HTML tải Tailwind CDN, cấu hình Tailwind và remote Google Fonts; không có form, API call hoặc event handler cho nghiệp vụ ST-19, nên không đại diện cho loaded PNG.
-- Visual source chưa khớp [Study Web design target](../../../../../.agents/web-study/design.md): HTML dùng Plus Jakarta Sans, remote fonts/CDN và max-width 1440px; guide yêu cầu Inter/system stack, không thêm remote font import và content width khoảng 1120px. PNG/HTML tiếp tục là design evidence, không phải runtime behavior.
+- Visual source chưa khớp [Study Web design target](../../../../../../.agents/web-study/design.md): HTML dùng Plus Jakarta Sans, remote fonts/CDN và max-width 1440px; guide yêu cầu Inter/system stack, không thêm remote font import và content width khoảng 1120px. PNG/HTML tiếp tục là design evidence, không phải runtime behavior.
 - Study Web hiện không có editable app source/package/router/Student routes; ignored dist chỉ có `/`. Không có hành vi runtime ST-19 được xác minh.
 
 ### A.3. Expected behavior và current behavior

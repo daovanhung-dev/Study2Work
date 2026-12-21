@@ -51,7 +51,7 @@
 3. Record #97's direct catalog response/errors separately from local DERIVED page/filter/order/422 details; identify missing report fields and writer/live-schema gates.
 4. Record #98 ID handoff as technically type-compatible (`int64`) but report details as unavailable in current response/source. Keep #99/#100 outside this screen.
 5. Create `AD-22_markers.json`, `AD-22_markers_overlay.svg`, and `screen_annotated.png` after this plan. Review annotation visually and move any marker that obscures meaningful copy.
-6. Update inventory row 80 and API reverse-index row #097 from D to R, keeping #97 DD Draft and AD-22 DD blocked. Append the global progress checkpoint; do not start AD-23.
+6. Update inventory row 80 and API reverse-index row #097 from D to R, keeping #97 DD unpublished and AD-22 DD blocked. Append the global progress checkpoint; do not start AD-23.
 7. Static audit: sequential/unique IDs 1–48; in-bounds coordinates; coordinate agreement across JSON/SVG/DD; all A–F sections and events; relative links resolve; annotated dimensions 2560×2296; source image/HTML hashes unchanged; inventory/folders 83/83; core artifacts 75/83; `git diff --check`.
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).

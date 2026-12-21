@@ -17,7 +17,7 @@
 | `ST-19-EV-012` | `ST19-EV-12` / ST19-EV-12 — Mở assignment tiếp theo | See source event detail below |
 | `ST-19-EV-013` | `ST19-EV-13` / ST19-EV-13 — Hiển thị skill index và nội dung footer tĩnh | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

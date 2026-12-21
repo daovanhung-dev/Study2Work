@@ -19,7 +19,7 @@
 2. **Kiểm tra đầu vào và phiên:** kiểm tra `userId` theo signed-int64 path contract trước khi gọi API. Client áp dụng auth/session/navigation policy đã duyệt. Không dùng các badge RBAC hoặc “Read-Only” trên ảnh làm bằng chứng quyền.
 3. **Tải hồ sơ:** gọi `GET /api/v1/admin/users/{user_id}` (#69), Bearer JWT/Admin, không body/query. Local #69 kiểm tra shared ADMIN guard, parse path và đọc safe UserProfile từ legacy `users` candidate. Chuyển UI sang loading rồi ready khi nhận HTTP 200 + `DESIGN_RESOURCE_RETRIEVED` và payload hợp lệ.
 4. **Ánh xạ dữ liệu:** map ID/status/profile chỉ theo API #69 và field/PII policy đã duyệt. `status` hiện là string; không đổi lowercase aliases thành API status hoặc tự tạo allowlist. `DELETED` hiện vẫn có thể xuất hiện trong #68/#69 local source.
-5. **Chọn action:** lock/unlock/delete tabs chỉ ghi nhận local draft action. Không gọi API khi chỉ đổi tab. Chỉ cho phép Confirm sau khi status transition, delete policy, permission/safeguards và audit/session behavior được duyệt. Hiện prototype giữ reason và confirm disabled.
+5. **Chọn action:** lock/unlock/delete tabs chỉ ghi nhận local prototype action. Không gọi API khi chỉ đổi tab. Chỉ cho phép Confirm sau khi status transition, delete policy, permission/safeguards và audit/session behavior được duyệt. Hiện prototype giữ reason và confirm disabled.
 6. **Mutation trạng thái:** nếu #71 body được duyệt, gửi đúng body/status đã thống nhất. Local candidate hiện là `{status: "SUSPENDED"}` cho khóa hoặc `{status: "ACTIVE"}` cho mở khóa, nhưng không được dùng trước khi body/state policy được duyệt. Không đưa reason vào body vì source/catalog hiện không có field đó.
 7. **Mutation xóa:** nếu #72 semantics được duyệt, gửi bodyless DELETE. Local source đang đặt marker `DELETED`, không xóa vật lý/anonymize, không audit hoặc revoke token. Không diễn đạt action là “vĩnh viễn” nếu policy chưa xác nhận.
 8. **Xử lý response:** xác nhận HTTP status, `businessCode`, envelope và response shape trước khi cập nhật. #71 success trả `UserProfile`; #72 success trả `DeleteResult`. Error envelope dùng `data:null`; không biến 404/422 thành success hoặc dependency conflict. Không retry mutation tự động sau timeout/response không rõ kết quả vì retry/idempotency policy chưa có contract.
@@ -92,7 +92,6 @@ The app has an Admin session service and router; AD-05-specific expiry/recovery 
 - Source trace: [AD-05](../../screen_stitch/05_admin/AD-05_khoa-mo-khoa-xoa-tai-khoan/AD-05.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

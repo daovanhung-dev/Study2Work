@@ -1,11 +1,37 @@
 # ME-02 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ME-02_markers.json](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/ME-02_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.mentor-header` | Study2Work MENTOR Tổng quan Khóa học Chấm bài Hỗ trợ & hỏi đáp Thông báo M Mentor Example Mentor Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work MENTOR | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.mentor-nav` | Điều hướng Mentor | `252, 12, 834, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `409, 12, 96, 44` |
+| `UI-005` | `a` | `a.is-current` | Khóa học | `509, 12, 87, 44` |
+| `UI-006` | `a` | `a` | Chấm bài | `600, 12, 88, 44` |
+| `UI-007` | `a` | `a` | Hỗ trợ & hỏi đáp | `692, 12, 136, 44` |
+| `UI-008` | `a` | `a` | Thông báo | `832, 12, 97, 44` |
+| `UI-009` | `button` | `button.mentor-signout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-010` | `header` | `header.mentor-page-header` | Khóa học Quản lý khóa học bạn phụ trách và tạo khóa học mới. | `80, 97, 1280, 93` |
+| `UI-011` | `h1` | `h1` | Khóa học | `80, 97, 1280, 44` |
+| `UI-012` | `button` | `button.mentor-button` | Tạo khóa học | `1241, 210, 119, 44` |
+| `UI-013` | `section` | `section.mentor-card.me02-filter` | Lọc khóa học | `80, 270, 1280, 109` |
+| `UI-014` | `label` | `label` | Lọc theo trạng thái | `101, 289, 300, 19` |
+| `UI-015` | `select` | `#me02-status` | Lọc theo trạng thái | `101, 316, 300, 44` |
+| `UI-016` | `div` | `div.mentor-card.mentor-state` | Local screenshot fixture intentionally unavailable. Thử lại | `80, 399, 1280, 112` |
+| `UI-017` | `button` | `button.mentor-button.mentor-button--light` | Thử lại | `849, 433, 79, 44` |
+| `UI-018` | `footer` | `footer.mentor-footer` | Study2Work Không gian giảng dạy Mentor | `0, 827, 1440, 73` |
+| `UI-019` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 842, 138, 44` |
+| `UI-020` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ME-02-EL-001` | `ME02-EL-01` | Brand/logo Mentor Portal |
@@ -56,7 +82,7 @@
 | #46 | `ME-02-EL-046` | `ME02-EL-46` | Footer hỗ trợ Mentor |
 | #47 | `ME-02-EL-047` | `ME02-EL-47` | Copyright, certification và policy links |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 3. Element map (47 markers)
 
@@ -112,9 +138,9 @@ Marker source coordinates dùng gốc trên trái, ảnh `screen.png` 1100×1600
 | #46 `ME02-EL-46` | Footer hỗ trợ Mentor: hotline, email và handbook. | Contact text/handbook destination chưa được xác minh; `li` không phải link. | N/A |
 | #47 `ME02-EL-47` | Copyright, ISO/EduAccredited và policy labels. | Static sample; policy labels là `span`, không có href. | N/A |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/empty/ready/denied
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/04_mentor/ME-02_cac-khoa-hoc-phu-trach/ME-02.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

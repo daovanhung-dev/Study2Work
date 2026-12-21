@@ -84,7 +84,6 @@ Current Angular source provides manual refresh in the loaded-empty state and rep
 - Source trace: [AD-19](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/AD-19.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

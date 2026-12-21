@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: current route load calls #33 and cancels stale reads when the ID changes.
 - Invalid/missing ID: the page shows an error and offers user-triggered retry after read errors; API #33 applies int64 parsing.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -39,7 +38,7 @@ flowchart LR
 
 | State | Entry condition | Visible behavior | Exit |
 |---|---|---|---|
-| `loading` | Proposed route load; #33 request pending. | Loading UI is not represented by current PNG/HTML; design treatment TBD. | Approved 200 or error. |
+| `loading` | Proposed route load; #33 request pending. | Loading UI is not represented by current PNG/HTML; design treatment not defined in the current source. | Approved 200 or error. |
 | `open` | #33 result plus approved access/deadline policy permits submission. | Show supported assignment fields; CTA may continue to ST-18. Current schema has no `status` field. | Approved ST-18 handoff. |
 | `closed` | Approved server policy says submission window closed or unavailable. | Honest closed state; no local clock-only decision. Exact #33 response/error mapping unresolved. | Product-approved return/recovery action. |
 | `not-found` | #33 returns 404 `DESIGN_RESOURCE_NOT_FOUND`. | Safe unavailable state; do not expose hidden assignment existence. | Approved return route. |

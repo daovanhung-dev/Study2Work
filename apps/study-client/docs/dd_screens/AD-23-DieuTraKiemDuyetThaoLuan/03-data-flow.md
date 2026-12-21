@@ -54,8 +54,8 @@
 |---|---|---|---|
 | AD-22 → AD-23 | Select a reported Discussion and open `/admin/discussions/:discussionId/moderate`. | Current row link passes only a safe integer Discussion ID; report ID, report reason and root/reply semantics are not specified by the API path. | Angular route/page/#98 caller are source-wired; report context handoff remains incomplete. |
 | AD-23 → AD-22 via #13/#29/#41 | Return to the report queue; inventory links queue refresh to #97. | Whether to preserve filters/page/current row is unspecified. | Angular links navigate to the AD-22 route without restoring query/page state or triggering #97. The separate prototype uses fragment `#ad-22`. |
-| AD-23 → #99 | Submit approved moderation action and reason. | `discussion_id:int64`, `action:string`, `reason:string`. | Catalog/Draft only; no local route or action mapping. |
-| AD-23 → #100 | Conditional separate delete after review. | `discussion_id:int64`; catalog declares no body/query. | Catalog/Draft only; no local route and no approved trigger/confirmation semantics. |
+| AD-23 → #99 | Submit approved moderation action and reason. | `discussion_id:int64`, `action:string`, `reason:string`. | Catalog/unpublished DD only; no local route or action mapping. |
+| AD-23 → #100 | Conditional separate delete after review. | `discussion_id:int64`; catalog declares no body/query. | Catalog/unpublished DD only; no local route and no approved trigger/confirmation semantics. |
 
 ### Security, privacy and usability constraints
 
@@ -74,7 +74,6 @@
 - Source trace: [AD-23](../../screen_stitch/05_admin/AD-23_dieu-tra-kiem-duyet-thao-luan/AD-23.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

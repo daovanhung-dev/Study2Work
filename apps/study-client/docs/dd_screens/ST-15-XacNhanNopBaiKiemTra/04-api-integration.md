@@ -1,6 +1,6 @@
 # ST-15 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-20
 
@@ -41,7 +41,7 @@ Current client source now tracks same-SPA #30 saves per attempt in `ST14AttemptS
 
 Các API trên là design contract, không phải bằng chứng endpoint đang chạy. Không thêm request body, query parameter, header ngoài Bearer đã nêu, retry policy hoặc cache mutation.
 
-**DISCREPANCY — database candidates:** `infra/postgres/study-server/DB.sql` mô hình hóa legacy `quiz_attempts`/`quiz_answers` bằng BIGSERIAL/BIGINT, `status` mặc định `IN_PROGRESS`, một `choice_id` trên mỗi answer và `is_correct NOT NULL`. `infra/postgres/02_study_db.sql` là DDL V1-PILOT riêng, dùng UUID `assessment_attempts`, yêu cầu `submitted_payload_snapshot` ngay lúc tạo attempt và mô hình hóa `assessment_answers` là immutable với `selected_option_ids`/text fields. V1-PILOT còn mô tả nhánh QUIZ `SUBMITTED → PASSED|FAILED`, khác AC-16 `SUBMITTED → PENDING_GRADE|GRADED`. Chưa có mapping được duyệt từ autosave #30/submit #31 sang các schema này; cả hai chỉ là candidate DDL, không xác nhận live schema.
+**DISCREPANCY — database candidates:** `infra/postgres/study-server/study.sql` mô hình hóa legacy `quiz_attempts`/`quiz_answers` bằng BIGSERIAL/BIGINT, `status` mặc định `IN_PROGRESS`, một `choice_id` trên mỗi answer và `is_correct NOT NULL`. `infra/postgres/02_study_db.sql` là DDL V1-PILOT riêng, dùng UUID `assessment_attempts`, yêu cầu `submitted_payload_snapshot` ngay lúc tạo attempt và mô hình hóa `assessment_answers` là immutable với `selected_option_ids`/text fields. V1-PILOT còn mô tả nhánh QUIZ `SUBMITTED → PASSED|FAILED`, khác AC-16 `SUBMITTED → PENDING_GRADE|GRADED`. Chưa có mapping được duyệt từ autosave #30/submit #31 sang các schema này; cả hai chỉ là candidate DDL, không xác nhận live schema.
 
 ### Trích từ DD nguồn: D.1. Bảng response và state mapping
 
@@ -58,10 +58,10 @@ Các API trên là design contract, không phải bằng chứng endpoint đang 
 
 - [Kế hoạch ST-15](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15_PLAN.md), [marker map](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15_markers.json), [ảnh nguồn](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/screen.png), [HTML nguồn](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/code.html), [ảnh chú thích](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/screen_annotated.png).
 - [Inventory, F05 và G-09](../../list_screen.md); [ST-14 handoff](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/ST-14.md).
-- [API catalog #30–#32](../../../../../docs/lists/list_api.md); [API #30 open questions](../../../../study-server/docs/dd/30_attempts_answers/OPEN_QUESTIONS.md).
-- API #31 DD: [overview](../../../../study-server/docs/dd/31_attempts_submit/02_Overview.md), [request](../../../../study-server/docs/dd/31_attempts_submit/03_Request.md), [response](../../../../study-server/docs/dd/31_attempts_submit/04_Response.md), [mapping](../../../../study-server/docs/dd/31_attempts_submit/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/31_attempts_submit/06_Error.md), [open questions](../../../../study-server/docs/dd/31_attempts_submit/OPEN_QUESTIONS.md).
-- [AC-16 index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-16 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [route inventory](../../../../../.agents/server-study/apis/declared-routes.md), [Study Web status](../../../../../.agents/web-work/study/INDEX.md), [UI target](../../../../../.agents/web-study/design.md).
-- Candidate DB references: [table design](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy DDL](../../../../../infra/postgres/study-server/DB.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql); these do not establish live schema.
+- [API catalog #30–#32](../../../../../docs/lists/list_api.md); [API #30 overview](../../../../../apps/study-server/docs/dd/30_attempts_answers/02_Overview.md).
+- API #31 DD: [overview](../../../../../apps/study-server/docs/dd/31_attempts_submit/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/31_attempts_submit/03_Request.md), [response](../../../../../apps/study-server/docs/dd/31_attempts_submit/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/31_attempts_submit/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/31_attempts_submit/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/31_attempts_submit/02_Overview.md).
+- [AC-16 index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-16 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [route inventory](../../../../../../.agents/server-study/apis/declared-routes.md), [Study Web status](../../../../../../.agents/web-work/study/INDEX.md), [UI target](../../../../../../.agents/web-study/design.md).
+- Candidate DB references: [table design](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy DDL](../../../../../infra/postgres/study-server/study.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql); these do not establish live schema.
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

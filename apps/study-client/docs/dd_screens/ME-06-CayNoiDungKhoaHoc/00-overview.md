@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-06` |
 | Module | Mentor |
-| Route | `/mentor/courses/:courseId/content` — registered in `mentor.route.ts` |
+| Current source route | `/mentor/courses/1/content` |
 | Actor/role | Mentor; #49 validates role `MENTOR` and direct course ownership. |
-| DD status | Partial implementation of #49-backed content tree. Full Stitch filters, expand/collapse, reordering and analytics remain blocked by missing contract/source. |
-| Runtime status | `RUNTIME NOT VERIFIED`; local source does not prove deployed API, live DB or browser behavior. |
-| Version / last updated | 0.2 / 2026-11-20 |
-| Sources | [Stitch screen](../../screen_stitch/04_mentor/ME-06_cay-noi-dung-khoa-hoc/ME-06.md), [screen inventory](../../list_screen.md), [API #49 DD](../../../../study-server/docs/dd/49_mentor_content_list/02_Overview.md) |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Partial implementation of #49-backed content tree. Full Stitch filters, expand/collapse, reordering and analytics remain blocked by missing contract/source. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
+| Sources | [Stitch screen](../../screen_stitch/04_mentor/ME-06_cay-noi-dung-khoa-hoc/ME-06.md), [screen inventory](../../list_screen.md), [API #49 DD](../../../../../apps/study-server/docs/dd/49_mentor_content_list/02_Overview.md) |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-06_cay-noi-dung-khoa-hoc/code.html) in `screen_stitch`; retained as the design source. |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
 
 ## 1. Mục tiêu và phạm vi
 
@@ -39,7 +43,7 @@ GET #49 trả danh sách phẳng `Content[]`. ME-06 xác thực từng node và 
 | UI/UX | Có danh sách cây cha-con, empty/error/loading/404/403/retry và navigation; còn thiếu các panel/controls của Stitch. |
 | Logic | Course/response/tree integrity được kiểm tra; thứ tự giữ theo API. Reorder/status filtering và assigned-course permission còn thiếu. |
 | Tỷ lệ hiện tại | 75% trong [`screen_complete.md`](../../screen_complete.md) — UI 50%, UX 75%, logic 75%, API 100%. |
-| API/database | API #49 DD còn Draft; live migration/schema và browser runtime chưa xác minh. |
+| API/database | API #49 DD còn unpublished; live migration/schema và browser runtime chưa xác minh. |
 
 ## 5. Liên kết tài liệu
 

@@ -30,7 +30,7 @@
 - [x] 13 marker được đo theo DOM, đánh số tuần tự/duy nhất và có bảng element mapping cùng ID trong DD.
 - [x] Tách expected inventory/AC/API contract khỏi current HTML, Study Web và Study Server behavior.
 - [x] Ghi đủ EV-01…EV-06, including API method/path/auth/request/response/status/errors và current-vs-design boundaries.
-- [x] Nêu rõ #08 current read-only source, #16 catalog/Draft-only, API/schema/order/payment blockers, CTA mismatch và revalidation sequence discrepancy.
+- [x] Nêu rõ #08 current read-only source, #16 catalog/unpublished-only, API/schema/order/payment blockers, CTA mismatch và revalidation sequence discrepancy.
 - [x] Phân biệt `DD BLOCKED`, `IMPLEMENTATION BLOCKED`, `RUNTIME NOT VERIFIED`; không tuyên bố runtime/test pass.
 - [ ] Xác nhận Order schema, provider enum/relationship, amount/currency, stale-price policy, idempotency/transaction và direct-call rules để đạt implementable DD.
 - [ ] Wire Study Web route/auth guard, approved confirmation UI, API #16, order ID mapping và ST-06 integration trước khi triển khai.

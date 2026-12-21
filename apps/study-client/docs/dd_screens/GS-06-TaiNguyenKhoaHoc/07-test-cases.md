@@ -38,7 +38,7 @@
 - [x] Có original PNG hợp lệ, static HTML được đối chiếu; không tạo dữ liệu resource giả.
 - [x] Có 23 marker ID duy nhất và ordered; mỗi marker có một element row tương ứng trong §C.
 - [x] Có event trace cho expected resource load/select/open và từng visible interactive group, bao gồm disabled/placeholder behavior.
-- [x] API #11 local route/module/query/model/test source and current singleton/first-row versus list discrepancy, missing visibility source, 404/500 scope and AC-06 conflict are recorded; API DD remains Draft.
+- [x] API #11 local route/module/query/model/test source and current singleton/first-row versus list discrepancy, missing visibility source, 404/500 scope and AC-06 conflict are recorded; API DD remains unpublished.
 - [x] API #12 current route/view/query/model/test source is documented; direct URL, no-auth route, conditional parent gate, 404/500 and live-runtime limitation are distinguished.
 - [x] States, data handoff, unknown routes, 403/410/signer blockers và empty-vs-contract-block distinction được liệt kê.
 - [ ] API #11 implementation/cardinality/visibility/list schema được duyệt và runnable; cần trước `DD READY`.
@@ -61,10 +61,10 @@ Thứ tự công việc trong phiên này:
 
 ### Bằng chứng hiện tại được xác nhận trước khi sửa DD/marker/tracker
 
-- API #11 contract remains Draft: catalog declares public GET with `ApiEnvelope<Resource>` singleton, no query/body. Current local route/module/query/model/test exist; view returns only the first resource row and maps no rows to 404. Cardinality, list-empty, order/pagination and `visibility` remain unresolved.
+- API #11 contract remains unpublished: catalog declares public GET with `ApiEnvelope<Resource>` singleton, no query/body. Current local route/module/query/model/test exist; view returns only the first resource row and maps no rows to 404. Cardinality, list-empty, order/pagination and `visibility` remain unresolved.
 - API #12 có route/module/query/validator/model trong current Study Server và route được compose ở `/api/v1/resources/{resource_id}`. Route không nhận/kiểm tra Authorization; validator chỉ chấp nhận positive signed-int64 và map path sai thành 404; view đọc `resources.url` trực tiếp, conditional gate parent lesson/course chỉ chạy khi `lesson_id` khác null, và không gọi storage signer hoặc kiểm tra enrollment/visibility. Test source xác nhận các nhánh này nhưng không được chạy trong phiên.
 - AC-06 yêu cầu resource public hoặc có quyền truy cập, có nhánh 403, và signed URL cho object private; API catalog #11/#12 chỉ public và 404/500. Đây là `DISCREPANCY`, chưa được phép hợp nhất bằng suy đoán.
-- Schema candidate legacy `infra/postgres/study-server/DB.sql` khai báo `resources(id, lesson_id, name, resource_type, url, created_at)` và không có `visibility`; V1-PILOT `infra/postgres/02_study_db.sql` hiện không khai báo bảng `resources`. Live production schema/deployment không được xác minh.
+- Schema candidate legacy `infra/postgres/study-server/study.sql` khai báo `resources(id, lesson_id, name, resource_type, url, created_at)` và không có `visibility`; V1-PILOT `infra/postgres/02_study_db.sql` hiện không khai báo bảng `resources`. Live production schema/deployment không được xác minh.
 - The earlier audit found no Study Web source at that time. GS03/GS06 source is now present; see the T022 update at the top. Local browser and deployed runtime are verified separately.
 - PNG gốc hiện là 1486×1600, SHA-256 `b90795438d5369466bb101e8f6730265667f8ecc45c0d047d66495410da87dcd`; HTML gốc SHA-256 `6843e2cc0f01a24e1db8100b8fec49d88e1f3fe39859b102bb9828d4905a8c31`. Giữ nguyên cả hai.
 - Trước khi chỉnh DD/marker/tracker, thư mục đã có 23 markers, annotation và DD từ phiên 2026-11-06. Phiên này sẽ xác minh lại một-một, bounds, SVG/image consistency, event completeness và các liên kết thay vì mặc định chúng hợp lệ.
@@ -72,7 +72,7 @@ Thứ tự công việc trong phiên này:
 ### Definition of completion riêng cho lần rà soát này
 
 - Ghi đầy đủ 23 element và các tương tác hiện có; mỗi event có loại/trigger, precondition, input, processing, output và error/exception, tách rõ hành vi HTML tĩnh với luồng expected chưa runnable.
-- Record API #11 local source/test plus singleton/cardinality discrepancy, #12 current behavior, Draft statuses, schema discrepancy, AC-06 conflict, partial GS06 source and live-schema limitation.
+- Record API #11 local source/test plus singleton/cardinality discrepancy, #12 current behavior, publication statuses, schema discrepancy, AC-06 conflict, partial GS06 source and live-schema limitation.
 - Chỉ giữ `DD BLOCKED`/`IMPLEMENTATION BLOCKED`/`RUNTIME NOT VERIFIED` khi các blockers còn đúng; không nâng `DD READY` hay `RUNTIME VERIFIED` bằng việc chỉ có file/test source.
 - Xác minh `screen.png`/`code.html` hashes, ảnh chú thích, marker IDs/tọa độ/mapping, local links, tracker IDs/folders và whitespace.
 

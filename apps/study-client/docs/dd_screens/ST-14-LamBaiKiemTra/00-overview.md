@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-14` |
 | Module | Student |
-| Route | `/student/quizzes/:quizId/attempts/:attemptId` — khai báo trong Study Client; live runtime chưa xác minh |
+| Current source route | `/student/quizzes/1/attempts/1` |
 | Actor/role | Student; page uses Student Bearer for #28/#30; #30 validates attempt ownership |
-| DD status | Draft/attempt restore and timer rules open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Open attempt restore and timer rules open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-14.md](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/ST-14.md), [ST-14_PLAN.md](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/ST-14_PLAN.md), [ST-14_markers.json](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/ST-14_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Điều hướng câu hỏi, đồng hồ nếu server cung cấp, lưu đáp án, đánh dấu câu chưa trả lời.
@@ -26,7 +30,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-16 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Điều hướng câu hỏi, đồng hồ nếu server cung cấp, lưu đáp án, đánh dấu câu chưa trả lời. |
+| AC-16 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Điều hướng câu hỏi, đồng hồ nếu server cung cấp, lưu đáp án, đánh dấu câu chưa trả lời. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -41,14 +45,13 @@
 | Current source | Study Client ST-14 | `loading / error+retry / question navigation / saving / saved / error rollback`; answer restore/timer absent |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-14 source screen.png](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Expected flow: AC-16 includes #28 → eligibility → #29 → #30. Current screen calls #28/#30; ST-13 calls #29 before this route.
 - Priority: P1; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** DD still conflicts on #29 ownership; #28/#29 do not enforce quiz/course eligibility; #30 catalog `answer(s)` differs from current `choice_ids[]`; no GET restore or authoritative timer; Stitch mockup's status/proctoring/WebSocket claims are unsupported; live DB/runtime not verified.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Ghi nhận #28/#30 caller, route-reactive read, serialized autosave/response validation, và các gap answer-payload/restore/eligibility/timer.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -88,7 +91,7 @@
 | UI | PNG thể hiện phiên làm quiz, chọn đáp án, điều hướng, câu hỏi grid và trạng thái lưu/kết nối. | HTML companion là fallback “Bài kiểm tra chưa sẵn sàng để làm”, chỉ có hai anchor tĩnh; không có form, input, native button, API, timer hoặc event handler. PNG và HTML không cùng UI state. |
 | Web client | Route, auth, API và các state phải đáp ứng inventory/contract sau khi được quyết định. | Study Web chỉ có tài liệu/assets và ignored `dist` chứa route `/`; editable source, router, package manifest và Student screen không có. `UNWIRED`; serving chưa xác minh. |
 | API | Catalog liệt kê #28–#30 và AC-16 mô tả attempt/answer flow. | Study Server source không có Student route/module/test #28–#32. API #87–#91 là API quiz dành cho Admin, không phải các endpoint này. Student API runtime `NOT_FOUND` / `DECLARED_NOT_RUNNABLE`. |
-| Autosave | Inventory yêu cầu #30 khi đáp án thay đổi; AC-16 gọi bước ghi là upsert AttemptAnswer. | API #30 DD là `Draft — Needs Confirmation`. Request field `answer(s)` không có JSON representation đã chốt; upsert key/concurrency/ownership/state/response cũng còn mở. |
+| Autosave | Inventory yêu cầu #30 khi đáp án thay đổi; AC-16 gọi bước ghi là upsert AttemptAnswer. | API #30 DD là `not published because contract decisions remain open`. Request field `answer(s)` không có JSON representation đã chốt; upsert key/concurrency/ownership/state/response cũng còn mở. |
 | Attempt handoff | ST-13 phải mở ST-14 với `quizId` và `attemptId` hợp lệ. | ST-13 EV-02 nói POST #29 chạy khi nhấn Start tại ST-13 rồi mới điều hướng. Dòng ST-14/F05 có thể bị đọc thành tạo attempt trong ST-14. `DISCREPANCY`; không gọi #29 hai lần. |
 | Timer/progress | Inventory chỉ cho phép timer nếu server cung cấp; tiến độ phản ánh trạng thái câu được xác nhận. | Mockup có hai timer; `14/20` trong khi answered/unanswered là `13/6`, và flag count `1` chưa rõ có thể overlap. Không có nguồn thời gian, công thức progress hoặc projection answers được xác minh. |
 | Kết nối | Có thể hiển thị save/network state khi protocol có nguồn. | Claim WebSocket ping 18ms và “Idempotent Autosave hoạt động an toàn” chỉ có trong PNG; không có endpoint/giao thức/runtime evidence. |
@@ -107,6 +110,6 @@
 - Không lấy identity, quyền, answer, score, attempt ordinal, deadline hay eligibility từ client sample; server phải xác thực Bearer/role/ownership theo contract đã duyệt.
 - Không gửi `user_id` trong request #30. API catalog chỉ khai báo `attempt_id`, `question_id`, answer notation; không tự thêm field, header, query, idempotency key hay version.
 - Không hiển thị `QuizAnswer.correct` hoặc answer score trước khi policy được duyệt. API #30 DD ghi grading thuộc sau #31; response có các field này vẫn chưa được phép suy diễn.
-- `infra/postgres/study-server/DB.sql` là candidate DDL. Không khẳng định live schema, transaction, FK, uniqueness, hoặc persisted answer behavior.
+- `infra/postgres/study-server/study.sql` là candidate DDL. Không khẳng định live schema, transaction, FK, uniqueness, hoặc persisted answer behavior.
 - Schema artifacts còn có hai mô hình không tương thích trực tiếp với contract int64/autosave: legacy `DB.sql` dùng `quiz_answers.choice_id` một choice mỗi row, còn V1-PILOT `infra/postgres/02_study_db.sql` dùng UUID assessments/attempts/answers, yêu cầu `submitted_payload_snapshot` và khai báo answer payload immutable sau submit. Không có mapping được duyệt cho #28–#30 hoặc pre-submit save; cả hai artifact đều không chứng minh live schema.
 - UI Design System của Study Web là intended target; ảnh desktop không chứng minh responsive, focus, keyboard/accessibility hoặc runtime UI đã đạt tiêu chí.

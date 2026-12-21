@@ -1,13 +1,53 @@
 # AD-16 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-16_markers.json](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/AD-16_markers.json).
+## Firefox capture of current Study Web source
 
-> Bảng marker bên dưới mô tả ảnh và Stitch `code.html` tĩnh. Nó không đại diện cho Angular runtime; trạng thái route và tương tác trong source hiện tại được ghi tại [Events](02-events.md) và [Overview](00-overview.md).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item.nav-item--current` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav.builder-breadcrumbs` | Đường dẫn thiết lập bài kiểm tra | `284, 93, 1120, 21` |
+| `UI-012` | `a` | `a` | Danh sách bài kiểm tra | `416, 94, 150, 20` |
+| `UI-013` | `header` | `header.builder-heading` | QUẢN LÝ BÀI KIỂM TRA Thiết lập và biên tập bài kiểm tra trắc nghiệm Thiết lập thông tin và câu hỏi cho bài kiể | `284, 136, 1120, 90` |
+| `UI-014` | `h1` | `h1` | Thiết lập và biên tập bài kiểm tra trắc nghiệm | `284, 159, 681, 38` |
+| `UI-015` | `a` | `a.back-link` | Danh sách bài kiểm tra | `1213, 182, 191, 44` |
+| `UI-016` | `section` | `section.builder-card.config-card` | ≡ Cấu hình chung bài thi PHẦN 1 / 2 Tên bài kiểm tra * 0/200 ký tự Khóa học áp dụng * Chọn khóa học áp dụng ch | `284, 358, 553, 644` |
+| `UI-017` | `h2` | `#config-heading` | Cấu hình chung bài thi | `372, 411, 186, 23` |
+| `UI-018` | `label` | `label.field-group` | Tên bài kiểm tra * 0/200 ký tự | `315, 478, 491, 94` |
+| `UI-019` | `input` | `#quiz-title` | Nhập tên bài thi trắc nghiệm... | `315, 502, 491, 44` |
+| `UI-020` | `label` | `label.field-label` | Khóa học áp dụng * | `315, 578, 491, 18` |
+| `UI-021` | `select` | `#quiz-course` | Khóa học áp dụng * | `315, 602, 491, 44` |
+| `UI-022` | `p` | `p.inline-error` | Study Server không thể tải dữ liệu lúc này. | `315, 679, 491, 22` |
+| `UI-023` | `button` | `button.inline-action` | Tải lại khóa học | `315, 709, 491, 44` |
+| `UI-024` | `label` | `label.field-group` | Thời gian làm bài (phút) phút Có thể để trống. | `315, 759, 238, 115` |
+| `UI-025` | `input` | `#quiz-duration` | Để trống nếu không giới hạn | `315, 783, 177, 44` |
+| `UI-026` | `label` | `label.field-group` | Điểm đạt yêu cầu (%) * % Bắt buộc · tối đa hai chữ số sau dấu thập phân. | `568, 759, 238, 115` |
+| `UI-027` | `input` | `#quiz-passing-score` | Ví dụ: 70.00 | `568, 783, 197, 44` |
+| `UI-028` | `section` | `section.builder-card.questions-card` | □ Ngân hàng câu hỏi & Đáp án PHẦN 2 / 2 Thêm câu hỏi và các lựa chọn để hoàn thiện nội dung bài kiểm tra. ▤ Ch | `851, 358, 553, 657` |
+| `UI-029` | `h2` | `#questions-heading` | Ngân hàng câu hỏi & Đáp án | `939, 411, 234, 23` |
+| `UI-030` | `h3` | `h3` | Chưa có câu hỏi nào được thêm vào bài kiểm tra | `958, 760, 339, 20` |
+| `UI-031` | `button` | `button.button.button--add` | ＋ Thêm câu hỏi | `1061, 830, 133, 44` |
+| `UI-032` | `footer` | `footer.builder-actions` | Thông tin chỉ được gửi khi bạn chọn “Lưu bài kiểm tra”. Hủy bỏ ▣ Lưu bài kiểm tra | `284, 1035, 1120, 86` |
+| `UI-033` | `a` | `a.button.button--quiet` | Hủy bỏ | `1140, 1056, 75, 44` |
+| `UI-034` | `button` | `button.button.button--primary` | ▣ Lưu bài kiểm tra | `1225, 1056, 154, 44` |
+| `UI-035` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1161, 1192, 49` |
+| `UI-036` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-16-EL-001` | `not supplied in marker JSON` | Study2Work brand block |
@@ -46,7 +86,7 @@
 | #34 | `AD-16-EL-034` | `not supplied in marker JSON` | RBAC standards link |
 | #35 | `AD-16-EL-035` | `not supplied in marker JSON` | Technical support link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -90,9 +130,9 @@ Tọa độ `(x,y)` là tâm marker trên ảnh nguồn 1600×1402. Tọa độ 
 | 34 `(1116,1347)` | Tiêu chuẩn phân quyền RBAC — footer link | Anchor `href="#"`; không phải bằng chứng policy hoặc tài liệu đã link. | EV-09 |
 | 35 `(1382,1347)` | Hỗ trợ kỹ thuật hệ thống — footer link | Anchor `href="#"`; không có support handler. | EV-09 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: blank/draft/loading/ready/dirty/invalid/saving/created/updated/not-found/conflict/unauthorized/forbidden/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/AD-16.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: Angular route/page source-wired; browser/runtime chưa xác minh.
 - Invalid/missing ID: missing and invalid signed-int64 IDs stop locally before GET; a valid ID with no matching Discussion reaches the shared 404 error state.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -55,8 +54,8 @@ flowchart LR
 |---|---|---|---|
 | AD-22 → AD-23 | Select a reported Discussion and open `/admin/discussions/:discussionId/moderate`. | Current row link passes a safe-integer Discussion ID; report ID/reason and root/reply semantics are not specified by #98. | Angular route/page/#98 caller are source-wired; report-context handoff remains incomplete. |
 | AD-23 → AD-22 via header/breadcrumb | Return to the report queue; inventory links queue refresh to #97. | Filter/page/current row state is not passed. | Angular router link returns to AD-22 without restoring query/page or triggering #97; prototype fragment links are separate. |
-| AD-23 → #99 | Submit approved moderation action and reason. | `discussion_id:int64`, `action:string`, `reason:string`. | Catalog/Draft only; no local route or action mapping. |
-| AD-23 → #100 | Conditional separate delete after review. | `discussion_id:int64`; catalog declares no body/query. | Catalog/Draft only; no local route and no approved trigger/confirmation semantics. |
+| AD-23 → #99 | Submit approved moderation action and reason. | `discussion_id:int64`, `action:string`, `reason:string`. | Catalog/unpublished DD only; no local route or action mapping. |
+| AD-23 → #100 | Conditional separate delete after review. | `discussion_id:int64`; catalog declares no body/query. | Catalog/unpublished DD only; no local route and no approved trigger/confirmation semantics. |
 
 ### Security, privacy and usability constraints
 

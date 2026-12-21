@@ -80,7 +80,7 @@ sequenceDiagram
 - View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT/lock course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PENDING_REVIEW` → INSERT `lesson_uploads` theo thứ tự (nếu có) → insert root `LESSON` Content pointer with matching status → commit atomically → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
-- API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.
+- API #47 local DD remains `not published because contract decisions remain open` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.
 
 ### 2.4 Đọc sau khi tạo — API #48 / ME-05
 
@@ -153,7 +153,7 @@ sequenceDiagram
 - View: MENTOR JWT guard → path signed-int64 validation → parse `asset_refs` → SELECT/lock course → check direct owner → resolve mọi asset → INSERT `lessons` với status `PENDING_REVIEW` → INSERT `lesson_uploads` theo thứ tự (nếu có) → insert root `LESSON` Content pointer with matching status → commit atomically → response `Lecture`.
 - Course status không bị lọc; API có thể tạo lecture trên course DRAFT nếu Mentor sở hữu. API không tạo `resources`, không mutate upload metadata.
 - Errors source-backed: 401; 403 course khác owner; 404 course thiếu hoặc asset ID thiếu/ngoài scope (asset dùng lỗi 404 chung); 422 sai path/body/range/title/asset_refs; 500 query/mapping/transaction. DB failure rollback phần #47.
-- API #47 local DD remains `Draft — Needs Confirmation` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.
+- API #47 local DD remains `not published because contract decisions remain open` because live schema/migration is unverified. T041 supersedes the previous int64 content decision and approves Markdown string plus ordered upload IDs.
 
 ### 2.4 Đọc sau khi tạo — API #48 / ME-05
 
@@ -239,14 +239,14 @@ Sau visual review, marker #3 và #25 được chuyển khỏi vùng nhãn/marker
 | `course-not-found-or-out-of-page` | No matching row/page | Show not-found only after lookup policy known. | Current #46 page can be empty; direct detail endpoint absent. |
 | `access-denied` | #46/#34/#47 returns 403 | Stop course-dependent actions; retain safe message. | Backend source-backed locally; assigned-course discrepancy. |
 | `form-pristine` | Course context ready | Static/default values are not trusted sample data. | No client state implementation. |
-| `form-dirty` | User changes input | Keep local state until persistence contract exists. | Draft persistence unresolved. |
+| `form-dirty` | User changes input | Keep local state until persistence contract exists. | unpublished persistence unresolved. |
 | `uploading` | #34 request in flight | Per-file pending/progress; disable relevant controls. | Inventory expected; no client wiring; progress contract absent. |
 | `upload-complete` | #34 returns 201 | Store UploadAsset ID/order and render response fields. | Backend local source exists; live storage unverified. |
 | `upload-error` | #34 401/403/422/503/500 or transport failure | Show safe error; retry only with approved ambiguity policy. | No UI wiring; no idempotency/reconciliation. |
 | `creating` | #47 request in flight | Prevent concurrent duplicate request. | Expected; no UI wiring. |
 | `create-error` | #47 401/403/404/422/500 | Retain form values; distinguish field errors and safe summary. | API source-backed locally; uploaded assets remain committed. |
 | `created-pending-review` | #47 returns 201 with `status=PENDING_REVIEW` | Confirm submission was sent to Admin and move to ME-05/#48. | Lesson and root Content enter #78 queue; #80 approval publishes them atomically. |
-| `draft` | User chooses Save Draft | No transition is supportable with current API. | BLOCKED. |
+| `draft` | User chooses Save for later | No transition is supportable with current API. | BLOCKED. |
 | `preview` | User chooses Preview | No unsaved preview contract/route. | BLOCKED. |
 | `session-expired` | API returns 401 | Current MentorApiService ends the local Mentor session on 401; browser redirect behavior is unverified. |
 | `cancelled` | User leaves form | Preserve or discard local state only under approved policy; server uploads remain. | Confirmation and cleanup policy unresolved. |
@@ -258,7 +258,7 @@ Sau visual review, marker #3 và #25 được chuyển khỏi vùng nhãn/marker
 - **Asset isolation:** never accept `owner_id`, URL, `content_type`, `size_bytes` or `status` from the client as authoritative #47 asset metadata. Upload via #34 and submit returned IDs only; server re-resolves owner/purpose/course.
 - **Side effects:** #34 object+metadata persist before #47. #47 atomically writes lesson and relation rows locally. These are not one cross-request transaction.
 - **Sensitive files:** API #34 currently returns a URL from configured public base; link access semantics/expiry and actual storage policy were not verified. Do not claim private/signed playback from screenshot text.
-- **No synthetic values:** do not save sample module/order, duration, rating/QA, course code, encoding status, preview/prerequisite or Draft status until their source/contract exists.
+- **No synthetic values:** do not save sample module/order, duration, rating/QA, course code, encoding status, preview/prerequisite or publication status until their source/contract exists.
 
 ## 4. Luồng đọc (Read)
 - Current source orchestration: #46 page 1/size 100 → #34 file upload → #47 Markdown content and ordered asset IDs → ME-05/#48.
@@ -269,7 +269,6 @@ Sau visual review, marker #3 và #25 được chuyển khỏi vùng nhãn/marker
 - Source trace: [ME-04](../../screen_stitch/04_mentor/ME-04_tai-len-va-tao-bai-giang/ME-04.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

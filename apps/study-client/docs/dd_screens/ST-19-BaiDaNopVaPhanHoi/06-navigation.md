@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: current route reads #36; route changes cancel stale reads.
 - Invalid/missing ID: the page displays an error; #36 returns 404 for invalid, missing or foreign submissions.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -55,7 +54,7 @@ flowchart LR
 
 | From / action | Target | Data dependency | Current status |
 |---|---|---|---|
-| ST-18 successful submit | ST-19 | Submission ID. Inventory names `submission_id`; API #35 DD draft response uses `data.id`. | Handoff mismatch; unresolved. |
+| ST-18 successful submit | ST-19 | Submission ID. Inventory names `submission_id`; API #35 unpublished DD response uses `data.id`. | Handoff mismatch; unresolved. |
 | Breadcrumb “Khóa học của tôi” | ST-20 or course progress context | Course ID/return context not present in #36 logical contract. | Design-only; route absent. |
 | Breadcrumb assignment detail | ST-17 | Assignment ID; #36 has candidate `assignment_id` but access and return policy unresolved. | Design-only; route absent. |
 | Return CTA | ST-20 | Course/progress target context. | Design-only; route absent. |
@@ -72,7 +71,7 @@ flowchart LR
 
 ### Trích từ DD nguồn: B. Luồng hoạt động tổng thể
 
-1. **Đi vào màn hình:** ST-18 dự kiến chuyển submission identifier; direct link/refresh cần `:submissionId`. Inventory và API #35 draft chưa thống nhất ID key. Chưa có route/auth guard để thực thi.
+1. **Đi vào màn hình:** ST-18 dự kiến chuyển submission identifier; direct link/refresh cần `:submissionId`. Inventory và unpublished API #35 DD does not settle the ID key. Chưa có route/auth guard để thực thi.
 2. **Đọc path:** nhận route segment và chuẩn hóa theo type int64 của API catalog. Positive range, invalid parse response và route-level 404 chưa được chốt; client không tự đổi sang status API ngoài catalog.
 3. **Tạo request:** với ID hợp lệ, gửi GET #36 kèm `Authorization: Bearer <token>`; không có query/body. Không gọi Mentor #55.
 4. **Xử lý auth/access:** API contract xác định 401/403. Predicate ownership/enrollment chưa có; 404 masking của row không thuộc user còn mở. Client không tự quyết quyền truy cập dựa vào `user_id` response.

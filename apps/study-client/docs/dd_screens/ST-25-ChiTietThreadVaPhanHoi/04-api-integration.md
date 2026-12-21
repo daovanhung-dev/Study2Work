@@ -1,6 +1,6 @@
 # ST-25 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-21
 
@@ -41,7 +41,7 @@ below predate that source.
 
 ### Trích từ DD nguồn: A.4. API DD status và giới hạn
 
-- API #41 DD: `Draft — Needs Confirmation`, Q-41-01…Q-41-08; #42 DD: `Draft — Needs Confirmation`, Q-42-01…Q-42-08. Cả hai có 8 open questions và chưa có Student runtime.
+- API #41 DD: `not published because contract decisions remain open`, Q-41-01…Q-41-08; #42 DD: `not published because contract decisions remain open`, Q-42-01…Q-42-08. Cả hai có 8 open questions và chưa có Student runtime.
 - API #41 request `content:int64` xung đột với editor text, reusable `DiscussionComment.content:string` và DDL `TEXT`. Không cast hoặc encode text thành integer.
 - `Discussion.title` required trong reusable schema nhưng không có cột ở DB guide/ERD/DDL; không suy title từ content.
 - API DD đề xuất `discussion_id` chỉ nhận root, reply là direct child, enrollment/topic/comment `ACTIVE`, comments sort `created_at ASC, id ASC`, response Page một thread và timestamp từ server. Đây là `DERIVED`, cần xác nhận; UI không được biến thành contract.
@@ -50,10 +50,10 @@ below predate that source.
 ### Trích từ DD nguồn: A.6. Truy vết nguồn
 
 - [Screen inventory và F07](../../list_screen.md), [API catalog #39–#42](../../../../../docs/lists/list_api.md).
-- [AC API index / AC-19](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
-- [API #41 overview](../../../../study-server/docs/dd/41_discussions_comment/02_Overview.md), [request](../../../../study-server/docs/dd/41_discussions_comment/03_Request.md), [response](../../../../study-server/docs/dd/41_discussions_comment/04_Response.md), [mapping](../../../../study-server/docs/dd/41_discussions_comment/05_Data_Mapping.md), [open questions](../../../../study-server/docs/dd/41_discussions_comment/OPEN_QUESTIONS.md).
-- [API #42 overview](../../../../study-server/docs/dd/42_discussions_detail/02_Overview.md), [request](../../../../study-server/docs/dd/42_discussions_detail/03_Request.md), [response](../../../../study-server/docs/dd/42_discussions_detail/04_Response.md), [mapping](../../../../study-server/docs/dd/42_discussions_detail/05_Data_Mapping.md), [open questions](../../../../study-server/docs/dd/42_discussions_detail/OPEN_QUESTIONS.md).
-- [Discussion DDL candidate](../../../../../infra/postgres/study-server/DB.sql), [DB guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [Study Web visual/accessibility target](../../../../../.agents/web-study/design.md).
+- [AC API index / AC-19](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
+- [API #41 overview](../../../../../apps/study-server/docs/dd/41_discussions_comment/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/41_discussions_comment/03_Request.md), [response](../../../../../apps/study-server/docs/dd/41_discussions_comment/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/41_discussions_comment/05_Data_Mapping.md), [API DD overview](../../../../../apps/study-server/docs/dd/41_discussions_comment/02_Overview.md).
+- [API #42 overview](../../../../../apps/study-server/docs/dd/42_discussions_detail/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/42_discussions_detail/03_Request.md), [response](../../../../../apps/study-server/docs/dd/42_discussions_detail/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/42_discussions_detail/05_Data_Mapping.md), [API DD overview](../../../../../apps/study-server/docs/dd/42_discussions_detail/02_Overview.md).
+- [Discussion DDL candidate](../../../../../infra/postgres/study-server/study.sql), [DB guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [Study Web visual/accessibility target](../../../../../../.agents/web-study/design.md).
 - Current route source: `apps/study-server/app/api/v1.py` registers Admin `/admin/discussions/{discussion_id}` for #98, not Student #42; current `app/modules/admin/api_98_admin_discussions_detail/` and its tests are Admin-only.
 
 ### Trích từ DD nguồn: B.3. Rời màn hình và các control ngoài contract

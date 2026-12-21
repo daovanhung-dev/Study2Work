@@ -16,7 +16,7 @@
 | `ME-01-EV-011` | `ME01-EV-11` / `ME01-EV-11` — Đổi ca, xem lịch hoặc vào meeting | See source event detail below |
 | `ME-01-EV-012` | `ME01-EV-12` / `ME01-EV-12` — Academic notices và footer destinations | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

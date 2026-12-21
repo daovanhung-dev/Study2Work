@@ -8,7 +8,7 @@ handler reads COUNT and LIST separately, so a concurrent insert/delete can make
 guard unchanged, labels this as a stale snapshot, suppresses the total badge
 and empty-award copy, preserves returned rows, and offers the existing #38
 retry. A matching zero/zero result remains the empty state. This source behavior
-does not resolve award policy, certificate fields, or the Draft API contract.
+does not resolve award policy, certificate fields, or the unpublished API contract.
 
 ## 1. Nguồn dữ liệu
 | Field / object | Type | Source | Destination | Cập nhật khi |
@@ -66,7 +66,6 @@ Deep-link auth fallback, back-stack behavior, route param shape, query persisten
 - Source trace: [ST-22](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

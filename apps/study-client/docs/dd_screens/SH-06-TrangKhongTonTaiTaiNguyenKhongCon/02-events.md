@@ -14,7 +14,7 @@
 | `SH-06-EV-009` | `SH06-EV-09` / `SH06-EV-09` — Liên hệ ban giáo vụ | See source event detail below |
 | `SH-06-EV-010` | `SH06-EV-10` / `SH06-EV-10` — Footer navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

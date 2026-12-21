@@ -16,7 +16,7 @@
 | `AD-22-EV-009` | `Source heading` / `EV-09` — Mở thảo luận tại AD-23 | See source event detail below |
 | `AD-22-EV-010` | `Source heading` / `EV-10` — Shell, notifications, breadcrumb và footer navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

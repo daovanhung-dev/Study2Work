@@ -23,7 +23,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -41,17 +40,17 @@ flowchart LR
 | State | Entry condition | UI/data behavior | Exit/next state | Evidence/status |
 |---|---|---|---|---|
 | `loading` | Enter expected route; call GET #42. | Screenshot has loaded content only; no current loading implementation. | `ready` or load error | Inventory; Study Web UNWIRED. |
-| `ready` | Valid #42 response mapped. | Render one thread and comments per approved response. Screenshot sample includes additional fields without source. | Reply draft, back, or unsupported control | API #42 Page<Discussion>; item/page projection is Draft/DERIVED. |
+| `ready` | Valid #42 response mapped. | Render one thread and comments per approved response. Screenshot sample includes additional fields without source. | Reply draft, back, or unsupported control | API #42 Page<Discussion>; item/page projection is unpublished/DERIVED. |
 | `replying` | User edits composer. | Local string only; no autosave. API #41 requires integer. | `submitting` only after contract fix; otherwise stay blocked | Inventory state; body mismatch blocks implementation. |
 | `submitting` | One valid #41 request in flight. | Prevent concurrent duplicate click as a UI safeguard proposal; no server idempotency. | `reply-created` or submit error | API #41 is not wired; state only expected. |
 | `reply-created / reloading` | #41 returns 201. | Run GET #42 in sequence; do not take #41 Page as final view or increment counts locally. | `ready` after #42 success | AC-19 diagram. |
 | `moderated` | Discussion/comment status prohibits participation/visibility. | No approved status enum or policy; no screenshot badge mapping. | Unknown | Inventory state; rule `SOURCE_REQUIRED`. |
 | `closed` | Discussion is closed to replies. | No API field/transition or enforcement response specified. | Unknown | Inventory state; rule `SOURCE_REQUIRED`. |
-| `not-found` | #42 returns 404. | Distinct from empty thread; copy/navigation not defined. | Back/other action TBD | API catalog code only. |
-| `unauthenticated` | #41/#42 returns 401. | Login prompt/return path not defined. | Auth flow TBD | API catalog code only. |
-| `forbidden` | #41/#42 returns 403. | Course membership/hidden-resource behavior not defined. | Back/retry TBD | API catalog code only; predicate open. |
-| `validation-error` | #41 returns 422. | Catalog code exists but permitted validation rules/error-field mapping are not detailed. | Edit/retry TBD | API #41 catalog; content rule open. |
-| `transport/internal-error` | 500/network/timeout. | Do not infer retry or POST idempotency; post-commit ambiguity needs decision. | Reconcile/manual reload TBD | API codes plus absent client runtime. |
+| `not-found` | #42 returns 404. | Distinct from empty thread; copy/navigation not defined. | Back/other action not defined in the current source | API catalog code only. |
+| `unauthenticated` | #41/#42 returns 401. | Login prompt/return path not defined. | Auth flow not defined in the current source | API catalog code only. |
+| `forbidden` | #41/#42 returns 403. | Course membership/hidden-resource behavior not defined. | Back/retry not defined in the current source | API catalog code only; predicate open. |
+| `validation-error` | #41 returns 422. | Catalog code exists but permitted validation rules/error-field mapping are not detailed. | Edit/retry not defined in the current source | API #41 catalog; content rule open. |
+| `transport/internal-error` | 500/network/timeout. | Do not infer retry or POST idempotency; post-commit ambiguity needs decision. | Reconcile/manual reload not defined in the current source | API codes plus absent client runtime. |
 | `current-unavailable-fallback` | Static HTML loaded as source artifact. | Shows unavailable message and link to discussions; not a runtime route or #42 response. | Link target only in static HTML | Current artifact behavior. |
 
 ### E.1. Navigation/handoff matrix

@@ -23,7 +23,7 @@
 | `empty-assets` | #48 succeeds with `assets:[]` | Valid success; asset section may show approved empty state. | Test source verifies empty array; not run in this session. |
 | `null-content` | #48 returns `content:null` | Valid response with explicit empty-content copy. | Implemented; T041 sets #47 writes to Markdown strings, while legacy rows may remain null. |
 
-**Authorization/data rules:** API #48 authenticates server-side and does not accept mentor ID from request. Direct knowledge of a lecture ID does not grant access. Never place Bearer tokens in route/query. API #48 filters `DELETED` but does not require `PUBLISHED`; do not hide draft status by assumption. AC-21 assigned-course support is not implemented by this direct-owner source.
+**Authorization/data rules:** API #48 authenticates server-side and does not accept mentor ID from request. Direct knowledge of a lecture ID does not grant access. Never place Bearer tokens in route/query. API #48 filters `DELETED` but does not require `PUBLISHED`; do not hide publication status by assumption. AC-21 assigned-course support is not implemented by this direct-owner source.
 
 ### Trích từ DD nguồn: 6. Accessibility and presentation constraints
 
@@ -47,7 +47,7 @@
 | ME05-B09 | Analytics metrics/chart/realtime values have no source in ME-05 contract. | Assign API/data source, metric definitions and freshness or remove #25. |
 | ME05-B10 | Discussion cards/reply and ST-25 target lack Mentor route/API; ST-25 is Student-facing. | Define Mentor discussion ownership, route, read/write API and count policy. |
 | ME05-B11 | Course tree and previous/current/next lesson rows are not returned by #48. | Define #49/ME-06 relationship or approved lesson-curriculum navigation source. |
-| ME05-B12 | API #48 DD remains Draft; legacy schema/migration 005 deployment/live DB, assignment access, status enum and malformed-path policy remain unverified. | Keep source behavior distinct from deployment; Q-48-04's prior #47 decimal-string question is superseded by T041. |
+| ME05-B12 | API #48 DD remains unpublished; legacy schema/migration 005 deployment/live DB, assignment access, status enum and malformed-path policy remain unverified. | Keep source behavior distinct from deployment; Q-48-04's prior #47 decimal-string question is superseded by T041. |
 | ME05-B13 | Stitch-only identity, transcript/custom player data, analytics, discussion, GitHub, chapter/tree and action values have no #48 source. | Keep unsupported mockup elements out of the detail flow; native video controls are limited to returned `video/*` assets. |
 
 ### DD acceptance for ME-05
@@ -58,5 +58,5 @@
 - The source-backed detail slice is implemented; unsupported Stitch elements remain blocked. `RUNTIME VERIFIED` remains false because no browser route/API deployment was exercised.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

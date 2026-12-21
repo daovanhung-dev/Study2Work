@@ -33,8 +33,8 @@
 | AC-05 aggregate-rating expectation and eager sequence | `apps/study-server/docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio` | Expected activity flow; conflicts with GS-05 rating gate/F02 lazy flow |
 | Static visible elements | `code.html`, original PNG and separately rendered image | Current asset only |
 | Course public gate | #08 current route/module/query and test source | `SOURCE_BACKED`; tests not run; runtime/deployment unverified |
-| Reviews endpoint | `apps/study-server/app/api/v1.py`, `modules/guest/api_10_courses_reviews/`, focused API #10 tests | `SOURCE_BACKED`; DD remains Draft; 22 tests use fake DB only |
-| Discussion title/rating/live database | Draft DD + legacy `discussions` DDL + V1-PILOT assessment-review DDL + database context | `DISCREPANCY`; live schema unverified |
+| Reviews endpoint | `apps/study-server/app/api/v1.py`, `modules/guest/api_10_courses_reviews/`, focused API #10 tests | `SOURCE_BACKED`; DD remains unpublished; 22 tests use fake DB only |
+| Discussion title/rating/live database | unpublished DD + legacy `discussions` DDL + V1-PILOT assessment-review DDL + database context | `DISCREPANCY`; live schema unverified |
 | Study Web | `GS03Page`, `GS05Page`, `GS05ReviewsService`, API_010 descriptor, focused/full specs | `PARTIAL SOURCE-WIRED`; 12 focused and 153 full suite tests pass; live API/DB/deployment unverified |
 
 ### Acceptance checklist
@@ -53,7 +53,7 @@
 
 ### Final classification
 
-- `DD BLOCKED`: API #10 DD remains Draft; title/rating/query-key/public-visibility rules and AC-05/F02/cache decisions remain unresolved.
+- `DD BLOCKED`: API #10 DD remains unpublished; title/rating/query-key/public-visibility rules and AC-05/F02/cache decisions remain unresolved.
 - `IMPLEMENTATION PARTIAL SOURCE-WIRED`: GS03/GS05/#10 current local source and tests are wired; loaded view is derived without DD visual approval; enrollment is not implemented.
 - `STUB-BROWSER-VERIFIED; LIVE RUNTIME NOT VERIFIED`: local desktop/mobile render used an in-memory stub; no live API, DB schema or deployment was checked.
 
@@ -71,7 +71,7 @@
 
 ### DD READY gates still unresolved
 
-- API #10 has no executable route/module/test; DD stays Draft — Needs Confirmation.
+- API #10 has no executable route/module/test; DD stays not published because contract decisions remain open.
 - Discussion title and rating/aggregate source are missing; literal rating query name/semantics unresolved.
 - Public roots/replies visibility and moderation rules are assumptions; checked-in DDL/live schema do not establish approval.
 - No visual/interaction design for loaded review cards, replies, pagination, loading/error states.

@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-05` |
 | Module | Mentor |
-| Route | `/mentor/lectures/:lectureId` — registered in `mentor.route.ts` |
+| Current source route | `/mentor/lectures/1` |
 | Actor/role | Mentor; `MentorApiService` obtains the Mentor token and API #48 validates role `MENTOR`. |
-| DD status | Partial implementation of the source-backed detail flow; full Stitch mockup remains blocked by fields/actions without API contracts. |
-| Runtime status | `RUNTIME NOT VERIFIED`; route source and local API code do not prove deployed API/live DB/browser behavior. |
-| Version / last updated | 0.2 / 2026-11-20 |
-| Sources | [Stitch screen](../../screen_stitch/04_mentor/ME-05_xem-bai-giang-mentor/ME-05.md), [screen inventory](../../list_screen.md), [API #48 DD](../../../../study-server/docs/dd/48_mentor_lecture_detail/02_Overview.md) |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Partial implementation of the source-backed detail flow; full Stitch mockup remains blocked by fields/actions without API contracts. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
+| Sources | [Stitch screen](../../screen_stitch/04_mentor/ME-05_xem-bai-giang-mentor/ME-05.md), [screen inventory](../../list_screen.md), [API #48 DD](../../../../../apps/study-server/docs/dd/48_mentor_lecture_detail/02_Overview.md) |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-05_xem-bai-giang-mentor/code.html) in `screen_stitch`; retained as the design source. |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
 
 ## 1. Mục tiêu và phạm vi
 
@@ -39,7 +43,7 @@ API #48 là read-only, yêu cầu role `MENTOR` và chỉ cho Mentor trực ti�
 | UI/UX | Có trạng thái tải/lỗi/403/404, retry, breadcrumb, content và asset metadata responsive; chỉ bao phủ phần dữ liệu #48. |
 | Business logic | Route ID, envelope, business code, identity và response fields được kiểm tra trước render; API server giữ quyền quyết định owner. |
 | Design coverage | Partial: phần lớn vùng mockup không được #48 trả về hoặc thiếu contract. Giữ trạng thái 75% trong [`screen_complete.md`](../../screen_complete.md). |
-| API/database runtime | Chưa xác minh live schema/migration, storage URL access hoặc môi trường deployed. API #48 DD còn Draft. |
+| API/database runtime | Chưa xác minh live schema/migration, storage URL access hoặc môi trường deployed. API #48 DD còn unpublished. |
 
 ## 5. Liên kết tài liệu
 

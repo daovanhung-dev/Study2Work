@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: explicit `/not-found` exists in Angular source; static-host deep-link fallback and runtime remain unverified.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -60,7 +59,7 @@ flowchart LR
 
 1. **Route fallback:** Router tương lai nhận pathname không khớp và hiển thị `ROUTE_404`; SH-06 không gọi API. Không echo raw URL/query vào heading hoặc thông báo.
 2. **Resource detail:** Từ GS-03, client gửi API #08 với `course_id`. Nếu API trả HTTP 200 `DESIGN_RESOURCE_RETRIEVED`, lấy `data.items[0]` và pagination đã validate rồi tiếp tục GS-03. Nếu trả 404 `DESIGN_RESOURCE_NOT_FOUND`, hiển thị cùng nội dung chung `RESOURCE_404`.
-3. **Không phân biệt private/draft:** API query chỉ trả course `PUBLISHED`; absent/unpublished có cùng status, business code và message. SH-06 không hiển thị course ID, draft status hoặc lý do nội bộ.
+3. **Không phân biệt private/draft:** API query chỉ trả course `PUBLISHED`; absent/unpublished có cùng status, business code và message. SH-06 không hiển thị course ID, publication status hoặc lý do nội bộ.
 4. **Phân nhánh lỗi:** API #08 500 `DESIGN_INTERNAL_ERROR`, network/timeout, JSON parse error hoặc envelope sai đi tới service-error handling riêng. Nếu response thực tế là 403, giữ access-denied state (SH-05); API #08 hiện không tạo nhánh này.
 5. **Render:** Badge/title/body chỉ phản ánh trạng thái không tìm thấy. Không hiển thị course detail, mentor, giá, thumbnail hoặc API payload ở SH-06. Safe Scope notice có thể nói hệ thống không công khai nội dung không khả dụng, nhưng không khẳng định toàn bộ sản phẩm có cơ chế ẩn draft ngoài source đã xác minh.
 6. **Điều hướng:** Primary action tới GS-01 `/courses`; secondary action/logo/home tới SH-01 `/`. Header link route là proposal theo inventory. Các card course/contact/footer links chỉ hoạt động sau khi có data ID/route/channel được duyệt; không điều hướng bằng href `#`.

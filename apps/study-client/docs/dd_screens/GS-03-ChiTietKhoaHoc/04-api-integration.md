@@ -4,7 +4,7 @@
 
 #8 now includes the nullable `category:{id,name,slug}` course projection and GS-03 renders the returned category. A null category remains valid for legacy or unclassified courses; the UI does not infer a category from the title. Earlier category-absent statements below are superseded.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -30,7 +30,7 @@
 | Authentication | Public; không yêu cầu Bearer token. |
 | Path | `course_id` raw route segment; catalog type `int64`. Current route nhận `str`; validator parses and enforces signed-int64 bounds. Không query/body theo current route. |
 | Source | `apps/study-server/app/api/v1.py` → `app/modules/guest/api_08_courses_detail/view.py`, `validate.py`, `query.py`; shared `course_catalog.models/helpers.py`. |
-| Query | `courses` tìm ID và status `PUBLISHED`; current source `LEFT JOIN users` qua mentor ID để lấy mentor summary. API #08 Draft DD lại ghi `INNER JOIN`. Mentor id/name là bắt buộc ở model/mapper; thiếu mentor row làm mapping thành HTTP 500. Read-only. |
+| Query | `courses` tìm ID và status `PUBLISHED`; current source `LEFT JOIN users` qua mentor ID để lấy mentor summary. API #08 unpublished DD lại ghi `INNER JOIN`. Mentor id/name là bắt buộc ở model/mapper; thiếu mentor row làm mapping thành HTTP 500. Read-only. |
 | Response 200 | Common envelope `{success,businessCode,message,data,meta,traceId}`; `businessCode=DESIGN_RESOURCE_RETRIEVED`; `data={items:[Course],pagination:{page:1,size:1,total:1,total_pages:1}}`. |
 | Course mapping | `id:int`, `title:string`, `description:string|null`, `thumbnail_url:string|null`, `price:string`, `status:string`, `mentor:{id:int,full_name:string,avatar_url:string|null}`. Response source dùng giá serialized decimal string; không khai báo currency. |
 | Errors | 404 `DESIGN_RESOURCE_NOT_FOUND` cho ID parse failure hoặc không tìm thấy course PUBLISHED; 500 `DESIGN_INTERNAL_ERROR` cho DB/mapping failure, gồm thiếu mentor id/name sau `LEFT JOIN`. Current code rollback SQLAlchemy failure và không trả raw DB detail. Oversized int64 path chưa được source/test xác minh. AC-05 có 403 alternative; đây là discrepancy, không map 403 như current API. |
@@ -50,10 +50,10 @@
 | Errors | 404 `DESIGN_RESOURCE_NOT_FOUND` cho parse failure/missing/unpublished course; 500 `DESIGN_INTERNAL_ERROR` cho query/mapping error; current code rollback SQLAlchemy error. Oversized int64 path chưa được source/test xác minh. |
 | Retry/cache | Không có policy được source xác nhận. |
 
-### API #10 — reviews (backend and Web caller source-backed locally; DD Draft)
+### API #10 — reviews (backend and Web caller source-backed locally; DD unpublished)
 
 - Catalog khai báo public `GET /api/v1/courses/{course_id}/reviews`, `page?:int32`, `rating filter?:string`, `ApiEnvelope<Page<Discussion>>`, 200 `DESIGN_RESOURCE_RETRIEVED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`.
-- API DD `apps/study-server/docs/dd/10_courses_reviews/` ghi trạng thái `Draft — Needs Confirmation`; query key `rating` là cách chuẩn hóa minh họa, rating semantics/source chưa có; `Discussion.title` required trong contract nhưng current source trả `title: null`; không có rating field/table/aggregate trong response hiện tại.
+- API DD `apps/study-server/docs/dd/10_courses_reviews/` ghi trạng thái `not published because contract decisions remain open`; query key `rating` là cách chuẩn hóa minh họa, rating semantics/source chưa có; `Discussion.title` required trong contract nhưng current source trả `title: null`; không có rating field/table/aggregate trong response hiện tại.
 - Current Study Server route/module/test source and FE descriptor `API_010`/GS05 caller exist. GS03 mounts GS05 after #08 success; FE sends `page` only. View returns `title: null`, no rating/aggregate, and ignores the parsed `rating` filter. Do not treat source wiring as DD approval; contract/visibility semantics remain unresolved.
 
 ## 3. API không sử dụng

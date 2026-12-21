@@ -10,7 +10,7 @@
 | `ST-04-EV-005` | `Source heading` / EV-05 — Quay lại danh sách khóa học | See source event detail below |
 | `ST-04-EV-006` | `Source heading` / EV-06 — Điều hướng header, breadcrumb và footer | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -31,10 +31,10 @@ Không có handler/event logic trong HTML. Các event dưới đây phân loại
 ### EV-02 — Đọc course đã xuất bản bằng API #08
 
 - **Trigger / loại:** Route đã có `course_id` hợp lệ; GET dữ liệu.
-- **API contract:** `GET /api/v1/courses/{course_id}`; Public/no Bearer theo [`list_api.md`](../../../../../docs/lists/list_api.md); `course_id:int64!`; không query/body. API #08 có route trong [`v1.py`](../../../../study-server/app/api/v1.py) và handler [`view.py`](../../../../study-server/app/modules/guest/api_08_courses_detail/view.py).
+- **API contract:** `GET /api/v1/courses/{course_id}`; Public/no Bearer theo [`list_api.md`](../../../../../docs/lists/list_api.md); `course_id:int64!`; không query/body. API #08 có route trong [`v1.py`](../../../../../apps/study-server/app/api/v1.py) và handler [`view.py`](../../../../../apps/study-server/app/modules/guest/api_08_courses_detail/view.py).
 - **Trình tự:** (1) Route page passes the raw path string to `GS03CourseDetailService`, which sends GET #08 with no Authorization. (2) Backend `validate_course_id` parses integer; invalid input returns 404. (3) Query only finds `status="PUBLISHED"`, currently using `LEFT JOIN users` for mentor. (4) Missing/unpublished course → 404; SQLAlchemy error → rollback then 500. (5) Success returns `data.items=[Course]` and singleton pagination. (6) Study Web maps a successful PUBLISHED course to the enrollment gate, a 404 to not-found and other HTTP/envelope errors to a generic error. It does not render price or infer eligibility.
 - **Response/error hiện hành:** 200 `DESIGN_RESOURCE_RETRIEVED`; 404 `DESIGN_RESOURCE_NOT_FOUND` cho ID sai hoặc course không tồn tại/không PUBLISHED; 500 `DESIGN_INTERNAL_ERROR` cho query/mapping error. Error envelope có `success=false`, `message`, `data=null`, `meta`, `traceId` theo `core/responses.py`.
-- **DISCREPANCY:** API #08 Draft DD mô tả `INNER JOIN`; source SQL đang dùng `LEFT JOIN`, sau đó mapper coi mentor thiếu là lỗi 500. Current source được dùng để mô tả hiện trạng. Catalog #08 khai báo 404/500; route khai báo HTTP success default 200 và view trả JSONResponse status thực tế.
+- **DISCREPANCY:** API #08 unpublished DD mô tả `INNER JOIN`; source SQL đang dùng `LEFT JOIN`, sau đó mapper coi mentor thiếu là lỗi 500. Current source được dùng để mô tả hiện trạng. Catalog #08 khai báo 404/500; route khai báo HTTP success default 200 và view trả JSONResponse status thực tế.
 - **Side effects:** Read-only; không sửa enrollment/order.
 - **Retry/cache:** Không có chính sách được xác nhận; không tự thêm.
 - **Current UI behavior:** ST-04 calls public #08, then Student-authenticated #15; it renders course title/price and loading, not-found, login-required and error states. Focused client tests pass for #15 401/403 login-required behavior and existing 404 free/paid branches.

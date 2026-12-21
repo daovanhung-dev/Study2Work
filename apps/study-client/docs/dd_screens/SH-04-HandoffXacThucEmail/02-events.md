@@ -19,7 +19,7 @@
 | `SH-04-EV-012` | `SH04-EV-08` / `SH04-EV-08` — Điều khiển mock/copy cURL trong HTML nguồn | See source event detail below |
 | `SH-04-EV-013` | `SH04-EV-09` / `SH04-EV-09` — Provider trả status/reason chưa được ánh xạ | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

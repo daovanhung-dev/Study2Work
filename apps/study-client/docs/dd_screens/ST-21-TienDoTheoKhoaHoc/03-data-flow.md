@@ -7,7 +7,7 @@ API #37 now returns `CourseProgress` with decimal-string `course_id`,
 `completed_assignments`/`total_assignments`, `progress_percent`, and
 `has_content`. The page validates the exact route ID and aggregate consistency
 before rendering. Current completion rules and their DERIVED status are in
-[API #37 open questions](../../../../study-server/docs/dd/37_users_me_progress_course/OPEN_QUESTIONS.md).
+[API #37 overview](../../../../../apps/study-server/docs/dd/37_users_me_progress_course/02_Overview.md).
 The older flow excerpt below is a historical source snapshot.
 
 ## 1. Nguồn dữ liệu
@@ -75,7 +75,6 @@ The older flow excerpt below is a historical source snapshot.
 - Source trace: [ST-21](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/ST-21.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

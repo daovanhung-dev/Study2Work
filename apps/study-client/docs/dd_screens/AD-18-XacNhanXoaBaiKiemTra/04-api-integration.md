@@ -1,6 +1,6 @@
 # AD-18 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -12,7 +12,7 @@
 
 - API refs trong inventory: #90; local Admin detail extension #112 is the user-authorized preview source.
 - Orchestration/data notes: GET #112 loads preview → explicit checkbox → bodyless DELETE #90. On success, return navigation reloads the quiz list. `conflict` không được #90 catalog khai báo (không có 409); 422 local là invalid `quiz_id`, không phải conflict.
-- BE/source status and gate: local #90 and #112 route/modules are present and tested with fake sessions; Angular caller/spec is wired and focused AD-18 passes 7/7. API/DDs remain Draft and owner approval is open. AC-35 only requires soft-delete with attempts; current no-history hard-delete and linked-answer soft-delete branches remain DERIVED. #29 race, fine-grained permission, other screen visibility, live schema and browser/API runtime remain unverified.
+- BE/source status and gate: local #90 and #112 route/modules are present and tested with fake sessions; Angular caller/spec is wired and focused AD-18 passes 7/7. API/DDs remain unpublished and owner approval is open. AC-35 only requires soft-delete with attempts; current no-history hard-delete and linked-answer soft-delete branches remain DERIVED. #29 race, fine-grained permission, other screen visibility, live schema and browser/API runtime remain unverified.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: API #90 — direct contract và local source

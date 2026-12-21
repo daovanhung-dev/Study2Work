@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/student/pay/:orderId`
 - Status: candidate/design route; Study Web `UNWIRED` unless source code proves otherwise.
-- Route params/types: `orderId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `orderId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -85,13 +84,13 @@ Không được hiển thị paid/enrolled, gọi #19, hoặc chuyển ST-07 d�
 - Breadcrumb/CTA là anchors tĩnh. CTA dẫn tới literal template route `/student/checkout/:courseId`, không có course ID; breadcrumb dùng `/student/checkout` không có order/course ID.
 - Study Web tree có docs, `dist`, `node_modules`; không có editable `src`, router hoặc package manifest. `/student/pay/:orderId` chưa wired.
 - Study Server route search không tìm thấy #17/#18 route/module/query/model/test. `payments` trong DB.sql là schema artifact; không xác nhận endpoint, provider hoặc gateway behavior.
-- Không có test/runtime được chạy trong phiên này. API DD #17/#18 là Draft/Needs Confirmation, không phải runtime.
+- Không có test/runtime được chạy trong phiên này. API DD #17/#18 là unpublished; contract decisions remain open, không phải runtime.
 
 ### API boundary
 
 | API | Request / quyền | Success | Errors | Runtime/effect boundary |
 |---|---|---|---|---|
-| #17 | `POST /api/v1/payments`; Bearer JWT; role Student; body `{order_id:int64!, provider:string!}` | 202 `DESIGN_OPERATION_ACCEPTED`; `ApiEnvelope<Operation>` | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 422 `DESIGN_VALIDATION_ERROR`, 503 `DESIGN_DEPENDENCY_UNAVAILABLE`, 500 `DESIGN_INTERNAL_ERROR` | Catalog/Draft only. DB design labels payment insert/external payment `DESIGN_ONLY`; current Study route/module/query/test absent. Physical Order link, ownership, provider, amount/currency, transaction and gateway behavior unresolved. |
-| #18 | `GET /api/v1/operations/{operation_id}`; Bearer JWT; path ID is `int64!` in row; owner actor in row | 200 `DESIGN_OPERATION_RETRIEVED`; `ApiEnvelope<Operation>` | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR` | Catalog/Draft only. UUID in shared Operation schema/AC conflicts with row int64. Owner/Admin policy, storage, lifecycle and poll rules unresolved; current route/module/query/test absent. |
+| #17 | `POST /api/v1/payments`; Bearer JWT; role Student; body `{order_id:int64!, provider:string!}` | 202 `DESIGN_OPERATION_ACCEPTED`; `ApiEnvelope<Operation>` | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 422 `DESIGN_VALIDATION_ERROR`, 503 `DESIGN_DEPENDENCY_UNAVAILABLE`, 500 `DESIGN_INTERNAL_ERROR` | Catalog/unpublished DD only. DB design labels payment insert/external payment `DESIGN_ONLY`; current Study route/module/query/test absent. Physical Order link, ownership, provider, amount/currency, transaction and gateway behavior unresolved. |
+| #18 | `GET /api/v1/operations/{operation_id}`; Bearer JWT; path ID is `int64!` in row; owner actor in row | 200 `DESIGN_OPERATION_RETRIEVED`; `ApiEnvelope<Operation>` | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR` | Catalog/unpublished DD only. UUID in shared Operation schema/AC conflicts with row int64. Owner/Admin policy, storage, lifecycle and poll rules unresolved; current route/module/query/test absent. |
 
 No client-originated callback or gateway redirect parameter is a trusted payment confirmation source in the available contracts. API #18’s presence in catalog does not establish that #17 returns a pollable ID of the same type.

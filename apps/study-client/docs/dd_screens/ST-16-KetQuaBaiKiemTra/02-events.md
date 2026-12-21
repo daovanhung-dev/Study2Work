@@ -11,7 +11,7 @@
 | `ST-16-EV-006` | `ST16-EV-06` / ST16-EV-06 — Global navigation and accessible interaction | See source event detail below |
 | `ST-16-EV-007` | `Source heading` / D.1. API response and state mapping | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

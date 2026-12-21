@@ -31,7 +31,7 @@ outside the current screen.
 | `ST-22-EV-014` | `ST22-EV-14` / ST22-EV-14 — Header, breadcrumb và footer navigation | See source event detail below |
 | `ST-22-EV-015` | `ST22-EV-15` / ST22-EV-15 — Xử lý API/session/network errors | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -62,7 +62,7 @@ outside the current screen.
 - **Element / điều kiện tiên quyết:** response lifecycle của API #38 (không có marker trực quan) / EV-02 đã gửi request và nhận response.
 - **Input:** response envelope; `data.items[]` logical `Achievement(id, code, title, awarded_at, course_id?)`; pagination metadata.
 - **Xử lý:** (1) kiểm tra HTTP/business success; (2) parse envelope và `items`; (3) giữ type/nullability đúng contract; (4) không diễn giải `Page.total` thành số certificate/badge; (5) chỉ khi award/projection semantics được chốt mới render item thành earned record; (6) success-empty chỉ được map `empty` sau khi empty Page shape được xác nhận; (7) cập nhật UI state sau parse thành công.
-- **Output:** earned list chỉ từ server-confirmed records; hoặc `empty` nếu response là success-empty theo rule được duyệt. Hiện chưa thể hoàn tất mapping do API #38 DD draft.
+- **Output:** earned list chỉ từ server-confirmed records; hoặc `empty` nếu response là success-empty theo rule được duyệt. Hiện chưa thể hoàn tất mapping do unpublished API #38 DD.
 - **Ngoại lệ:** malformed envelope/type/null data chưa có endpoint-specific policy; giữ `error`/diagnostic, không hiển thị sample awards hoặc fallback empty như thể API success.
 
 ### ST22-EV-04 — Hiển thị summary metrics

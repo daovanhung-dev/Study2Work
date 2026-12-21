@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-03` |
 | Module | Admin |
-| Route | `/admin/users/:userId` — có khai báo trong Angular Admin router hiện tại; deployment/runtime chưa xác minh |
+| Current source route | `/admin/users/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); **DD:** `BLOCKED — policy, audit source, and live-schema decisions remain open`; **Source wiring:** `PRESENT — route/page/API #69 caller`; **Acceptance:** `BLOCKED — permission, PII, audit, schema gates`; **Runtime:** `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-27 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | **DD:** `BLOCKED — policy, audit source, and live-schema decisions remain open`; **Source wiring:** `PRESENT — route/page/API #69 caller`; **Acceptance:** `BLOCKED — permission, PII, audit, schema gates`; **Runtime:** `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-03.md](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03.md), [AD-03_PLAN.md](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03_PLAN.md), [AD-03_markers.json](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Hiển thị profile/status/role theo #69; nhật ký chỉ khi có API audit được duyệt.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-31 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Hiển thị profile/status/role theo #69; nhật ký chỉ khi có API audit được duyệt. |
+| AC-31 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Hiển thị profile/status/role theo #69; nhật ký chỉ khi có API audit được duyệt. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -44,14 +48,13 @@
 - These Angular tests use a mocked login and HTTP responses. They do not verify the live Study API, database schema, browser session, deployment, or the still-blocked permission/PII/audit decisions.
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-03 source screen.png](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Nhận `id` từ AD-02/#68 → GET #69; không đưa PII vào URL. #69 không trả audit/sync; không nhận diện `204/NULL_PAYLOAD` như success.
 - Priority: P1; Gate/source status: **R**; **DD BLOCKED; ACCEPTANCE BLOCKED:** #69 source-backed locally; Admin route/page/caller có trong source, nhưng ADMIN permission mapping, legacy/live schema, PII/enum/lifecycle và audit/retention policy còn mở; prototype 204/audit/sync claims không được API #69 hỗ trợ; RUNTIME NOT VERIFIED
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Đồng bộ hiển thị ID hồ sơ: ID int64 vượt miền safe integer được đánh dấu không thể hiển thị chính xác.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -110,7 +113,7 @@
 
 - [Inventory và screen flow](../../list_screen.md) · [Kế hoạch tổng](../../screen_stitch/dd_screens/PLAN.md) · [Plan AD-03](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03_PLAN.md)
 - [Ảnh gốc](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/screen.png) · [Ảnh đánh số](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/screen_annotated.png) · [HTML prototype](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/code.html) · [Marker map](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03_markers.json)
-- [API catalog #69](../../../../../docs/lists/list_api.md) · [AC-31 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [API #69 Overview](../../../../study-server/docs/dd/69_admin_user_detail/02_Overview.md) · [Request](../../../../study-server/docs/dd/69_admin_user_detail/03_Request.md) · [Response](../../../../study-server/docs/dd/69_admin_user_detail/04_Response.md) · [Error](../../../../study-server/docs/dd/69_admin_user_detail/06_Error.md) · [Open questions](../../../../study-server/docs/dd/69_admin_user_detail/OPEN_QUESTIONS.md)
-- [API #69 route](../../../../study-server/app/api/v1.py) · [API #69 view](../../../../study-server/app/modules/admin/api_69_admin_user_detail/view.py) · [query](../../../../study-server/app/modules/admin/api_69_admin_user_detail/query.py) · [validation](../../../../study-server/app/modules/admin/api_69_admin_user_detail/validate.py) · [model](../../../../study-server/app/modules/admin/api_69_admin_user_detail/models.py) · [focused test source](../../../../study-server/tests/modules/admin/api_69_admin_user_detail/test_admin_user_detail.py)
-- [Study Web design target](../../../../../.agents/web-study/design.md) · [Study Web boundary](../../../../../.agents/web-work/study/AGENTS.md) · [Project API source status](../../../../../.agents/project/source-status.md)
+- [API catalog #69](../../../../../docs/lists/list_api.md) · [AC-31 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [API #69 Overview](../../../../../apps/study-server/docs/dd/69_admin_user_detail/02_Overview.md) · [Request](../../../../../apps/study-server/docs/dd/69_admin_user_detail/03_Request.md) · [Response](../../../../../apps/study-server/docs/dd/69_admin_user_detail/04_Response.md) · [Error](../../../../../apps/study-server/docs/dd/69_admin_user_detail/06_Error.md) · [API DD overview](../../../../../apps/study-server/docs/dd/69_admin_user_detail/02_Overview.md)
+- [API #69 route](../../../../../apps/study-server/app/api/v1.py) · [API #69 view](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail/view.py) · [query](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail/query.py) · [validation](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail/validate.py) · [model](../../../../../apps/study-server/app/modules/admin/api_69_admin_user_detail/models.py) · [focused test source](../../../../../apps/study-server/tests/modules/admin/api_69_admin_user_detail/test_admin_user_detail.py)
+- [Study Web design target](../../../../../../.agents/web-study/design.md) · [Study Web boundary](../../../../../../.agents/web-work/study/AGENTS.md) · [Project API source status](../../../../../../.agents/project/source-status.md)

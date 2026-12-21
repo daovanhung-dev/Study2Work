@@ -43,7 +43,7 @@
 | Bàn phím/di động/tiếp cận | Rà soát focus, nhãn, vùng chạm 44px và bố cục 320px theo hướng dẫn chuẩn |
 | Rà soát nguồn gốc | Không trình bày KPI, siêu dữ liệu khóa học, lời chứng thực, logo hoặc thu thập email chỉ có trên ảnh như dữ liệu đã xác thực |
 
-Mã nguồn kiểm thử phía máy chủ liên quan: [API #05 tests](../../../../study-server/tests/modules/guest/api_05_categories/test_categories.py) (gồm test_categories_empty_result_is_successful_empty_page) và [API #06 tests](../../../../study-server/tests/modules/guest/api_06_courses/test_courses.py) (gồm test_courses_rejects_category_until_relation_exists cùng kiểm tra phân trang/lỗi). Đây là test source sử dụng fake session/data; chưa chạy trong phiên tài liệu. Hiện không có mã UI Study Web để kiểm thử.
+Mã nguồn kiểm thử phía máy chủ liên quan: [API #05 tests](../../../../../apps/study-server/tests/modules/guest/api_05_categories/test_categories.py) (gồm test_categories_empty_result_is_successful_empty_page) và [API #06 tests](../../../../../apps/study-server/tests/modules/guest/api_06_courses/test_courses.py) (gồm test_courses_rejects_category_until_relation_exists cùng kiểm tra phân trang/lỗi). Đây là test source sử dụng fake session/data; chưa chạy trong phiên tài liệu. Hiện không có mã UI Study Web để kiểm thử.
 
 #### Kế hoạch kiểm chứng từ source PLAN
 

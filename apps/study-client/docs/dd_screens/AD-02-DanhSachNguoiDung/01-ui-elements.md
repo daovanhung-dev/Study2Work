@@ -1,13 +1,45 @@
 # AD-02 — UI Elements
 
-> Current Angular row source displays the known `ACTIVE`, `SUSPENDED`, and `DELETED` statuses with Vietnamese labels and a neutral fallback. This does not change the exact-string #68 filter contract or settle the full status enum; prototype filter options below remain a separate, non-wired screenshot observation.
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-02_markers.json](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/AD-02_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item.nav-item--current` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn danh sách người dùng | `280, 97, 258, 19` |
+| `UI-012` | `header` | `header.page-heading` | QUẢN TRỊ NGƯỜI DÙNG Quản lý tài khoản người dùng Tra cứu tài khoản theo họ tên hoặc email, vai trò và trạng th | `280, 143, 1128, 90` |
+| `UI-013` | `h1` | `h1` | Quản lý tài khoản người dùng | `280, 166, 451, 38` |
+| `UI-014` | `button` | `button.page-action.page-action--secondary` | Xuất danh sách CSV | `1123, 162, 144, 44` |
+| `UI-015` | `button` | `button.page-action.page-action--primary` | Thêm người dùng | `1275, 162, 133, 44` |
+| `UI-016` | `label` | `label` | Tìm kiếm | `331, 296, 506, 19` |
+| `UI-017` | `input` | `#user-search` | Họ tên hoặc email | `376, 322, 444, 54` |
+| `UI-018` | `label` | `label` | Vai trò | `851, 296, 506, 19` |
+| `UI-019` | `input` | `#role-filter` | Vai trò chính xác | `851, 322, 506, 56` |
+| `UI-020` | `label` | `label` | Trạng thái | `331, 392, 506, 19` |
+| `UI-021` | `input` | `#status-filter` | Trạng thái chính xác | `331, 417, 506, 56` |
+| `UI-022` | `button` | `button.reset-button` | Áp dụng | `851, 429, 76, 44` |
+| `UI-023` | `button` | `button.reset-button` | Xóa lọc | `935, 429, 69, 44` |
+| `UI-024` | `table` | `table` | Danh sách người dùng MÃ NGƯỜI DÙNG HỌ VÀ TÊN ĐỊA CHỈ EMAIL VAI TRÒ TRẠNG THÁI NGÀY TẠO THAO TÁC Study Server k | `281, 617, 1126, 172` |
+| `UI-025` | `div` | `div.query-state.query-state--error` | Study Server không thể tải dữ liệu lúc này. Thử lại | `296, 697, 1096, 78` |
+| `UI-026` | `button` | `button.query-state-action` | Thử lại | `296, 731, 68, 44` |
+| `UI-027` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1294, 1192, 49` |
+| `UI-028` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-02-EL-001` | `not supplied in marker JSON` | Study2Work LMS Admin brand |
@@ -49,7 +81,7 @@
 | #37 | `AD-02-EL-037` | `not supplied in marker JSON` | RBAC standards footer link |
 | #38 | `AD-02-EL-038` | `not supplied in marker JSON` | Technical support footer link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -96,7 +128,7 @@ Mỗi dòng khớp một marker cùng số trong [AD-02_markers.json](../../scre
 | 37 | RBAC standards footer link | Link tới nội dung thật; badge/footer copy không chứng minh RBAC compliance. | `href="#"`. |
 | 38 | Technical support footer link | Chỉ link khi có support destination. | `href="#"`. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/empty/ready/filter-error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/AD-02.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
@@ -111,5 +143,5 @@ Mỗi dòng khớp một marker cùng số trong [AD-02_markers.json](../../scre
 - Marker #15 now opens an accessible dialog with required full name, email, initial password and role fields. Role choices are the approved exact values `STUDENT`, `MENTOR` and `ADMIN`; whitespace-only passwords are rejected before a request. The dialog reports pending/error states and retains the draft after failure.
 - Successful creation announces status and returns focus to the Add button after closing. Export/help remain gated, and the new form is a supplemental UI state rather than a new numbered screenshot marker.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

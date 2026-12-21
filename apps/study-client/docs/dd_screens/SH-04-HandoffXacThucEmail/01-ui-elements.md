@@ -1,13 +1,38 @@
 # SH-04 — UI Elements
 
-> **Current source note (2026-11-20):** The current page has a responsive two-column layout with ready, submitting, accepted, invalid-request, request-error, unknown-provider, outcome-unknown and missing-handoff states. The mock-only status selector, copy-cURL button and JSON payload are not rendered. The login link is a source router link. Visual fidelity and browser accessibility have not been verified.
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [SH-04_markers.json](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/SH-04_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.site-header` | Study2Work Trang chủ Khóa học Tìm kiếm Đăng nhập Đăng ký | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work — Trang chủ | `32, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.primary-nav` | Điều hướng chính | `553, 12, 290, 44` |
+| `UI-004` | `a` | `a` | Trang chủ | `553, 12, 95, 44` |
+| `UI-005` | `a` | `a` | Khóa học | `655, 12, 90, 44` |
+| `UI-006` | `a` | `a` | Tìm kiếm | `754, 12, 90, 44` |
+| `UI-007` | `a` | `a.login-link` | Đăng nhập | `1208, 12, 102, 44` |
+| `UI-008` | `a` | `a.register-link.is-active` | Đăng ký | `1320, 12, 88, 44` |
+| `UI-009` | `h1` | `#verification-title` | Chưa thể gửi yêu cầu xác minh | `397, 186, 416, 73` |
+| `UI-010` | `p` | `p.verification-card__message` | Màn hình chưa nhận được thông tin đăng ký cần thiết. Chưa có yêu cầu nào được gửi. | `397, 273, 532, 48` |
+| `UI-011` | `p` | `p.verification-card__detail` | Hãy quay lại đăng nhập. Giao diện không yêu cầu bạn nhập lại mã tài khoản hoặc email tại đây. | `397, 335, 505, 42` |
+| `UI-012` | `a` | `a.verification-action.verification-action--secondary` | Quay lại đăng nhập | `397, 391, 160, 42` |
+| `UI-013` | `footer` | `footer.site-footer.site-footer--arrived` | Study2Work KHÁM PHÁ Trang chủ Khóa học Tìm kiếm TÀI KHOẢN Đăng nhập Đăng ký | `0, 591, 1440, 327` |
+| `UI-014` | `a` | `a.study-brand.study-brand--lg` | Study2Work — Trang chủ | `32, 677, 319, 64` |
+| `UI-015` | `nav` | `nav` | Khám phá | `32, 846, 922, 44` |
+| `UI-016` | `a` | `a` | Trang chủ | `32, 846, 95, 44` |
+| `UI-017` | `a` | `a` | Khóa học | `135, 846, 90, 44` |
+| `UI-018` | `a` | `a` | Tìm kiếm | `233, 846, 90, 44` |
+| `UI-019` | `nav` | `nav` | Tài khoản | `1002, 846, 406, 44` |
+| `UI-020` | `a` | `a` | Đăng nhập | `1002, 846, 102, 44` |
+| `UI-021` | `a` | `a` | Đăng ký | `1112, 846, 83, 44` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `SH-04-EL-001` | `SH04-EL-01` | Mã SH-04 và đường dẫn đề xuất |
@@ -23,7 +48,7 @@
 | #11 | `SH-04-EL-011` | `SH04-EL-11` | Ghi chú quy tắc thiết kế/WCAG chưa kiểm định |
 | #12 | `SH-04-EL-012` | `SH04-EL-12` | Chân trang mã màn hình và đường dẫn |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 4. Bản đồ phần tử và dữ liệu trên màn hình
 
@@ -46,9 +71,9 @@
 
 Không có trường nhập liệu nào trên SH-04. Tên trường `user_id` và `email` chỉ là dữ liệu yêu cầu API, không phải ô để Khách tự sửa trên trang này. Marker JSON ghi tọa độ theo ảnh gốc 1600×1280 với gốc trên-trái và pixel; Element ID `SH04-EL-01..12` ánh xạ một-một tới số 1–12.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: accepted/stub/no-delivery/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/SH-04.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

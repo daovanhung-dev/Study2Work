@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-11` |
 | Module | Student |
-| Route | `/student/lessons/:lessonId` — khai báo trong Study Client; live runtime chưa xác minh |
+| Current source route | `/student/lessons/1` |
 | Actor/role | Student; client dùng Student Bearer service và API #24 kiểm tra role/enrollment |
-| DD status | Draft/contract còn mở; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished/contract còn mở; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-11.md](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/ST-11.md), [ST-11_PLAN.md](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/ST-11_PLAN.md), [ST-11_markers.json](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/ST-11_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Video/nội dung, mục lục, nút complete, vị trí học, bài tiếp theo.
@@ -27,7 +31,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-14,AC-15 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Video/nội dung, mục lục, nút complete, vị trí học, bài tiếp theo. |
+| AC-14,AC-15 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Video/nội dung, mục lục, nút complete, vị trí học, bài tiếp theo. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -42,14 +46,13 @@
 | Current source | Study Client ST-11 | `loading / error+retry / lesson text`; player/progress/next chưa có · runtime chưa xác minh |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-11 source screen.png](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Expected flow: GET #24; GET #26 lazy; PATCH #25 on an approved progress event; GET #27 after completion. Current screen flow calls #24 and links to ST-12; it does not call #25/#27.
-- Priority: P1; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** Stitch player states and controls are not implemented; the #25 catalog asks for `position` while current request model only has `percent`/`completed`, aggregate and completion trigger remain open; #27 terminal behavior and enrollment check remain open; #26 is called by ST-12 and resource rows have no current producer; API DDs remain Draft; live DB/runtime not verified.
+- Priority: P1; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** Stitch player states and controls are not implemented; the #25 catalog asks for `position` while current request model only has `percent`/`completed`, aggregate and completion trigger remain open; #27 terminal behavior and enrollment check remain open; #26 is called by ST-12 and resource rows have no current producer; API DD remains unpublished; live DB/runtime not verified.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Cập nhật trạng thái source hiện tại: route/#24 đã wired; request route-reactive, có validation/retry; player/progress/next và runtime vẫn chưa xác minh.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -83,15 +86,15 @@
 | Nguồn | Nội dung được dùng | Trạng thái |
 |---|---|---|
 | [Screen inventory](../../list_screen.md) và [global plan](../../screen_stitch/dd_screens/PLAN.md) | Route, actor, AC-14/15, #24–#27, expected states và linked screens. | Expected design |
-| [AC API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và [AC-14/15 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) | Enrollment/access precondition, progress update/completion intent, lesson/resources/next sequence. | Business design; predicate/order/detail open |
+| [AC API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và [AC-14/15 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) | Enrollment/access precondition, progress update/completion intent, lesson/resources/next sequence. | Business design; predicate/order/detail open |
 | [API catalog](../../../../../docs/lists/list_api.md) | Request/response/auth/status declaration cho #24–#27. | Declared design |
-| [API #24 DD](../../../../study-server/docs/dd/24_lessons_detail/00_Cover.md) và [open questions](../../../../study-server/docs/dd/24_lessons_detail/OPEN_QUESTIONS.md) | Entitlement, publish, errors, projection/null/path. | Draft — Needs Confirmation |
-| [API #25 DD](../../../../study-server/docs/dd/25_lessons_progress/00_Cover.md) và [open questions](../../../../study-server/docs/dd/25_lessons_progress/OPEN_QUESTIONS.md) | Position, percent, state, update identity, aggregate, transaction, retry. | Draft — Needs Confirmation |
-| [API #26 DD](../../../../study-server/docs/dd/26_lessons_resources/00_Cover.md) và [open questions](../../../../study-server/docs/dd/26_lessons_resources/OPEN_QUESTIONS.md) | Resource response/cardinality/access/visibility/URL/error. | Draft — Needs Confirmation |
-| [API #27 DD](../../../../study-server/docs/dd/27_lessons_next/00_Cover.md) và [open questions](../../../../study-server/docs/dd/27_lessons_next/OPEN_QUESTIONS.md) | Curriculum order/tie-break, terminal result, auth, payload/path. | Draft — Needs Confirmation |
-| Study Server [current router](../../../../study-server/app/api/v1.py), modules and tests | Exact current route/module/test search for Student lesson APIs. | #24–#27 NOT_FOUND; Admin #82–#86 are distinct |
-| [Candidate DDL](../../../../../infra/postgres/study-server/DB.sql) and [DB design](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md) | Candidate lessons/resources/lesson_progress fields only. | Design artifact; live schema NOT VERIFIED |
-| [Study Web context](../../../../../.agents/web-work/study/INDEX.md) and [Study UI guide](../../../../../.agents/web-study/design.md) | Current source status and intended UI/accessibility target. | Study Web UNWIRED; guide is not runtime evidence |
+| [API #24 DD](../../../../../apps/study-server/docs/dd/24_lessons_detail/00_Cover.md) và [API DD overview](../../../../../apps/study-server/docs/dd/24_lessons_detail/02_Overview.md) | Entitlement, publish, errors, projection/null/path. | not published because contract decisions remain open |
+| [API #25 DD](../../../../../apps/study-server/docs/dd/25_lessons_progress/00_Cover.md) và [API DD overview](../../../../../apps/study-server/docs/dd/25_lessons_progress/02_Overview.md) | Position, percent, state, update identity, aggregate, transaction, retry. | not published because contract decisions remain open |
+| [API #26 DD](../../../../../apps/study-server/docs/dd/26_lessons_resources/00_Cover.md) và [API DD overview](../../../../../apps/study-server/docs/dd/26_lessons_resources/02_Overview.md) | Resource response/cardinality/access/visibility/URL/error. | not published because contract decisions remain open |
+| [API #27 DD](../../../../../apps/study-server/docs/dd/27_lessons_next/00_Cover.md) và [API DD overview](../../../../../apps/study-server/docs/dd/27_lessons_next/02_Overview.md) | Curriculum order/tie-break, terminal result, auth, payload/path. | not published because contract decisions remain open |
+| Study Server [current router](../../../../../apps/study-server/app/api/v1.py), modules and tests | Exact current route/module/test search for Student lesson APIs. | #24–#27 NOT_FOUND; Admin #82–#86 are distinct |
+| [Candidate DDL](../../../../../infra/postgres/study-server/study.sql) and [DB design](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md) | Candidate lessons/resources/lesson_progress fields only. | Design artifact; live schema NOT VERIFIED |
+| [Study Web context](../../../../../../.agents/web-work/study/INDEX.md) and [Study UI guide](../../../../../../.agents/web-study/design.md) | Current source status and intended UI/accessibility target. | Study Web UNWIRED; guide is not runtime evidence |
 | [Source PNG](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/screen.png), [source HTML](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/code.html), [marker map](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/ST-11_markers.json), [annotated PNG](../../screen_stitch/03_student/ST-11_trinh-hoc-bai-lesson-player/screen_annotated.png) | Visible fallback and static markup. | Design assets only |
 
 ### Discrepancies cần giữ rõ

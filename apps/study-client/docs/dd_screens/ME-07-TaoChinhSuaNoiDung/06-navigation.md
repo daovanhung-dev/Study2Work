@@ -20,7 +20,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid ID: show the invalid-route state. Missing optional `contentId` selects create mode; a supplied edit ID absent from #49 shows not-found.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -107,4 +106,4 @@ Current transaction: route → `update_content` → auth → parse ID → lock `
 
 - Checked-in legacy `DB.sql` defines `contents` and `content_versions`; migrations 006/007 define the same candidate tables. These are local artifacts only; no live database probe occurred. UUID V1-PILOT `content_blocks` is a different model and must not be substituted.
 - Local route/module/test source exists for #49–#51. Test source covers auth, ownership, create order, #51 snapshot/update, body validation, rollback and OpenAPI. It was read/inspected, not executed. Fake DB tests do not prove PostgreSQL schema, migration rollout or deployed route.
-- API DD [#50](../../../../study-server/docs/dd/50_mentor_content_create/02_Overview.md) and [#51](../../../../study-server/docs/dd/51_mentor_content_update/02_Overview.md) remain `Draft — Needs Confirmation`; #51 body, history model, lifecycle and identity are DERIVED/open.
+- API DD [#50](../../../../../apps/study-server/docs/dd/50_mentor_content_create/02_Overview.md) and [#51](../../../../../apps/study-server/docs/dd/51_mentor_content_update/02_Overview.md) remain `not published because contract decisions remain open`; #51 body, history model, lifecycle and identity are DERIVED/open.

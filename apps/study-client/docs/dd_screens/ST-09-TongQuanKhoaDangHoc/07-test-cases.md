@@ -60,7 +60,7 @@
 - [x] #09 is traced against current route/module/query/model/test source; test source read, not run.
 - [x] #20/#37 and #22–#24 are distinctly marked NOT_FOUND in current source.
 - [x] Authorization risk and public #09 payload are documented.
-- [x] API #09's current registered source is distinguished from its Draft DD and stale mockup badge; path-range discrepancy is recorded.
+- [x] API #09's current registered source is distinguished from its unpublished DD and stale mockup badge; path-range discrepancy is recorded.
 - [ ] Loaded course tree, per-lesson progress, loading/empty/error states are designed and approved.
 - [ ] API #20/#37 payload, rules and error contracts are finalized and source-backed.
 - [ ] Lesson access/start/content APIs and ST-10 handoff are finalized.

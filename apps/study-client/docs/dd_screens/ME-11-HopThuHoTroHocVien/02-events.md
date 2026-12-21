@@ -10,7 +10,7 @@
 | `ME-11-EV-005` | `ME11-E05` / ME11-E05 — Mở request ở ME-12 | See source event detail below |
 | `ME-11-EV-006` | `ME11-E06` / ME11-E06 — Header/footer navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

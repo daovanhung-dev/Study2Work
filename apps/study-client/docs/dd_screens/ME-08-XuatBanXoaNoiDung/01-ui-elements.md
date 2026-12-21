@@ -1,11 +1,34 @@
 # ME-08 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ME-08_markers.json](../../screen_stitch/04_mentor/ME-08_xuat-ban-xoa-noi-dung/ME-08_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.mentor-header` | Study2Work MENTOR Tổng quan Khóa học Chấm bài Hỗ trợ & hỏi đáp Thông báo M Mentor Example Mentor Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work MENTOR | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.mentor-nav` | Điều hướng Mentor | `252, 12, 834, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `409, 12, 96, 44` |
+| `UI-005` | `a` | `a` | Khóa học | `509, 12, 87, 44` |
+| `UI-006` | `a` | `a` | Chấm bài | `600, 12, 88, 44` |
+| `UI-007` | `a` | `a` | Hỗ trợ & hỏi đáp | `692, 12, 136, 44` |
+| `UI-008` | `a` | `a` | Thông báo | `832, 12, 97, 44` |
+| `UI-009` | `button` | `button.mentor-signout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-010` | `header` | `header.mentor-page-header` | Trạng thái nội dung Kiểm tra trạng thái hiện tại của nội dung trong khóa học. | `80, 97, 1280, 93` |
+| `UI-011` | `h1` | `h1` | Trạng thái nội dung | `80, 97, 1280, 44` |
+| `UI-012` | `section` | `section.mentor-card.mentor-state` | Thiếu hoặc sai thông tin nội dung Hãy mở nội dung từ cây nội dung của khóa học. Về danh sách khóa học | `80, 214, 1280, 113` |
+| `UI-013` | `h2` | `h2` | Thiếu hoặc sai thông tin nội dung | `285, 254, 351, 33` |
+| `UI-014` | `a` | `a.mentor-button` | Về danh sách khóa học | `973, 248, 182, 44` |
+| `UI-015` | `footer` | `footer.mentor-footer` | Study2Work Không gian giảng dạy Mentor | `0, 827, 1440, 73` |
+| `UI-016` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 842, 138, 44` |
+| `UI-017` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ME-08-EL-001` | `ME08-EL-01` | Logo Study2Work LMS Mentor |
@@ -55,7 +78,7 @@
 | #45 | `ME-08-EL-045` | `ME08-EL-45` | Footer Tiêu chuẩn đánh giá |
 | #46 | `ME-08-EL-046` | `ME08-EL-46` | Footer Hỗ trợ kỹ thuật |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 4. Element specification — 46 markers
 
@@ -84,7 +107,7 @@ Tọa độ pixel gốc, label và thứ tự nằm trong [ME-08_markers.json](.
 | 19 `ME08-EL-19` | Placeholder “Chưa chọn nội dung thao tác” | Hiện là static sample; không biểu thị server empty state. | EV-02; thay bằng real title hoặc explicit loading/not-found. |
 | 20 `ME08-EL-20` | Hướng dẫn chọn lecture/quiz/material từ cây | Copy đề xuất entry từ ME-06; route/state handoff chưa implement. | EV-01/EV-06; không có picker tại ME-08. |
 | 21 `ME08-EL-21` | Nhãn “Trạng thái phát hành hiện tại” | Static; dữ liệu thật là `Content.status` từ #49. | EV-02; enum mapping mở. |
-| 22 `ME08-EL-22` | Chip “Bản nháp (Chưa xuất bản)” | Static DRAFT-like sample. API #50 tạo PENDING_REVIEW; #51 cũng đặt PENDING_REVIEW; #49 trả open status string. | EV-02; không map nếu status chưa được duyệt. |
+| 22 `ME08-EL-22` | Chip “Bản nháp (Chưa xuất bản)” | Static unpublished-like sample. API #50 tạo PENDING_REVIEW; #51 cũng đặt PENDING_REVIEW; #49 trả open status string. | EV-02; không map nếu status chưa được duyệt. |
 | 23 `ME08-EL-23` | “Mức độ tác động cấu trúc: Cấp độ thấp” | Static value; không có dependency-impact API/calculation. | Không dùng làm delete guard. |
 | 24 `ME08-EL-24` | Panel/title “Tác động đối với học viên” | Static warning. | EV-08; không có metric source. |
 | 25 `ME08-EL-25` | Paragraph về ảnh hưởng lộ trình học | Editorial; không chứng minh #52/#53 tác động learner records. | Static/open copy. |
@@ -110,9 +133,9 @@ Tọa độ pixel gốc, label và thứ tự nằm trong [ME-08_markers.json](.
 | 45 `ME08-EL-45` | Footer “Tiêu chuẩn đánh giá” | Anchor `href="#"`; destination absent. | EV-07. |
 | 46 `ME08-EL-46` | Footer “Hỗ trợ kỹ thuật” | Anchor `href="#"`; destination absent. | EV-07. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: confirm/processing/success/blocked
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/04_mentor/ME-08_xuat-ban-xoa-noi-dung/ME-08.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

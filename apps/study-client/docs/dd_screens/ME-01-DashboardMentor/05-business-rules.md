@@ -53,5 +53,5 @@ Các API list kiểm soát owner/role ở server. Không xem ẩn menu hoặc pa
 Do not close these blockers by inventing APIs, fields, tables, metrics, policy, routes or status mapping. Once decisions are supplied, update this DD and relevant screen dependencies.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

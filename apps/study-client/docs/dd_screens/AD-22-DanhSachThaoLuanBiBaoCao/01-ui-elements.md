@@ -1,11 +1,44 @@
 # AD-22 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-22_markers.json](../../screen_stitch/05_admin/AD-22_danh-sach-thao-luan-bi-bao-cao/AD-22_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item.nav-item--current` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn kiểm duyệt | `280, 97, 290, 19` |
+| `UI-012` | `header` | `header.queue-heading` | KIỂM DUYỆT CỘNG ĐỒNG Thảo luận được báo cáo Kết quả từ API #97; mỗi thảo luận xuất hiện một lần. Response chưa | `280, 143, 1128, 93` |
+| `UI-013` | `h1` | `h1` | Thảo luận được báo cáo | `280, 166, 734, 38` |
+| `UI-014` | `h2` | `#filter-heading` | Lọc báo cáo | `321, 295, 124, 23` |
+| `UI-015` | `label` | `label` | Lý do báo cáo | `321, 334, 516, 69` |
+| `UI-016` | `input` | `#discussion-reason` | Nhập mã lý do chính xác | `321, 360, 516, 44` |
+| `UI-017` | `label` | `label` | Mức độ nghiêm trọng | `851, 334, 516, 69` |
+| `UI-018` | `input` | `#discussion-severity` | Nhập giá trị mức độ chính xác | `851, 360, 516, 44` |
+| `UI-019` | `label` | `label` | Tìm thảo luận | `321, 418, 516, 69` |
+| `UI-020` | `input` | `#discussion-search` | Mã hoặc nội dung thảo luận | `321, 443, 516, 44` |
+| `UI-021` | `button` | `button.apply-button` | Áp dụng | `851, 443, 103, 44` |
+| `UI-022` | `button` | `button.clear-button` | Xóa lọc | `962, 443, 69, 44` |
+| `UI-023` | `button` | `button.refresh-button` | Làm mới | `1039, 443, 106, 44` |
+| `UI-024` | `table` | `table` | Danh sách thảo luận trong kết quả báo cáo. Mỗi thảo luận xuất hiện một lần. MÃ THẢO LUẬN TIÊU ĐỀ TỪ NỘI DUNG N | `281, 585, 1126, 293` |
+| `UI-025` | `td` | `td.table-state.table-state--error` | Không thể tải hàng đợi báo cáo Study Server không thể tải dữ liệu lúc này. | `281, 629, 1126, 248` |
+| `UI-026` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1006, 1192, 49` |
+| `UI-027` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `12, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-22-EL-001` | `AD22-EL-01` | Study2Work brand / portal mark |
@@ -57,7 +90,7 @@
 | #47 | `AD-22-EL-047` | `AD22-EL-47` | Footer RBAC link |
 | #48 | `AD-22-EL-048` | `AD22-EL-48` | Footer support link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -114,10 +147,10 @@
 | **#47 `AD22-EL-47`** | Footer “Tiêu chuẩn phân quyền RBAC” link. | `href="#"`; destination not defined. | Visible anchor; no app route. | EV-10 |
 | **#48 `AD22-EL-48`** | Footer “Hỗ trợ kỹ thuật hệ thống” link. | `href="#"`; destination not defined. | Visible anchor; no app route. | EV-10 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/empty/ready/error
 - Current Angular source (2026-11-20): marker #22 toolbar and marker #33 empty-state refresh actions repeat GET #97 with the applied `reason/severity/page` query; the table shows loading during the request. Search/status and report-specific fields remain unavailable.
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-22_danh-sach-thao-luan-bi-bao-cao/AD-22.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

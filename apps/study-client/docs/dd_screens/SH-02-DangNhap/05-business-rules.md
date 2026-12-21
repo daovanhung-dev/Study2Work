@@ -36,5 +36,5 @@
 **Điều kiện hoàn tất phiên tài liệu:** có kế hoạch SH-02, DD, bản xem sạch dựng từ HTML hiện tại, ảnh chú thích, bản đồ marker 1–8 khớp, liên kết đã kiểm tra và hash nguồn không đổi. DD vẫn BLOCKED; không coi các điều kiện API/phiên/vai trò còn mở là sẵn sàng triển khai.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

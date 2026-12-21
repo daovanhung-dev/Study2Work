@@ -15,7 +15,7 @@ evidence.
 
 API #74 now returns optional nullable `category:{id,name,slug}` plus the stored `category_id`; AD-07 renders the returned category, including a valid unassigned/legacy state. Earlier category-absent statements below are superseded.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -27,7 +27,7 @@ API #74 now returns optional nullable `category:{id,name,slug}` plus the stored 
 
 - API refs trong current source: #119, #120; #74 remains in the historical DD snapshot below.
 - Orchestration/data notes: GET #74 with numeric `Course.id`; do not use public GET #8. After a safe exact ID match, AD-07 navigates to AD-08 (#75) or AD-09 (#76/#77); these destination screens own the API calls. API #82 supports `course?:int64`, making `/admin/lessons?course=<Course.id>` a handoff candidate pending route approval and #82 response-contract resolution.
-- BE/source status và gate: **R** source/API #74 route/module/test; Angular route/page/GET #74 caller and guarded AD-08/AD-09 navigation exist; API DD `Draft — Needs Confirmation`; **DD BLOCKED:** counter definition, AC-32 permission mapping, singleton Page/live schema, prototype-only metrics/curriculum/quality claims, AD-12 query-route approval/#82 `Lesson` vs `Lesson[]` response remain open; **RUNTIME NOT VERIFIED**
+- BE/source status và gate: **R** source/API #74 route/module/test; Angular route/page/GET #74 caller and guarded AD-08/AD-09 navigation exist; API DD `not published because contract decisions remain open`; **DD BLOCKED:** counter definition, AC-32 permission mapping, singleton Page/live schema, prototype-only metrics/curriculum/quality claims, AD-12 query-route approval/#82 `Lesson` vs `Lesson[]` response remain open; **RUNTIME NOT VERIFIED**
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: API request/response matrix

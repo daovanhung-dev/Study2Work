@@ -44,7 +44,7 @@ The focused Admin suite passes 25 spec files / 99 tests. AD-20 loads recipients 
 
 1. Read list_screen row 78, API reverse index #093, flow F13 and G-12 in `apps/study-client/docs/list_screen.md`; read global row/checkpoint in `dd_screens/PLAN.md`.
 2. Compare AC-36 create/send branch, direct API catalog #93, reusable Notification/Operation schemas and generic operation-tracking prose.
-3. Read API #93 DD, Q-93-01…10 and verification report; preserve Draft/open-question status.
+3. Read API #93 DD, Q-93-01…10 and verification report; preserve unpublished/open-question status.
 4. Trace current route → shared ADMIN guard → validator → recipients query → notification/delivery inserts → response/commit/errors. T009 ran the focused Angular/API source suites; fake DB and checked-in DDL/migration remain candidates, not live-schema proof.
 5. Check API #18 design/current registration and SH-07 handoff. Preserve Notification-vs-Operation and UUID-vs-int64 discrepancies; do not assert a valid operation poll.
 6. Recheck Study Web source tree and inspect exact HTML/screenshot; compare the intended style only with `.agents/web-study/design.md`.

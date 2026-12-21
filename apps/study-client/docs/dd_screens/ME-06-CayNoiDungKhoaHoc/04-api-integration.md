@@ -7,7 +7,7 @@
   show generic Content edit/action links for that pointer. Other Content nodes
   retain their existing #49/#50–#53 flow.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -18,7 +18,7 @@
 
 - API refs trong inventory: #49
 - Orchestration/data notes: GET #49 returns flat Content[]; the page builds the tree from `parent_id` and preserves IDs/status/order. The response has no version selector; no status is inferred.
-- BE/source status and gate: **R** locally source-wired; API DD remains Draft and live schema/runtime are unverified.
+- BE/source status and gate: **R** locally source-wired; API DD remains unpublished and live schema/runtime are unverified.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: 2. API #49 và ánh xạ dữ liệu
@@ -77,9 +77,9 @@ Flow Web là expected/proposed. Các bước sau route đã được đọc tron
 
 ### DB và trạng thái API
 
-- Legacy checked-in `infra/postgres/study-server/DB.sql` có `contents` và `content_versions`; migration `006_contents.sql` tạo `contents`, migration `007_content_versions.sql` tạo `content_versions`. Đây là artifacts trong checkout, không chứng minh migration đã áp dụng trên live DB.
+- Legacy checked-in `infra/postgres/study-server/study.sql` có `contents` và `content_versions`; migration `006_contents.sql` tạo `contents`, migration `007_content_versions.sql` tạo `content_versions`. Đây là artifacts trong checkout, không chứng minh migration đã áp dụng trên live DB.
 - Pilot UUID schema (`chapters`, `lessons`, `content_blocks`) khác model BIGINT mà #49 query; không trộn hai schema.
-- API #49 route/module/query/test source đã được wire cục bộ; API DD [#49](../../../../study-server/docs/dd/49_mentor_content_list/02_Overview.md) vẫn `Draft — Needs Confirmation`. Local test source dùng fake DB; test không chạy trong phiên này.
+- API #49 route/module/query/test source đã được wire cục bộ; API DD [#49](../../../../../apps/study-server/docs/dd/49_mentor_content_list/02_Overview.md) vẫn `not published because contract decisions remain open`. Local test source dùng fake DB; test không chạy trong phiên này.
 
 ### Trích từ DD nguồn: 9. Nguồn đã truy vết
 
@@ -87,8 +87,8 @@ Flow Web là expected/proposed. Các bước sau route đã được đọc tron
 - API route/source: `apps/study-server/app/api/v1.py` lines 862–1028.
 - #49: `apps/study-server/app/modules/mentor/api_49_mentor_content_list/{models.py,query.py,view.py,validate.py}`; tests `apps/study-server/tests/modules/mentor/api_49_mentor_content_list/test_mentor_content_list.py`.
 - #50–#53: `apps/study-server/app/modules/mentor/api_50_mentor_content_create/`, `api_51_mentor_content_update/`, `api_52_mentor_content_publish/`, `api_53_mentor_content_delete/`; corresponding focused test directories under `apps/study-server/tests/modules/mentor/`.
-- Persistence artifacts: `infra/postgres/study-server/DB.sql`, `infra/postgres/study-server/migrations/006_contents.sql`, `007_content_versions.sql`.
-- API DD #49: [`02_Overview.md`](../../../../study-server/docs/dd/49_mentor_content_list/02_Overview.md), [`OPEN_QUESTIONS.md`](../../../../study-server/docs/dd/49_mentor_content_list/OPEN_QUESTIONS.md).
+- Persistence artifacts: `infra/postgres/study-server/study.sql`, `infra/postgres/study-server/migrations/006_contents.sql`, `007_content_versions.sql`.
+- API DD #49: [`02_Overview.md`](../../../../../apps/study-server/docs/dd/49_mentor_content_list/02_Overview.md), [API DD overview](../../../../../apps/study-server/docs/dd/49_mentor_content_list/02_Overview.md).
 - Current static UI source: [`code.html`](../../screen_stitch/04_mentor/ME-06_cay-noi-dung-khoa-hoc/code.html) remains a design snapshot. Current route/client source is wired locally; it validates #49 and renders the validated `Content[]` tree, but does not implement mockup-only filters, order writes, KPI or audit panels. Runtime remains unverified.
 
 ## 3. API không sử dụng

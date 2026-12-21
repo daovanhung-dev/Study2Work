@@ -41,12 +41,12 @@
 
 ### F.2. Blockers
 
-1. API #36 remains `Draft — Needs Confirmation`, with no current Student route/module/query/test.
+1. API #36 remains `not published because contract decisions remain open`, with no current Student route/module/query/test.
 2. Study Web route/source/runtime for ST-19 is absent.
 3. Student access predicate and 403/404 masking are unresolved.
 4. Score/feedback disclosure and full status lifecycle are unresolved.
 5. Logical `files[]` cannot be mapped to candidate single `file_url`; API #34 asset relation/security is unresolved.
-6. API #35 draft `data.id` and inventory `submission_id` disagree; route handoff is unresolved.
+6. unpublished API #35 DD `data.id` and inventory `submission_id` disagree; route handoff is unresolved.
 7. Screenshot-only rubric, cohort stats, skill trend, mentor identity, comments, meeting and next assignment lack data/API contracts.
 8. Timestamp timezone/format, candidate DDL nullability and live schema remain unverified.
 9. PNG/HTML visual, typography, route and actor-state differences from the Study Web target remain unresolved.
@@ -55,7 +55,7 @@
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
-> CẦN_XÁC_NHẬN: Plan nguồn không có section verification/test được nhận diện.
+> chưa được nguồn hiện tại xác nhận: Plan nguồn không có section verification/test được nhận diện.
 
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).

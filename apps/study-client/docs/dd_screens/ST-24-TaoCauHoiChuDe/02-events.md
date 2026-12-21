@@ -28,7 +28,7 @@ historical no-caller statements below are design-time evidence.
 | `ST-24-EV-010` | `ST24-EV-10` / ST24-EV-10 — Quay lại ST-23 và header navigation | See source event detail below |
 | `ST-24-EV-011` | `ST24-EV-11` / ST24-EV-11 — Validation/auth/API/transport errors | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -139,7 +139,7 @@ historical no-caller statements below are design-time evidence.
 - **Trigger / loại:** Local form validation hoặc response/transport failure trong EV-09 (nếu event được triển khai).
 - **Điều kiện:** DD treats this as a future form/API event; current Angular source already has a form and request execution. Catalog and current-source behavior remain discrepant.
 - **Input:** Required/type fields theo catalog; 401/403/422/500 catalog responses; transport/timeout/parse error.
-- **Xử lý:** (1) giữ auth failure, access denial, validation, server và transport states riêng; (2) không map lỗi thành `created` hoặc form-unavailable empty state; (3) không thêm title max=150, tag/upload errors hay course-not-found codes; (4) không retry, rollback hay preserve-draft theo giả định; (5) error UI/copy/action cần design.
+- **Xử lý:** (1) giữ auth failure, access denial, validation, server và transport states riêng; (2) không map lỗi thành `created` hoặc form-unavailable empty state; (3) không thêm title max=150, tag/upload errors hay course-not-found codes; (4) không retry, rollback hay preserve-unpublished theo giả định; (5) error UI/copy/action cần design.
 - **API:** Chỉ catalog #40: 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR`; 201 là success. #40 DD không khai báo 404/409/503.
 - **Output:** Expected `invalid`/`error` states remain under-specified. Current Angular page exposes local form/API error feedback and locks an ambiguous create result; deployed runtime and final error copy are unverified.
 - **Ngoại lệ:** Field-level validation mapping, transaction rollback, duplicate submit, abort/unmount và retry policy là open decisions.

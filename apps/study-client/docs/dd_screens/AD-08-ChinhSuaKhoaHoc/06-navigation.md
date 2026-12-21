@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route: `/admin/courses/:courseId/edit` declared in Angular Admin router and loads `AD08Page`.
 - Status: route/page/GET #74 caller present in source; browser/deployment runtime `NOT VERIFIED`.
-- Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `courseId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -109,7 +108,7 @@ Body key/semantics là `DERIVED`: cả bốn key đều bắt buộc; descriptio
   9. Quyết định dùng response, gọi GET #74 thêm lần nữa, invalidate cache, hiển thị success, điều hướng/giữ form và retry chưa được client contract chốt.
 
 - **Kết quả/lỗi:** Catalog khai báo 200/401/403/404/422/500. Mapping current local: 401 authentication, 403 role, 404 missing Course, 422 body/path/title/price validation, 500 query/readback/projection/commit. Không có 409/conflict contract hoặc optimistic version field trong #75. Không tự đặt timeout/retry/idempotency; PUT lặp lại còn đổi `updated_at`.
-- **Current result:** Save disabled, không request nào được gửi. API source locally wired nhưng API DD Draft; fake DB tests không xác nhận live table/deployment.
+- **Current result:** Save disabled, không request nào được gửi. API source locally wired nhưng API DD remains unpublished; fake DB tests không xác nhận live table/deployment.
 
 ### EV-05 — Hủy / quay lại
 

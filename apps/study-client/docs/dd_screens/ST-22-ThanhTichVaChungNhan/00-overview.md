@@ -10,12 +10,16 @@
 |---|---|
 | Screen ID | `ST-22` |
 | Module | Student |
-| Route | `/student/achievements` — current Student route is source-wired; runtime not verified |
+| Current source route | `/student/achievements` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; recorded-award list is source-backed. Certificate/proof/metric claims and award policy are still unresolved. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished; recorded-award list is source-backed. Certificate/proof/metric claims and award policy are still unresolved. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-22.md](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22.md), [ST-22_PLAN.md](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22_PLAN.md), [ST-22_markers.json](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Danh sách achievement theo course; tuyệt đối không tự cấp chứng chỉ.
@@ -25,7 +29,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-18 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Danh sách achievement theo course; tuyệt đối không tự cấp chứng chỉ. |
+| AC-18 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Danh sách achievement theo course; tuyệt đối không tự cấp chứng chỉ. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -40,14 +44,13 @@
 | Current runtime | Worklog/context Study Web | `UNWIRED` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-22 source screen.png](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #38 (filter course_id optional); thành tích chỉ hiển thị khi backend xác nhận.
-- Priority: P2; Gate/source status: **D; DD BLOCKED; IMPLEMENTATION BLOCKED; RUNTIME NOT VERIFIED:** API #38 Draft còn sáu câu hỏi mở về award criteria/projection, filter/access, page/order/empty và query validation; Student route/module/query/test NOT_FOUND; Study Web UNWIRED; populated PNG có certificate/proof/GPA/metrics/competency/readiness không thuộc schema `Achievement`, còn HTML là static empty fallback; ERD/DDL chỉ có khái niệm logical/derived, không có physical registry/award table hoặc live-schema proof; AC-18 tuần tự #21→#37→#38 lệch inventory ST-20 gọi #21/#38 độc lập nên chưa suy luận timing; asset dùng remote CDN/font, 1440px và royal-blue/gradient lệch Study Web target
+- Priority: P2; Gate/source status: **D; DD BLOCKED; IMPLEMENTATION BLOCKED; RUNTIME NOT VERIFIED:** API #38 unpublished còn sáu câu hỏi mở về award criteria/projection, filter/access, page/order/empty và query validation; Student route/module/query/test NOT_FOUND; Study Web UNWIRED; populated PNG có certificate/proof/GPA/metrics/competency/readiness không thuộc schema `Achievement`, còn HTML là static empty fallback; ERD/DDL chỉ có khái niệm logical/derived, không có physical registry/award table hoặc live-schema proof; AC-18 tuần tự #21→#37→#38 lệch inventory ST-20 gọi #21/#38 độc lập nên chưa suy luận timing; asset dùng remote CDN/font, 1440px và royal-blue/gradient lệch Study Web target
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -76,7 +79,7 @@
 
 - Inventory ST-22 khai báo route `/student/achievements`, AC-18, API #38, danh sách achievement theo course và state `loading/empty/earned/error`. Chỉ hiển thị thành tích backend xác nhận; không tự cấp chứng chỉ.
 - API catalog #38 định nghĩa Student Bearer JWT, GET `/api/v1/users/me/achievements`, query tùy chọn `course_id:int64`, response `ApiEnvelope<Page<Achievement>>`; các logical fields của `Achievement` là `id:int64`, `code:string`, `title:string`, `awarded_at:datetime`, `course_id?:int64`. Catalog quy định 200 `DESIGN_RESOURCE_RETRIEVED`, 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 500 `DESIGN_INTERNAL_ERROR`.
-- AC-18 và API #38 DD mô tả đọc achievement đã mở khóa; không có tiêu chí unlock, bảng/registry nguồn, projection, thu hồi, ý nghĩa lọc course hoặc ordering được phê duyệt. API #38 DD đang `Draft — Needs Confirmation` với sáu câu hỏi mở.
+- AC-18 và API #38 DD mô tả đọc achievement đã mở khóa; không có tiêu chí unlock, bảng/registry nguồn, projection, thu hồi, ý nghĩa lọc course hoặc ordering được phê duyệt. API #38 DD đang `not published because contract decisions remain open` với sáu câu hỏi mở.
 - **DISCREPANCY về thứ tự gọi:** inventory ST-20 yêu cầu #21 và #38 độc lập, trong khi AC-18 tuần tự #21 → #37 → #38. Giữ trách nhiệm #38 và các liên kết màn hình theo inventory; chưa suy luận thời điểm vào ST-22 hoặc thứ tự orchestration.
 - API #38 là GET chỉ đọc, không tạo award/chứng chỉ và không có side effect mutation được khai báo.
 
@@ -99,7 +102,7 @@
 | Success | HTTP 200, `success=true`, `businessCode=DESIGN_RESOURCE_RETRIEVED`, `data: Page<Achievement>` theo catalog/guideline. `Page` có `items` và pagination metadata; nguồn/default của metadata chưa rõ khi request không có paging controls. |
 | `Achievement` | `id:int64`, `code:string`, `title:string`, `awarded_at:datetime`, `course_id?:int64`. Không bao gồm file chứng chỉ, proof hash, GPA, rank, reputation, taxonomy, QR hoặc eligibility. |
 | Catalog errors | HTTP 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 500 `DESIGN_INTERNAL_ERROR`. Không tự thêm 400/404/422 hoặc business code mới. |
-| Current API source | API #38 DD `Draft — Needs Confirmation`; Study Server route/module/query/test `NOT_FOUND` trong source đã kiểm tra; runtime `UNWIRED / NOT VERIFIED`. |
+| Current API source | API #38 DD `not published because contract decisions remain open`; Study Server route/module/query/test `NOT_FOUND` trong source đã kiểm tra; runtime `UNWIRED / NOT VERIFIED`. |
 
 ### A.5. Discrepancy, quy tắc và bảo mật
 
@@ -118,7 +121,7 @@
 ### A.6. Nguồn truy vết
 
 - [Screen inventory và F07](../../list_screen.md) — ST-22, liên kết ST-20/ST-09, state và nguyên tắc không tự cấp.
-- [API catalog](../../../../../docs/lists/list_api.md) và [API #38 overview](../../../../study-server/docs/dd/38_users_me_achievements/02_Overview.md), [request](../../../../study-server/docs/dd/38_users_me_achievements/03_Request.md), [response](../../../../study-server/docs/dd/38_users_me_achievements/04_Response.md), [open questions](../../../../study-server/docs/dd/38_users_me_achievements/OPEN_QUESTIONS.md).
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-18 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
-- [DB table guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy Study DDL](../../../../../infra/postgres/study-server/DB.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql).
-- [Study Web design target](../../../../../.agents/web-study/design.md), [original screenshot](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/screen.png), [HTML companion](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/code.html), [marker map](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22_markers.json), [overlay](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22_markers_overlay.svg), [plan](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22_PLAN.md).
+- [API catalog](../../../../../docs/lists/list_api.md) và [API #38 overview](../../../../../apps/study-server/docs/dd/38_users_me_achievements/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/38_users_me_achievements/03_Request.md), [response](../../../../../apps/study-server/docs/dd/38_users_me_achievements/04_Response.md), [API DD overview](../../../../../apps/study-server/docs/dd/38_users_me_achievements/02_Overview.md).
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-18 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
+- [DB table guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy Study DDL](../../../../../infra/postgres/study-server/study.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql).
+- [Study Web design target](../../../../../../.agents/web-study/design.md), [original screenshot](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/screen.png), [HTML companion](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/code.html), [marker map](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22_markers.json), [overlay](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22_markers_overlay.svg), [plan](../../screen_stitch/03_student/ST-22_thanh-tich-va-chung-nhan/ST-22_PLAN.md).

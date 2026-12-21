@@ -6,12 +6,16 @@
 |---|---|
 | Screen ID | `SH-01` |
 | Module | Shared / Auth / System |
-| Route | `/` — Shared route and SH01 page are source-wired; prior local browser route was verified 2026-11-17 |
+| Current source route | `/` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); screenshot-only claims and flows remain gated; current source implements the user-approved DD-safe scope at 100% under the repository rubric; live API/DB, deployment and current-session browser demo are **NOT VERIFIED** |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | screenshot-only claims and flows remain gated; current source implements the user-approved DD-safe scope at 100% under the repository rubric; live API/DB, deployment and current-session browser demo are **NOT VERIFIED** |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [SH-01.md](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/SH-01.md), [SH-01_PLAN.md](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/SH-01_PLAN.md), [SH-01_markers.json](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/SH-01_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Giới thiệu giá trị học tập, tìm khóa học và CTA đăng nhập/đăng ký.
@@ -22,7 +26,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-03 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Giới thiệu giá trị học tập, tìm khóa học và CTA đăng nhập/đăng ký. |
+| AC-03 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Giới thiệu giá trị học tập, tìm khóa học và CTA đăng nhập/đăng ký. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -39,14 +43,13 @@
 | Local browser demo (historical) | Chrome headless, 2026-11-17 | Desktop/mobile route rendered; dev proxy returned HTTP 502 for #05/#06 and both regions showed their error/retry states. Live API/DB is not verified. |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [SH-01 source screen.png](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng hiện hành: tải #05/#06 độc lập, hiển thị một trang khóa học PUBLISHED; search chuyển tới GS-02; navigation dùng các route đã có; không tạo API hero/KPI mới.
 - Priority: P0; Gate/source status: **R**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-17 — SH-01 partial source implementation wired at `/`; focused tests/build and local browser route verified. DD/API design gates remain open; #05/#06 dev proxy returned 502, so live data remains unverified.
 - 2026-11-20 — Added current-source shape checks for #05 categories and #06 PUBLISHED courses; no request or navigation behavior changed. This static review did not run tests/build/lint/browser/API runtime.
 - 2026-11-21 — Implemented and tested the approved DD-safe SH-01 scope; screen score is 100% under the repository four-axis rubric. Focused client spec and isolated build pass; API #05/#06 tests pass (29/29). Full app build/test and current-session browser rendering remain blocked/unverified separately; live API/DB remains unverified.
@@ -66,18 +69,18 @@
 
 SH-01 là trang vào công khai của Study. Mục tiêu là giới thiệu dịch vụ học tập, giúp khách tìm kiếm hoặc duyệt khóa học công khai, đồng thời dẫn tới đăng nhập/đăng ký. Danh mục màn hình chuẩn trong [list_screen.md](../../list_screen.md) tham chiếu API danh mục công khai #05 và API khóa học đã xuất bản #06; trang không được tự tạo API nội dung đầu trang/chỉ số KPI hoặc trình bày dữ liệu mẫu như dữ liệu kinh doanh thật.
 
-Tài liệu hệ thống thiết kế được yêu cầu chỉ là tài liệu tham khảo hình ảnh, không phải chuẩn giao diện Study hiện tại. Dùng [.agents/web-study/design.md](../../../../../.agents/web-study/design.md) làm đích giao diện Study Web: token ngữ nghĩa xanh biển, nhịp khoảng cách 4px, vùng nội dung rộng khoảng 1120px, bố cục thích ứng và điều khiển cao tối thiểu 44px. list_screen.md cũng nêu nhịp 4px, chiều rộng nội dung tối đa khoảng 1200px và vùng chạm >=44px. DESIGN.md tham khảo có màu sắc không nhất quán giữa YAML và văn xuôi, đồng thời nút 40px / ô nhập 42px / khung rộng 1440px; không âm thầm dùng nó để ghi đè hướng dẫn Study.
+Tài liệu hệ thống thiết kế được yêu cầu chỉ là tài liệu tham khảo hình ảnh, không phải chuẩn giao diện Study hiện tại. Dùng [.agents/web-study/design.md](../../../../../../.agents/web-study/design.md) làm đích giao diện Study Web: token ngữ nghĩa xanh biển, nhịp khoảng cách 4px, vùng nội dung rộng khoảng 1120px, bố cục thích ứng và điều khiển cao tối thiểu 44px. list_screen.md cũng nêu nhịp 4px, chiều rộng nội dung tối đa khoảng 1200px và vùng chạm >=44px. DESIGN.md tham khảo có màu sắc không nhất quán giữa YAML và văn xuôi, đồng thời nút 40px / ô nhập 42px / khung rộng 1440px; không âm thầm dùng nó để ghi đè hướng dẫn Study.
 
 ### 1.1 Trạng thái bằng chứng và ghép tài sản
 
 | Bằng chứng | Phát hiện hiện tại | Trạng thái |
 |---|---|---|
 | Triển khai Study Web | Angular SH01Page is mounted at `/`; current focused tests and isolated component build pass | SOURCE_WIRED; current browser render not verified this session |
-| API #05 / #06 | FastAPI route/module/query and server tests exist; focused server tests pass 29/29 | SOURCE_PRESENT; API DD Draft — Needs Confirmation; runtime/deploy chưa xác minh |
+| API #05 / #06 | FastAPI route/module/query and server tests exist; focused server tests pass 29/29 | SOURCE_PRESENT; API DD not published because contract decisions remain open; runtime/deploy chưa xác minh |
 | PNG gốc | Có một tài sản hiện tại, 559×1600 | PRESENT |
 | HTML tương ứng | Có, nhưng không tương đương ảnh đầy đủ; có liên kết neo giữ chỗ và hai thẻ khóa học mẫu viết cứng | DISCREPANCY |
 | Biến thể thứ hai | Worklog cũ và README trước đây từng liệt kê; cây hiện tại không có thư mục/tệp tương ứng | NOT_FOUND |
-| DB/schema | API đọc categories, courses và users qua query source; [DDL legacy](../../../../../infra/postgres/study-server/DB.sql) và V1-PILOT là các nguồn riêng, không chứng minh live schema; không có quan hệ course-category trong DDL legacy | NOT LIVE-VERIFIED / G-05 OPEN |
+| DB/schema | API đọc categories, courses và users qua query source; [DDL legacy](../../../../../infra/postgres/study-server/study.sql) và V1-PILOT là các nguồn riêng, không chứng minh live schema; không có quan hệ course-category trong DDL legacy | NOT LIVE-VERIFIED / G-05 OPEN |
 | Ảnh đã chú thích | [Ảnh SH-01 có đánh số](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/screen_annotated.png) | PRESENT |
 
 Giữ nguyên [ảnh gốc](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/screen.png) và [HTML gốc](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/code.html). SHA-256 trước khi chú thích được ghi trong [kế hoạch SH-01](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/SH-01_PLAN.md).

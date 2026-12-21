@@ -26,7 +26,7 @@ Lỗi hiện tại: 401 auth; 403 role/direct-owner mismatch; 404 course path sa
 | Hạng mục | Current route/module source | Catalog/AC/API DD |
 |---|---|---|
 | Method/path | `PATCH /api/v1/mentor/content/{content_id}/publish` | Cùng route. |
-| Request | Strict JSON `{published:boolean}`; bool strict, field thừa bị cấm. | Catalog #52 và AC-22 chỉ nêu path, không có body/action. Body là `DERIVED`; #52 DD vẫn `Draft — Needs Confirmation`. |
+| Request | Strict JSON `{published:boolean}`; bool strict, field thừa bị cấm. | Catalog #52 và AC-22 chỉ nêu path, không có body/action. Body là `DERIVED`; #52 DD vẫn `not published because contract decisions remain open`. |
 | Auth/access | Bearer + role `MENTOR`; khóa Content/Course rồi yêu cầu JWT numeric `sub == courses.mentor_id`. | AC-22 nói có quyền quản lý course; assignment/co-owner mapping chưa được source xác nhận. |
 | Local transition fallback | `APPROVED → PUBLISHED` khi `published=true`; `PUBLISHED → APPROVED` khi `published=false`. Target giống trạng thái hiện tại là no-op và vẫn trả 200. Các trạng thái khác trả 422. | Catalog chỉ nói validate readiness; không định nghĩa enum, readiness, publish vs approval hay unpublish target. |
 | Side effect | Chỉ đổi `contents.status`; không đổi payload/order/parent, không ghi `content_versions` hay audit row. | AC-22 nói update publication status; AC-33 gộp `APPROVED/PUBLISHED` khi Admin approve nên lifecycle đang mâu thuẫn/mở. |
@@ -104,7 +104,6 @@ Sau khi `deleted_at` được ghi, #49 loại target khỏi collection. Lặp DE
 - Source trace: [ME-08](../../screen_stitch/04_mentor/ME-08_xuat-ban-xoa-noi-dung/ME-08.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

@@ -38,17 +38,17 @@
 
 - [Screen inventory và AC-34 flow](../../list_screen.md)
 - [API catalog #82](../../../../../docs/lists/list_api.md)
-- [AC-34 Admin management diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [API #82 route và #83 route](../../../../study-server/app/api/v1.py)
-- [API #82 module](../../../../study-server/app/modules/admin/api_82_admin_lessons_list)
-- [API #82 focused test source](../../../../study-server/tests/modules/admin/api_82_admin_lessons_list/test_admin_lessons_list.py)
-- [Legacy Study Server DDL candidate](../../../../../infra/postgres/study-server/DB.sql)
-- [API #82 DD (Draft)](../../../../study-server/docs/dd/82_admin_lessons_list)
-- [Study Web design target](../../../../../.agents/web-study/design.md)
+- [AC-34 Admin management diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [API #82 route và #83 route](../../../../../apps/study-server/app/api/v1.py)
+- [API #82 module](../../../../../apps/study-server/app/modules/admin/api_82_admin_lessons_list)
+- [API #82 focused test source](../../../../../apps/study-server/tests/modules/admin/api_82_admin_lessons_list/test_admin_lessons_list.py)
+- [Legacy Study Server DDL candidate](../../../../../infra/postgres/study-server/study.sql)
+- [API #82 DD (unpublished)](../../../../../apps/study-server/docs/dd/82_admin_lessons_list)
+- [Study Web design target](../../../../../../.agents/web-study/design.md)
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
-> CẦN_XÁC_NHẬN: Plan nguồn không có section verification/test được nhận diện.
+> chưa được nguồn hiện tại xác nhận: Plan nguồn không có section verification/test được nhận diện.
 
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).

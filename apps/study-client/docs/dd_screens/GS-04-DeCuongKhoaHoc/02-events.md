@@ -11,7 +11,7 @@
 | `GS-04-EV-006` | `GS04-EV-06` / `GS04-EV-06` — Header/footer anchor navigation | See source event detail below |
 | `GS-04-EV-007` | `Source heading` / Lesson-open interaction — chưa được đặc tả hoặc triển khai | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

@@ -19,7 +19,7 @@ separate open question. Event details below are the earlier DD snapshot.
 | `ST-17-EV-006` | `ST17-EV-06` / ST17-EV-06 — Continue to ST-18 submission preparation | See source event detail below |
 | `ST-17-EV-007` | `ST17-EV-07` / ST17-EV-07 — Authentication, global navigation and failure handling | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

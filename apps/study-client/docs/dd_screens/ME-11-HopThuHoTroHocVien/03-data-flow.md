@@ -44,7 +44,7 @@ ME11 sends only the #58 query fields `course_id` and `status`, cancels stale fil
 | Response field mapping | Request: `id`, `course_id`, `student`, `status`, full `messages[]`, `created_at`, optional `resolved_at`. Student/author summary: `id`, `full_name`, optional `avatar_url`. Message: `id`, `author`, `content`, `attachments[]`, `created_at`. UploadAsset chỉ được ghép khi upload ID/author/course/role-purpose/`UPLOADED` match. Optional null fields bị loại khỏi JSON. |
 | Giới hạn projection | Không có `course_title`, count, unread state, last activity, SLA timestamp, student contact data, pagination hoặc summary-only thread. Payload toàn bộ messages có thể lớn. |
 
-**Source trace:** [#58 route](../../../../study-server/app/api/v1.py) → [view/auth/query orchestration](../../../../study-server/app/modules/mentor/api_58_mentor_support_requests/view.py) → [SQL](../../../../study-server/app/modules/mentor/api_58_mentor_support_requests/query.py) → [models](../../../../study-server/app/modules/mentor/api_58_mentor_support_requests/models.py). API DD [verification](../../../../study-server/docs/dd/58_mentor_support_requests/VERIFICATION_REPORT.md) reports route/module/model/test source wired, while retaining Draft status and derived local fallback decisions. Historical focused tests are recorded there; they use fake sessions and do not verify live DB/migration deployment.
+**Source trace:** [#58 route](../../../../../apps/study-server/app/api/v1.py) → [view/auth/query orchestration](../../../../../apps/study-server/app/modules/mentor/api_58_mentor_support_requests/view.py) → [SQL](../../../../../apps/study-server/app/modules/mentor/api_58_mentor_support_requests/query.py) → [models](../../../../../apps/study-server/app/modules/mentor/api_58_mentor_support_requests/models.py). API DD [verification](../../../../../apps/study-server/docs/dd/VERIFICATION_REPORT.md) reports route/module/model/test source wired, while retaining publication status and derived local fallback decisions. Historical focused tests are recorded there; they use fake sessions and do not verify live DB/migration deployment.
 
 ### Trích từ DD nguồn: E. Ma trận trạng thái và điều hướng
 
@@ -96,7 +96,6 @@ ME-01 -- expected navigation --> ME-11 -- select data[].id --> ME-12
 - Source trace: [ME-11](../../screen_stitch/04_mentor/ME-11_hop-thu-ho-tro-hoc-vien/ME-11.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

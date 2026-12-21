@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-02` |
 | Module | Admin |
-| Route | `/admin/users` — route child `users` trong `admin.routes.ts`, trỏ tới `AD02Page` trong local Angular source |
+| Current source route | `/admin/users` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | `BLOCKED — decisions remain open`; local implementation: `PARTIAL SOURCE — route/page/#68 caller and approved API #105 create flow wired`; runtime: `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.5 / 2026-11-22 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `BLOCKED — decisions remain open`; local implementation: `PARTIAL SOURCE — route/page/#68 caller and approved API #105 create flow wired`; runtime: `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.5 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-02.md](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/AD-02.md), [AD-02_PLAN.md](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/AD-02_PLAN.md), [AD-02_markers.json](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/AD-02_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Bảng users, keyword, status, role, pagination; chọn user để mở AD-03/AD-04; API #68 chỉ đọc.
@@ -38,7 +42,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-31 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Bảng users, keyword, status, role, pagination; chọn user để mở AD-03/AD-04; API #68 chỉ đọc. |
+| AC-31 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Bảng users, keyword, status, role, pagination; chọn user để mở AD-03/AD-04; API #68 chỉ đọc. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -53,14 +57,13 @@
 | Current source/runtime | `admin.routes.ts`, `AD02Page`, local browser attempt | Route/page/client source wired; browser reached the login gate; authenticated AD-02, live API/DB, and deployment `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-02 source screen.png](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #68 với filter/page và giữ query URL; local source chỉ search name/email, exact-match role/status, fixed page 20. Không suy ra search ID hoặc tạo/export user từ mockup.
 - Priority: P1; Gate/source status: **R**; **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** route/page/#68 caller are wired locally; role/status options and ID-search mismatch; Add/export/audit/sync unsupported; Admin permission, PII/lifecycle, live schema remain open; authenticated runtime NOT VERIFIED
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Đồng bộ renderer ID: không hiển thị số user int64 đã bị JavaScript làm tròn và chỉ mở AD-03 với ID dương, an toàn chính xác.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -86,7 +89,7 @@
 | States | Inventory yêu cầu `loading / empty / ready / filter-error`. Current #68 còn trả 401/403/500; việc trình bày các lỗi quyền theo auth shell và cách hiển thị 500 cần theo UI contract được duyệt. |
 | Navigation | AD-03 `/admin/users/:userId` để xem chi tiết; AD-04 `/admin/users/:userId/edit` để chỉnh sửa. AC-31 tiếp tục tới AD-05 cho #71/#72. |
 
-API #68 direct contract đã đồng bộ catalog/AC thành `ApiEnvelope<Page<UserProfile>>`. Các quy tắc page default/size/order, keyword normalization, exact filter và claim-to-permission mapping hiện là local `DERIVED`; tài liệu API #68 còn `Draft — Needs Confirmation`.
+API #68 direct contract đã đồng bộ catalog/AC thành `ApiEnvelope<Page<UserProfile>>`. Các quy tắc page default/size/order, keyword normalization, exact filter và claim-to-permission mapping hiện là local `DERIVED`; tài liệu API #68 còn `not published because contract decisions remain open`.
 
 ### UserProfile mapping có thể dùng từ API #68
 
@@ -118,10 +121,10 @@ API #68 direct contract đã đồng bộ catalog/AC thành `ApiEnvelope<Page<Us
 
 - [Inventory và flow screen](../../list_screen.md) · [Tracker DD](../../screen_stitch/dd_screens/PLAN.md)
 - [Ảnh gốc](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/screen.png) · [HTML prototype](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/code.html) · [Ảnh marker](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/screen_annotated.png)
-- [API catalog #68](../../../../../docs/lists/list_api.md) · [AC-31 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [API #68 overview](../../../../study-server/docs/dd/68_admin_users_list/02_Overview.md) · [request](../../../../study-server/docs/dd/68_admin_users_list/03_Request.md) · [response](../../../../study-server/docs/dd/68_admin_users_list/04_Response.md) · [open questions](../../../../study-server/docs/dd/68_admin_users_list/OPEN_QUESTIONS.md)
-- [Study Web design target](../../../../../.agents/web-study/design.md) · [Study Web source boundary](../../../../../.agents/web-work/study/AGENTS.md)
-- [Current API route](../../../../study-server/app/api/v1.py) · [API #68 query/view](../../../../study-server/app/modules/admin/api_68_admin_users_list/view.py) · [SQL](../../../../study-server/app/modules/admin/api_68_admin_users_list/query.py) · [validation](../../../../study-server/app/modules/admin/api_68_admin_users_list/validate.py) · [HTTP test source](../../../../study-server/tests/modules/admin/api_68_admin_users_list/test_admin_users_list.py)
+- [API catalog #68](../../../../../docs/lists/list_api.md) · [AC-31 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [API #68 overview](../../../../../apps/study-server/docs/dd/68_admin_users_list/02_Overview.md) · [request](../../../../../apps/study-server/docs/dd/68_admin_users_list/03_Request.md) · [response](../../../../../apps/study-server/docs/dd/68_admin_users_list/04_Response.md) · [API DD overview](../../../../../apps/study-server/docs/dd/68_admin_users_list/02_Overview.md)
+- [Study Web design target](../../../../../../.agents/web-study/design.md) · [Study Web source boundary](../../../../../../.agents/web-work/study/AGENTS.md)
+- [Current API route](../../../../../apps/study-server/app/api/v1.py) · [API #68 query/view](../../../../../apps/study-server/app/modules/admin/api_68_admin_users_list/view.py) · [SQL](../../../../../apps/study-server/app/modules/admin/api_68_admin_users_list/query.py) · [validation](../../../../../apps/study-server/app/modules/admin/api_68_admin_users_list/validate.py) · [HTTP test source](../../../../../apps/study-server/tests/modules/admin/api_68_admin_users_list/test_admin_users_list.py)
 
 ### Current-source addendum — 2026-11-21
 

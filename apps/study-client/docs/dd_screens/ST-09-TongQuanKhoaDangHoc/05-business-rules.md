@@ -16,7 +16,7 @@ access. Tree/selection and deployed runtime remain open.
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Đề cương, tiến độ từng bài và CTA tiếp tục học.
-- Gate/status (giữ nguyên): **D**; #09 local source-backed/public (API DD Draft, int64 range check absent); #20/#37 and #22–#24 not source-backed; **BLOCK:** Chưa có contract course-learning tree đầy đủ
+- Gate/status (giữ nguyên): **D**; #09 local source-backed/public (API DD remains unpublished, int64 range check absent); #20/#37 and #22–#24 not source-backed; **BLOCK:** Chưa có contract course-learning tree đầy đủ
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: Ràng buộc UI, accessibility và design system
@@ -52,7 +52,7 @@ access. Tree/selection and deployed runtime remain open.
 - [x] #09 is traced against current route/module/query/model/test source; test source read, not run.
 - [x] #20/#37 and #22–#24 are distinctly marked NOT_FOUND in current source.
 - [x] Authorization risk and public #09 payload are documented.
-- [x] API #09's current registered source is distinguished from its Draft DD and stale mockup badge; path-range discrepancy is recorded.
+- [x] API #09's current registered source is distinguished from its unpublished DD and stale mockup badge; path-range discrepancy is recorded.
 - [ ] Loaded course tree, per-lesson progress, loading/empty/error states are designed and approved.
 - [ ] API #20/#37 payload, rules and error contracts are finalized and source-backed.
 - [ ] Lesson access/start/content APIs and ST-10 handoff are finalized.
@@ -63,5 +63,5 @@ access. Tree/selection and deployed runtime remain open.
 **Decision:** DD BLOCKED; not implementable without product/API decisions in B01–B05 and B09. Implementation BLOCKED by missing frontend and backend wiring. Runtime NOT VERIFIED.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

@@ -1,6 +1,6 @@
 # AD-22 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 > **T121 current-source update (2026-11-20):** AD-22 #97 data access validates the success envelope/business code, requested page, fixed size 20, pagination metadata and Discussion/author/comment projection before rendering. The shared author type allows `avatar_url` to be omitted because #97/#98 serialize with `exclude_none=True`. It does not infer report fields absent from #97; reason/severity remain exact request filters. Completion stays 75%; report metadata and visual fidelity gaps remain. No tests/build/lint/browser checks were run for this update.
 
@@ -13,7 +13,7 @@
 
 - API refs trong inventory: #97
 - Orchestration/data notes: GET #97 → detail AD-23; không tự giả lập endpoint report discussion.
-- BE/source status và gate: **R** local #97 route/module/query/validator/model and AD-22 route/page/#97 caller source; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** Chưa tìm thấy report writer hoặc xác minh live schema; #97 không trả count/reason/severity/reporter/time cho cột UI; search/status/pending priority/AC permission vs `ADMIN` chưa chốt; AD-23/#98 report detail remains unresolved.
+- BE/source status và gate: **R** local #97 route/module/query/validator/model and AD-22 route/page/#97 caller source; API DD remains unpublished. **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** Chưa tìm thấy report writer hoặc xác minh live schema; #97 không trả count/reason/severity/reporter/time cho cột UI; search/status/pending priority/AC permission vs `ADMIN` chưa chốt; AD-23/#98 report detail remains unresolved.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: B.1. Expected flow — khi có route/client và contract được xác nhận

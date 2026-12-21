@@ -56,7 +56,7 @@
 
 1. Inventory row 77, API reverse index #092 and G-12 in apps/study-client/docs/list_screen.md; global AD-19 row and 71/83 checkpoint in dd_screens/PLAN.md.
 2. AC-36 admin management diagram and direct API catalog row #92 in docs/lists/list_api.md.
-3. API #92 Draft DD, open questions and AC-36 macro-review; preserve owner-confirmation status.
+3. API #92 unpublished DD, open questions and AC-36 macro-review; preserve owner-confirmation status.
 4. Current implementation trace: apps/study-server/app/api/v1.py → api_92_admin_notifications_list/validate.py → query.py/models.py → view.py; check focused test source, not run it.
 5. Checked-in legacy DDL and migration 009 only as schema candidates; keep V1-PILOT UUID model separate.
 6. Inspect current Study Web tree, exact HTML handlers/links and source screenshot; compare only to .agents/web-study/design.md for design rules.

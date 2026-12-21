@@ -12,12 +12,16 @@
 |---|---|
 | Screen ID | `ST-23` |
 | Module | Student |
-| Route | `/student/discussions` — current Student route is source-wired; runtime not verified |
+| Current source route | `/student/discussions` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; list/filter/page behavior is source-backed. Sort behavior and populated visual state remain unresolved. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished; list/filter/page behavior is source-backed. Sort behavior and populated visual state remain unresolved. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-23.md](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23.md), [ST-23_PLAN.md](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23_PLAN.md), [ST-23_markers.json](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Topic theo khóa học, filter/sort, nút tạo thảo luận.
@@ -27,7 +31,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-19 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Topic theo khóa học, filter/sort, nút tạo thảo luận. |
+| AC-19 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Topic theo khóa học, filter/sort, nút tạo thảo luận. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -42,14 +46,13 @@
 | Current source | Worklog/context Study Web | #39 caller validates the response and recovers out-of-range pages; count-derived row mismatches show retry and hide stale empty/total/pagination claims. Runtime is unverified. |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-23 source screen.png](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #39 theo course_id/page; không tự gộp với public reviews #10 nếu chưa được chốt.
 - Priority: P2; Gate/source status: **D**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -90,8 +93,8 @@
 - `code.html` nguyên trạng, SHA256 `2812398914f2a7b35942bffa912f747ef80536091b5316335279821ca89f2ebb`. Đây là static HTML gồm header/nav, hai breadcrumb, title, empty-state icon/heading/copy, link `/student/courses` và footer; không có list/topic cards, course filter, sort, create CTA, pagination, API call, auth guard, event handler hoặc data binding. Header/footer links phần lớn `href="#"`.
 - Do PNG không sử dụng được làm giao diện, tạo `screen_rendered.png` 1280×1173 bằng Chrome 155 headless/CDP từ `code.html` và đánh số trên bản render. HTML/PNG gốc không sửa. Bản render là prototype tĩnh có CDN/fonts, không phải application/runtime screenshot.
 - Study Web hiện không có editable source/package/router cho `/student/discussions`; UI runtime `UNWIRED`.
-- API #39 API DD `Draft — Needs Confirmation`, `DESIGN_ONLY`; current Study Server không có Student #39 route/module/query/test. Router hiện chỉ có Admin discussion API #97 và #98; cả hai actor/access scope khác nên không thay thế #39.
-- Checked-in `infra/postgres/study-server/DB.sql` có `discussions(id, course_id?, user_id?, parent_id?, content, status default ACTIVE, created_at, updated_at)` và không có `title`. Đây là DDL artifact, không xác nhận live schema. DB guide ghi `discussions` làm logical tree cho discussion/review/reply; riêng inventory yêu cầu không gộp ST-23 với public reviews #10 nếu chưa được chốt.
+- API #39 API DD `not published because contract decisions remain open`, `DESIGN_ONLY`; current Study Server không có Student #39 route/module/query/test. Router hiện chỉ có Admin discussion API #97 và #98; cả hai actor/access scope khác nên không thay thế #39.
+- Checked-in `infra/postgres/study-server/study.sql` có `discussions(id, course_id?, user_id?, parent_id?, content, status default ACTIVE, created_at, updated_at)` và không có `title`. Đây là DDL artifact, không xác nhận live schema. DB guide ghi `discussions` làm logical tree cho discussion/review/reply; riêng inventory yêu cầu không gộp ST-23 với public reviews #10 nếu chưa được chốt.
 
 ### A.4. API #39 contract và giới hạn mapping
 
@@ -126,6 +129,6 @@ API #39 DD đề xuất các quy tắc DERIVED sau, tất cả cần xác nhận
 ### A.6. Nguồn truy vết
 
 - [Inventory ST-23 và F07](../../list_screen.md); [PNG nguồn](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/screen.png), [HTML nguồn](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/code.html), [HTML static render](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/screen_rendered.png), [marker map](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23_markers.json), [overlay](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23_markers_overlay.svg), [plan](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23_PLAN.md).
-- [API catalog](../../../../../docs/lists/list_api.md); [API #39 overview](../../../../study-server/docs/dd/39_discussions/02_Overview.md), [request](../../../../study-server/docs/dd/39_discussions/03_Request.md), [response](../../../../study-server/docs/dd/39_discussions/04_Response.md), [data mapping](../../../../study-server/docs/dd/39_discussions/05_Data_Mapping.md), [open questions](../../../../study-server/docs/dd/39_discussions/OPEN_QUESTIONS.md).
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-19 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [DB table guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy DDL](../../../../../infra/postgres/study-server/DB.sql).
-- [Current declared routes](../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../.agents/web-study/design.md).
+- [API catalog](../../../../../docs/lists/list_api.md); [API #39 overview](../../../../../apps/study-server/docs/dd/39_discussions/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/39_discussions/03_Request.md), [response](../../../../../apps/study-server/docs/dd/39_discussions/04_Response.md), [data mapping](../../../../../apps/study-server/docs/dd/39_discussions/05_Data_Mapping.md), [API DD overview](../../../../../apps/study-server/docs/dd/39_discussions/02_Overview.md).
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-19 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [DB table guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy DDL](../../../../../infra/postgres/study-server/study.sql).
+- [Current declared routes](../../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../../.agents/web-study/design.md).

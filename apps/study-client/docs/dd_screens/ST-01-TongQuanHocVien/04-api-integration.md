@@ -4,7 +4,7 @@
 
 API #20 course summaries now include optional nullable `category:{id,name,slug}`; ST-01 displays the category returned by the server. Null/omitted remains valid for legacy records, and no title-based category is inferred.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-21
 
@@ -30,7 +30,7 @@ does not call #43 because the descriptor is `SOURCE_ONLY` and the query
 depends on `notification_recipients`, absent from checked-in DDL. The DD/API
 excerpt below preserves the design-time contract; for callers and current
 source status see [the screen inventory](../../list_screen.md) and
-[T038 gap matrix](../../../../../.agents/worklog/2026-11-17/T038-screen-gap-matrix.md).
+[T038 gap matrix](../../../../../../.agents/worklog/2026-11-17/T038-screen-gap-matrix.md).
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -54,7 +54,7 @@ source status see [the screen inventory](../../list_screen.md) and
 - AC-18 yêu cầu #21 aggregate, chọn một course, #37 detail progress, #38 achievement rồi render. Inventory ST-01 và ST-20 lại xem #21/#38 là các widget độc lập. Không suy luận thời điểm gọi #38 hoặc ép ST-01 theo chuỗi chi tiết AC-18.
 - AC-20 định nghĩa #43 lấy notification list/unread badge; #44/#45 thực hiện mark-read ở luồng notification center. ST-01 chỉ có link tới ST-26, không có mutation event.
 - API catalog contract được giữ nguyên: #20 GET `/api/v1/users/me/courses`; #21 GET `/api/v1/users/me/progress`; #38 GET `/api/v1/users/me/achievements`; #43 GET `/api/v1/users/me/notifications`. Không dùng các endpoint path khác xuất hiện trong HTML.
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và [AC activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) là nguồn quy trình; API catalog/DD và current source là các bằng chứng riêng.
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và [AC activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) là nguồn quy trình; API catalog/DD và current source là các bằng chứng riêng.
 
 ### Trích từ DD nguồn: A.4. Ma trận API và source status
 
@@ -65,7 +65,7 @@ source status see [the screen inventory](../../list_screen.md) and
 | #38 | `GET /api/v1/users/me/achievements`; Student Bearer; `course_id?:int64`; body không khai báo. | Catalog: `ApiEnvelope<Page<Achievement>>`; fields `id`, `code`, `title`, `awarded_at`, `course_id?`; 200/401/403/500. | Current route/view/query/model exist; returns recorded owner-scoped achievements ordered by award time and ID descending. ST-01 validates the projection/page. Award producer/rules, filter/access and catalog-vs-source pagination/empty semantics remain open; no contract supports certificate, proof, KPI or signature. |
 | #43 | `GET /api/v1/users/me/notifications`; Student Bearer; `unread_only?:boolean`, `page?:int32`; body không khai báo. | Catalog: `ApiEnvelope<Page<Notification>>`; 200/401/403/500. | Source query/module exists and depends on `notification_recipients`, absent from checked-in DDL; client descriptor is not usable by ST-01 (`SOURCE_ONLY`), so no caller is made. Recipient/broadcast, channels/status, read timestamps, ordering, timezone and error-envelope behavior remain unresolved. |
 
-Tài liệu từng API: [#20](../../../../study-server/docs/dd/20_users_me_courses/02_Overview.md) / [questions](../../../../study-server/docs/dd/20_users_me_courses/OPEN_QUESTIONS.md), [#21](../../../../study-server/docs/dd/21_users_me_progress/02_Overview.md) / [questions](../../../../study-server/docs/dd/21_users_me_progress/OPEN_QUESTIONS.md), [#38](../../../../study-server/docs/dd/38_users_me_achievements/02_Overview.md) / [questions](../../../../study-server/docs/dd/38_users_me_achievements/OPEN_QUESTIONS.md), [#43](../../../../study-server/docs/dd/43_users_me_notifications/02_Overview.md) / [questions](../../../../study-server/docs/dd/43_users_me_notifications/OPEN_QUESTIONS.md). DDL/ERD là design evidence, không phải live schema proof.
+Tài liệu từng API: [#20](../../../../../apps/study-server/docs/dd/20_users_me_courses/02_Overview.md) / [API DD overview](../../../../../apps/study-server/docs/dd/20_users_me_courses/02_Overview.md), [#21](../../../../../apps/study-server/docs/dd/21_users_me_progress/02_Overview.md) / [API DD overview](../../../../../apps/study-server/docs/dd/21_users_me_progress/02_Overview.md), [#38](../../../../../apps/study-server/docs/dd/38_users_me_achievements/02_Overview.md) / [API DD overview](../../../../../apps/study-server/docs/dd/38_users_me_achievements/02_Overview.md), [#43](../../../../../apps/study-server/docs/dd/43_users_me_notifications/02_Overview.md) / [API DD overview](../../../../../apps/study-server/docs/dd/43_users_me_notifications/02_Overview.md). DDL/ERD là design evidence, không phải live schema proof.
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

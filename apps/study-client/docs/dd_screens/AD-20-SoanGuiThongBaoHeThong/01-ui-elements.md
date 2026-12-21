@@ -1,13 +1,50 @@
 # AD-20 — UI Elements
 
-> **Source boundary (2026-11-21):** Tables below describe the Stitch HTML/mockup elements. Current Angular source also loads candidate recipients through #68, requires explicit selection, submits text/channels through #93, and routes an accepted UUID to SH-07. Segment/draft/priority mock controls are not part of the implemented flow. Browser/runtime is unverified; see [overview](00-overview.md).
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-20_markers.json](../../screen_stitch/05_admin/AD-20_soan-gui-thong-bao-he-thong/AD-20_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button.icon-button--current` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn soạn thông báo | `284, 105, 430, 21` |
+| `UI-012` | `a` | `a` | Thông báo hệ thống | `442, 106, 124, 18` |
+| `UI-013` | `a` | `a.back-link` | Danh sách thông báo | `1224, 93, 180, 44` |
+| `UI-014` | `header` | `header.compose-heading` | SOẠN THÔNG BÁO Soạn thông báo hệ thống Chọn từng người nhận, kênh gửi và nội dung. Study Server xác nhận yêu c | `284, 159, 1120, 51` |
+| `UI-015` | `h1` | `h1` | Soạn thông báo hệ thống | `429, 172, 377, 38` |
+| `UI-016` | `label` | `label` | Tiêu đề thông báo * | `311, 346, 674, 21` |
+| `UI-017` | `input` | `#notice-title` | Nhập tiêu đề thông báo | `311, 373, 674, 44` |
+| `UI-018` | `p` | `p.form-error` | Không thể tải danh sách người nhận. Hãy thử lại sau. | `328, 559, 640, 44` |
+| `UI-019` | `button` | `button.secondary-button` | Thử tải lại | `328, 611, 640, 44` |
+| `UI-020` | `label` | `label` | PUSH Thông báo đẩy | `328, 753, 315, 72` |
+| `UI-021` | `input` | `input` | PUSH Thông báo đẩy | `343, 770, 17, 17` |
+| `UI-022` | `label` | `label` | EMAIL Email | `653, 753, 315, 72` |
+| `UI-023` | `input` | `input` | EMAIL Email | `668, 770, 17, 17` |
+| `UI-024` | `label` | `label` | Nội dung chi tiết * | `311, 860, 674, 21` |
+| `UI-025` | `textarea` | `#notice-content` | Nhập nội dung thông báo | `311, 887, 674, 177` |
+| `UI-026` | `button` | `button.primary-button` | Gửi thông báo | `861, 1121, 124, 44` |
+| `UI-027` | `h2` | `#preview-heading` | Xem trước | `1055, 350, 117, 23` |
+| `UI-028` | `article` | `article.notification-preview` | ● STUDY2WORK · THÔNG BÁO Chưa nhập tiêu đề Nội dung xem trước sẽ hiển thị tại đây. Xem trước tại chỗ · chưa gử | `1055, 391, 322, 156` |
+| `UI-029` | `h3` | `h3` | Chưa nhập tiêu đề | `1072, 439, 288, 20` |
+| `UI-030` | `h2` | `#workflow-heading` | Trạng thái xử lý | `1055, 645, 129, 23` |
+| `UI-031` | `a` | `a.return-link` | Quay lại danh sách thông báo | `284, 1214, 231, 44` |
+| `UI-032` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1298, 1192, 49` |
+| `UI-033` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `12, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-20-EL-001` | `not supplied in marker JSON` | Brand / LMS / admin portal |
@@ -44,8 +81,8 @@
 | #32 | `AD-20-EL-032` | `not supplied in marker JSON` | Priority heading |
 | #33 | `AD-20-EL-033` | `not supplied in marker JSON` | Priority card — normal |
 | #34 | `AD-20-EL-034` | `not supplied in marker JSON` | Priority card — urgent |
-| #35 | `AD-20-EL-035` | `not supplied in marker JSON` | Draft/send safety copy |
-| #36 | `AD-20-EL-036` | `not supplied in marker JSON` | Save draft button |
+| #35 | `AD-20-EL-035` | `not supplied in marker JSON` | unpublished/send safety copy |
+| #36 | `AD-20-EL-036` | `not supplied in marker JSON` | Save for later button |
 | #37 | `AD-20-EL-037` | `not supplied in marker JSON` | Disabled Send now button |
 | #38 | `AD-20-EL-038` | `not supplied in marker JSON` | Preview panel heading |
 | #39 | `AD-20-EL-039` | `not supplied in marker JSON` | In-app Feed preview badge |
@@ -65,7 +102,7 @@
 | #53 | `AD-20-EL-053` | `not supplied in marker JSON` | Footer RBAC standards link |
 | #54 | `AD-20-EL-054` | `not supplied in marker JSON` | Footer technical support link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -107,8 +144,8 @@ Coordinate là pixel của source `screen.png` (1242×1600, gốc trên trái). 
 | 32 | Priority heading | Static label; #93 has no priority field. | EV-07 |
 | 33 | Normal — priority radio card | `value=normal`, checked by default; preview label is static. No API mapping. | EV-07 |
 | 34 | Urgent — priority radio card | `value=urgent`, unchecked; copy claims alert treatment, unsupported by #93. | EV-07 |
-| 35 | Draft/send safety copy — note | Static lock note says wait for recipient segment confirmation. Not a backend lock or validation. | EV-08, EV-09 |
-| 36 | Save draft — button | Enabled-looking button; no handler. #93 has no draft/action/status field or confirmed draft endpoint. | EV-08 |
+| 35 | unpublished/send safety copy — note | Static lock note says wait for recipient segment confirmation. Not a backend lock or validation. | EV-08, EV-09 |
+| 36 | Save for later — button | Enabled-looking button; no handler. #93 has no draft/action/status field or confirmed draft endpoint. | EV-08 |
 | 37 | Send now — disabled button | Disabled in markup; title says wait for segment and task-link configuration. No click handler; no confirmation dialog. | EV-09 |
 | 38 | Preview heading | Static “Mô phỏng hiển thị (Xem trước)” section label. | EV-10 |
 | 39 | In-app Feed badge | Static preview channel label. Does not confirm selected/accepted server channel. | EV-10 |
@@ -128,9 +165,9 @@ Coordinate là pixel của source `screen.png` (1242×1600, gốc trên trái). 
 | 53 | RBAC standards link | Anchor `#`; target is not specified. | EV-02 |
 | 54 | Technical support link | Anchor `#`; target is not specified. | EV-02 |
 
-## 4. Conditional UI & state variations
-- States theo inventory: unwired/initial/editing/preview/draft-blocked/send-blocked/accepted/validation-error/unauthorized/forbidden/dependency-error/server-error/operation-unresolved
+## Prototype states and variations
+- States theo inventory: unwired/initial/editing/preview/unpublished-blocked/send-blocked/accepted/validation-error/unauthorized/forbidden/dependency-error/server-error/operation-unresolved
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-20_soan-gui-thong-bao-he-thong/AD-20.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

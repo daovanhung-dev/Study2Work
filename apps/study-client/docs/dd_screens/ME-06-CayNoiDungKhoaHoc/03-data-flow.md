@@ -67,9 +67,9 @@ Flow Web là expected/proposed. Các bước sau route đã được đọc tron
 
 ### DB và trạng thái API
 
-- Legacy checked-in `infra/postgres/study-server/DB.sql` có `contents` và `content_versions`; migration `006_contents.sql` tạo `contents`, migration `007_content_versions.sql` tạo `content_versions`. Đây là artifacts trong checkout, không chứng minh migration đã áp dụng trên live DB.
+- Legacy checked-in `infra/postgres/study-server/study.sql` có `contents` và `content_versions`; migration `006_contents.sql` tạo `contents`, migration `007_content_versions.sql` tạo `content_versions`. Đây là artifacts trong checkout, không chứng minh migration đã áp dụng trên live DB.
 - Pilot UUID schema (`chapters`, `lessons`, `content_blocks`) khác model BIGINT mà #49 query; không trộn hai schema.
-- API #49 route/module/query/test source đã được wire cục bộ; API DD [#49](../../../../study-server/docs/dd/49_mentor_content_list/02_Overview.md) vẫn `Draft — Needs Confirmation`. Local test source dùng fake DB; test không chạy trong phiên này.
+- API #49 route/module/query/test source đã được wire cục bộ; API DD [#49](../../../../../apps/study-server/docs/dd/49_mentor_content_list/02_Overview.md) vẫn `not published because contract decisions remain open`. Local test source dùng fake DB; test không chạy trong phiên này.
 
 ### Trích từ DD nguồn: 6. Ma trận trạng thái, lỗi và bảo mật
 
@@ -98,7 +98,6 @@ Flow Web là expected/proposed. Các bước sau route đã được đọc tron
 - Source trace: [ME-06](../../screen_stitch/04_mentor/ME-06_cay-noi-dung-khoa-hoc/ME-06.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

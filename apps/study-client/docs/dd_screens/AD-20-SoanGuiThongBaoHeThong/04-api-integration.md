@@ -2,7 +2,7 @@
 
 > **Current Angular source (2026-11-21):** AD-20 loads recipients through #68, requires explicit recipient selection, preserves the #93 HTTP response status, and routes only HTTP 202 with the expected envelope and UUID to SH-07. A 403 is shown as access denial. An ambiguous/malformed response locks resend and offers a manual return to AD-19. API #18 is used there for owner-bound notification status. Wider segment/campaign and permission policies remain unresolved; live runtime is not verified.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -20,14 +20,14 @@
 
 - API refs: AD-20 uses #68 for recipient pages and #93 for dispatch; SH-07 uses #18 to read the accepted notification UUID.
 - Current source flow: #68 supplies candidate users; the Admin explicitly selects recipients; #93 receives selected IDs, title, text and `PUSH`/`EMAIL`; a valid accepted UUID in `meta.operation_id` routes to SH-07. #18 applies owner-bound lookup for the authenticated Admin.
-- The broader API DD remains Draft. Segment audience, permission granularity, draft/priority semantics, live schema, provider delivery and browser runtime remain unresolved or unverified; these are outside the implemented explicit-recipient dispatch slice.
+- The broader API DD remains unpublished. Segment audience, permission granularity, draft/priority semantics, live schema, provider delivery and browser runtime remain unresolved or unverified; these are outside the implemented explicit-recipient dispatch slice.
 - The discrepancy table below records the earlier DD/catalog snapshot; current notification-only mapping is summarized above.
 
 ### Trích từ DD nguồn: API #93 và discrepancy
 
 | Nguồn | Hợp đồng/hành vi | Trạng thái |
 |---|---|---|
-| API catalog #93 và AC-36 n5 | `POST /api/v1/admin/notifications`; Bearer JWT/Admin; body có recipients? hoặc segment?, title/content/channels; HTTP 202 với `ApiEnvelope<Notification>`. | Expected direct contract; API DD vẫn Draft. |
+| API catalog #93 và AC-36 n5 | `POST /api/v1/admin/notifications`; Bearer JWT/Admin; body có recipients? hoặc segment?, title/content/channels; HTTP 202 với `ApiEnvelope<Notification>`. | Expected direct contract; API DD vẫn unpublished. |
 | Phần operation tracking tổng quát trong `list_api.md` | Nói POST #93 trả `data: Operation` ở 202 và client poll #18. | `DISCREPANCY` với row #93 và AC-36 n5. |
 | Current local #93 source | Trả `data` là Notification đầu tiên, thêm `meta.operation_id: UUID` và `meta.notification_ids`; `businessCode=DESIGN_OPERATION_ACCEPTED`. UUID metadata là derived fallback, không tạo Operation row. | `CURRENT_SOURCE`; chưa được owner duyệt làm contract. |
 | API #18 / SH-07 | API #18 catalog row declares `operation_id:int64`; reusable `Operation.id`, AC diagrams, local OpenAPI/source and #93 UUID metadata use UUID. Current Shared handler queries notification rows by UUID and authenticated sender; there is no generic Study `operations` table. | `DISCREPANCY / BLOCKER`; local notification polling source exists, but canonical ID/owner policy and generic Operation mapping remain unresolved. |

@@ -1,11 +1,41 @@
 # ST-08 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-08_markers.json](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/ST-08_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a.is-current` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1083, 12, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1139, 14, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1307, 12, 101, 44` |
+| `UI-012` | `nav` | `nav.crumbs` | Vị trí hiện tại | `280, 93, 1128, 19` |
+| `UI-013` | `a` | `a` | Tổng quan | `280, 93, 60, 19` |
+| `UI-014` | `header` | `header.my-courses__heading.api-heading` | Khóa học của tôi Tiếp tục học các khóa đã đăng ký. Khám phá khóa học | `280, 156, 1128, 97` |
+| `UI-015` | `h1` | `h1` | Khóa học của tôi | `280, 164, 267, 42` |
+| `UI-016` | `a` | `a.my-courses__catalog-link.api-button` | Khám phá khóa học | `1241, 164, 167, 44` |
+| `UI-017` | `nav` | `nav.my-courses__filters` | Lọc khóa học | `280, 300, 1128, 44` |
+| `UI-018` | `button` | `button.active` | Tất cả | `280, 300, 96, 44` |
+| `UI-019` | `button` | `button` | Đang học | `384, 300, 99, 44` |
+| `UI-020` | `button` | `button` | Đã hoàn thành | `491, 300, 135, 44` |
+| `UI-021` | `section` | `section.my-courses__state.my-courses__state--error` | Không thể tải danh sách khóa học Không thể kết nối lúc này. Vui lòng thử lại. Thử tải lại | `280, 366, 1128, 210` |
+| `UI-022` | `h2` | `h2` | Không thể tải danh sách khóa học | `699, 418, 289, 25` |
+| `UI-023` | `button` | `button.api-button` | Thử tải lại | `794, 495, 101, 44` |
+| `UI-024` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-08-EL-001` | `ST08-EL-01` | Study2Work text link to /student |
@@ -18,7 +48,7 @@
 | #8 | `ST-08-EL-008` | `ST08-EL-08` | Static Study2Work wordmark in footer |
 | #9 | `ST-08-EL-009` | `ST08-EL-09` | Tổng quan, Khóa học của tôi, Tiến độ links |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Element chi tiết
 
@@ -44,9 +74,9 @@ Status filter/select, course card/list, progress bar, pagination, partial-progre
 
 HTML imports Google Fonts and Tailwind CDN, uses Plus Jakarta Sans and `max-w-[1440px]`; its active nav uses the configured cobalt `#004AC6` while its CTA uses `#0B5F8A`, and the header uses a translucent backdrop blur. Study Web guide instead targets Inter/system typography, no remote font/package import, ocean primary `#0B5F8A`, avoids glass effects and sets a content width up to about 1120px. This is a `DESIGN DISCREPANCY`; no exception is approved. The file also has responsive Tailwind classes and a 48px CTA, but there is no narrow-width capture or app runtime to verify reflow. Confirm focus-visible, contrast, keyboard order, current-page semantics, and wrapping at narrow viewports against the guide when Study Web exists.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/empty/partial-progress/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/ST-08.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

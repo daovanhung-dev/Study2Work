@@ -26,7 +26,7 @@ flowchart TD
     H -->|Reject + reason + confirm| J[PATCH #81 + reason]
     I -->|200 LESSON=PUBLISHED; generic=APPROVED| K[Show result in AD-11]
     J -->|200 REJECTED + reason audit| K
-    I -->|422 non-pending / 404 / 500| L[Decision error; UI treatment TBD]
+    I -->|422 non-pending / 404 / 500| L[Decision error; UI treatment not defined in the current source]
     J -->|422 body/path/state / 404 / 500| L
     K --> M[AD-10 queue]
 ```
@@ -47,7 +47,7 @@ Current Server: #79 reads active Content and linked Lesson/assets;
                 + reason audit. No revision token joins read and write.
 ```
 
-Nguồn chính: [inventory](../../list_screen.md), [API catalog](../../../../../docs/lists/list_api.md), [AC-33 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), [router #79–#81](../../../../study-server/app/api/v1.py), [#79 module](../../../../study-server/app/modules/admin/api_79_admin_content_detail), [#80 module](../../../../study-server/app/modules/admin/api_80_admin_content_approve), [#81 module](../../../../study-server/app/modules/admin/api_81_admin_content_reject).
+Nguồn chính: [inventory](../../list_screen.md), [API catalog](../../../../../docs/lists/list_api.md), [AC-33 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), [router #79–#81](../../../../../apps/study-server/app/api/v1.py), [#79 module](../../../../../apps/study-server/app/modules/admin/api_79_admin_content_detail), [#80 module](../../../../../apps/study-server/app/modules/admin/api_80_admin_content_approve), [#81 module](../../../../../apps/study-server/app/modules/admin/api_81_admin_content_reject).
 
 ### Trích từ DD nguồn: E. Ma trận trạng thái và điều hướng
 
@@ -61,7 +61,7 @@ Nguồn chính: [inventory](../../list_screen.md), [API catalog](../../../../../
 | `rejecting` | Nonblank reason entered and Admin confirms #81. | Disable duplicate action; preserve reason until successful decision. | Content/Lesson become REJECTED; reason is audited. |
 | `decision-success` | #80 returns PUBLISHED for LESSON or APPROVED for generic Content; #81 returns REJECTED. | Show returned status and success message in AD-11. | Back link to queue; queue refresh remains manual. |
 | `not-found/deleted` | #79 404 for invalid/missing/soft-deleted Content. | `adminDataError` shows “Không tìm thấy dữ liệu được yêu cầu.”; direct queue link exists. | Missing vs deleted is not distinguished; browser runtime unverified. |
-| `stale-or-not-pending` | #80/#81 422 non-pending, or resource was deleted. | Could represent changed/previously reviewed Content; exact cause/status payload is not guaranteed by screen contract. | Reload detail/queue vs conflict message TBD; no stale revision 409 exists. |
+| `stale-or-not-pending` | #80/#81 422 non-pending, or resource was deleted. | Could represent changed/previously reviewed Content; exact cause/status payload is not guaranteed by screen contract. | Reload detail/queue vs conflict message not defined in the current source; no stale revision 409 exists. |
 | `unauthorized` | Admin session absent/expired or API #79 returns 401. | `AdminLayout` gates the page on in-memory Admin session; shared error mapping asks the user to sign in again; API client ends the local session on 401. | Browser redirect/runtime is not verified; no mutation retry. |
 | `forbidden` | API #79 returns 403 for the current principal. | Shared error mapping shows that the account cannot view this data. | No moderation-specific permission policy is inferred. |
 | `validation-error` | Invalid #79 path is mapped by server to 404; #80/#81 non-pending state returns 422. | Page reloads current status after conflict and prevents blind duplicate decision. | Current revision identity still has no version token. |
@@ -89,7 +89,6 @@ Browser deep-link/runtime, queue filter preservation, scroll/focus restoration, 
 - Source trace: [AD-11](../../screen_stitch/05_admin/AD-11_duyet-tu-choi-noi-dung/AD-11.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

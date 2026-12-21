@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: Stitch Back/Cancel target AD-06; Angular Back/footer target AD-07 with raw `courseId`; Angular load-error link targets AD-06. This does not establish post-write navigation.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: Angular route declaration exists and invokes GET #74; deployment/runtime remains `NOT VERIFIED`.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

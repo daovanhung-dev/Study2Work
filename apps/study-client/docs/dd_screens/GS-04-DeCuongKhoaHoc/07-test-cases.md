@@ -31,7 +31,7 @@
 | Static element/layout/hrefs | `code.html`, original and Firefox render | Current asset only; no app runtime |
 | #09 route/view/query/model and error/empty mapping | Study Server current source listed in §F | `SOURCE_BACKED`; deployment unverified |
 | #09 tests | `apps/study-server/tests/modules/guest/api_09_courses_curriculum/test_courses_curriculum.py` | 11 passed on 2026-11-17; fake-session tests only |
-| Published visibility/response shape design status | API #09 Draft DD | `Draft — Needs Confirmation`; does not settle access |
+| Published visibility/response shape design status | API #09 unpublished DD | `not published because contract decisions remain open`; does not settle access |
 | Actual database schema in deployment | Two incompatible checked-in DDL artifacts; `.agents/server-study/database.md` marks live status unverified | `NOT VERIFIED` |
 | Study Web route/UI wiring | `guest.route.ts`, GS03Page, GS03 focused spec and current checkout | GS03 query-tab mounts GS04 and calls #09 after #08 success; focused Angular suite 6/6; browser/live runtime unverified |
 

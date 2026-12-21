@@ -14,7 +14,7 @@
 | `ST-11-EV-009` | `Source heading` / API, authorization và bảo mật | See source event detail below |
 | `ST-11-EV-010` | `Source heading` / Security decisions and handling | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -43,7 +43,7 @@
 | Declared response | `ApiEnvelope<Lesson>`; success 200 `DESIGN_RESOURCE_RETRIEVED`; errors 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`. |
 | Lesson mapping | `id:int64`, `course_id:int64`, `title:string`, `content?:string`, `video_url?:uri`, `order:int32`, `status:LessonStatus`. Optional/null serialization và enum values chưa chốt. |
 | Quy trình | 1) Chọn request owner giữa ST-10 và ST-11; hiện inventory của hai màn hình đều liệt kê #24. 2) Nếu ST-11 owner theo quyết định, gửi path/JWT không kèm parameter khác. 3) Chỉ map `Lesson` sau success và server-side access/publish approval. 4) Giữ content/media ẩn ở các nhánh lỗi/deny. 5) Không tự biến 403/404 thành một trạng thái khác nếu error mapping chưa duyệt. |
-| Current result / ngoại lệ | #24 Draft; không có Student route/module/query/test. Authorization độc lập, publish scope, response projection, 403/404, path parse và media URL access còn mở. Static “nội dung chưa sẵn sàng” không phải HTTP error state. |
+| Current result / ngoại lệ | #24 unpublished; không có Student route/module/query/test. Authorization độc lập, publish scope, response projection, 403/404, path parse và media URL access còn mở. Static “nội dung chưa sẵn sàng” không phải HTTP error state. |
 
 ### ST11-EV-03 — Phát/dừng/điều khiển media
 
@@ -65,7 +65,7 @@
 | Declared response/status | `ApiEnvelope<Lesson>`; 200 `DESIGN_RESOURCE_UPDATED`; 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 404 `DESIGN_RESOURCE_NOT_FOUND`; 422 `DESIGN_VALIDATION_ERROR`; 500 `DESIGN_INTERNAL_ERROR`. |
 | Quy trình kỳ vọng | 1) Chỉ trigger khi product xác định event hợp lệ. 2) Map position unit/range và percent consistency sau API/schema decision. 3) Gửi đúng ba fields bắt buộc; không thêm fields. 4) Chờ response; giữ an toàn trước response hoặc network ambiguity. 5) Chỉ áp dụng response mapping sau khi Lesson/progress payload được xác nhận; response type Lesson hiện không nêu progress fields. 6) AC-14 nói update lesson progress + course aggregate; aggregate update/transaction chưa có implementation contract. |
 | Retry/dedup | API catalog không khai idempotency key/409. Open questions chưa chốt request ordering, duplicate writes, out-of-order progress, throttle, autosave, retry/backoff hoặc offline queue. Không tự chọn interval/retry hoặc cho phép request cũ ghi đè state mới. |
-| Current result / ngoại lệ | #25 Draft, không có Student route/module/query/test. Legacy `lesson_progress` candidate không có `position` hay unique `(user_id,lesson_id)`; V1-PILOT `lesson_progress_facts` cũng không có `position`/`percent`, còn `block_progress_facts.last_position_seconds` là block-scoped. Range, completed transition/timestamp, identity binding, direct-call authorization, 404/422 và aggregate semantics open. |
+| Current result / ngoại lệ | #25 unpublished, không có Student route/module/query/test. Legacy `lesson_progress` candidate không có `position` hay unique `(user_id,lesson_id)`; V1-PILOT `lesson_progress_facts` cũng không có `position`/`percent`, còn `block_progress_facts.last_position_seconds` là block-scoped. Range, completed transition/timestamp, identity binding, direct-call authorization, 404/422 và aggregate semantics open. |
 
 ### ST11-EV-05 — Hoàn thành bài và lấy bài kế tiếp bằng API #27
 
@@ -77,7 +77,7 @@
 | Declared response/status | `ApiEnvelope<Lesson>`; 200 `DESIGN_RESOURCE_RETRIEVED`; 401/403/404/500 với business codes tương ứng catalog. |
 | Quy trình | 1) Chỉ gọi sau khi completion condition được chốt. 2) API owner phải định nghĩa entitlement/publish check cho lời gọi trực tiếp; không dùng một client call trước đó làm bằng chứng quyền. 3) Nếu có Lesson success, chỉ map field theo approved projection. 4) Không giả định route update, tự động chuyển trang hoặc bài kế tiếp tồn tại. |
 | Open contract | Curriculum/course scope, sort order/tie-break, hidden/draft lesson filter, 403/404, current lesson missing, “đã là bài cuối” và response null/empty semantics đều mở. 404 chưa thể được diễn giải thành finished. |
-| Current result / ngoại lệ | #27 Draft; không có Student route/module/query/test hoặc control để kích hoạt. Không có end-of-course state hiện hữu. |
+| Current result / ngoại lệ | #27 unpublished; không có Student route/module/query/test hoặc control để kích hoạt. Không có end-of-course state hiện hữu. |
 
 ### ST11-EV-06 — Tải tài nguyên đính kèm bằng API #26
 
@@ -88,7 +88,7 @@
 | Request | `GET /api/v1/lessons/{lesson_id}/resources`; path `lesson_id:int64!`; Bearer JWT/Student; no query/body theo catalog. |
 | Declared response/status | `ApiEnvelope<Lesson>`; 200 `DESIGN_RESOURCE_RETRIEVED`; 401/403/404/500 với business codes tương ứng. |
 | Quy trình | 1) Chỉ thực hiện sau khi resource UI/trigger và lazy/eager ownership được duyệt. 2) Gửi path/JWT, không thêm filter/paging. 3) Không thể map list từ `Lesson` nếu response contract chưa đổi/giải thích. 4) Không mở stored URL, signed URL hay external site trước khi URL/visibility policy và server-side entitlement được duyệt. |
-| Current result / ngoại lệ | #26 Draft, không có route/module/query/test. Response type/cardinality, ordering, empty state, resource visibility, #12 signed URL relation, 403/404 và path semantics open. |
+| Current result / ngoại lệ | #26 unpublished, không có route/module/query/test. Response type/cardinality, ordering, empty state, resource visibility, #12 signed URL relation, 403/404 và path semantics open. |
 
 ### ST11-EV-07 — Quay lại khóa học
 
@@ -112,10 +112,10 @@
 
 | API | Declared contract | Current source | Vai trò / open issue |
 |---|---|---|---|
-| #24 | GET `/api/v1/lessons/{lesson_id}`; Student Bearer; path int64; `ApiEnvelope<Lesson>`; 200/401/403/404/500. | NOT_FOUND Student route/module/query/test; DD Draft. | Lesson retrieval; direct entitlement, publish, projection/null/error/path chưa chốt; fetch ownership đè lên ST-10. |
-| #25 | PATCH `/api/v1/lessons/{lesson_id}/progress`; Student Bearer; required int64 path + body `position:int32!`, `percent:int32!`, `completed:boolean!`; `ApiEnvelope<Lesson>`; 200/401/403/404/422/500. | NOT_FOUND Student route/module/query/test; DD Draft. | Progress update + AC aggregate intent; body semantics, storage, identity, update order/idempotency/throttle/retry/transaction unresolved. |
-| #26 | GET `/api/v1/lessons/{lesson_id}/resources`; Student Bearer; int64 path; no query/body; `ApiEnvelope<Lesson>`; 200/401/403/404/500. | NOT_FOUND Student route/module/query/test; DD Draft. | Resource retrieval; declared payload conflicts with resource purpose/schema; URL/visibility/cardinality/access open. |
-| #27 | GET `/api/v1/lessons/{lesson_id}/next`; Student Bearer; int64 path; no query/body; `ApiEnvelope<Lesson>`; 200/401/403/404/500. | NOT_FOUND Student route/module/query/test; DD Draft. | Next lesson lookup; order/tie-break/access/end-of-curriculum semantics open. |
+| #24 | GET `/api/v1/lessons/{lesson_id}`; Student Bearer; path int64; `ApiEnvelope<Lesson>`; 200/401/403/404/500. | NOT_FOUND Student route/module/query/test; DD unpublished. | Lesson retrieval; direct entitlement, publish, projection/null/error/path chưa chốt; fetch ownership đè lên ST-10. |
+| #25 | PATCH `/api/v1/lessons/{lesson_id}/progress`; Student Bearer; required int64 path + body `position:int32!`, `percent:int32!`, `completed:boolean!`; `ApiEnvelope<Lesson>`; 200/401/403/404/422/500. | NOT_FOUND Student route/module/query/test; DD unpublished. | Progress update + AC aggregate intent; body semantics, storage, identity, update order/idempotency/throttle/retry/transaction unresolved. |
+| #26 | GET `/api/v1/lessons/{lesson_id}/resources`; Student Bearer; int64 path; no query/body; `ApiEnvelope<Lesson>`; 200/401/403/404/500. | NOT_FOUND Student route/module/query/test; DD unpublished. | Resource retrieval; declared payload conflicts with resource purpose/schema; URL/visibility/cardinality/access open. |
+| #27 | GET `/api/v1/lessons/{lesson_id}/next`; Student Bearer; int64 path; no query/body; `ApiEnvelope<Lesson>`; 200/401/403/404/500. | NOT_FOUND Student route/module/query/test; DD unpublished. | Next lesson lookup; order/tie-break/access/end-of-curriculum semantics open. |
 
 #### Security decisions and handling
 

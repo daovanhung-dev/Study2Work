@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-14` |
 | Module | Mentor |
-| Route | `/mentor/notifications/new` — hiện được đăng ký trong `mentor.route.ts`; browser/runtime chưa xác minh |
+| Current source route | `/mentor/notifications/new` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | The approved producer slice is source-wired: ME-14 posts text, selected recipients and PUSH/EMAIL channels to API #63 and routes an accepted UUID to SH-07. The wider design remains Draft (course binding, provider delivery and live runtime are not established). |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | The approved producer slice is source-wired: ME-14 posts text, selected recipients and PUSH/EMAIL channels to API #63 and routes an accepted UUID to SH-07. The wider design remains gated (course binding, provider delivery and live runtime are not established). |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-14.md](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/ME-14.md), [ME-14_PLAN.md](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/ME-14_PLAN.md), [ME-14_markers.json](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/ME-14_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Soạn title/content/channels và preview recipients đã chọn ở ME-13.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-25 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Soạn title/content/channels và preview recipients đã chọn ở ME-13. |
+| AC-25 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Soạn title/content/channels và preview recipients đã chọn ở ME-13. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,18 +38,17 @@
 | Current source/runtime | Current Study Client source | `SOURCE-WIRED` for #63 submit and SH-07 handoff; browser/live runtime not verified |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-14 source screen.png](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-14_soan-thong-bao-mentor/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng hiện tại: ME-13 hands course + selected Student recipients to ME-14 via router history state. ME-14 validates IDs and selection, sends trimmed text and explicit `PUSH`/`EMAIL` values to #63, accepts only the expected 202 Operation envelope with UUID, then routes to SH-07. #63 does not receive `course_id`, so its server-side common ACTIVE roster check cannot bind the request to the exact course chosen in ME-13. Queue acceptance does not prove provider delivery.
 - Priority: P2; #63 source caller and SH-07 handoff are implemented and covered by focused tests. `content` is text per the accepted #63 contract update. Browser/live API, DB, worker/provider delivery and exact course binding remain unverified/out of scope.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
-Current-source update 2026-11-21: `/mentor/notifications/new` is registered. ME14 validates ME13's in-memory course/recipient handoff and removes those identifiers from the current history entry after reading them, so reload/back cannot replay the same handoff. It sends trimmed title/text and explicit `PUSH`/`EMAIL` channels through #63, accepts only the expected 202 queued response with UUID, locks editing after acceptance and routes that UUID to SH-07. A malformed success or ambiguous network outcome blocks another submit in the current page because #63 has no idempotency key; a confirmed error remains distinguishable. The #63 request has no `course_id`, so the API cannot bind recipients to the exact selected course; accepted does not prove provider delivery. Focused Mentor tests pass; browser/live API/DB/provider runtime is unverified. Draft persistence is not implemented.
+Current-source update 2026-11-21: `/mentor/notifications/new` is registered. ME14 validates ME13's in-memory course/recipient handoff and removes those identifiers from the current history entry after reading them, so reload/back cannot replay the same handoff. It sends trimmed title/text and explicit `PUSH`/`EMAIL` channels through #63, accepts only the expected 202 queued response with UUID, locks editing after acceptance and routes that UUID to SH-07. A malformed success or ambiguous network outcome blocks another submit in the current page because #63 has no idempotency key; a confirmed error remains distinguishable. The #63 request has no `course_id`, so the API cannot bind recipients to the exact selected course; accepted does not prove provider delivery. Focused Mentor tests pass; browser/live API/DB/provider runtime is unverified. draft persistence is not implemented.
 
 # ME-14 — Soạn thông báo mentor
 
@@ -101,9 +104,9 @@ Current-source update 2026-11-21: `/mentor/notifications/new` is registered. ME1
 | Chủ đề | Expected/design source | Current source | Tác động |
 |---|---|---|---|
 | Body | Nội dung tự do, toolbar định dạng, preview | #63 yêu cầu `content:int64`; toolbar không có handler | **BLOCKER:** chưa thể tạo payload gửi hợp lệ. |
-| Title | Prototype `maxlength=120` | #63 model cho phép tối đa 200; local DDL có title limit; API DD còn Draft | Giữ 120 là thuộc tính prototype; chủ contract cần chốt giới hạn. |
+| Title | Prototype `maxlength=120` | #63 model cho phép tối đa 200; local DDL có title limit; API DD còn unpublished | Giữ 120 là thuộc tính prototype; chủ contract cần chốt giới hạn. |
 | Recipient/course | ME-13 đã chọn scope | #63 chỉ nhận CSV IDs, không có `course_id`, tự suy ra common owned course | **BLOCKER:** handoff và scope chưa bảo toàn course selection. |
 | Channel | In-app checked; Email disabled | #63 token `PUSH`/`EMAIL`, không có worker/provider | **BLOCKER:** chưa duyệt channel mapping/khả năng giao. |
 | Attachment | PDF/DOCX/ZIP, tối đa 25 MB | Không có input/handler; #34 không hỗ trợ notification purpose; #63 không có attachment field | **BLOCKER:** copy prototype không được hiểu là contract. |
-| Save draft | Nút hiện và có vẻ enabled | Không có draft API hoặc persistence | **BLOCKER:** không thể lưu nháp. |
+| Save for later | Nút hiện và có vẻ enabled | Không có draft API hoặc persistence | **BLOCKER:** không thể lưu nháp. |
 | Operation tracking | inventory có API #18 downstream | Study #18 không có route/module/query/test; AC-25 không có edge #18 | **UNWIRED:** không poll #18 từ ME-14. |

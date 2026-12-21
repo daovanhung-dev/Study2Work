@@ -6,12 +6,16 @@
 |---|---|
 | Screen ID | `GS-07` |
 | Module | Guest / Discovery |
-| Route | `/resources/:resourceId` — route reads ID and calls #12; runtime/deployment unverified |
+| Current source route | `/resources/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft package; T041 access policy approved; current source partial; runtime not verified. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | T041 access policy approved; current source partial; runtime not verified. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [GS-07.md](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/GS-07.md), [GS-07_PLAN.md](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/GS-07_PLAN.md), [GS-07_markers.json](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/GS-07_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Preview metadata/media hỗ trợ; fallback download khi URL hợp lệ và được phép.
@@ -21,7 +25,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-06 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Preview metadata/media hỗ trợ; fallback download khi URL hợp lệ và được phép. |
+| AC-06 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Preview metadata/media hỗ trợ; fallback download khi URL hợp lệ và được phép. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -36,14 +40,13 @@
 | Current source/runtime | Worklog/context Study Web | #12 caller and projection/URL validation source-wired; partial UI; `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [GS-07 source screen.png](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #12 at page entry; validate identity and URL; render metadata and open safe link only when a valid URL is returned.
 - Priority: P2; **PARTIAL SOURCE / RUNTIME NOT VERIFIED**. T041 access policy is implemented locally. No Study writer for `resources` was found (#47 writes `lesson_uploads`); DB/schema/runtime unknown. MIME-specific preview and expiry states are absent; Stitch/design-guide mismatch and responsive/accessibility measurement remain.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-17 — T023 wires `/resources/:resourceId` to a contract-blocked presentation only; no resource ID/API #12/actions. Full resource flow remains blocked; runtime not verified.
 - 2026-11-20 — Implemented #12 caller, response validation, access states, safe URL action and contextual return routing under T041 resource policy; runtime not verified.
 
@@ -78,7 +81,7 @@
 |---|---|---|
 | Mở màn hình | Expected: route `/resources/:resourceId`; nhận ID từ GS-06 hoặc ST-12; lấy metadata. | Source consumes route ID and calls #12. `code.html` remains a separate static prototype. Route runtime/deployment is unverified. |
 | API #12 | Public GET for PUBLIC resource; Student Bearer for PRIVATE; int64 path; `ApiEnvelope<Resource>`. | Current source validates the resource and parent. PRIVATE requires Student auth, published parent, ACTIVE enrollment and signer; PUBLIC requires a direct HTTP(S) URL. Response includes visibility; signed URL TTL is 300 seconds. |
-| API DD status | API DD #12 là `Draft — Needs Confirmation`; internal `RUNTIME_STATUS` ghi `DECLARED_NOT_RUNNABLE`. | Local `v1.py` compose route #12 và test source tồn tại, nên nhãn runtime trong API DD không khớp current local source composition. Đây chưa phải production/deployment/runtime verification. |
+| API DD status | API DD #12 là `unpublished — Needs Confirmation`; internal `RUNTIME_STATUS` ghi `DECLARED_NOT_RUNNABLE`. | Local `v1.py` compose route #12 và test source tồn tại, nên nhãn runtime trong API DD không khớp current local source composition. Đây chưa phải production/deployment/runtime verification. |
 | Trạng thái | Loading, ready, access denied, not found, error; preview when supported, fallback download. | Current source renders loading, login-required, forbidden, not-found, error/retry and ready. The ready action opens a safe URL; there is no type-specific viewer or expiry UI. |
 | API card / URL | Contract đúng phải theo catalog và API source. | Mock card dùng path không có `/api/v1`, host mẫu và `Authorization: Bearer`; ready sample mô tả `signed_url`/`expires_in`. Đây là prototype-only và khác catalog/source. |
 | Navigation | Return to GS-06 or ST-12 with originating context. | Current router links return to the course resource tab when `courseId` is present, or the lesson resource panel when `lessonId` is present; no deployment/runtime verification. |

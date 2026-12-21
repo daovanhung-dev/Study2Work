@@ -11,12 +11,16 @@
 |---|---|
 | Screen ID | `ST-21` |
 | Module | Student |
-| Route | `/student/progress/:courseId` — current Student route is source-wired; runtime not verified |
+| Current source route | `/student/progress/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; current aggregate is source-backed, but the per-lesson timeline/timestamps requested by the inventory are absent from #37. Loaded-state visual target remains unspecified. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished; current aggregate is source-backed, but the per-lesson timeline/timestamps requested by the inventory are absent from #37. Loaded-state visual target remains unspecified. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-21.md](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/ST-21.md), [ST-21_PLAN.md](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/ST-21_PLAN.md), [ST-21_markers.json](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/ST-21_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Các bài đã/đang/chưa học, tỷ lệ hoàn thành, mốc thời gian có chứng cứ.
@@ -26,7 +30,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-18 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Các bài đã/đang/chưa học, tỷ lệ hoàn thành, mốc thời gian có chứng cứ. |
+| AC-18 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Các bài đã/đang/chưa học, tỷ lệ hoàn thành, mốc thời gian có chứng cứ. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -41,14 +45,13 @@
 | Current runtime | Current route/page/API source | `SOURCE_WIRED` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-21 source screen.png](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #37 theo course_id; liên kết lesson_id → ST-10/11 sau gate.
 - Priority: P2; Gate/source status: **D**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -78,7 +81,7 @@
 - Inventory ST-21 yêu cầu route `/student/progress/:courseId`, AC-18, API #37; các lesson đã/đang/chưa học, tỷ lệ hoàn thành và timestamp có chứng cứ; links tới ST-10/ST-11 sau gate; states `loading/empty/in-progress/completed`.
 - API #37 catalog khai báo `GET /api/v1/users/me/progress/{course_id}`, Student Bearer JWT, path `course_id:int64!`, không có query/body, response `ApiEnvelope<UserProfile>`. Success: HTTP 200 `DESIGN_RESOURCE_RETRIEVED`; errors: 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`.
 - AC-18 mô tả Student đã đăng nhập chọn course, gọi #37 và “Aggregate lesson + quiz + assignment progress”. Không có schema output, công thức, denominator, weighting, selection policy hoặc rounding rule.
-- API #37 DD `Draft — Needs Confirmation`; response giữ `UserProfile` theo catalog nhưng ghi rõ không có progress fields. Chín câu hỏi mở bao gồm response DTO, aggregate, quiz/submission selection, enrollment/access, 403/404 masking, course chưa có progress, path parse, JWT identity/live schema và UserProfile projection.
+- API #37 DD `not published because contract decisions remain open`; response giữ `UserProfile` theo catalog nhưng ghi rõ không có progress fields. Chín câu hỏi mở bao gồm response DTO, aggregate, quiz/submission selection, enrollment/access, 403/404 masking, course chưa có progress, path parse, JWT identity/live schema và UserProfile projection.
 
 ### A.3. Current behavior và tài sản
 
@@ -98,12 +101,12 @@
 | Query / body | Không có query parameter hoặc request body trong catalog/DD request. |
 | Success | HTTP 200, `DESIGN_RESOURCE_RETRIEVED`, `ApiEnvelope<UserProfile>`. `UserProfile` không có progress fields nên không map được expected course/lesson progress. |
 | Errors | Chỉ 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`. Catalog không khai báo 400/422. |
-| Current source | `DECLARED_NOT_RUNNABLE`: #37 route/module/query/test NOT_FOUND. API DD Draft; không có request chạy được để xác minh. |
+| Current source | `DECLARED_NOT_RUNNABLE`: #37 route/module/query/test NOT_FOUND. API DD remains unpublished; không có request chạy được để xác minh. |
 
 ### A.5. Data candidates, quy tắc và bảo mật
 
 - API #37 DD nêu candidate sources: `lesson_progress`→`lessons`/`courses`; `quiz_attempts`→`quizzes`; `assignment_submissions`→`assignments`. Đó là candidate read set, không phải query/rule đã duyệt.
-- Legacy `infra/postgres/study-server/DB.sql` có `lesson_progress` với `status`, `progress_percent`, `last_accessed_at`, `completed_at`. `infra/postgres/02_study_db.sql` lại có V1-PILOT `lesson_progress_facts` (UUID enrollment/lesson, status, first_started/completed times) và `progress_snapshots` (scope, counts, percent, high watermark, calculation version). Đây là hai schema generation khác nhau; không tự chọn hoặc reconcile chúng. Không nguồn nào ở đây chứng minh live schema/deployment cho #37.
+- Legacy `infra/postgres/study-server/study.sql` có `lesson_progress` với `status`, `progress_percent`, `last_accessed_at`, `completed_at`. `infra/postgres/02_study_db.sql` lại có V1-PILOT `lesson_progress_facts` (UUID enrollment/lesson, status, first_started/completed times) và `progress_snapshots` (scope, counts, percent, high watermark, calculation version). Đây là hai schema generation khác nhau; không tự chọn hoặc reconcile chúng. Không nguồn nào ở đây chứng minh live schema/deployment cho #37.
 - `progress_percent` của từng lesson không tự cho biết course completion rate. Không đặt denominator, quiz weighting, assignment weighting, latest/best attempt, submitted/graded policy, hidden/inapplicable item rules, overall state, timestamp selection hoặc rounding.
 - Chưa chốt có cần enrollment/active course/published state, principal JWT mapping, quyền theo course, 403-vs-404 masking và resource visibility. Không nhận `user_id` do client nhập; `/me` identity phải đến từ principal sau khi API contract quy định.
 - Không dùng dữ liệu của Mentor #65/#67 làm nguồn thay thế; không expose nội dung lesson trong trang progress trước gate của flow học.

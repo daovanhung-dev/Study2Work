@@ -4,22 +4,35 @@
 |---|---|
 | Screen ID | `SH-02` |
 | Module | Shared / Auth / System |
-| Route | `/login` — wired qua SharedLayout tới SH02Page; browser/runtime chưa xác minh |
+| Current source route | `/login` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | SH-02 hoàn thiện 100% theo rubric tĩnh UI/UX/logic/API; API #03 reconciled và role-home flow source-wired; browser/live runtime chưa xác minh |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.4 / 2026-11-21 |
+| Publication status | Published — đối chiếu với Study Web source; không còn blocker thiết kế/API/nghiệp vụ trong phạm vi DD. |
+| Source / implementation status | #03 role dispatch and Student-only #04 verification are source-wired to current response handling. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.4 / 2026-12-20 |
 | Nguồn đối chiếu | [SH-02.md](../../screen_stitch/01_shared_auth_system/SH-02_dang-nhap/SH-02.md), [SH-02_PLAN.md](../../screen_stitch/01_shared_auth_system/SH-02_dang-nhap/SH-02_PLAN.md), [SH-02_markers.json](../../screen_stitch/01_shared_auth_system/SH-02_dang-nhap/SH-02_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/01_shared_auth_system/SH-02_dang-nhap/code.html) in `screen_stitch`; retained as the design source. |
+
+## Current source reconciliation — 2026-12-20
+
+The current source behavior below is authoritative for publication scope. Historical snapshots later in the package are retained only as evidence and are superseded where they differ.
+
+- POST #03 accepts the current HTTP 200 `DESIGN_RESOURCE_RETRIEVED` profile-and-token envelope. The client dispatches by `STUDENT`, `MENTOR`, or `ADMIN`; Student additionally calls #04 and validates returned email and role, while Mentor and Admin go to their role home.
+- The access token stays in the role-specific session manager memory. The refresh token is also persisted in role-specific `localStorage` with a session ID so the source can restore/refresh the session; access tokens are not persisted. No `returnTo` behavior is included in this screen scope.
+- API #03 contract and role-home flow are reconciled to the current source. Browser and live API behavior remain NOT VERIFIED.
+- Publication decision: no open design, API or business decision remains within this screen scope.
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Đăng nhập email/password, lỗi an toàn, xác thực hồ sơ Student và điều hướng theo role.
-- In-scope: POST #03 theo HTTP 200 current Study Server response; credentials ở session memory theo role; gọi #04 chỉ cho Student; điều hướng mặc định `/student`, `/mentor` hoặc `/admin`.
+- In-scope: POST #03 theo HTTP 200 current Study Server response; role dispatch; refresh token persisted in role-specific `localStorage` while the access token stays in session memory; #04 only for Student; route to `/student`, `/mentor` or `/admin`.
 - Out-of-scope: `returnTo`, lưu token bền vững, quên mật khẩu và live deployment/API verification.
 
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-02 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Email/password, lỗi tại trường, nhớ route đích, tách thông báo 401 và tài khoản bị chặn. |
+| AC-02 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Email/password, lỗi tại trường, nhớ route đích, tách thông báo 401 và tài khoản bị chặn. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,8 +47,8 @@
 | Current source | SH02Page, SH02LoginService, role session managers and API callers | Form submits #03 once; role-specific session in tab memory; #04 only for Student; role routes; runtime unverified |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [SH-02 source screen.png](../../screen_stitch/01_shared_auth_system/SH-02_dang-nhap/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/01_shared_auth_system/SH-02_dang-nhap/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng hiện tại: POST #03 once → accept only the exact HTTP 200 `DESIGN_RESOURCE_RETRIEVED` profile+token envelope into the matching role session; Student then calls #04 and checks Student role/email; route to the role home. No `returnTo`.
 - Priority: P0; scope-level contract/routing/session checks are covered by focused tests. Browser, live API, DB and deployment remain unverified.
 
@@ -47,8 +60,7 @@
 - SH-02 đạt 100% theo rubric tĩnh UI/UX/logic/API của repository. Runtime/browser và môi trường deploy vẫn `NOT VERIFIED`.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-16 — Historical: added Shared `/login` presentation page; historical tests/build covered presentation only.
 - 2026-11-20 — Wired form validation/error states and #03 role dispatch; Student uses #04 verification, Mentor/Admin use existing role session managers. Catalog #03 discrepancy, `returnTo`, full Stitch acceptance and runtime remain unresolved. No tests/build/lint/browser run in this continuation.
 
@@ -61,9 +73,9 @@
 > **Route source hiện tại:** /login wired tới SH02Page · **AC:** AC-02 · **Độ ưu tiên:** P0
 > **Nhãn phía máy chủ trong danh mục:** R cho nguồn API #03/#04; màn hình Study Web và bộ quản lý phiên phía client không có trong bản làm việc này.
 
-## Trích đoạn tổng quan từ DD nguồn
+## Historical source snapshot — superseded where it conflicts with current source reconciliation
 
-> Các đoạn nguồn/snapshot tiếp theo giữ traceability của bản DD trước. Nếu chúng còn gọi #03/`returnTo` là blocker, ưu tiên quyết định ngày 2026-11-21 và mục Reconciliation ở đầu file.
+> Các đoạn dưới đây là snapshot lịch sử. Current source reconciliation ngày 2026-12-20 phía trên là nguồn trạng thái hiện hành; các mô tả blocker cũ trong snapshot không còn là publication gate của scope đã công bố.
 
 ### Trích từ DD nguồn: 1. Tổng quan
 
@@ -71,7 +83,7 @@ SH-02 cho phép khách gửi email và mật khẩu, xử lý lỗi đăng nhậ
 
 **Điều kiện trước:** Người dùng mở route công khai `/login`; không cần token để hiển thị form. **Điều kiện sau hiện tại:** lỗi hiển thị tại form; success #03 được chuyển vào session manager theo role; Student phải qua #04 trước khi tới `/student`; Mentor/Admin tới role shell tương ứng. Không có `returnTo`. Runtime chưa xác minh.
 
-**Lý do DD BLOCKED:** hợp đồng thành công API #03 trong danh mục (201, chỉ UserProfile) khác AC-02/nguồn hiện tại (200, hồ sơ và token); chính sách lưu/refresh phiên và route theo vai trò cũng chưa được duyệt. Tài liệu giữ rõ các nhánh bằng chứng nhưng chưa thể làm hợp đồng triển khai duy nhất. Source API có mặt không chứng minh Study Web hoặc môi trường runtime đã nối.
+**Historical gate (superseded):** the earlier API #03 catalog mismatch and role-routing uncertainty were reconciled to the current source contract. Runtime and live deployment remain unverified.
 
 DD này tách riêng ba loại bằng chứng:
 
@@ -85,7 +97,7 @@ DD này tách riêng ba loại bằng chứng:
 |---|---|---|
 | Angular Study Web source/package | Có Angular 22 app, package manifest và Admin/Student/System routes | SOURCE_PRESENT |
 | SH-02 route/page | `/login` qua SharedLayout tới SH02Page; unit spec 3/3 và app route spec 6/6 pass | SOURCE_WIRED; BROWSER_RUNTIME_NOT_VERIFIED |
-| SH-02 API/session | Submit calls #03; role session accepts returned credentials in memory; Student additionally calls #04; no persistent token storage or `returnTo` | SOURCE_WIRED_PARTIAL; API #03 contract discrepancy and runtime remain open |
+| SH-02 API/session | #03 dispatches to the matching role session; access token stays in memory, refresh token is stored in role-specific `localStorage`, and Student additionally calls #04; no `returnTo` | SOURCE_WIRED; local token storage/refresh source is present; live runtime remains unverified |
 | .agents/web-work/study/AGENTS.md và INDEX.md | Context pages hiện tại được khai báo trong context map/manifest; runtime deploy chưa xác minh | CONTEXT_VERIFIED; DEPLOYMENT_NOT_VERIFIED |
 | screen.png gốc | 1280×1024; nhìn thấy ảnh trống | PRESENT_BUT_BLANK |
 | code.html gốc | Có bố cục đăng nhập, biểu mẫu và điều khiển; tải Tailwind/Google assets từ xa | DESIGN_SOURCE_ONLY |

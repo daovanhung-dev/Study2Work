@@ -20,7 +20,7 @@
 | `ME-14-EV-013` | `Source heading` / E12 — Help và footer links | See source event detail below |
 | `ME-14-EV-014` | `Source heading` / E13 — Stepper | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -104,7 +104,7 @@
 | 3 | Khi body #63 parse được. | Contract body: `recipients:string` CSV positive Student int64 IDs; `title:string` max 200; `content:int64`; `channels:string` CSV `PUSH`/`EMAIL`; strict extra fields forbidden. API không nhận course_id/file/Idempotency-Key. | Duplicate recipient/channel được dedupe trong source; recipients phải cùng nằm trong ít nhất một ACTIVE roster của course do Mentor trực tiếp sở hữu. Điều kiện common-course là local `DERIVED`. |
 | 4 | Request validation và auth. | Pydantic/FastAPI parsing có thể trả 422 trước handler. Với schema-valid body, Mentor Bearer guard runs first; sau đó parse CSV/scope checks. | 401 `DESIGN_AUTHENTICATION_REQUIRED`; 403 `DESIGN_ACCESS_DENIED`; 422 `DESIGN_VALIDATION_ERROR`. |
 | 5 | DB transaction. | Insert notification row cho mỗi recipient (`title`, content lưu dạng decimal string theo source, sender, shared Operation UUID, unread false); insert delivery row `QUEUED` theo từng channel. Response validate trước commit. | DB dependency unavailable 503 `DESIGN_DEPENDENCY_UNAVAILABLE`; projection/other error 500 `DESIGN_INTERNAL_ERROR`; rollback. Không có 202 trước commit. |
-| 6 | Thành công. | Return `success=true`, `businessCode=DESIGN_OPERATION_ACCEPTED`, HTTP 202; `data` là Operation projection gồm UUID `id`, kind `NOTIFICATION_DISPATCH`, status `QUEUED`, owner/timestamps; `meta.notification_ids` là int64 IDs theo recipient order. | “Accepted/queued”, chưa chứng minh delivered. Mapping/projection và contract còn Draft/DERIVED. |
+| 6 | Thành công. | Return `success=true`, `businessCode=DESIGN_OPERATION_ACCEPTED`, HTTP 202; `data` là Operation projection gồm UUID `id`, kind `NOTIFICATION_DISPATCH`, status `QUEUED`, owner/timestamps; `meta.notification_ids` là int64 IDs theo recipient order. | “Accepted/queued”, chưa chứng minh delivered. Mapping/projection và contract còn unpublished/DERIVED. |
 | 7 | Handoff trạng thái sau accept. | Nếu cần status, API #64 path là `/api/v1/mentor/notifications/{notification_id}/status` với từng notification ID int64. #18 không có route, ID/lifecycle unresolved, và không nằm trên AC-25 edge. | Không thay `notification_id` bằng `data.id`; worker/provider chưa wired nên queued có thể tiếp tục tồn tại. |
 | 8 | Retry sau timeout. | #63 không nhận idempotency key. | Có duplicate batch risk; retry UX/policy cần quyết định; không tự retry. |
 

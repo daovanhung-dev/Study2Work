@@ -1,8 +1,8 @@
 # AD-25 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
-> **T041 approved-policy update (2026-11-19):** Accepted formats are CSV/XLSX/PDF. Export targets an owner-only UUID Operation with `PENDING|SUCCEEDED|FAILED`; a completed artifact uses a signed URL valid for one hour. This supersedes older Draft-only statements for these choices. The #103 response field, export producer/poll mapping, filter serialization, artifact URL field, download endpoint/authorization and deployed runtime remain unresolved; no export or download caller is wired.
+> **T041 approved-policy update (2026-11-19):** Accepted formats are CSV/XLSX/PDF. Export targets an owner-only UUID Operation with `PENDING|SUCCEEDED|FAILED`; a completed artifact uses a signed URL valid for one hour. This supersedes older unpublished-only statements for these choices. The #103 response field, export producer/poll mapping, filter serialization, artifact URL field, download endpoint/authorization and deployed runtime remain unresolved; no export or download caller is wired.
 
 ### Current Study Client/Server source — 2026-11-20
 

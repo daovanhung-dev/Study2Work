@@ -28,7 +28,7 @@ inventory.
 | `ST-21-EV-008` | `ST21-EV-08` / ST21-EV-08 — Header và footer navigation | See source event detail below |
 | `ST-21-EV-009` | `ST21-EV-09` / ST21-EV-09 — Xử lý lỗi API/session/network | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

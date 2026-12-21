@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-12` |
 | Module | Mentor |
-| Route | `/mentor/support/:requestId` — Study Web route/page source is wired; runtime not verified |
+| Current source route | `/mentor/support/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | `DD BLOCKED` — loaded design, attachment UI and lifecycle policy remain open; #59/#60 page callers are source-wired, while #61 is deliberately gated pending approved readiness/confirmation rules; runtime `NOT VERIFIED`. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-27 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `DD BLOCKED` — loaded design, attachment UI and lifecycle policy remain open; #59/#60 page callers are source-wired, while #61 is deliberately gated pending approved readiness/confirmation rules; runtime `NOT VERIFIED`. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-12.md](../../screen_stitch/04_mentor/ME-12_trao-doi-va-dong-yeu-cau/ME-12.md), [ME-12_PLAN.md](../../screen_stitch/04_mentor/ME-12_trao-doi-va-dong-yeu-cau/ME-12_PLAN.md), [ME-12_markers.json](../../screen_stitch/04_mentor/ME-12_trao-doi-va-dong-yeu-cau/ME-12_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-12_trao-doi-va-dong-yeu-cau/code.html) in `screen_stitch`; retained as the design source. |
 
 ## Current implementation update — 2026-11-27
 
@@ -25,7 +29,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-24 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Thread message/attachment, reply composer, resolve sau khi đủ điều kiện. |
+| AC-24 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Thread message/attachment, reply composer, resolve sau khi đủ điều kiện. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -40,14 +44,13 @@
 | Current source/runtime | Study Web route/page/service | `#59/#60 WIRED; #61 GATED` / browser runtime `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-12 source screen.png](../../screen_stitch/04_mentor/ME-12_trao-doi-va-dong-yeu-cau/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-12_trao-doi-va-dong-yeu-cau/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #59 → POST #60 reply → reload #59; PATCH #61 resolve sau xác nhận.
-- Priority: P2; Gate/source status: **R**; #59–#61 local route/module/query/model/test source-backed, migration 008 local; API DD Draft/DERIVED, live schema chưa verified. **BLOCK:** loaded thread/full-thread scale và attachment UI chưa có thiết kế; counter 2000 khác #60 không max; #61 không enforce tối thiểu một message, AC satisfaction/confirmation chưa chốt; #60 vẫn nhận reply sau RESOLVED/CANCELLED; POST retry không idempotent, GET refresh policy cần thống nhất; Socket/TLS, SLA, auto-settlement/survey là prototype claim; Student producer chưa có. Study Web source wires #59/#60 only; #61 remains gated and browser runtime is NOT VERIFIED.
+- Priority: P2; Gate/source status: **R**; #59–#61 local route/module/query/model/test source-backed, migration 008 local; API DD remains unpublished/DERIVED, live schema chưa verified. **BLOCK:** loaded thread/full-thread scale và attachment UI chưa có thiết kế; counter 2000 khác #60 không max; #61 không enforce tối thiểu một message, AC satisfaction/confirmation chưa chốt; #60 vẫn nhận reply sau RESOLVED/CANCELLED; POST retry không idempotent, GET refresh policy cần thống nhất; Socket/TLS, SLA, auto-settlement/survey là prototype claim; Student producer chưa có. Study Web source wires #59/#60 only; #61 remains gated and browser runtime is NOT VERIFIED.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -113,6 +116,6 @@ The current PNG/HTML only shows the initial empty-thread composition. It contain
 |---|---|---|
 | Screen assets | Original screen.png and code.html exist. HTML is static and has no scripts, API calls, socket, submit handler or route binding. | Static prototype only |
 | Study Web application | Route/page/service source and local page/service tests exist for #59/#60. #61 has no page caller. | Source-wired in part; authenticated browser/live runtime NOT VERIFIED |
-| API #59–#61 | Routes, module code, tests and API DD packages exist in Study Server. API DDs remain Draft — Needs Confirmation; key local schema/lifecycle choices are DERIVED. | Local source-backed; contract approval/live deployment unverified |
+| API #59–#61 | Routes, module code, tests and API DD packages exist in Study Server. API DDs remain not published because contract decisions remain open; key local schema/lifecycle choices are DERIVED. | Local source-backed; contract approval/live deployment unverified |
 | Database | Migration 008 and local support tables are checked in. Historical tests use fake DB sessions. | Live schema/deployment NOT VERIFIED |
 | Screen DD | Plan, marker JSON/SVG, annotated image and this A–F document are present. | DD BLOCKED by open UI/business decisions below |

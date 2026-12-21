@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-01` |
 | Module | Student |
-| Route | `/student` — route/page gate có trong Angular; runtime chưa được xác minh |
+| Current source route | `/student` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; data mapping/orchestration vẫn `DD BLOCKED`. Current source status: `IMPLEMENTATION PARTIAL`; `/student`, #20 and #38 callers are present; #21/#43 remain unavailable to the dashboard; `RUNTIME NOT VERIFIED`. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished; data mapping/orchestration vẫn `DD BLOCKED`. Current source status: `IMPLEMENTATION PARTIAL`; `/student`, #20 and #38 callers are present; #21/#43 remain unavailable to the dashboard; `RUNTIME NOT VERIFIED`. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-01.md](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01.md), [ST-01_PLAN.md](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01_PLAN.md), [ST-01_markers.json](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Tổng quan khóa đang học, tiến độ, thành tích và thông báo; widget độc lập.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-13,AC-18,AC-20 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Tổng quan khóa đang học, tiến độ, thành tích và thông báo; widget độc lập. |
+| AC-13,AC-18,AC-20 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Tổng quan khóa đang học, tiến độ, thành tích và thông báo; widget độc lập. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -35,14 +39,13 @@
 | Runtime | Worklog/context Study Web | `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-01 source screen.png](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Chỉ sau role STUDENT hợp lệ; load #20/#21; thành tích #38, thông báo #43 lazy/parallel.
 - Priority: P1; expected contract remains `DD BLOCKED`; current implementation is `PARTIAL`; `RUNTIME NOT VERIFIED`. #20/#38 callers are source-wired; #20's current list projection differs from catalog `UserProfile`; #21 has a route but returns `UserProfile`, not progress; #43 remains gated because its source query depends on `notification_recipients`, absent from checked-in DDL. AC-13 empty behavior, AC-18 ordering, #38 award rules, #43 recipient/order semantics, and visual fidelity remain unresolved. The no-route/UNWIRED statements in the original DD snapshot are historical and superseded by the current-source notes below.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -58,7 +61,7 @@
 
 # ST-01 — Tổng quan học viên
 
-> **Trạng thái:** `DD BLOCKED`; `IMPLEMENTATION BLOCKED`; `RUNTIME NOT VERIFIED`. Tài liệu truy vết được inventory, activity và API catalog hiện có; không thể chốt data mapping, orchestration hoặc xử lý rỗng do #20/#21/#38/#43 đều Draft và không có route Study runtime.
+> **Trạng thái:** `DD BLOCKED`; `IMPLEMENTATION BLOCKED`; `RUNTIME NOT VERIFIED`. Tài liệu truy vết được inventory, activity và API catalog hiện có; không thể chốt data mapping, orchestration hoặc xử lý rỗng do #20/#21/#38/#43 đều unpublished và không có route Study runtime.
 
 ## Trích đoạn tổng quan từ DD nguồn
 
@@ -85,7 +88,7 @@
 - AC-18 yêu cầu #21 aggregate, chọn một course, #37 detail progress, #38 achievement rồi render. Inventory ST-01 và ST-20 lại xem #21/#38 là các widget độc lập. Không suy luận thời điểm gọi #38 hoặc ép ST-01 theo chuỗi chi tiết AC-18.
 - AC-20 định nghĩa #43 lấy notification list/unread badge; #44/#45 thực hiện mark-read ở luồng notification center. ST-01 chỉ có link tới ST-26, không có mutation event.
 - API catalog contract được giữ nguyên: #20 GET `/api/v1/users/me/courses`; #21 GET `/api/v1/users/me/progress`; #38 GET `/api/v1/users/me/achievements`; #43 GET `/api/v1/users/me/notifications`. Không dùng các endpoint path khác xuất hiện trong HTML.
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và [AC activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) là nguồn quy trình; API catalog/DD và current source là các bằng chứng riêng.
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và [AC activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) là nguồn quy trình; API catalog/DD và current source là các bằng chứng riêng.
 
 ### A.3. Current behavior và tài sản
 
@@ -93,19 +96,19 @@
 - `code.html` là static hand-off page, SHA-256 `f9870e9e6ec797ee96f340d663efaa9904ae1c5b5f3300be140575c50244770f`. Nội dung có status gate, nguyên tắc zero synthetic data, bốn widget unavailable và endpoint matrix; không có API `fetch`/XHR, forms, inputs, buttons, data binding hoặc app handler. Có Tailwind CDN/config, ba remote Google Fonts imports và 13 anchor `href="#"`; nhãn `data-path` không tạo route.
 - Endpoint matrix trong HTML ghi #20 `/api/v1/courses/enrolled`, #21 `/api/v1/students/progress`, #38 `/api/v1/achievements`, #43 `/api/v1/notifications/latest`. Cả bốn khác path trong API catalog. Đặc biệt “latest” không có ordering được khóa cho #43.
 - Study Web hiện không có editable `src`, package manifest, router hoặc Student `/student` route. Current ignored `dist` chỉ là build artifact; serving/deployment chưa được xác minh.
-- Exact-path search trong `apps/study-server/app/api/v1.py`, `app/modules/` và `tests/` không thấy #20/#21/#38/#43. API DDs của bốn endpoint đều `Draft — Needs Confirmation`; không có query, response projection hoặc DB side effect runtime để truy vết.
+- Exact-path search trong `apps/study-server/app/api/v1.py`, `app/modules/` và `tests/` không thấy #20/#21/#38/#43. API DDs của bốn endpoint đều `not published because contract decisions remain open`; không có query, response projection hoặc DB side effect runtime để truy vết.
 - Tên “Nguyễn Văn A”, “Hợp đồng chờ kích hoạt”, “WCAG 2.1 AA Compliant” và nội dung gateway trong ảnh/HTML là static UI copy; không xác nhận current user, API health, accessibility audit, chữ ký/chứng chỉ hoặc notification transport.
 
 ### A.4. Ma trận API và source status
 
 | API | Request theo catalog | Response / statuses theo catalog | Current source và điểm chưa chốt |
 |---|---|---|---|
-| #20 | `GET /api/v1/users/me/courses`; Student Bearer; `status?:string`, `page?:int32`; body không khai báo. | `ApiEnvelope<UserProfile>`; 200 `DESIGN_RESOURCE_RETRIEVED`; 401/403/422/500 theo catalog. | `NOT_FOUND` route/module/query/test. Draft Q-20-01…05: catalog UserProfile khác danh sách Course của AC-13; status predicate/enum, page semantics, empty wire shape và JWT subject → Enrollment ownership chưa xác nhận. |
-| #21 | `GET /api/v1/users/me/progress`; Student Bearer; query ghi `course_id list hoặc aggregate?:string`; body không khai báo. | `ApiEnvelope<UserProfile>`; 200 `DESIGN_RESOURCE_RETRIEVED`; 401/403/500. | `NOT_FOUND` route/module/query/test. Draft Q-21-01…05: selector grammar, nguồn/công thức progress, response schema/merge key, user binding và no-enrollment/no-progress shape chưa chốt. |
-| #38 | `GET /api/v1/users/me/achievements`; Student Bearer; `course_id?:int64`; body không khai báo. | `ApiEnvelope<Page<Achievement>>`; catalog fields `id`, `code`, `title`, `awarded_at`, `course_id?`; 200/401/403/500. | `NOT_FOUND` route/module/query/test. Draft Q-01…06 về award criteria, projection/source, filter/access, pagination/order/empty và query validation. Không có contract cho certificate, proof, KPI hoặc signature. |
-| #43 | `GET /api/v1/users/me/notifications`; Student Bearer; `unread_only?:boolean`, `page?:int32`; body không khai báo. | `ApiEnvelope<Page<Notification>>`; 200/401/403/500. | `NOT_FOUND` route/module/query/test. Draft Q-43-01…07: recipient/broadcast, channels/status, read timestamps, pagination/order, timezone/null behavior và error envelope chưa được chốt. |
+| #20 | `GET /api/v1/users/me/courses`; Student Bearer; `status?:string`, `page?:int32`; body không khai báo. | `ApiEnvelope<UserProfile>`; 200 `DESIGN_RESOURCE_RETRIEVED`; 401/403/422/500 theo catalog. | `NOT_FOUND` route/module/query/test. Open questions Q-20-01…05: catalog UserProfile khác danh sách Course của AC-13; status predicate/enum, page semantics, empty wire shape và JWT subject → Enrollment ownership chưa xác nhận. |
+| #21 | `GET /api/v1/users/me/progress`; Student Bearer; query ghi `course_id list hoặc aggregate?:string`; body không khai báo. | `ApiEnvelope<UserProfile>`; 200 `DESIGN_RESOURCE_RETRIEVED`; 401/403/500. | `NOT_FOUND` route/module/query/test. Open questions Q-21-01…05: selector grammar, nguồn/công thức progress, response schema/merge key, user binding và no-enrollment/no-progress shape chưa chốt. |
+| #38 | `GET /api/v1/users/me/achievements`; Student Bearer; `course_id?:int64`; body không khai báo. | `ApiEnvelope<Page<Achievement>>`; catalog fields `id`, `code`, `title`, `awarded_at`, `course_id?`; 200/401/403/500. | `NOT_FOUND` route/module/query/test. Open questions Q-38-01…06 về award criteria, projection/source, filter/access, pagination/order/empty và query validation. Không có contract cho certificate, proof, KPI hoặc signature. |
+| #43 | `GET /api/v1/users/me/notifications`; Student Bearer; `unread_only?:boolean`, `page?:int32`; body không khai báo. | `ApiEnvelope<Page<Notification>>`; 200/401/403/500. | `NOT_FOUND` route/module/query/test. Open questions Q-43-01…07: recipient/broadcast, channels/status, read timestamps, pagination/order, timezone/null behavior và error envelope chưa được chốt. |
 
-Tài liệu từng API: [#20](../../../../study-server/docs/dd/20_users_me_courses/02_Overview.md) / [questions](../../../../study-server/docs/dd/20_users_me_courses/OPEN_QUESTIONS.md), [#21](../../../../study-server/docs/dd/21_users_me_progress/02_Overview.md) / [questions](../../../../study-server/docs/dd/21_users_me_progress/OPEN_QUESTIONS.md), [#38](../../../../study-server/docs/dd/38_users_me_achievements/02_Overview.md) / [questions](../../../../study-server/docs/dd/38_users_me_achievements/OPEN_QUESTIONS.md), [#43](../../../../study-server/docs/dd/43_users_me_notifications/02_Overview.md) / [questions](../../../../study-server/docs/dd/43_users_me_notifications/OPEN_QUESTIONS.md). DDL/ERD là design evidence, không phải live schema proof.
+Tài liệu từng API: [#20](../../../../../apps/study-server/docs/dd/20_users_me_courses/02_Overview.md) / [API DD overview](../../../../../apps/study-server/docs/dd/20_users_me_courses/02_Overview.md), [#21](../../../../../apps/study-server/docs/dd/21_users_me_progress/02_Overview.md) / [API DD overview](../../../../../apps/study-server/docs/dd/21_users_me_progress/02_Overview.md), [#38](../../../../../apps/study-server/docs/dd/38_users_me_achievements/02_Overview.md) / [API DD overview](../../../../../apps/study-server/docs/dd/38_users_me_achievements/02_Overview.md), [#43](../../../../../apps/study-server/docs/dd/43_users_me_notifications/02_Overview.md) / [API DD overview](../../../../../apps/study-server/docs/dd/43_users_me_notifications/02_Overview.md). DDL/ERD là design evidence, không phải live schema proof.
 
 ### A.5. Discrepancies, bảo mật và visual target
 
@@ -127,7 +130,7 @@ Tài liệu từng API: [#20](../../../../study-server/docs/dd/20_users_me_cours
 ### A.6. Nguồn
 
 - [Inventory](../../list_screen.md), [source screenshot](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/screen.png), [HTML companion](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/code.html), [plan](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01_PLAN.md).
-- [API catalog](../../../../../docs/lists/list_api.md), [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
-- API DD/open questions: [#20](../../../../study-server/docs/dd/20_users_me_courses), [#21](../../../../study-server/docs/dd/21_users_me_progress), [#38](../../../../study-server/docs/dd/38_users_me_achievements), [#43](../../../../study-server/docs/dd/43_users_me_notifications).
-- [DB table guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy DDL](../../../../../infra/postgres/study-server/DB.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql).
-- [Study Web design target](../../../../../.agents/web-study/design.md), [Study route inventory](../../../../../.agents/server-study/apis/declared-routes.md), [markers](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01_markers.json), [overlay](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01_markers_overlay.svg), [annotated image](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/screen_annotated.png).
+- [API catalog](../../../../../docs/lists/list_api.md), [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
+- API DD/open questions: [#20](../../../../../apps/study-server/docs/dd/20_users_me_courses), [#21](../../../../../apps/study-server/docs/dd/21_users_me_progress), [#38](../../../../../apps/study-server/docs/dd/38_users_me_achievements), [#43](../../../../../apps/study-server/docs/dd/43_users_me_notifications).
+- [DB table guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [legacy DDL](../../../../../infra/postgres/study-server/study.sql), [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql).
+- [Study Web design target](../../../../../../.agents/web-study/design.md), [Study route inventory](../../../../../../.agents/server-study/apis/declared-routes.md), [markers](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01_markers.json), [overlay](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01_markers_overlay.svg), [annotated image](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/screen_annotated.png).

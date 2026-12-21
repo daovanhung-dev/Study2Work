@@ -11,7 +11,7 @@
 | `ST-02-EV-006` | `ST02-EV-05` / `ST02-EV-05` — Footer navigation | See source event detail below |
 | `ST-02-EV-007` | `Source heading` / API #04 contract/source matrix | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -75,7 +75,7 @@
 | DB effect | Read current user profile. | Single `users` SELECT by `users.id`; no joins/writes/external service. Candidate schema is not live verification. |
 | Missing profile fields | `bio` optional at catalog; AC-02 says permissions. | Neither is selected, modeled or serialized by API #04. |
 
-API #04 DD status is `Draft — Needs Confirmation`. Checked-in `infra/postgres/study-server/DB.sql` defines `status VARCHAR(20) DEFAULT 'ACTIVE'` without `NOT NULL`, while current `UserProfile.status` requires a string. A null status therefore causes source model validation to map an otherwise found row to 500; the deployed schema is not verified.
+API #04 DD status is `not published because contract decisions remain open`. Checked-in `infra/postgres/study-server/study.sql` defines `status VARCHAR(20) DEFAULT 'ACTIVE'` without `NOT NULL`, while current `UserProfile.status` requires a string. A null status therefore causes source model validation to map an otherwise found row to 500; the deployed schema is not verified.
 
 ## Trace links
 - [UI Elements](01-ui-elements.md) · [API Integration](04-api-integration.md) · [Business Rules](05-business-rules.md) · [Navigation](06-navigation.md) · [Test Cases](07-test-cases.md)

@@ -1,15 +1,36 @@
 # ST-09 — UI Elements
 
-## Current-source reconciliation — 2026-11-20
+## Firefox capture of current Study Web source
 
-ST-09 requests #20 with `status=ACTIVE` and rejects any page containing a different enrollment state before rendering. The course badge translates the validated state to “Đang hoạt động”; the backend value remains unchanged for request and guard logic. The element table below describes the original static mockup.
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-09_markers.json](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/ST-09_markers.json).
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a.is-current` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1083, 12, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1139, 14, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1307, 12, 101, 44` |
+| `UI-012` | `nav` | `nav.course-overview__crumbs.crumbs` | Breadcrumb | `284, 93, 1120, 19` |
+| `UI-013` | `a` | `a` | Tổng quan | `284, 93, 60, 19` |
+| `UI-014` | `a` | `a` | Khóa học của tôi | `364, 93, 93, 19` |
+| `UI-015` | `header` | `header.course-overview__banner.api-card` | Tổng quan khóa học Tiến độ và nội dung khóa học. | `284, 152, 1120, 133` |
+| `UI-016` | `h1` | `h1` | Tổng quan khóa học | `309, 187, 326, 42` |
+| `UI-017` | `section` | `section.course-overview__error.api-error` | Không thể hoàn tất yêu cầu. Không thể kết nối lúc này. Vui lòng thử lại. Thử lại | `284, 325, 1120, 139` |
+| `UI-018` | `button` | `button.api-button` | Thử lại | `301, 403, 79, 44` |
+| `UI-019` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
 
-## 2. Danh sách phần tử
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-09-EL-001` | `ST09-EL-01` | Study2Work LMS brand and school icon |
@@ -24,7 +45,7 @@ ST-09 requests #20 with `status=ACTIVE` and rejects any page containing a differ
 | #10 | `ST-09-EL-010` | `ST09-EL-10` | Policy icon, title/copy about APIs #09/#20/#37, and RESTRICTED_ACCESS badge |
 | #11 | `ST-09-EL-011` | `ST09-EL-11` | Quay lại Khóa học của tôi (ST-08) |
 | #12 | `ST-09-EL-012` | `ST09-EL-12` | Kiểm tra quyền học bài (ST-10) |
-| #13 | `ST-09-EL-013` | `ST09-EL-13` | Hồ sơ kỹ thuật bàn giao / Developer Hand-off Specification and v1.2 Draft Refined badge |
+| #13 | `ST-09-EL-013` | `ST09-EL-13` | Hồ sơ kỹ thuật bàn giao / Developer Hand-off Specification and v1.2 unpublished Refined badge |
 | #14 | `ST-09-EL-014` | `ST09-EL-14` | Pre-condition, curriculum-integrity and progress-mapping statements |
 | #15 | `ST-09-EL-015` | `ST09-EL-15` | Ocean Blue anchor, 4px spacing, elevation and layout-width rows |
 | #16 | `ST-09-EL-016` | `ST09-EL-16` | WCAG contrast, keyboard navigation and aria-live claims |
@@ -33,7 +54,7 @@ ST-09 requests #20 with `status=ACTIVE` and rejects any page containing a differ
 | #19 | `ST-09-EL-019` | `ST09-EL-19` | © 2025 Study2Work LMS and WCAG 2.1 AA Compliant chip |
 | #20 | `ST-09-EL-020` | `ST09-EL-20` | Điều khoản dịch vụ, Chính sách bảo mật, Trợ giúp |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -66,9 +87,9 @@ Các marker đánh số 1–20 khớp [screen_annotated.png](../../screen_stitch
 
 Inventory yêu cầu outline, per-lesson progress, course context và các nhánh loading/not-enrolled/no-lessons. Asset không có course title/header detail, lesson rows/cards, progress meter, completion state, empty state, loading skeleton, error/retry control hoặc progress-to-ST-21 action. Không gán Element ID cho controls chưa có hình. Chúng phải được bổ sung/duyệt trước khi DD READY.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: enrolled/not-enrolled/loading/no-lessons
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/ST-09.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

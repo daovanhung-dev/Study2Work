@@ -12,7 +12,7 @@
 | `AD-10-EV-007` | `Source heading` / EV-07 — Pagination | See source event detail below |
 | `AD-10-EV-008` | `Source heading` / EV-08 — Shell, status, policy và footer affordances | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

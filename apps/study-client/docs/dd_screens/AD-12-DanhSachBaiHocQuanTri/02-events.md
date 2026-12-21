@@ -13,7 +13,7 @@
 | `AD-12-EV-008` | `Source heading` / EV-08 — Chọn “Thêm bài học mới” | See source event detail below |
 | `AD-12-EV-009` | `Source heading` / EV-09 — Shell, compliance copy, footer và trạng thái tĩnh | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

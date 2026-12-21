@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -97,6 +96,6 @@ flowchart TD
 - HTML có 7 anchors: `/student/courses` (5), `/student` (1), `/student/progress` (1). Không có `<video>`, `<audio>`, `<iframe>`, `<source>`, `<form>`, `<input>`, `<canvas>`, `<button>` hoặc inline event handler. Hai script tag chỉ nạp Tailwind CDN và Tailwind config; không có fetch/API/product logic.
 - Study Web editable source/package/router không có trong checkout. Context ghi Study Web UNWIRED và ignored `dist` chỉ có `/`; không có runtime ST-11 để kiểm chứng.
 - Exact search trên `apps/study-server/app/api/v1.py`, `app/modules/`, `tests/` không tìm thấy Student endpoints #24–#27 hoặc focused tests. Router có các Admin `/admin/lessons*` APIs #82–#86; role/path/use case khác.
-- API #24–#27 catalog/DD là declaration; tất cả API DD đang Draft — Needs Confirmation. Không có query, mutation hay response assembly source để truy vết.
-- Hai DDL candidate không cùng schema contract: `infra/postgres/study-server/DB.sql` mô tả legacy BIGINT `lessons`/`resources`/`lesson_progress`; `infra/postgres/02_study_db.sql` mô tả V1-PILOT UUID/versioned `lessons`, `lesson_progress_facts` và `block_progress_facts`. V1-PILOT `lesson_progress_facts` không có `position` hoặc `percent`; `block_progress_facts.last_position_seconds` thuộc content block và không chứng minh được mapping lesson-level của #25. Các artifact không chứng minh live schema.
+- API #24–#27 catalog/DD là declaration; tất cả API DD đang not published because contract decisions remain open. Không có query, mutation hay response assembly source để truy vết.
+- Hai DDL candidate không cùng schema contract: `infra/postgres/study-server/study.sql` mô tả legacy BIGINT `lessons`/`resources`/`lesson_progress`; `infra/postgres/02_study_db.sql` mô tả V1-PILOT UUID/versioned `lessons`, `lesson_progress_facts` và `block_progress_facts`. V1-PILOT `lesson_progress_facts` không có `position` hoặc `percent`; `block_progress_facts.last_position_seconds` thuộc content block và không chứng minh được mapping lesson-level của #25. Các artifact không chứng minh live schema.
 - Trong legacy BIGINT DDL candidate, `lessons.course_id` và `resources.lesson_id` nullable; `lessons` có `content`, `video_url`, `sort_order`, `status`; `resources` có `resource_type`, `url` nhưng không có `visibility`; `lesson_progress` có `status`, `progress_percent`, `last_accessed_at`, `completed_at`, không có `position` hoặc unique `(user_id, lesson_id)`. Không xác nhận live schema.

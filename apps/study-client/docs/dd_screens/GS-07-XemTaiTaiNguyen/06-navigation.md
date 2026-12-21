@@ -5,7 +5,7 @@
 ## 1. Route definition
 - Current route in inventory: `/resources/:resourceId`
 - Status: Study Web source consumes `resourceId` and calls #12; return destination uses optional `courseId` or `lessonId`. Runtime/deployment is not verified.
-- Route params/types: `resourceId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `resourceId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -24,7 +24,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: explicit contextual return links; browser history fallback is not customized.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route reads current path/query params; deployed runtime remains unverified.
 - Invalid/missing ID: current page shows a neutral invalid-resource state; #12 validates server-side path as signed-int64.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

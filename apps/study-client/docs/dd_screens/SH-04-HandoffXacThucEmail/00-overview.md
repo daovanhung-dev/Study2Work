@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `SH-04` |
 | Module | Shared / Auth / System |
-| Route | `/register/verification` — Shared route và SH-04 caller có trong source; browser runtime chưa xác minh |
+| Current source route | `/register/verification` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | SH-04 hoàn thiện 100% theo rubric tĩnh UI/UX/logic/API trong phạm vi API #02 accepted-stub; no actual email or account verification is claimed. Focused tests pass; browser/runtime is not verified. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | SH-04 hoàn thiện 100% theo rubric tĩnh UI/UX/logic/API trong phạm vi API #02 accepted-stub; no actual email or account verification is claimed. Focused tests pass; browser/runtime is not verified. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [SH-04.md](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/SH-04.md), [SH-04_PLAN.md](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/SH-04_PLAN.md), [SH-04_markers.json](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/SH-04_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Hiển thị trạng thái yêu cầu gửi email; chưa có API xác nhận OTP/link.
@@ -20,7 +24,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-01 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Hiển thị trạng thái yêu cầu gửi email; chưa có API xác nhận OTP/link. |
+| AC-01 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Hiển thị trạng thái yêu cầu gửi email; chưa có API xác nhận OTP/link. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -36,8 +40,8 @@
 | Browser runtime | Worklog/context Study Web | `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [SH-04 source screen.png](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Current source flow: a valid #01 response exposes an explicit SH-03 action; it stores `id/email` in memory and navigates to SH-04. SH-04 consumes that handoff once and calls #02 only after a second explicit action; direct entry/reload has no handoff and sends no request.
 - Target flow: POST #2 with user_id/email after registration; accepted from the current stub does not prove delivery or verification.
 
@@ -49,10 +53,9 @@
 - Priority: P1; Gate/source status: **S**; **BLOCK:** Email provider mới là stub, chưa có confirm endpoint
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — SH-03→SH-04 one-use memory handoff and explicit #02 source caller added; updated current-source evidence. Real delivery/account verification remain blocked; tests/build/lint/browser not run.
 - 2026-11-17 — SH-04 static information route/page and optional SH-03 link added; API #02, data handoff and verification flow remain blocked/unwired.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -99,7 +102,7 @@ Tài liệu phân biệt ba loại căn cứ:
 - [Ảnh gốc](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/screen.png) và [ảnh có đánh số](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/screen_annotated.png) được giữ tách biệt. Ảnh chú thích có kích thước 3200×2560, gấp đôi mỗi chiều so với ảnh nguồn.
 - Mười hai số chú thích khớp [bản đồ số](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/SH-04_markers.json) và bảng phần tử ở §4. Ảnh gốc/HTML gốc không bị sửa.
 - Tệp tham khảo [DESIGN.md](../../screen_stitch/90_reference/study2work-lms-design-system/DESIGN.md) có mâu thuẫn nội bộ: YAML khai báo `primary: #004ac6`, còn phần văn xuôi gọi `#2563EB` là màu chính. HTML mẫu dùng cả `#004ac6` và `#2563eb` ở các token khác nhau.
-- Hướng dẫn [Study Web](../../../../../.agents/web-study/design.md) là đích giao diện Study: `ocean-primary: #0B5F8A`, ưu tiên Inter có sẵn hoặc phông chữ hệ thống, không tải phông từ xa, điều khiển tối thiểu 44px, có chỉ báo tiêu điểm bàn phím rõ, hỗ trợ bàn phím và giảm chuyển động. Không sao chép nguyên mã màu mâu thuẫn từ tài liệu tham khảo.
+- Hướng dẫn [Study Web](../../../../../../.agents/web-study/design.md) là đích giao diện Study: `ocean-primary: #0B5F8A`, ưu tiên Inter có sẵn hoặc phông chữ hệ thống, không tải phông từ xa, điều khiển tối thiểu 44px, có chỉ báo tiêu điểm bàn phím rõ, hỗ trợ bàn phím và giảm chuyển động. Không sao chép nguyên mã màu mâu thuẫn từ tài liệu tham khảo.
 - HTML mẫu nạp Tailwind và Plus Jakarta Sans từ CDN. Đây là cách dựng của tài sản mẫu, không phải phụ thuộc đã được chấp thuận cho Study Web.
 - Nhãn kiểm định WCAG AA ở ảnh là nội dung đồ họa; phiên này chưa đo tương phản hoặc kiểm tra khả năng tiếp cận.
 

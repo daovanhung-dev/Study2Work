@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-13` |
 | Module | Admin |
-| Route | `/admin/lessons/:lessonId` — route trong inventory, không phải xác nhận router runtime |
+| Current source route | `/admin/lessons/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: **Detailed Design:** `DD BLOCKED` · **Implementation:** `PARTIAL SOURCE` (AD-12 safe-ID link → AD-13 signed-int64 guard → GET #83) · **Current local tests:** AD-13 page spec 5/5; browser `NOT VERIFIED`<br> |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-27 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: **Detailed Design:** `DD BLOCKED` · **Implementation:** `PARTIAL SOURCE` (AD-12 safe-ID link → AD-13 signed-int64 guard → GET #83) · **Current local tests:** AD-13 page spec 5/5; browser `NOT VERIFIED`<br> |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-13.md](../../screen_stitch/05_admin/AD-13_chi-tiet-bai-hoc-quan-tri/AD-13.md), [AD-13_PLAN.md](../../screen_stitch/05_admin/AD-13_chi-tiet-bai-hoc-quan-tri/AD-13_PLAN.md), [AD-13_markers.json](../../screen_stitch/05_admin/AD-13_chi-tiet-bai-hoc-quan-tri/AD-13_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-13_chi-tiet-bai-hoc-quan-tri/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Hiển thị đúng Lesson fields từ #83; linked progress/resources/metrics chỉ sau khi có contract riêng. Mở AD-14 bằng cùng numeric `Lesson.id`.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-34 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Hiển thị đúng Lesson fields từ #83; linked progress/resources/metrics chỉ sau khi có contract riêng. Mở AD-14 bằng cùng numeric `Lesson.id`. |
+| AC-34 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Hiển thị đúng Lesson fields từ #83; linked progress/resources/metrics chỉ sau khi có contract riêng. Mở AD-14 bằng cùng numeric `Lesson.id`. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current runtime | Angular AD-12/AD-13 routes, services and focused specs | `ROUTED / API-BACKED`; current AD-13 page spec passes 5/5; full Study Web suite passes 102/365; browser `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-13 source screen.png](../../screen_stitch/05_admin/AD-13_chi-tiet-bai-hoc-quan-tri/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-13_chi-tiet-bai-hoc-quan-tri/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: AD-12 numeric `Lesson.id` → GET #83 `ApiEnvelope<Lesson>`; local #83 trả 7 fields, loại `DELETED`, không đọc dependencies/metrics; API #86 tự kiểm tra progress/resources/uploads khi delete. Không gọi Student #24 thay API Admin.
-- Priority: P1; Gate/source status: **R** local #83 route/module/query/model/test source and Angular AD-12→AD-13 caller/page/spec; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** supported Lesson fields and states are rendered; AC dependencies chưa có output rule; course title/type/resource/progress/metrics/SSE fields thiếu; ADMIN vs lesson-management permission, legacy/V1-PILOT schema, nullable required fields/status enum còn mở. The current AD-13 page spec passes 5/5; earlier 6 Angular and 15 API #83 test results are historical mock/fake-session evidence. Browser/live DB `NOT VERIFIED`.
+- Priority: P1; Gate/source status: **R** local #83 route/module/query/model/test source and Angular AD-12→AD-13 caller/page/spec; API DD remains unpublished. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** supported Lesson fields and states are rendered; AC dependencies chưa có output rule; course title/type/resource/progress/metrics/SSE fields thiếu; ADMIN vs lesson-management permission, legacy/V1-PILOT schema, nullable required fields/status enum còn mở. The current AD-13 page spec passes 5/5; earlier 6 Angular and 15 API #83 test results are historical mock/fake-session evidence. Browser/live DB `NOT VERIFIED`.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -69,7 +72,7 @@ AC-34 node n5 ghi “Đọc lesson + dependencies”, nhưng không xác định
 - Bound query lấy tối đa một row từ candidate legacy `lessons` theo `id`, loại `status='DELETED'`; không áp dụng public `PUBLISHED` filter. Không join `courses`, không đọc `resources`/`lesson_progress`, không trả pagination/dependency data, không ghi hoặc commit.
 - Mapping dùng reusable API #09 `Lesson`: `id`, `course_id`, `name→title`, nullable `content`, nullable `video_url`, `sort_order→order`, `status`. Success HTTP 200 trả direct `data` object, `meta:{}` và trace ID. Row thiếu/mismatch hoặc required projection không hợp lệ→safe 500 + rollback; row vắng mặt/tombstone→404 + rollback; query error→safe 500 + rollback. Optional `content`/`video_url` null serialize thành JSON `null`.
 - Test source API #83 đã đọc, không chạy trong phiên này. Source tests dùng fake DB; historical API DD report ghi 15 focused passes nhưng không chứng minh live PostgreSQL/schema/deployment.
-- API #83 DD là `Draft — Needs Confirmation`. Legacy `lessons` DDL dùng BIGINT và cho phép nullable `course_id`, `sort_order`, `status`, trong khi Lesson response yêu cầu các field đó. V1-PILOT DDL dùng UUID/versioned lesson model với field khác; live schema chưa được xác minh.
+- API #83 DD là `not published because contract decisions remain open`. Legacy `lessons` DDL dùng BIGINT và cho phép nullable `course_id`, `sort_order`, `status`, trong khi Lesson response yêu cầu các field đó. V1-PILOT DDL dùng UUID/versioned lesson model với field khác; live schema chưa được xác minh.
 
 ### Tác nhân, điều kiện và quyền
 

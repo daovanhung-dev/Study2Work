@@ -137,7 +137,7 @@
 | Not found | Declared 404 `DESIGN_RESOURCE_NOT_FOUND`. | Invalid/non-positive/overflow ID, resource missing, hoặc parent check fail trả cùng 404/code. Parent check chỉ chạy nếu `lesson_id` khác null. |
 | Internal failure | Declared 500 `DESIGN_INTERNAL_ERROR`. | SQLAlchemy query error rollback và trả safe 500; Pydantic mapping error trả safe 500. |
 | Access and URL | AC-06 yêu cầu public-or-authorized, 403 khi không có quyền, và Object Storage signed URL cho private resource. | Current route không auth; không visibility/enrollment check, không signer; trả direct `resources.url`. Không có current 403/410/expiry contract. |
-| API DD/runtime label | API DD #12 `Draft — Needs Confirmation`; có dòng `RUNTIME_STATUS: ... DECLARED_NOT_RUNNABLE`. | `v1.py` compose #12 và test source tồn tại; đây là documentation/source discrepancy về local composition. Test source không được chạy; production/deployment/browser runtime vẫn chưa xác minh. |
+| API DD/runtime label | API DD #12 `not published because contract decisions remain open`; có dòng `RUNTIME_STATUS: ... DECLARED_NOT_RUNNABLE`. | `v1.py` compose #12 và test source tồn tại; đây là documentation/source discrepancy về local composition. Test source không được chạy; production/deployment/browser runtime vẫn chưa xác minh. |
 
 Catalog, API DD và current source không hoàn toàn cùng một mức bảo đảm. `resources.url`/`lesson_id` của legacy DDL khác nullable flags của model/contract; V1-PILOT DDL không có generic `resources` table. Live schema vẫn chưa xác minh.
 
@@ -178,7 +178,6 @@ Catalog, API DD và current source không hoàn toàn cùng một mức bảo đ
 - Source trace: [GS-07](../../screen_stitch/02_guest_discovery/GS-07_xem-tai-tai-nguyen/GS-07.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

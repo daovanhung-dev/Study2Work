@@ -10,7 +10,7 @@
 | `AD-04-EV-005` | `Source heading` / EV-05 — API docs, gate và manual support request | See source event detail below |
 | `AD-04-EV-006` | `Source heading` / EV-06 — Shell navigation, notifications, footer và status assertions | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 > Current Angular source: AD04 route/page and GET #69 caller exist; page state is `loading/loaded/error`, and the Save button is disabled with no #70 call. HTTP 401/403/404 produce different messages within the same `error` state. Runtime is not verified.
 

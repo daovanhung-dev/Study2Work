@@ -40,7 +40,7 @@ The focused AD-16 spec passes 10/10 tests. It covers #73 create options and coun
 - [x] Có ảnh gốc được giữ nguyên và annotated image 2×; 35 marker tuần tự, unique, bounded và ánh xạ một-một tới §C.
 - [x] Các element tĩnh, controls, trạng thái disabled, copy và navigation anchors quan sát được đều được mô tả.
 - [x] EV-01…EV-10 có trigger, đầu vào, bước xử lý, API boundary, kết quả và ngoại lệ; current behavior tách khỏi expected/candidate.
-- [x] API #88/#89 direct catalog được ghi tách biệt với local server source; API DD status vẫn Draft.
+- [x] API #88/#89 direct catalog được ghi tách biệt với local server source; API DD status vẫn unpublished.
 - [x] Thiếu detail GET, #89 body, question/course schema, form rules, permission, storage deployment và post-save navigation được ghi thành blocker; không tự thêm contract.
 - [ ] Có contract/decision để populate edit screen và question/choice builder.
 - [ ] Có request body/validation/permission mapping được owner duyệt và API DD #88/#89 không còn open cho các quyết định AD-16 cần dùng.
@@ -52,14 +52,14 @@ The focused AD-16 spec passes 10/10 tests. It covers #73 create options and coun
 
 - [Screen inventory row 74 và flow Admin quiz](../../list_screen.md)
 - [API catalog #87–#91](../../../../../docs/lists/list_api.md)
-- [AC-35 Admin quiz diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- [Study Server API #88 route](../../../../study-server/app/api/v1.py#L2435), [#89 route](../../../../study-server/app/api/v1.py#L2491)
-- [API #88 local models](../../../../study-server/app/modules/admin/api_88_admin_quizzes_create/models.py#L12), [validator](../../../../study-server/app/modules/admin/api_88_admin_quizzes_create/validate.py#L73), [handler](../../../../study-server/app/modules/admin/api_88_admin_quizzes_create/view.py#L271)
-- [API #89 validator](../../../../study-server/app/modules/admin/api_89_admin_quizzes_update/validate.py#L19), [query](../../../../study-server/app/modules/admin/api_89_admin_quizzes_update/query.py#L1), [handler](../../../../study-server/app/modules/admin/api_89_admin_quizzes_update/view.py#L310)
-- [Study Server database context for Quiz APIs](../../../../../.agents/server-study/database.md#api-88-admin-quiz-create)
+- [AC-35 Admin quiz diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- [Study Server API #88 route](../../../../../apps/study-server/app/api/v1.py#L2435), [#89 route](../../../../../apps/study-server/app/api/v1.py#L2491)
+- [API #88 local models](../../../../../apps/study-server/app/modules/admin/api_88_admin_quizzes_create/models.py#L12), [validator](../../../../../apps/study-server/app/modules/admin/api_88_admin_quizzes_create/validate.py#L73), [handler](../../../../../apps/study-server/app/modules/admin/api_88_admin_quizzes_create/view.py#L271)
+- [API #89 validator](../../../../../apps/study-server/app/modules/admin/api_89_admin_quizzes_update/validate.py#L19), [query](../../../../../apps/study-server/app/modules/admin/api_89_admin_quizzes_update/query.py#L1), [handler](../../../../../apps/study-server/app/modules/admin/api_89_admin_quizzes_update/view.py#L310)
+- [Study Server database context for Quiz APIs](../../../../../../.agents/server-study/database.md#api-88-admin-quiz-create)
 - [Migration 013](../../../../../infra/postgres/study-server/migrations/013_quiz_question_type_and_choice_order.sql)
-- [API #88 open questions](../../../../study-server/docs/dd/88_admin_quizzes_create/OPEN_QUESTIONS.md), [API #89 open questions](../../../../study-server/docs/dd/89_admin_quizzes_update/OPEN_QUESTIONS.md)
-- [Study Web target design](../../../../../.agents/web-study/design.md)
+- [API #88 overview](../../../../../apps/study-server/docs/dd/88_admin_quizzes_create/02_Overview.md), [API #89 overview](../../../../../apps/study-server/docs/dd/89_admin_quizzes_update/02_Overview.md)
+- [Study Web target design](../../../../../../.agents/web-study/design.md)
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
@@ -70,7 +70,7 @@ The focused AD-16 spec passes 10/10 tests. It covers #73 create options and coun
 3. [x] Lưu plan này trước marker JSON/SVG, annotated image hoặc AD-16 DD.
 4. [x] Tạo marker JSON/SVG và `screen_annotated.png`; static audit xác nhận source hashes, order, unique IDs, bounds, không overlap, tọa độ và visual legibility.
 5. [x] Viết DD A–F với event sequence, field/control table, API variants/errors, states, route handoffs, source citations và blockers.
-6. [x] Cập nhật inventory/API reverse index/global checkpoint/worklog; giữ API DDs Draft.
+6. [x] Cập nhật inventory/API reverse index/global checkpoint/worklog; giữ API DD remains unpublished.
 7. [x] Chạy static audit tài liệu/assets/links/counts/whitespace; không chạy application tests/runtime.
 8. [x] Chốt AD-16 only, report `DD BLOCKED`, `IMPLEMENTATION BLOCKED`, `RUNTIME NOT VERIFIED`; dừng trước AD-17.
 

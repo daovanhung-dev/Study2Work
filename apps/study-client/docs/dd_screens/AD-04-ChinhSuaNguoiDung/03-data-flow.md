@@ -48,7 +48,7 @@
 | `locked-prototype` | Trạng thái hiện tại của HTML/screenshot. | Controls và Save disabled; static badges không đáng tin như runtime. | Chỉ chuyển sang implementation states khi Study Web, contract và policy sẵn sàng. |
 | `loading` | EV-01 bắt đầu GET #69. | Loading shell; không edit/save. | 200 valid → `ready`; 401/403/404 → state tương ứng; 500/network/invalid response → `load-error`. |
 | `ready` | GET #69 success, actor permission/field policy cho phép xem. | Hiển thị allowed profile; edit có thể vẫn disabled nếu mutation blocker chưa giải quyết. | Change hợp lệ → `dirty`; route leave → EV-04. |
-| `dirty` | Draft khác baseline. | Có thay đổi chưa lưu; Save chỉ khả dụng khi body/policy đã duyệt. | Invalid → `validation-error`; submit hợp lệ → `saving`; cancel → EV-04. |
+| `dirty` | unpublished khác baseline. | Có thay đổi chưa lưu; Save chỉ khả dụng khi body/policy đã duyệt. | Invalid → `validation-error`; submit hợp lệ → `saving`; cancel → EV-04. |
 | `validation-error` | Client validation hoặc PUT 422. | Giữ draft; hiển thị lỗi theo field/message; không tự clear input. | Sửa input → `dirty`/`ready`; retry submit sau khi hợp đồng xác định. |
 | `saving` | PUT #70 đang xử lý. | Disable Save/duplicate submit; giữ draft. | 200 hợp lệ → `saved-refreshing`; 401/403/404/422/500/network → lỗi phù hợp. |
 | `saved-refreshing` | PUT trả 200 `DESIGN_RESOURCE_UPDATED`. | Mutation được xác nhận; GET #69 revalidation đang chạy. | GET 200 → navigate AD-03; GET lỗi → `saved-refresh-error`. |
@@ -86,7 +86,6 @@
 - Source trace: [AD-04](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

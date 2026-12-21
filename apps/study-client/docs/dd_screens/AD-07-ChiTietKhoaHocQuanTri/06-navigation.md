@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/admin/courses/:courseId`
 - Status: Angular Admin route/page and GET #74 caller exist; runtime/deployment are not verified.
-- Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `courseId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -20,7 +20,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: Angular route is declared; browser/deployment behavior is not verified.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -105,7 +104,7 @@ flowchart LR
 
 - **Trigger/type:** Click disabled “Xem danh sách bài học liên kết (AD-12)” (#42); target click only after route/query handoff is defined.
 - **Current behavior:** HTML button is disabled. It does not navigate.
-- **Target handoff:** API #82 catalog declares optional `course:int64`; local #82 route/view validates it and binds it to `lessons.course_id`. Thus `/admin/lessons?course=<Course.id>` is a source-supported route/query candidate. Inventory lists only `/admin/lessons`, so whether AD-07 should append this query still needs route approval. API #82 DD is Draft because catalog response `ApiEnvelope<Lesson>` conflicts with local list response `ApiEnvelope<Lesson[]>`.
+- **Target handoff:** API #82 catalog declares optional `course:int64`; local #82 route/view validates it and binds it to `lessons.course_id`. Thus `/admin/lessons?course=<Course.id>` is a source-supported route/query candidate. Inventory lists only `/admin/lessons`, so whether AD-07 should append this query still needs route approval. API #82 DD is unpublished because catalog response `ApiEnvelope<Lesson>` conflicts with local list response `ApiEnvelope<Lesson[]>`.
 - **Result:** Current button remains disabled. If the candidate handoff is approved, AD-12 calls #82 with the selected ID; AD-07 itself does not call #82. No #82 request is made by #74.
 
 ### EV-06 — Ánh xạ các trường Course

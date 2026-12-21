@@ -12,7 +12,7 @@
 |---|---|---|
 | `AD-15-EV-001` | `Source heading` / Response/error mapping cho EV-01, EV-05 và EV-08 | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -56,4 +56,4 @@
 ## Current-source addendum — 2026-12-14
 
 - The user authorized end-to-end search implementation using practical defaults. EV-02 now trims the submitted keyword, omits a blank value, sends `q` to API #87, and resets to page 1. Server matching is a case-insensitive literal substring of quiz name only; the prototype's code search is unsupported because the available model has no code field. The server bounds `q` at 120 characters after trim and applies the same predicate to count and list queries.
-- A 422 for an overlong keyword is a local DERIVED input-validation result after the Admin guard. The direct API contract remains Draft; no owner approval, live database, or browser runtime is implied.
+- A 422 for an overlong keyword is a local DERIVED input-validation result after the Admin guard. The direct API contract remains unpublished; no owner approval, live database, or browser runtime is implied.

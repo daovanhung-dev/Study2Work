@@ -22,7 +22,7 @@
 1. Expected route is `/student/notifications`; actor must be an authenticated Student per AC-20/catalog. Current Study Web has no router/component/guard, so no runtime redirect or previous-route behavior is known.
 2. Expected list load is `GET /api/v1/users/me/notifications` with Student Bearer token; only catalog inputs are optional `unread_only:boolean` and `page:int32`. Catalog gives no `size`, sort, category, date, or notification-type query. API #43 DD's omitted page=1, size=20 and newest-first sort are `DERIVED` and need approval.
 3. On 200 `DESIGN_RESOURCE_RETRIEVED`, expected envelope is `ApiEnvelope<Page<Notification>>`. Map only approved fields. Required `channels/status` have no approved physical source; read state, sender, category, count and deep link are absent. A complete populated card cannot currently be projected without resolution.
-4. Empty result is a possible Page state, but exact pagination/empty metadata is still in Draft API DD. HTTP 401/403/500 retain catalog codes. Client network/timeout/malformed envelope behavior and display copy are not defined by current Study Web.
+4. Empty result is a possible Page state, but exact pagination/empty metadata is still in unpublished API DD. HTTP 401/403/500 retain catalog codes. Client network/timeout/malformed envelope behavior and display copy are not defined by current Study Web.
 
 ### B.2. Bộ lọc và danh sách
 
@@ -77,7 +77,6 @@ Navigation links from inventory are ST-09/ST-17/ST-25. Screenshot links ST-19/ST
 - Source trace: [ST-26](../../screen_stitch/03_student/ST-26_thong-bao-hoc-vien/ST-26.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

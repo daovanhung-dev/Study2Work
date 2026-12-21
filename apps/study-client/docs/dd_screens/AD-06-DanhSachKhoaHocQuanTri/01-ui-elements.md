@@ -1,14 +1,54 @@
 # AD-06 — UI Elements
 
-> **Current Study Web source (2026-11-22):** `/admin/courses` renders AD06Page and calls #73. The Add control opens a course-create dialog, loads active mentors through #68 and submits through user-approved API #104. Search, filters, export/sync remain unavailable. Focused Angular spec: 8/8; browser runtime not verified.
+## Firefox capture of current Study Web source
 
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-06_markers.json](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/AD-06_markers.json).
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item.nav-item--current` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn khóa học | `280, 97, 232, 19` |
+| `UI-012` | `header` | `header.catalog-heading` | Danh sách khóa học Tìm kiếm và lọc khóa học theo từ khóa, trạng thái, giảng viên và danh mục. Tạo khóa học mới | `280, 143, 1128, 89` |
+| `UI-013` | `h1` | `h1` | Danh sách khóa học | `280, 143, 300, 38` |
+| `UI-014` | `button` | `button` | Xuất báo cáo CSV | `921, 188, 156, 44` |
+| `UI-015` | `button` | `button.catalog-action--review.course-review-queue-action` | Khóa học chờ duyệt | `1085, 188, 144, 44` |
+| `UI-016` | `button` | `button.catalog-action--primary` | Thêm khóa học mới | `1237, 188, 171, 44` |
+| `UI-017` | `article` | `article.summary-card` | Tổng số khóa học — Theo danh sách hiện tại | `280, 306, 272, 126` |
+| `UI-018` | `article` | `article.summary-card` | Khóa học trên trang — Kết quả đang hiển thị | `566, 306, 272, 126` |
+| `UI-019` | `article` | `article.summary-card` | Trang hiện tại — Vị trí trong danh sách | `851, 306, 272, 126` |
+| `UI-020` | `article` | `article.summary-card` | Hiển thị mỗi trang — Số mục trong một trang | `1136, 306, 272, 126` |
+| `UI-021` | `label` | `label.filter-field` | Tìm kiếm khóa học | `321, 496, 516, 69` |
+| `UI-022` | `input` | `#course-search` | Tên khóa học hoặc giảng viên | `321, 521, 516, 44` |
+| `UI-023` | `label` | `label.filter-field` | Trạng thái | `851, 496, 516, 69` |
+| `UI-024` | `select` | `#course-status` | Trạng thái | `851, 521, 516, 44` |
+| `UI-025` | `label` | `label.filter-field` | ID giảng viên | `321, 579, 516, 94` |
+| `UI-026` | `input` | `#course-mentor` | Tìm theo tên ở ô tìm kiếm | `321, 604, 516, 44` |
+| `UI-027` | `label` | `label.filter-field` | Danh mục Chưa thể tải danh mục khóa học. Hãy thử lại. | `851, 579, 516, 94` |
+| `UI-028` | `select` | `#course-category` | Danh mục Chưa thể tải danh mục khóa học. Hãy thử lại. | `851, 604, 516, 44` |
+| `UI-029` | `button` | `button.filter-apply` | Áp dụng bộ lọc | `1073, 727, 114, 44` |
+| `UI-030` | `button` | `button` | Khôi phục mặc định | `1196, 727, 171, 44` |
+| `UI-031` | `table` | `table` | Danh sách khóa học quản trị MÃ ĐỊNH DANH TÊN KHÓA HỌC GIẢNG VIÊN HƯỚNG DẪN TRẠNG THÁI THAO TÁC Không thể tải d | `281, 848, 1126, 305` |
+| `UI-032` | `td` | `td.table-state.table-state--error` | Không thể tải danh sách khóa học Study Server không thể tải dữ liệu lúc này. | `281, 892, 1126, 260` |
+| `UI-033` | `nav` | `nav.pagination-controls` | Phân trang khóa học | `1041, 1167, 348, 73` |
+| `UI-034` | `button` | `button` | Trang trước | `1059, 1182, 124, 44` |
+| `UI-035` | `button` | `button` | Trang sau | `1260, 1182, 112, 44` |
+| `UI-036` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1296, 1192, 49` |
+| `UI-037` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `12, 824, 64, 64` |
 
-## 2. Danh sách phần tử
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-06-EL-001` | `not supplied in marker JSON` | Study2Work LMS Admin Portal brand |
@@ -56,7 +96,7 @@
 | #43 | `AD-06-EL-043` | `not supplied in marker JSON` | RBAC standards footer link |
 | #44 | `AD-06-EL-044` | `not supplied in marker JSON` | Technical support footer link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -109,11 +149,11 @@ ID phải khớp [annotated screenshot](../../screen_stitch/05_admin/AD-06_danh-
 | #43 | RBAC standards footer link. | Anchor placeholder; does not verify RBAC policy. | Visible; navigation not wired; EV-08. |
 | #44 | System technical support footer link. | Anchor placeholder; no support page/service source. | Visible; navigation not wired; EV-08. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: initial/loading/ready/empty/out-of-range-empty/unauthorized/forbidden/validation-error/service-error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/AD-06.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)
 
 ### Current create-dialog source — 2026-11-22

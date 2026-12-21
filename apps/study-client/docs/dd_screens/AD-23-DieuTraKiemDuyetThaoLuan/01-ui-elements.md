@@ -1,11 +1,36 @@
 # AD-23 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-23_markers.json](../../screen_stitch/05_admin/AD-23_dieu-tra-kiem-duyet-thao-luan/AD-23_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item.nav-item--current` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn kiểm duyệt thảo luận | `284, 93, 375, 21` |
+| `UI-012` | `a` | `a` | Thảo luận được báo cáo | `446, 94, 146, 18` |
+| `UI-013` | `header` | `header.detail-heading` | Kiểm duyệt thảo luận Điều tra và kiểm duyệt thảo luận Xem thảo luận và bình luận trực tiếp, ghi nhận quyết địn | `284, 136, 1120, 95` |
+| `UI-014` | `h1` | `h1` | Điều tra và kiểm duyệt thảo luận | `284, 162, 652, 38` |
+| `UI-015` | `a` | `a.back-link` | Hàng đợi báo cáo | `1247, 161, 157, 44` |
+| `UI-016` | `section` | `section.detail-state.detail-state--error` | Không thể tải thảo luận Study Server không thể tải dữ liệu lúc này. Quay về hàng đợi | `284, 253, 1120, 235` |
+| `UI-017` | `a` | `a` | Quay về hàng đợi | `791, 413, 105, 40` |
+| `UI-018` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 851, 1192, 49` |
+| `UI-019` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-23-EL-001` | `AD23-EL-01` | Study2Work brand / portal mark |
@@ -54,7 +79,7 @@
 | #44 | `AD-23-EL-044` | `AD23-EL-44` | Footer RBAC standards link |
 | #45 | `AD-23-EL-045` | `AD23-EL-45` | Footer support link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -108,10 +133,10 @@ Coordinates below are marker centers in original `screen.png` pixels. Marker IDs
 | #44 / AD23-EL-44 | Footer RBAC standards link. | Static anchor `href="#"`; no target route or permission documentation binding. | EV-09 |
 | #45 / AD23-EL-45 | Footer support link. | Static anchor `href="#"`; no target route. | EV-09 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/reviewing/processing/resolved/conflict
 - Current Angular source (2026-11-20): the page shows loading/error states, a validated Discussion summary and direct comments after GET #98. The comment panel shows its empty copy when #98 returns an empty `comments` array. Report fields remain unavailable; moderation actions stay disabled. The numbered elements above describe the static Stitch prototype, so its placeholder/anchor behavior remains unchanged.
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-23_dieu-tra-kiem-duyet-thao-luan/AD-23.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

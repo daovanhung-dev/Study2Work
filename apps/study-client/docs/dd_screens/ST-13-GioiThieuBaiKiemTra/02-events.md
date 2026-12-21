@@ -10,7 +10,7 @@
 | `ST-13-EV-005` | `ST13-EV-05` / ST13-EV-05 — Header, breadcrumb, support và footer links | See source event detail below |
 | `ST-13-EV-006` | `Source heading` / Events không được suy ra từ static copy | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## Current source behavior — 2026-12-05
 

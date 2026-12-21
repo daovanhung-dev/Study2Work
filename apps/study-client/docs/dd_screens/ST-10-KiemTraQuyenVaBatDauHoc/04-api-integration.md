@@ -1,6 +1,6 @@
 # ST-10 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-20
 
@@ -12,7 +12,7 @@ stale #22 reads. It then navigates to ST-11, which calls #24. Current source
 discrepancy: #22 does not filter lesson status, and #23 does not independently
 check lesson/course publication. The client gate does not repair that
 server-side gap. See [the screen inventory](../../list_screen.md)
-and [T038 gap matrix](../../../../.agents/worklog/2026-11-17/T038-screen-gap-matrix.md)
+and [T038 gap matrix](../../../../../.agents/worklog/2026-11-17/T038-screen-gap-matrix.md)
 for current caller/source status; the excerpt below preserves design-time
 contracts.
 

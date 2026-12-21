@@ -45,10 +45,10 @@ Yêu cầu #05 và #06 độc lập: phản hồi danh mục không lọc hoặc
 
 | API | Phương thức và đường dẫn | Trạng thái nguồn | SH-01 sử dụng | Truy vết nguồn |
 |---|---|---|---|---|
-| #05 | GET /api/v1/categories | SOURCE_PRESENT; runtime chưa xác minh | Chỉ dải thông tin danh mục | [route](../../../../study-server/app/api/v1.py) → [view](../../../../study-server/app/modules/guest/api_05_categories/view.py) → [query](../../../../study-server/app/modules/guest/api_05_categories/query.py) → CategoryPage |
-| #06 | GET /api/v1/courses | SOURCE_PRESENT; runtime chưa xác minh | Một trang thẻ khóa học đã xuất bản | [route](../../../../study-server/app/api/v1.py) → [view](../../../../study-server/app/modules/guest/api_06_courses/view.py) → [validator](../../../../study-server/app/modules/guest/api_06_courses/validate.py) → [query](../../../../study-server/app/modules/guest/api_06_courses/query.py) → [mapper](../../../../study-server/app/modules/shared/course_catalog/helpers.py) → CoursePage |
+| #05 | GET /api/v1/categories | SOURCE_PRESENT; runtime chưa xác minh | Chỉ dải thông tin danh mục | [route](../../../../../apps/study-server/app/api/v1.py) → [view](../../../../../apps/study-server/app/modules/guest/api_05_categories/view.py) → [query](../../../../../apps/study-server/app/modules/guest/api_05_categories/query.py) → CategoryPage |
+| #06 | GET /api/v1/courses | SOURCE_PRESENT; runtime chưa xác minh | Một trang thẻ khóa học đã xuất bản | [route](../../../../../apps/study-server/app/api/v1.py) → [view](../../../../../apps/study-server/app/modules/guest/api_06_courses/view.py) → [validator](../../../../../apps/study-server/app/modules/guest/api_06_courses/validate.py) → [query](../../../../../apps/study-server/app/modules/guest/api_06_courses/query.py) → [mapper](../../../../../apps/study-server/app/modules/shared/course_catalog/helpers.py) → CoursePage |
 | #07 | GET /api/v1/courses/search | Có route/module source hiện tại; runtime chưa xác minh | Không gọi ở đây; GS-02 gửi yêu cầu sau điều hướng | F02, list_screen.md, API #007 và current Study route/module |
-| #08 | GET /api/v1/courses/{course_id} | Có route/module source hiện tại; catalog vẫn gắn D | Không gọi ở SH-01; đích chi tiết còn mâu thuẫn điều hướng | [route](../../../../study-server/app/api/v1.py), current detail module/test source tồn tại; trạng thái inventory và next-screen cần xác nhận |
+| #08 | GET /api/v1/courses/{course_id} | Có route/module source hiện tại; catalog vẫn gắn D | Không gọi ở SH-01; đích chi tiết còn mâu thuẫn điều hướng | [route](../../../../../apps/study-server/app/api/v1.py), current detail module/test source tồn tại; trạng thái inventory và next-screen cần xác nhận |
 
 ### 3.1 Chi tiết yêu cầu
 
@@ -238,7 +238,7 @@ SH-01 không có cập nhật dữ liệu hay cập nhật lạc quan. HTTP 202 
 | Bàn phím/di động/tiếp cận | Rà soát focus, nhãn, vùng chạm 44px và bố cục 320px theo hướng dẫn chuẩn |
 | Rà soát nguồn gốc | Không trình bày KPI, siêu dữ liệu khóa học, lời chứng thực, logo hoặc thu thập email chỉ có trên ảnh như dữ liệu đã xác thực |
 
-Mã nguồn kiểm thử phía máy chủ liên quan: [API #05 tests](../../../../study-server/tests/modules/guest/api_05_categories/test_categories.py) (gồm test_categories_empty_result_is_successful_empty_page) và [API #06 tests](../../../../study-server/tests/modules/guest/api_06_courses/test_courses.py) (gồm test_courses_rejects_category_until_relation_exists cùng kiểm tra phân trang/lỗi). Đây là test source sử dụng fake session/data; chưa chạy trong phiên tài liệu. Hiện không có mã UI Study Web để kiểm thử.
+Mã nguồn kiểm thử phía máy chủ liên quan: [API #05 tests](../../../../../apps/study-server/tests/modules/guest/api_05_categories/test_categories.py) (gồm test_categories_empty_result_is_successful_empty_page) và [API #06 tests](../../../../../apps/study-server/tests/modules/guest/api_06_courses/test_courses.py) (gồm test_courses_rejects_category_until_relation_exists cùng kiểm tra phân trang/lỗi). Đây là test source sử dụng fake session/data; chưa chạy trong phiên tài liệu. Hiện không có mã UI Study Web để kiểm thử.
 
 ## 4. Luồng đọc (Read)
 - Orchestration từ inventory: Có thể nạp một trang khóa học PUBLISHED; không tạo API hero/KPI mới.
@@ -249,7 +249,6 @@ Mã nguồn kiểm thử phía máy chủ liên quan: [API #05 tests](../../../.
 - Source trace: [SH-01](../../screen_stitch/01_shared_auth_system/SH-01_trang-gioi-thieu-study__variant-1/SH-01.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

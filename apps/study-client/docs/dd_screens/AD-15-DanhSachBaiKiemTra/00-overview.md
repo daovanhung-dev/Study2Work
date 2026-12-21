@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-15` |
 | Module | Admin |
-| Route | `/admin/quizzes` — registered in `features/admin/admin.routes.ts`; route spec covers `AD15Page` |
+| Current source route | `/admin/quizzes` |
 | Actor/role | Admin session; local #87 requires `ADMIN`. AC-35 quiz-management permission remains unresolved. |
-| DD status | **DD BLOCKED** · **IMPLEMENTATION PARTIAL SOURCE** · **RUNTIME NOT VERIFIED** · Angular route/page/API caller/spec and local #87 route/module/query/model/tests exist; API DD remains Draft and live schema/deployment is unverified.<br> |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | **DD BLOCKED** · **IMPLEMENTATION PARTIAL SOURCE** · **RUNTIME NOT VERIFIED** · Angular route/page/API caller/spec and local #87 route/module/query/model/tests exist; API DD remains unpublished and live schema/deployment is unverified.<br> |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-15.md](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15.md), [AD-15_PLAN.md](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15_PLAN.md), [AD-15_markers.json](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: List theo course/status; Create/Update → AD-16, Statistics → AD-17, Delete → AD-18 theo AC-35.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-35 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | List theo course/status; Create/Update → AD-16, Statistics → AD-17, Delete → AD-18 theo AC-35. |
+| AC-35 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | List theo course/status; Create/Update → AD-16, Statistics → AD-17, Delete → AD-18 theo AC-35. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,15 +38,14 @@
 | Current source | Angular route/page/service/spec and local API source | `loading` / `loaded` (including empty rows) / `error`; API/browser/live-DB runtime remains `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-15 source screen.png](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng hiện tại: `/admin/quizzes` → `AD15Page` → `AD15ApiService` → Admin Bearer client → GET #87. The local client consumes `Page<Quiz>`; this remains a derived local shape, not an approved change to the catalog's singleton `Quiz` response.
 - Priority: P1; **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE; RUNTIME NOT VERIFIED:** response cardinality/projection, AC-35 permission vs `ADMIN`, legacy BIGINT vs V1-PILOT UUID/live schema, and live/browser behavior remain unresolved.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
-- 2026-11-16 — Reconcile current Angular route/page/API caller and focused specs; retain Draft API and live-runtime gates.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
+- 2026-11-16 — Reconcile current Angular route/page/API caller and focused specs; retain unpublished API and live-runtime gates.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -63,14 +66,14 @@
 ### Current-source addendum — 2026-12-14
 
 - The user authorized practical end-to-end implementation. AD-15 now enables keyword search through API #87 `q`; the client trims the applied keyword, omits blanks, and resets to page 1. The server searches the quiz name as a case-insensitive literal substring, caps the trimmed query at 120 characters, and applies it consistently to count and list.
-- Quiz code is not searchable because no code field exists in the current model/projection. Course and raw status filters remain as currently supported. The direct API DD remains Draft; dedicated AC-35 permission, response cardinality, legacy/live schema, PostgreSQL integration and authenticated browser behavior remain unverified.
+- Quiz code is not searchable because no code field exists in the current model/projection. Course and raw status filters remain as currently supported. The direct API DD remains unpublished; dedicated AC-35 permission, response cardinality, legacy/live schema, PostgreSQL integration and authenticated browser behavior remain unverified.
 
 > The source excerpt below preserves the 2026-11-08 prototype/DD snapshot. Its `UNWIRED` statements describe that historical snapshot and are superseded for current source status by this addendum.
 
 # AD-15 — Danh sách bài kiểm tra
 
 > **Screen:** AD-15 · **Actor theo thiết kế:** Admin có quyền quản lý quiz theo AC-35 · **Route đề xuất:** `/admin/quizzes` · **API chính:** #87 · **Liên quan:** AD-16 tạo/sửa, AD-17 thống kê, AD-18 xác nhận xóa.<br>
-> **Trạng thái màn hình:** `DD BLOCKED` · `IMPLEMENTATION BLOCKED` · `RUNTIME NOT VERIFIED` · **API source:** route/module/query/model/test source #87 có trong checkout; API DD còn Draft; live schema/deployment chưa xác minh.<br>
+> **Trạng thái màn hình:** `DD BLOCKED` · `IMPLEMENTATION BLOCKED` · `RUNTIME NOT VERIFIED` · **API source:** route/module/query/model/test source #87 có trong checkout; API DD còn unpublished; live schema/deployment chưa xác minh.<br>
 > **Tài sản:** [ảnh nguồn](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/screen.png) · [ảnh đánh số](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/screen_annotated.png) · [bản đồ marker](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15_markers.json) · [kế hoạch](../../screen_stitch/05_admin/AD-15_danh-sach-bai-kiem-tra/AD-15_PLAN.md) · [inventory](../../list_screen.md)
 
 ## Trích đoạn tổng quan từ DD nguồn
@@ -95,7 +98,7 @@ AD-15 là trang quản trị danh sách bài kiểm tra, dự kiến giúp Admin
 | Thành phần | Catalog/API DD trực tiếp | Local source #87 | Quyết định cho AD-15 |
 |---|---|---|---|
 | Request | `GET /api/v1/admin/quizzes`; Bearer JWT/Admin; query tùy chọn `course:int64`, `status:string`, `page:int32`; không body. | Route chuyển raw query đến module. Shared `ADMIN` guard chạy trước query validation và truy vấn DB. | Chỉ các query có nguồn và mapping được owner xác nhận mới được gửi. Không tự thêm search/code/size/sort. |
-| Response | Catalog khai báo `ApiEnvelope<Quiz>`; API DD #87 còn `Draft — Needs Confirmation`. | Envelope thành công gồm `success`, `businessCode`, `message`, `data`, `meta`, `traceId`; `data` là `Page<Quiz>` với `items` và `pagination`. `businessCode=DESIGN_RESOURCE_RETRIEVED`; message phụ thuộc có item hay rỗng. | Cardinality catalog/AC và source chưa thống nhất; client không được chốt mapping list trước khi có quyết định. |
+| Response | Catalog khai báo `ApiEnvelope<Quiz>`; API DD #87 còn `not published because contract decisions remain open`. | Envelope thành công gồm `success`, `businessCode`, `message`, `data`, `meta`, `traceId`; `data` là `Page<Quiz>` với `items` và `pagination`. `businessCode=DESIGN_RESOURCE_RETRIEVED`; message phụ thuộc có item hay rỗng. | Cardinality catalog/AC và source chưa thống nhất; client không được chốt mapping list trước khi có quyết định. |
 | Local query | Không nêu page size/default/order hay status enum trong catalog. | `course` là signed int64; `page` signed int32 >=1, mặc định 1; `status` giữ nguyên chuỗi; count và list dùng cùng exact filters; loại `DELETED`; size cố định 20; `id ASC`; không commit. | Đây là hành vi local source, chưa được coi là API contract đã duyệt. |
 | Local projection | Catalog gọi kiểu `Quiz` nhưng chưa giải quyết yêu cầu page/list. | Mỗi item có `id`, `course_id`, `title`, nullable `duration_minutes`, `passing_score` dạng decimal string, `questions=[]`. | Không có quiz code, course title, question count, status; không suy ra các giá trị này. |
 | Lỗi | Catalog: 401/403/500. | 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, lỗi query/projection 500 `DESIGN_INTERNAL_ERROR`; invalid `course`/`page` local trả 422 `DESIGN_VALIDATION_ERROR` trước DB. | 422 là local derived behavior chưa có trong catalog; UI mapping vẫn chờ contract. |

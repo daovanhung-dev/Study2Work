@@ -31,17 +31,17 @@
 
 | ID | Cần xác nhận | Nguồn chi tiết |
 |---|---|---|
-| Q-ME10-01 | Rubric source, response field/schema, relation to Assignment, item IDs/order/score, persistence target | [#55 questions](../../../../study-server/docs/dd/55_mentor_submissions_detail/OPEN_QUESTIONS.md), [#56 questions](../../../../study-server/docs/dd/56_mentor_submissions_grade/OPEN_QUESTIONS.md) |
+| Q-ME10-01 | Rubric source, response field/schema, relation to Assignment, item IDs/order/score, persistence target | [API DD overview](../../../../../apps/study-server/docs/dd/55_mentor_submissions_detail/02_Overview.md), [API DD overview](../../../../../apps/study-server/docs/dd/56_mentor_submissions_grade/02_Overview.md) |
 | Q-ME10-02 | Score scale, integer/decimal/precision, `max_score` source, range, zero/empty meaning | #56 Q-56-03; #55 Q-55-06 |
 | Q-ME10-03 | Whether `rubric_items` must persist; schema/transaction/history | #56 Q-56-01/02 |
-| Q-ME10-04 | Feedback request wire keys, length/empty rules, attachment encoding/storage/response | [#57 questions](../../../../study-server/docs/dd/57_mentor_submissions_feedback/OPEN_QUESTIONS.md) |
+| Q-ME10-04 | Feedback request wire keys, length/empty rules, attachment encoding/storage/response | [API DD overview](../../../../../apps/study-server/docs/dd/57_mentor_submissions_feedback/02_Overview.md) |
 | Q-ME10-05 | Combined visual button vs separate actions; order; independent success; retry/idempotency/audit | F09, #56 Q-56-05/07, #57 Q-57-03/06 |
 | Q-ME10-06 | Grade eligibility/regrade and status lifecycle; when Student may see score/feedback | #55 Q-55-06, #56 Q-56-05/07, #57 Q-57-06 |
 | Q-ME10-07 | Mentor numeric JWT claim, direct owner vs assigned Mentor, 403 vs 404, orphan rows | #55 Q-55-04/05; #56 Q-56-04; #57 Q-57-05 |
 | Q-ME10-08 | API #35 file reference producer vs API #34 metadata URL and file privacy/status behavior | #55 Q-55-02/09; Study DB context |
-| Q-ME10-09 | Live schema, migration deployment, nullable FK and legacy/V1-PILOT rubric model boundary | [Study Server DB context](../../../../../.agents/server-study/database.md), checked-in [candidate DDL](../../../../../infra/postgres/study-server/DB.sql) |
-| Q-ME10-10 | Study Web auth/session/router/client cache, ME-09 return-state policy and navigation destinations | [Study Web context](../../../../../.agents/web-work/study/AGENTS.md) |
-| Q-ME10-11 | #56/#57 precedence between Pydantic body-validation 422 and view-level auth 401/403 for missing, malformed, or extra body fields | [API route signatures](../../../../study-server/app/api/v1.py), [validation exception handler](../../../../study-server/app/core/middleware.py), API catalog #56/#57 |
+| Q-ME10-09 | Live schema, migration deployment, nullable FK and legacy/V1-PILOT rubric model boundary | [Study Server DB context](../../../../../../.agents/server-study/database.md), checked-in [candidate DDL](../../../../../infra/postgres/study-server/study.sql) |
+| Q-ME10-10 | Study Web auth/session/router/client cache, ME-09 return-state policy and navigation destinations | [Study Web context](../../../../../../.agents/web-work/study/AGENTS.md) |
+| Q-ME10-11 | #56/#57 precedence between Pydantic body-validation 422 and view-level auth 401/403 for missing, malformed, or extra body fields | [API route signatures](../../../../../apps/study-server/app/api/v1.py), [validation exception handler](../../../../../apps/study-server/app/core/middleware.py), API catalog #56/#57 |
 
 ### F.4. Acceptance checklist
 
@@ -58,5 +58,5 @@
 - [ ] Product/API/schema owners close listed decisions before implementation.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

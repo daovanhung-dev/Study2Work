@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `GS-03` |
 | Module | Guest / Discovery |
-| Route | `/courses/:courseId` — Guest router source maps this route to GS03Page; browser runtime chưa xác minh |
+| Current source route | `/courses/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD / implementation / runtime status | `DD BLOCKED` — loaded design and AC-05/F02 orchestration remain unresolved. `PARTIAL SOURCE-WIRED` — GS03 #08 detail 404 routes to SH-06; GS04/#09 and GS05/#10 load after the selected tab and published-course gate; enrollment remains unavailable. `STUB-BROWSER-VERIFIED` — prior local stub render only; live API/DB/deployment unverified. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-17 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `DD BLOCKED` — loaded design and AC-05/F02 orchestration remain unresolved. `PARTIAL SOURCE-WIRED` — GS03 #08 detail 404 routes to SH-06; GS04/#09 and GS05/#10 load after the selected tab and published-course gate; enrollment remains unavailable. `STUB-BROWSER-VERIFIED` — prior local stub render only; live API/DB/deployment unverified. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [GS-03.md](../../screen_stitch/02_guest_discovery/GS-03_chi-tiet-khoa-hoc/GS-03.md), [GS-03_PLAN.md](../../screen_stitch/02_guest_discovery/GS-03_chi-tiet-khoa-hoc/GS-03_PLAN.md), [GS-03_markers.json](../../screen_stitch/02_guest_discovery/GS-03_chi-tiet-khoa-hoc/GS-03_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/02_guest_discovery/GS-03_chi-tiet-khoa-hoc/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Thông tin khóa học, mentor, giá, tab đề cương/đánh giá, CTA ghi danh.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-05 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Thông tin khóa học, mentor, giá, tab đề cương/đánh giá, CTA ghi danh. |
+| AC-05 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Thông tin khóa học, mentor, giá, tab đề cương/đánh giá, CTA ghi danh. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current source/runtime | Guest router, GS03Page, GS05Page, API_010, specs and T021 browser evidence | GS03/#08, GS04/#09 and GS05/#10 source-wired locally; tests/build pass; browser used a temporary stub; live API/DB/deployment `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [GS-03 source screen.png](../../screen_stitch/02_guest_discovery/GS-03_chi-tiet-khoa-hoc/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/02_guest_discovery/GS-03_chi-tiet-khoa-hoc/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #8 để xác định published → lazy GET #9 và #10 theo tab; course ID thống nhất.
-- Priority: P1; Gate/source status: **#08/#09/#10 SOURCE-WIRED LOCALLY; enrollment unavailable**; **PARTIAL SOURCE:** GS03 calls #08, then lazy #09 for curriculum or GS05/#10 for reviews after #08 confirms PUBLISHED. **BLOCK:** #08 singleton Page<Course>/LEFT JOIN differs from API DD; AC-05 eager/aggregate differs from F02 lazy; #10 title/rating/visibility/query gates remain Draft; G-01 enrollment; loaded design approval and live runtime/schema remain open.
+- Priority: P1; Gate/source status: **#08/#09/#10 SOURCE-WIRED LOCALLY; enrollment unavailable**; **PARTIAL SOURCE:** GS03 calls #08, then lazy #09 for curriculum or GS05/#10 for reviews after #08 confirms PUBLISHED. **BLOCK:** #08 singleton Page<Course>/LEFT JOIN differs from API DD; AC-05 eager/aggregate differs from F02 lazy; #10 title/rating/visibility/query gates remain unpublished; G-01 enrollment; loaded design approval and live runtime/schema remain open.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; source/runtime chưa được xác minh.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-17 — T021 enabled GS05/#10 as a bounded source-wired tab; 12/12 focused GS03/GS05 specs and full Study Web 153/153 pass; local desktop/mobile browser render used an in-memory API stub.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -62,7 +65,7 @@
 | Mục tiêu | Cho Guest xem thông tin của một khóa học đã xuất bản, mentor, giá và mở các tab đề cương/đánh giá; inventory còn yêu cầu CTA ghi danh. Các phần loaded này chưa có thiết kế/handler trong source HTML hiện có. |
 | Actor | `Guest` theo AC-05. Link đăng nhập/đăng ký có trong HTML tĩnh. |
 | Route | `/courses/:courseId` được Guest router ánh xạ tới GS03Page. API catalog khai báo `course_id:int64`; #08/#09 backend validators enforce signed-int64 bounds, client giữ route ID dạng string. |
-| API tham chiếu | #08 detail and #09 curriculum are source-backed; #10 backend route/module/tests and Web `API_010`/GS05 caller are source-wired locally, while API #10 DD remains Draft. GS03 does not call #15. |
+| API tham chiếu | #08 detail and #09 curriculum are source-backed; #10 backend route/module/tests and Web `API_010`/GS05 caller are source-wired locally, while API #10 DD remains unpublished. GS03 does not call #15. |
 | Màn hình liên quan | GS-01/GS-02 là nguồn điều hướng vào detail; GS-04 curriculum, GS-05 reviews, GS-06 resources là tab liên quan; ST-04 là điểm tiếp theo được đề xuất cho ghi danh. Route/state handoff của các màn hình này chưa được runtime xác minh. |
 | Điều kiện truy cập | Expected: route chứa course ID hợp lệ và #08 xác nhận course `PUBLISHED`. HTML hiện tại không đọc route hay kiểm tra quyền. #08/#09 là public và chỉ trả course/lessons `PUBLISHED`. |
 | Kết quả truy cập | Expected: detail và tab data theo contract được xác nhận; hiện tại chỉ có empty/unavailable state tĩnh. Không có dữ liệu nào được cache hoặc lưu bởi HTML. |

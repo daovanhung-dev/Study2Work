@@ -1,15 +1,60 @@
 # ST-01 — UI Elements
 
-## Current-source reconciliation — 2026-11-20
+## Firefox capture of current Study Web source
 
-The course request and response guard require `enrollment_status=ACTIVE` for every row displayed by ST-01. The current Angular badge translates that validated state to “Đang hoạt động”; it does not alter the API value. The DD element table below describes the original static mockup and is not evidence of current runtime behavior.
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-01_markers.json](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01_markers.json).
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a.is-current` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1083, 12, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1139, 14, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1307, 12, 101, 44` |
+| `UI-012` | `nav` | `nav.student-overview__crumbs.crumbs` | Breadcrumb | `280, 93, 1128, 19` |
+| `UI-013` | `a` | `a` | Trang chủ | `280, 93, 56, 19` |
+| `UI-014` | `header` | `header.student-overview__heading` | Tổng quan học tập Theo dõi khóa học, thành tích và thông báo của bạn. Hồ sơ cá nhân | `280, 134, 1128, 123` |
+| `UI-015` | `h1` | `h1` | Tổng quan học tập | `305, 159, 344, 42` |
+| `UI-016` | `a` | `a.student-overview__session` | Hồ sơ cá nhân | `1260, 174, 123, 43` |
+| `UI-017` | `section` | `section.student-overview__widget.api-card` | Khóa học đang học Tất cả khóa học Không thể kết nối lúc này. Vui lòng thử lại. Thử tải lại khóa học | `280, 279, 414, 184` |
+| `UI-018` | `h2` | `#overview-courses-title` | Khóa học đang học | `305, 304, 162, 25` |
+| `UI-019` | `a` | `a` | Tất cả khóa học | `576, 304, 93, 19` |
+| `UI-020` | `p` | `p` | Không thể kết nối lúc này. Vui lòng thử lại. | `322, 346, 330, 19` |
+| `UI-021` | `button` | `button.api-button.secondary` | Thử tải lại khóa học | `322, 378, 167, 44` |
+| `UI-022` | `section` | `section.student-overview__widget.api-card` | Tiến độ các khóa đang học Tất cả khóa học Hãy tải lại danh sách khóa học để xem tiến độ. | `714, 279, 414, 184` |
+| `UI-023` | `h2` | `#overview-progress-title` | Tiến độ các khóa đang học | `739, 304, 226, 25` |
+| `UI-024` | `a` | `a` | Tất cả khóa học | `1010, 304, 93, 19` |
+| `UI-025` | `p` | `p` | Hãy tải lại danh sách khóa học để xem tiến độ. | `739, 329, 364, 22` |
+| `UI-026` | `section` | `section.student-overview__widget.api-card` | Thành tích Xem danh sách Không thể kết nối lúc này. Vui lòng thử lại. Thử tải lại thành tích | `280, 484, 414, 184` |
+| `UI-027` | `h2` | `#overview-achievements-title` | Thành tích | `305, 508, 91, 25` |
+| `UI-028` | `a` | `a` | Xem danh sách | `578, 508, 91, 19` |
+| `UI-029` | `p` | `p` | Không thể kết nối lúc này. Vui lòng thử lại. | `322, 551, 330, 19` |
+| `UI-030` | `button` | `button.api-button.secondary` | Thử tải lại thành tích | `322, 582, 174, 44` |
+| `UI-031` | `section` | `section.student-overview__widget.api-card` | Thông báo Tất cả Không thể kết nối lúc này. Vui lòng thử lại. Thử tải lại | `714, 484, 414, 184` |
+| `UI-032` | `h2` | `#overview-notifications-title` | Thông báo | `739, 508, 91, 25` |
+| `UI-033` | `a` | `a` | Tất cả | `1068, 508, 35, 19` |
+| `UI-034` | `p` | `p` | Không thể kết nối lúc này. Vui lòng thử lại. | `756, 551, 330, 19` |
+| `UI-035` | `button` | `button.api-button.secondary` | Thử tải lại | `756, 582, 101, 44` |
+| `UI-036` | `aside` | `aside.student-overview__handoff.api-card` | Khu vực học tập Mở nhanh các trang thường dùng trong tài khoản của bạn. Khóa học của tôi Tiến độ học tập Hồ sơ | `1148, 279, 260, 198` |
+| `UI-037` | `h2` | `#overview-handoff-title` | Khu vực học tập | `1173, 304, 210, 25` |
+| `UI-038` | `nav` | `nav` | Điều hướng học tập | `1173, 400, 210, 52` |
+| `UI-039` | `a` | `a` | Khóa học của tôi | `1173, 400, 99, 19` |
+| `UI-040` | `a` | `a` | Tiến độ học tập | `1286, 400, 92, 19` |
+| `UI-041` | `a` | `a` | Hồ sơ cá nhân | `1173, 433, 84, 19` |
+| `UI-042` | `a` | `a` | Thông báo | `1271, 433, 63, 19` |
+| `UI-043` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
 
-## 2. Danh sách phần tử
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-01-EL-001` | `ST01-EL-01` | Study2Work logo and brand |
@@ -50,7 +95,7 @@ The course request and response guard require `enrollment_status=ACTIVE` for eve
 | #36 | `ST-01-EL-036` | `ST01-EL-36` | Privacy policy link |
 | #37 | `ST-01-EL-037` | `ST01-EL-37` | Help link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết element
 
@@ -96,9 +141,9 @@ Marker `#1…#37` nằm trên [ảnh chú thích](../../screen_stitch/03_student
 | ST01-EL-36 / #36 | Privacy policy footer anchor | `href="#"`; canonical destination absent. | EV-09 |
 | ST01-EL-37 / #37 | Help footer anchor | `href="#"`; support destination absent. | EV-09 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: partial-widget/empty/loading/403
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-01_tong-quan-hoc-vien/ST-01.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

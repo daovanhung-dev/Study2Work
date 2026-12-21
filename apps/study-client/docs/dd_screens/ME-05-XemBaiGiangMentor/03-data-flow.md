@@ -71,14 +71,14 @@ Client route, #48 caller, retry và #47 → #48 handoff hiện có trong source.
 |---|---|---|---|
 | Study Web route | `/mentor/lectures/:lectureId` | Registered route, route-param reactive page, #48 service, retry and ME-04 handoff exist. | `SOURCE-WIRED`; browser/deployment not verified. |
 | AC-21 access | Mentor may own or be assigned course | #48 checks only `courses.mentor_id == numeric JWT principal`. | `DISCREPANCY`; assigned-course authorization is unsupported. |
-| API status | Current screen/API matrix marks #48 `R`; API DD remains Draft. | Local route/module/query/validation/test and ME-05 caller exist; deployment/live schema remain unverified. | Source-wired locally; do not equate it with deployment. |
+| API status | Current screen/API matrix marks #48 `R`; API DD remains unpublished. | Local route/module/query/validation/test and ME-05 caller exist; deployment/live schema remain unverified. | Source-wired locally; do not equate it with deployment. |
 | Screenshot projection | Author, video, analytics, discussions, course tree and lesson neighbors | Not fields of #48 response. | `DISCREPANCY`; no fabricated response mapping. |
 | Lecture content | Academic formatted notes/code | T041 approves #47 Markdown string; ME-05 renders escaped text, not formatted Markdown. #48 may return null for older rows. | Content serialization is source-backed; rich Markdown rendering remains intentionally absent. |
 | Status/actions | Read-only status badge, status menu, edit action | #48 returns stored status and filters `DELETED`; #47 creates `PENDING_REVIEW`; API #80 publishes after review. ME-05 maps pending/published/rejected labels; status menu/edit remain unsupported. | Badge is source-wired; unsupported actions stay unavailable. |
 | Resources | Download/open PDF and GitHub | #48 returns UploadAsset URL but public access/provider reachability is not verified; ME-05 displays metadata only. GitHub destination is mock data. | Download/preview/GitHub actions remain blocked pending URL and destination policy. |
 | Course outline | Current/previous/next lesson tree | #48 has only `course_id` and `order`; no list/detail projection. #49/ME-06 is a separate flow. | `DISCREPANCY`; define navigation and lesson source. |
 | Discussion link | Mockup names ST-25 | Inventory links ME-03/ME-06, and ST-25 is a Student screen. | `DISCREPANCY`; cross-role target is not approved for Mentor. |
-| API DD / schema | Finalized persistence and DTO contract | API #48 DD remains Draft; live schema/migration, assigned-course support, status enum and malformed-path policy remain open. | Local source is used; no claim is made about live DB/deployment. |
+| API DD / schema | Finalized persistence and DTO contract | API #48 DD remains unpublished; live schema/migration, assigned-course support, status enum and malformed-path policy remain open. | Local source is used; no claim is made about live DB/deployment. |
 
 ### Trích từ DD nguồn: 5. State, error and access matrix
 
@@ -93,7 +93,7 @@ Client route, #48 caller, retry và #47 → #48 handoff hiện có trong source.
 | `empty-assets` | #48 succeeds with `assets:[]` | Valid success; asset section may show approved empty state. | Test source verifies empty array; not run in this session. |
 | `null-content` | #48 returns `content:null` | Valid response with “Bài giảng chưa có nội dung.” | Implemented; new #47 writes string content, null remains possible in legacy data. |
 
-**Authorization/data rules:** API #48 authenticates server-side and does not accept mentor ID from request. Direct knowledge of a lecture ID does not grant access. Never place Bearer tokens in route/query. API #48 filters `DELETED` but does not require `PUBLISHED`; do not hide draft status by assumption. AC-21 assigned-course support is not implemented by this direct-owner source.
+**Authorization/data rules:** API #48 authenticates server-side and does not accept mentor ID from request. Direct knowledge of a lecture ID does not grant access. Never place Bearer tokens in route/query. API #48 filters `DELETED` but does not require `PUBLISHED`; do not hide publication status by assumption. AC-21 assigned-course support is not implemented by this direct-owner source.
 
 ## 4. Luồng đọc (Read)
 - Orchestration từ inventory: GET #48; không tự bổ sung edit lecture endpoint nếu không có contract.
@@ -104,7 +104,6 @@ Client route, #48 caller, retry và #47 → #48 handoff hiện có trong source.
 - Source trace: [ME-05](../../screen_stitch/04_mentor/ME-05_xem-bai-giang-mentor/ME-05.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

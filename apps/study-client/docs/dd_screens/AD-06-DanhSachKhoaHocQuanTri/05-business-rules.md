@@ -12,14 +12,14 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Danh sách course; search tên/mã/mentor và filter/status chỉ bật sau khi contract xác nhận; mở AD-07 bằng numeric `Course.id`.
-- Gate/status: **R** source/API #73; API DD Draft; **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** Study Web route/page/#68 mentor source/#73 list/#104 create are present; product/API gates remain open for search, status/DELETED visibility, category, KPI, course code/lesson count, export/sync/policy and Admin permission mapping; **RUNTIME NOT VERIFIED**
+- Gate/status: **R** source/API #73; API DD remains unpublished; **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** Study Web route/page/#68 mentor source/#73 list/#104 create are present; product/API gates remain open for search, status/DELETED visibility, category, KPI, course code/lesson count, export/sync/policy and Admin permission mapping; **RUNTIME NOT VERIFIED**
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
-> CẦN_XÁC_NHẬN: DD nguồn không có section rule/security/blocker riêng; không tự tạo rule mới.
+> chưa được nguồn hiện tại xác nhận: DD nguồn không có section rule/security/blocker riêng; không tự tạo rule mới.
 
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).
 
 ## 4. User-approved create extension — source-backed rules (2026-11-22)

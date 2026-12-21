@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: Angular route is declared; browser runtime and refresh behavior are not verified.
 - Invalid/missing ID: current page shows a local route error and skips #96; valid IDs follow the #96 parser contract.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

@@ -28,7 +28,7 @@
 - [x] ST-25 source PNG and HTML are inventoried with hashes; both remain unchanged; screenshot and fallback mismatch is explicit.
 - [x] Annotation has one ordered unique marker per documented visual/control group; all 40 IDs map 1:1 to section C and avoid obscuring source content.
 - [x] Sections A–F include expected/current separation, AC/API trace, access/security, input/processing/output/errors, states and navigation.
-- [x] API #41/#42 fields, statuses and business codes match catalog; both Draft DDs and all open questions stay explicit.
+- [x] API #41/#42 fields, statuses and business codes match catalog; both unpublished DDs and all open questions stay explicit.
 - [x] No invented API, title mapping, content conversion, count mutation, sort, save/like, moderation or route behavior is stated as approved.
 - [x] Every event has trigger, condition, data provenance, ordered processing, API boundary, output and exceptions; #41 success precedes #42 reload.
 - [x] Local Markdown links and marker assets validate; tracker and worklog are current.

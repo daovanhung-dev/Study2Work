@@ -37,7 +37,7 @@
 
 | API | Request / quyền | Success | Error/current boundary | Tác động |
 |---|---|---|---|---|
-| #08 | `GET /api/v1/courses/{course_id}`; Public; `course_id:int64` | 200 `DESIGN_RESOURCE_RETRIEVED`; current envelope `Page<Course>` singleton | Catalog/current source: 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`; current code maps invalid ID or missing/unpublished course to 404; query/mapping error to 500 | Read-only; không sửa enrollment/order. Current SQL dùng `LEFT JOIN users`; Draft API #08 mô tả `INNER JOIN`, cần giữ discrepancy. |
+| #08 | `GET /api/v1/courses/{course_id}`; Public; `course_id:int64` | 200 `DESIGN_RESOURCE_RETRIEVED`; current envelope `Page<Course>` singleton | Catalog/current source: 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`; current code maps invalid ID or missing/unpublished course to 404; query/mapping error to 500 | Read-only; không sửa enrollment/order. Current SQL dùng `LEFT JOIN users`; unpublished API #08 mô tả `INNER JOIN`, cần giữ discrepancy. |
 | #16 | `POST /api/v1/orders`; Bearer JWT; role Student; body `{course_id:int64!, payment_provider:PaymentProvider!}` | Contract: 201 `DESIGN_RESOURCE_CREATED`, `ApiEnvelope<Order>` | Catalog: 401 `DESIGN_AUTHENTICATION_REQUIRED`, 403 `DESIGN_ACCESS_DENIED`, 422 `DESIGN_VALIDATION_ERROR`, 500 `DESIGN_INTERNAL_ERROR`; #16 chưa có runtime response | AC-12 chỉ yêu cầu tạo logical Order `PENDING` ở paid branch; physical write/transaction/idempotency chưa có nguồn. |
 
 ### Trích từ DD nguồn: E. Ma trận trạng thái và điều hướng
@@ -79,7 +79,6 @@ Không được đánh dấu payment paid/enrolled hoặc chuyển tới ST-07/S
 - Source trace: [ST-05](../../screen_stitch/03_student/ST-05_kiem-tra-don-hang-checkout/ST-05.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

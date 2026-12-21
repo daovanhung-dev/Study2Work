@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-11` |
 | Module | Mentor |
-| Route | `/mentor/support` — Study Web route/page source is wired; runtime not verified |
+| Current source route | `/mentor/support` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | `DD BLOCKED` — loaded-row/grouping, status grouping/counts and several product claims remain open; implementation `PARTIAL / SOURCE_WIRED` (#58 read); runtime `NOT VERIFIED`. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `DD BLOCKED` — loaded-row/grouping, status grouping/counts and several product claims remain open; implementation `PARTIAL / SOURCE_WIRED` (#58 read); runtime `NOT VERIFIED`. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-11.md](../../screen_stitch/04_mentor/ME-11_hop-thu-ho-tro-hoc-vien/ME-11.md), [ME-11_PLAN.md](../../screen_stitch/04_mentor/ME-11_hop-thu-ho-tro-hoc-vien/ME-11_PLAN.md), [ME-11_markers.json](../../screen_stitch/04_mentor/ME-11_hop-thu-ho-tro-hoc-vien/ME-11_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-11_hop-thu-ho-tro-hoc-vien/code.html) in `screen_stitch`; retained as the design source. |
 
 ## Current implementation update — 2026-11-20
 
@@ -25,7 +29,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-24 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Inbox request thuộc course Mentor phụ trách; status/course filters và empty/ready/error states. |
+| AC-24 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Inbox request thuộc course Mentor phụ trách; status/course filters và empty/ready/error states. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -40,14 +44,13 @@
 | Current source behavior | ME11Page / ME11SupportInboxService | #58 source-wired with filter cancellation and response validation; runtime NOT VERIFIED |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-11 source screen.png](../../screen_stitch/04_mentor/ME-11_hop-thu-ho-tro-hoc-vien/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-11_hop-thu-ho-tro-hoc-vien/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #58; chuyển `data[].id` sang ME-12; không tự thêm contact fields.
 - Priority: P2; Gate/source status: **R**; **BLOCK:** #58 có route/view/query/model/test source và DDL/migration 008 local, nhưng projection/lifecycle là DERIVED, live schema chưa xác minh; loaded-row design, status grouping/counts, course slug→int64 mapping, full-thread không pagination, AC-24 precondition vs empty state, SLA/realtime/Meet claims và Study Web UNWIRED còn chặn
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -80,14 +83,14 @@
 ### A.2. Điều kiện vào/ra và API boundary
 
 - **Expected entry:** Mentor mở ME-11 từ ME-01 hoặc điều hướng được duyệt. AC-24 bắt đầu bằng GET #58; inventory cho phép `loading/empty/ready/error` và yêu cầu danh sách theo khóa học Mentor phụ trách.
-- **Current API #58:** route nhận `course_id` tùy chọn kiểu positive signed-int64, `status` tùy chọn string; Bearer header; response `ApiEnvelope<SupportRequest[]>`. API DD #58 vẫn `Draft — Needs Confirmation`; collection shape, BIGINT schema, lifecycle và attachment mapping là fallback được chọn cho local implementation, chưa phải contract-owner approval.
+- **Current API #58:** route nhận `course_id` tùy chọn kiểu positive signed-int64, `status` tùy chọn string; Bearer header; response `ApiEnvelope<SupportRequest[]>`. API DD #58 vẫn `not published because contract decisions remain open`; collection shape, BIGINT schema, lifecycle và attachment mapping là fallback được chọn cho local implementation, chưa phải contract-owner approval.
 - **Expected exit:** khi chọn request đã hiển thị, chuyển `data[].id` sang ME-12. F09 định tuyến tiếp #59 → #60 → #61 trong ME-12. Không gọi #59 từ ME-11 theo inventory hiện hành.
 - **Không có Student producer xác nhận:** source route hiện có các Mentor support APIs #58–#61, nhưng không tìm thấy endpoint Student tạo support request. Không suy ra CTA/tạo mới cho Student từ empty-state copy.
 - **Dữ liệu trả về:** #58 gồm toàn bộ `messages[]` cho từng request, dù #59 cũng đọc thread. Không phân trang/giới hạn; trước khi triển khai inbox cần chốt payload grain và cách dùng thread từ list.
 
 ### A.3. Expected behavior và current behavior
 
-**Expected behavior** lấy từ [inventory ME-11 và F09](../../list_screen.md), [UC24](../../../../../docs/diagrams/UC_UNICA.drawio), [AC-24](../../../../study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio): Mentor vào inbox hỗ trợ, xem/filte requests có quyền, chuyển request đã chọn tới ME-12. Inventory nêu status filter, course filter và empty/ready/error states. AC-24 bắt đầu #58 nhưng precondition của activity nói Mentor đã có một request trong scope.
+**Expected behavior** lấy từ [inventory ME-11 và F09](../../list_screen.md), [UC24](../../../../../docs/diagrams/UC_UNICA.drawio), [AC-24](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio): Mentor vào inbox hỗ trợ, xem/filte requests có quyền, chuyển request đã chọn tới ME-12. Inventory nêu status filter, course filter và empty/ready/error states. AC-24 bắt đầu #58 nhưng precondition của activity nói Mentor đã có một request trong scope.
 
 **Current behavior** lấy từ screenshot/HTML và Study Server source: ảnh và HTML chỉ có empty state cùng controls tĩnh; tab click chỉ đổi selected styling/ARIA, select không có handler, refresh chỉ chạy animation cục bộ 650 ms rồi thay dòng đồng hồ. HTML không gọi API. Study Web chưa có app source. API #58 đã có route/module/query/model và test source; test history dùng fake session, không chứng minh schema live hoặc migration đã deploy.
 

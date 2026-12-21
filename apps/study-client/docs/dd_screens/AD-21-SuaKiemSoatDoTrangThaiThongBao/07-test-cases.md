@@ -63,14 +63,14 @@
 5. Save this plan before writing marker JSON/SVG, annotated PNG or `AD-21.md`.
 6. Create 47 ordered element markers and map every marker to one DD row; cover shell, breadcrumbs, cards, status labels, disabled actions and footer.
 7. Write A–F DD with current static behavior, expected-only flow, API exact contract/current local difference, errors, navigation, state matrix and blockers.
-8. Update inventory row 79, reverse index #094/#095/#096 D→R (local source exists; API DD remains Draft), and global plan. Static-audit image/map/document/source hashes, counts, links, `git diff --check`; do not run application tests/runtime.
+8. Update inventory row 79, reverse index #094/#095/#096 D→R (local source exists; API DD remains unpublished), and global plan. Static-audit image/map/document/source hashes, counts, links, `git diff --check`; do not run application tests/runtime.
 
 ### Trích từ DD nguồn: Acceptance and known blockers
 
 - Marker IDs #1–#47 must be unique, sequential, in image bounds, and map one-to-one to element rows in `AD-21.md`; JSON/SVG/image coordinates must match.
 - Source image/HTML hashes stay unchanged; annotated PNG is 2850×3200 and visually checked at full page.
 - Inventory/folders remain 83/83; core artifacts rise from 73/83 to 74/83 after the four required DD assets are added.
-- API reverse rows #094/#095/#096 and #018 record local registered source; API DDs remain Draft and catalog contracts stay unchanged.
+- API reverse rows #094/#095/#096 and #018 record local registered source; API DD remains unpublished and catalog contracts stay unchanged.
 - Do not equate expected `draft/scheduled/sending/delivered/failed` with local `QUEUED/SENT/FAILED`; do not infer recipient/channel counts, delivery progress, notification cancellation, or Operation handoff.
 - DD state: `DD BLOCKED`; implementation: `IMPLEMENTATION PARTIAL SOURCE`; runtime: `RUNTIME NOT VERIFIED`. Contract/permission/lifecycle/schema and SH-07 handoff remain unresolved.
 

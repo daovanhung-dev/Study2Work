@@ -1,11 +1,40 @@
 # ME-13 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ME-13_markers.json](../../screen_stitch/04_mentor/ME-13_chon-nguoi-nhan-thong-bao/ME-13_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.mentor-header` | Study2Work MENTOR Tổng quan Khóa học Chấm bài Hỗ trợ & hỏi đáp Thông báo M Mentor Example Mentor Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work MENTOR | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.mentor-nav` | Điều hướng Mentor | `252, 12, 834, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `409, 12, 96, 44` |
+| `UI-005` | `a` | `a` | Khóa học | `509, 12, 87, 44` |
+| `UI-006` | `a` | `a` | Chấm bài | `600, 12, 88, 44` |
+| `UI-007` | `a` | `a` | Hỗ trợ & hỏi đáp | `692, 12, 136, 44` |
+| `UI-008` | `a` | `a.is-current` | Thông báo | `832, 12, 97, 44` |
+| `UI-009` | `button` | `button.mentor-signout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-010` | `header` | `header.mentor-page-header` | Chọn người nhận thông báo Chọn khóa học và học viên sẽ nhận thông báo. | `80, 97, 1280, 93` |
+| `UI-011` | `h1` | `h1` | Chọn người nhận thông báo | `80, 97, 1280, 44` |
+| `UI-012` | `div` | `div.mentor-alert` | Local screenshot fixture intentionally unavailable. Tải lại khóa học | `80, 214, 1280, 116` |
+| `UI-013` | `button` | `button.mentor-button.mentor-button--light` | Tải lại khóa học | `95, 272, 134, 44` |
+| `UI-014` | `section` | `section.mentor-card.me13-course-select` | Khóa học phụ trách Khóa học | `80, 329, 1280, 189` |
+| `UI-015` | `h2` | `#me13-course-heading` | Khóa học phụ trách | `101, 368, 1238, 38` |
+| `UI-016` | `label` | `label` | Khóa học | `101, 426, 1238, 19` |
+| `UI-017` | `select` | `#me13-course` | Khóa học | `101, 454, 1238, 46` |
+| `UI-018` | `section` | `section.mentor-card.me13-roster` | Danh sách học viên Danh sách gồm học viên đang ghi danh trong khóa học đã chọn. Chọn khóa học để xem danh sách | `80, 535, 1280, 242` |
+| `UI-019` | `h2` | `#me13-roster-heading` | Danh sách học viên | `101, 554, 363, 26` |
+| `UI-020` | `button` | `button.mentor-button` | Tiếp tục soạn nội dung → | `1165, 792, 195, 44` |
+| `UI-021` | `footer` | `footer.mentor-footer` | Study2Work Không gian giảng dạy Mentor | `0, 884, 1440, 73` |
+| `UI-022` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 899, 138, 44` |
+| `UI-023` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `12, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ME-13-EL-001` | `not supplied in marker JSON` | Study2Work Mentor brand lockup |
@@ -58,7 +87,7 @@
 | #48 | `ME-13-EL-048` | `not supplied in marker JSON` | Footer assessment standards link |
 | #49 | `ME-13-EL-049` | `not supplied in marker JSON` | Footer technical support link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -116,9 +145,9 @@ Tọa độ marker nằm trong ME-13_markers.json trên ảnh gốc 1600×1546. 
 | 48 | Tiêu chuẩn đánh giá footer link. | Anchor href="#"; destination unresolved. | E08 |
 | 49 | Hỗ trợ kỹ thuật footer link. | Anchor href="#"; destination unresolved. | E08 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/empty/selected/denied
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/04_mentor/ME-13_chon-nguoi-nhan-thong-bao/ME-13.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

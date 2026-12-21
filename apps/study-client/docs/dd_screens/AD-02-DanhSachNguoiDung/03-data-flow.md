@@ -41,7 +41,7 @@ GET /api/v1/admin/users → apps/study-server/app/api/v1.py:get_admin_users_endp
 → 401/403/422/500 safe envelopes; query/projection failures rollback; no commit/write
 ```
 
-COUNT và LIST dùng cùng role/status/keyword predicates; page query dùng `LIMIT 20`, offset từ page và `ORDER BY users.id ASC`. Keyword là lowercase literal substring trên `full_name` hoặc `email`; `%`/`_` không phải wildcard. Unknown role/status strings không bị enum validator chặn và có thể cho empty Page. API #68 không tìm theo ID. Catalog/AC response shape khớp current local response; filter, paging, schema target và permission policy vẫn có trạng thái `DERIVED`/Draft.
+COUNT và LIST dùng cùng role/status/keyword predicates; page query dùng `LIMIT 20`, offset từ page và `ORDER BY users.id ASC`. Keyword là lowercase literal substring trên `full_name` hoặc `email`; `%`/`_` không phải wildcard. Unknown role/status strings không bị enum validator chặn và có thể cho empty Page. API #68 không tìm theo ID. Catalog/AC response shape khớp current local response; filter, paging, schema target và permission policy vẫn có trạng thái `DERIVED`/unpublished.
 
 ### Trích từ DD nguồn: E. Trạng thái và điều hướng
 
@@ -77,7 +77,6 @@ COUNT và LIST dùng cùng role/status/keyword predicates; page query dùng `LIM
 - Source trace: [AD-02](../../screen_stitch/05_admin/AD-02_danh-sach-nguoi-dung/AD-02.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

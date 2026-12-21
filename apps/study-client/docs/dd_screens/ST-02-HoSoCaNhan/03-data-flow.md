@@ -90,7 +90,7 @@
 | DB effect | Read current user profile. | Single `users` SELECT by `users.id`; no joins/writes/external service. Candidate schema is not live verification. |
 | Missing profile fields | `bio` optional at catalog; AC-02 says permissions. | Neither is selected, modeled or serialized by API #04. |
 
-API #04 DD status is `Draft — Needs Confirmation`. Checked-in `infra/postgres/study-server/DB.sql` defines `status VARCHAR(20) DEFAULT 'ACTIVE'` without `NOT NULL`, while current `UserProfile.status` requires a string. A null status therefore causes source model validation to map an otherwise found row to 500; the deployed schema is not verified.
+API #04 DD status is `not published because contract decisions remain open`. Checked-in `infra/postgres/study-server/study.sql` defines `status VARCHAR(20) DEFAULT 'ACTIVE'` without `NOT NULL`, while current `UserProfile.status` requires a string. A null status therefore causes source model validation to map an otherwise found row to 500; the deployed schema is not verified.
 
 ### Trích từ DD nguồn: E. Ma trận trạng thái, điều hướng và khả năng tiếp cận
 
@@ -127,7 +127,6 @@ API #04 DD status is `Draft — Needs Confirmation`. Checked-in `infra/postgres/
 - Source trace: [ST-02](../../screen_stitch/03_student/ST-02_ho-so-ca-nhan/ST-02.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

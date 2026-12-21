@@ -1,6 +1,6 @@
 # ME-09 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-20
 
@@ -21,16 +21,16 @@ ME09 calls #54 with only source-supported `course_id`, `status`, and `page`; pag
 ### Trích từ DD nguồn: Nguồn truy vết
 
 - [Screen inventory](../../list_screen.md#L169), [F09 flow](../../list_screen.md#L277).
-- [API #54 route](../../../../study-server/app/api/v1.py#L1033), [view](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/view.py), [query](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/query.py), [models](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/models.py), [tests](../../../../study-server/tests/modules/mentor/api_54_mentor_submissions_list/test_mentor_submissions_list.py).
-- [Declared routes](../../../../../.agents/server-study/apis/declared-routes.md#L339), [database context](../../../../../.agents/server-study/database.md#L77), [test context](../../../../../.agents/server-study/tests.md#L72).
-- [API #54 overview](../../../../study-server/docs/dd/54_mentor_submissions_list/02_Overview.md), [response](../../../../study-server/docs/dd/54_mentor_submissions_list/04_Response.md), [open questions](../../../../study-server/docs/dd/54_mentor_submissions_list/OPEN_QUESTIONS.md), [AC-23 API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md#L213), [AC diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio).
-- [Study Web design target](../../../../../.agents/web-study/design.md); [Study Web source status](../../../../../.agents/web-work/study/AGENTS.md).
+- [API #54 route](../../../../../apps/study-server/app/api/v1.py#L1033), [view](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/view.py), [query](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/query.py), [models](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/models.py), [tests](../../../../../apps/study-server/tests/modules/mentor/api_54_mentor_submissions_list/test_mentor_submissions_list.py).
+- [Declared routes](../../../../../../.agents/server-study/apis/declared-routes.md#L339), [database context](../../../../../../.agents/server-study/database.md#L77), [test context](../../../../../../.agents/server-study/tests.md#L72).
+- [API #54 overview](../../../../../apps/study-server/docs/dd/54_mentor_submissions_list/02_Overview.md), [response](../../../../../apps/study-server/docs/dd/54_mentor_submissions_list/04_Response.md), [API DD overview](../../../../../apps/study-server/docs/dd/54_mentor_submissions_list/02_Overview.md), [AC-23 API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md#L213), [AC diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio).
+- [Study Web design target](../../../../../../.agents/web-study/design.md); [Study Web source status](../../../../../../.agents/web-work/study/AGENTS.md).
 
 ### Trích từ DD nguồn: A.4. Contract API #54 và sai khác cardinality
 
 | Hạng mục | Inventory/contract kỳ vọng | AC/API DD/current source |
 |---|---|---|
-| Cardinality | `list_screen.md` ghi “không khẳng định response Page khi contract chỉ Submission” và đánh dấu lỗi cardinality. | AC-23 diagram hiện ghi `ApiEnvelope<Page<Submission>>`; API #54 DD gọi collection response là fallback `DERIVED`; current route/model cũng trả Page. API DD vẫn `Draft — Needs Confirmation`. |
+| Cardinality | `list_screen.md` ghi “không khẳng định response Page khi contract chỉ Submission” và đánh dấu lỗi cardinality. | AC-23 diagram hiện ghi `ApiEnvelope<Page<Submission>>`; API #54 DD gọi collection response là fallback `DERIVED`; current route/model cũng trả Page. API DD vẫn `not published because contract decisions remain open`. |
 | Filter | Course/status theo inventory. | `course_id?: int64`, `status?: string`, `page?: int32=1`; không có `q`, sort hay size query. |
 | Danh sách | Bài nộp cần chấm; inventory mong deadline/owner. | Response fields ở trên không cung cấp deadline, tên owner, course title hay assignment title. |
 | Handoff ID | Inventory gọi `submission_id`. | List response dùng `id`; #55 nhận `{submission_id}` trên path. Mapping `id → submission_id` hợp lý về kỹ thuật nhưng cần thống nhất tên logical DTO. |
@@ -52,9 +52,9 @@ ME09 calls #54 with only source-supported `course_id`, `status`, and `page`; pag
 | Errors | 401 thiếu/sai Bearer/claims; 403 role hoặc direct-owner không hợp lệ; 422 query constraints; 500 `DESIGN_INTERNAL_ERROR` khi query/mapping lỗi. Catalog có 409 nhưng current source không có nhánh tạo 409. |
 | Side effect | Read-only; không ghi hoặc commit. Nhánh lỗi có thể rollback transaction đang mở. |
 
-Trace cụ thể: [route #54](../../../../study-server/app/api/v1.py#L1033) dựng `MentorSubmissionsQuery` → [view](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/view.py) gọi shared MENTOR guard → nếu có course filter thì tra owner → [count/list SQL](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/query.py) → [models](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/models.py) map page/envelope → success/error response. [API #54 tests](../../../../study-server/tests/modules/mentor/api_54_mentor_submissions_list/test_mentor_submissions_list.py) bao phủ source behavior bằng fake DB. Không chạy test trong phiên này.
+Trace cụ thể: [route #54](../../../../../apps/study-server/app/api/v1.py#L1033) dựng `MentorSubmissionsQuery` → [view](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/view.py) gọi shared MENTOR guard → nếu có course filter thì tra owner → [count/list SQL](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/query.py) → [models](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/models.py) map page/envelope → success/error response. [API #54 tests](../../../../../apps/study-server/tests/modules/mentor/api_54_mentor_submissions_list/test_mentor_submissions_list.py) bao phủ source behavior bằng fake DB. Không chạy test trong phiên này.
 
-API #54 DD còn các câu hỏi mở về producer URL từ #35, assigned-Mentor policy, status lifecycle/409, FK nullability/timestamp timezone/live schema và xác nhận error catalog. Xem [API #54 open questions](../../../../study-server/docs/dd/54_mentor_submissions_list/OPEN_QUESTIONS.md). Context báo cáo các test/API checks trước đây; chúng không xác minh production schema/deployment. Xem [Study Server test status](../../../../../.agents/server-study/tests.md).
+API #54 DD còn các câu hỏi mở về producer URL từ #35, assigned-Mentor policy, status lifecycle/409, FK nullability/timestamp timezone/live schema và xác nhận error catalog. Xem [API #54 overview](../../../../../apps/study-server/docs/dd/54_mentor_submissions_list/02_Overview.md). Context báo cáo các test/API checks trước đây; chúng không xác minh production schema/deployment. Xem [Study Server test status](../../../../../../.agents/server-study/tests.md).
 
 ### Trích từ DD nguồn: D.1. Error/business code mapping cho #54
 

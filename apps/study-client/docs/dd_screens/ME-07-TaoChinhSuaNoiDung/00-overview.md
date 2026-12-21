@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-07` |
 | Module | Mentor |
-| Route | `/mentor/courses/:courseId/content/new` and `/mentor/courses/:courseId/content/:contentId` are wired to ME07Page. |
+| Current source route | `/mentor/courses/1/content/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | DD BLOCKED; implementation PARTIAL / SOURCE_WIRED (GET #49 only; #50/#51 gated); runtime NOT VERIFIED. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | DD BLOCKED; implementation PARTIAL / SOURCE_WIRED (GET #49 only; #50/#51 gated); runtime NOT VERIFIED. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-07.md](../../screen_stitch/04_mentor/ME-07_tao-chinh-sua-noi-dung/ME-07.md), [ME-07_PLAN.md](../../screen_stitch/04_mentor/ME-07_tao-chinh-sua-noi-dung/ME-07_PLAN.md), [ME-07_markers.json](../../screen_stitch/04_mentor/ME-07_tao-chinh-sua-noi-dung/ME-07_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-07_tao-chinh-sua-noi-dung/code.html) in `screen_stitch`; retained as the design source. |
 
 ## Current implementation update — 2026-11-17
 
@@ -29,7 +33,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-22 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Editor theo content_type/payload, xác thực dirty state. |
+| AC-22 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Editor theo content_type/payload, xác thực dirty state. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -44,14 +48,13 @@
 | Current source behavior | ME07Page loads #49; save/create/update remain disabled; browser/runtime NOT VERIFIED. |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-07 source screen.png](../../screen_stitch/04_mentor/ME-07_tao-chinh-sua-noi-dung/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-07_tao-chinh-sua-noi-dung/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #49 tìm content hiện hữu → POST #50 hoặc PUT #51 → refresh #49.
 - Priority: P1; Gate/source status: **D**; **BLOCK:** PUT #51 chưa mô tả body rõ trong catalog
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 

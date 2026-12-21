@@ -1,11 +1,38 @@
 # AD-09 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-09_markers.json](../../screen_stitch/05_admin/AD-09_thay-doi-trang-thai-xoa-khoa/AD-09_markers.json). Bảng marker bên dưới mô tả Stitch prototype; nó không đại diện các element Angular hiện tại.
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item.nav-item--current` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav.actions-toolbar` | Đường dẫn thao tác khóa học | `284, 93, 1120, 44` |
+| `UI-012` | `a` | `a` | Danh sách khóa học | `412, 104, 140, 22` |
+| `UI-013` | `a` | `a.back-link` | Quay lại chi tiết khóa học | `1199, 93, 205, 44` |
+| `UI-014` | `header` | `header.actions-hero` | QUẢN LÝ KHÓA HỌC Thao tác khóa học Xem thông tin khóa học, cập nhật trạng thái và đánh dấu xóa sau khi xác nhậ | `284, 159, 1120, 216` |
+| `UI-015` | `h1` | `h1` | Thao tác khóa học | `317, 245, 518, 38` |
+| `UI-016` | `section` | `section.course-state.course-state--error` | Không thể tải khóa học Study Server không thể tải dữ liệu lúc này. Quay lại danh sách khóa học | `284, 397, 1120, 240` |
+| `UI-017` | `a` | `a` | Quay lại danh sách khóa học | `730, 564, 228, 44` |
+| `UI-018` | `footer` | `footer.actions-footer` | Quay về chi tiết khóa học Thông tin khóa học được tải từ hệ thống quản trị. | `284, 659, 1120, 59` |
+| `UI-019` | `a` | `a.footer-link` | Quay về chi tiết khóa học | `284, 674, 177, 44` |
+| `UI-020` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 851, 1192, 49` |
+| `UI-021` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-09-EL-001` | `not supplied in marker JSON` | Study2Work LMS Admin brand |
@@ -32,7 +59,7 @@
 | #22 | `AD-09-EL-022` | `not supplied in marker JSON` | Current status card; prototype says undetermined |
 | #23 | `AD-09-EL-023` | `not supplied in marker JSON` | Static enrollment-constraint warning |
 | #24 | `AD-09-EL-024` | `not supplied in marker JSON` | Action-selector legend and single-choice note |
-| #25 | `AD-09-EL-025` | `not supplied in marker JSON` | Draft action radio option; default checked |
+| #25 | `AD-09-EL-025` | `not supplied in marker JSON` | prototype action radio option; default checked |
 | #26 | `AD-09-EL-026` | `not supplied in marker JSON` | Archive action radio option |
 | #27 | `AD-09-EL-027` | `not supplied in marker JSON` | Permanent-delete action radio option |
 | #28 | `AD-09-EL-028` | `not supplied in marker JSON` | Reason label, required cue and ISO claim |
@@ -47,7 +74,7 @@
 | #37 | `AD-09-EL-037` | `not supplied in marker JSON` | RBAC standards footer link |
 | #38 | `AD-09-EL-038` | `not supplied in marker JSON` | System technical support footer link |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -96,11 +123,11 @@ Tọa độ marker theo `screen.png` 1538×1600. Static copy/value là current p
 
 **Element/event note:** The page is a static design artifact. Radio selection can change natively in the standalone HTML, and the registered listener is intentionally empty; that behavior is not Study Web runtime implementation. API status, RBAC, enrollment checks, audit and retention are not supplied to this UI by current source.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: confirm/working/conflict/done
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-09_thay-doi-trang-thai-xoa-khoa/AD-09.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)
 
 

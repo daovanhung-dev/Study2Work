@@ -42,7 +42,7 @@
 
 - Record original PNG and HTML SHA-256 and verify both remain unchanged; verify output PNG dimensions.
 - Validate JSON and SVG; marker numbering `1..26`, unique element IDs and coordinates within both source and annotated canvases; match exactly 26 marker rows in DD C. Visually inspect annotated image for collisions/readability.
-- Verify DD sections A–F; eleven events in order with trigger/input/process/output/exception; API #40 fields/statuses match catalog and the eight draft questions remain explicit; local Markdown links resolve; no unapproved API body, content encoding, title source, submit action, validation limit or business rule is introduced.
+- Verify DD sections A–F; eleven events in order with trigger/input/process/output/exception; API #40 fields/statuses match catalog and the eight open questions remain explicit; local Markdown links resolve; no unapproved API body, content encoding, title source, submit action, validation limit or business rule is introduced.
 - Update `dd_screens/PLAN.md` count/pointers based on actual current core artifacts and record blockers/status separately.
 - Run `git diff --check`. No tests/API calls/runtime checks; no `.agents` context page/manifest change planned. Run context validator only if a context page/manifest is changed.
 

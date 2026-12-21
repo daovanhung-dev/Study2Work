@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `GS-04` |
 | Module | Guest / Discovery |
-| Route | `/courses/:courseId?tab=curriculum` — GS03Page owns the query tab; browser runtime chưa xác minh |
+| Current source route | `/courses/1?tab=curriculum` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: **DD status:** `DD BLOCKED` — approved loaded curriculum layout/access policy is still absent and API #09 returns `content`/`video_url` without a preview/access contract. **Implementation status:** `PARTIAL SOURCE / IMPLEMENTATION BLOCKED` — GS03Page mounts the GS04 panel at `?tab=curriculum`, calls #09 after #08 succeeds and renders derived title/order states; visibility/access, cache and AC-05/F02 orchestration remain open. **Runtime status:** `RUNTIME NOT VERIFIED` — Angular tests/build pass; browser/live API/DB behavior is unverified. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: **DD status:** `DD BLOCKED` — approved loaded curriculum layout/access policy is still absent and API #09 returns `content`/`video_url` without a preview/access contract. **Implementation status:** `PARTIAL SOURCE / IMPLEMENTATION BLOCKED` — GS03Page mounts the GS04 panel at `?tab=curriculum`, calls #09 after #08 succeeds and renders derived title/order states; visibility/access, cache and AC-05/F02 orchestration remain open. **Runtime status:** `RUNTIME NOT VERIFIED` — Angular tests/build pass; browser/live API/DB behavior is unverified. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [GS-04.md](../../screen_stitch/02_guest_discovery/GS-04_de-cuong-khoa-hoc/GS-04.md), [GS-04_PLAN.md](../../screen_stitch/02_guest_discovery/GS-04_de-cuong-khoa-hoc/GS-04_PLAN.md), [GS-04_markers.json](../../screen_stitch/02_guest_discovery/GS-04_de-cuong-khoa-hoc/GS-04_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/02_guest_discovery/GS-04_de-cuong-khoa-hoc/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Hiển thị danh sách lesson public theo sort_order; item private không mở bằng guest.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-05 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Hiển thị danh sách lesson public theo sort_order; item private không mở bằng guest. |
+| AC-05 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Hiển thị danh sách lesson public theo sort_order; item private không mở bằng guest. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,13 +38,13 @@
 | Current runtime | GS03Page + GS03 focused spec/build | `?tab=curriculum` mounts GS04 panel; #09 runs after #08 succeeds; focused spec 6/6 and build pass; browser/live runtime `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [GS-04 source screen.png](../../screen_stitch/02_guest_discovery/GS-04_de-cuong-khoa-hoc/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/02_guest_discovery/GS-04_de-cuong-khoa-hoc/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng expected: tái dùng #8 từ cache → GET #9; current source direct-entry gọi #08 rồi lazy #09, không có client cache.
 - Priority: P1; Gate/source status: **R (#09 source-backed locally)**; GS03 query-tab/#09 caller source-wired. **BLOCK:** visibility `PUBLISHED` chưa được API DD duyệt; response có content/video_url nhưng không preview/access field; legacy vs V1-PILOT schema/live DB chưa xác minh; cache/#08 reuse còn thiếu; AC-05 eager vs F02 lazy discrepancy chưa được duyệt.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-17 — T015: GS04 panel được mount trong GS03; tab query gọi #09 lazy sau #08. DD/access policy và browser/live runtime vẫn blocked/unverified.
 
 ## Trạng thái và ranh giới bằng chứng

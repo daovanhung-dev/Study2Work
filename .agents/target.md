@@ -7,3 +7,4 @@
 | 10 | Rà soát UX mọi màn Study và hoàn tất các blocker còn lại | 95% |
 | 12 | Khảo sát và chạy stack Study trên dev3 từ commit develop | 75% |
 | 16 | Xác minh stack Docker cô lập và luồng AI qua Web | 80% |
+| 17 | Chuẩn hóa và phát hành DD Screen Study | 10% |

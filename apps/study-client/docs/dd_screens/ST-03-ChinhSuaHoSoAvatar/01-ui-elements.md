@@ -1,11 +1,53 @@
 # ST-03 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-03_markers.json](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/ST-03_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a.is-current` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1083, 12, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1139, 14, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1307, 12, 101, 44` |
+| `UI-012` | `nav` | `nav.profile-edit-breadcrumb` | Breadcrumb | `284, 93, 268, 19` |
+| `UI-013` | `a` | `a` | Hệ thống | `284, 93, 53, 19` |
+| `UI-014` | `a` | `a` | Hồ sơ cá nhân | `356, 93, 80, 19` |
+| `UI-015` | `h1` | `#profile-edit-gate-title` | Chỉnh sửa hồ sơ học viên | `309, 175, 838, 42` |
+| `UI-016` | `a` | `a.profile-edit-button.profile-edit-button--secondary` | Quay lại hồ sơ cá nhân | `1163, 190, 216, 44` |
+| `UI-017` | `section` | `section.profile-edit-card.profile-edit-avatar-card` | Tài khoản Sinh viên Chưa có dữ liệu hồ sơ. Ảnh đại diện Ảnh đại diện Chọn ảnh PNG, JPEG hoặc WebP tối đa 5 MiB | `284, 295, 356, 431` |
+| `UI-018` | `h2` | `h2` | Tài khoản Sinh viên | `380, 480, 164, 25` |
+| `UI-019` | `button` | `button.profile-edit-button.profile-edit-upload` | Chọn ảnh | `311, 655, 302, 44` |
+| `UI-020` | `section` | `section.profile-edit-card.profile-edit-safe-note` | Quyền riêng tư Hồ sơ được tải theo tài khoản đang đăng nhập. Mật khẩu và thông tin đăng nhập không hiển thị tạ | `284, 748, 356, 140` |
+| `UI-021` | `h2` | `h2` | Quyền riêng tư | `307, 769, 310, 25` |
+| `UI-022` | `section` | `section.profile-edit-card.profile-edit-form-card` | Thông tin hồ sơ học viên Bạn có thể cập nhật họ tên, số điện thoại và ảnh đại diện. Email chỉ được xem. Không | `666, 295, 738, 873` |
+| `UI-023` | `h2` | `#profile-edit-form-title` | Thông tin hồ sơ học viên | `695, 324, 680, 25` |
+| `UI-024` | `div` | `div.profile-edit-profile-state.profile-edit-profile-state--error` | Không thể kết nối lúc này. Vui lòng thử lại. Thử tải lại hồ sơ | `695, 397, 680, 74` |
+| `UI-025` | `button` | `button.profile-edit-retry` | Thử tải lại hồ sơ | `1218, 412, 140, 44` |
+| `UI-026` | `label` | `label` | Họ và tên * | `695, 491, 78, 22` |
+| `UI-027` | `input` | `#st03-full-name` | Họ và tên * | `695, 520, 680, 48` |
+| `UI-028` | `label` | `label` | Địa chỉ Email | `695, 615, 90, 22` |
+| `UI-029` | `input` | `#st03-email` | Địa chỉ Email | `695, 644, 680, 48` |
+| `UI-030` | `label` | `label` | Số điện thoại | `695, 739, 91, 22` |
+| `UI-031` | `input` | `#st03-phone` | Số điện thoại | `695, 768, 680, 48` |
+| `UI-032` | `label` | `label` | Tiểu sử | `695, 863, 51, 22` |
+| `UI-033` | `textarea` | `#st03-bio` | Giới thiệu ngắn về bạn | `695, 892, 680, 93` |
+| `UI-034` | `a` | `a.profile-edit-button.profile-edit-button--secondary` | Quay lại hồ sơ cá nhân | `710, 1050, 216, 44` |
+| `UI-035` | `button` | `button.profile-edit-button.profile-edit-save` | Lưu thay đổi | `1212, 1050, 148, 44` |
+| `UI-036` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `12, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-03-EL-001` | `ST03-EL-01` | Study2Work LMS brand in header |
@@ -35,7 +77,7 @@
 | #25 | `ST-03-EL-025` | `ST03-EL-25` | Footer copyright and static WCAG 2.1 AA badge |
 | #26 | `ST-03-EL-026` | `ST03-EL-26` | Terms, privacy policy and help anchors |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -70,7 +112,7 @@ Marker trên ảnh và hàng tương ứng trong bảng dùng chung số 1–26.
 | #25 ST03-EL-25 | Footer copyright và WCAG badge. | Copyright 2025 và “WCAG 2.1 AA Compliant” là text tĩnh. Badge không thay thế audit accessibility. | Không có event. |
 | #26 ST03-EL-26 | Footer navigation: điều khoản, chính sách riêng tư, trợ giúp. | Ba anchor href="#"; tài liệu đích/route chưa map. | ST03-EV-09 |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: dirty/uploading/saving/422/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-03_chinh-sua-ho-so-avatar/ST-03.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
@@ -79,5 +121,5 @@ Marker trên ảnh và hàng tương ứng trong bảng dùng chung số 1–26.
 - Avatar selection validates PNG/JPEG/WebP and file size, previews a Data URL, and requires an explicit #13 upload action. Save calls #14 with supported fields and then reloads #04.
 - Loading, validation, upload, save and refresh-retry states exist in source. The current Angular page does not display the original Gate G-03 banner and therefore differs from the Stitch screenshot; browser/runtime is not verified.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

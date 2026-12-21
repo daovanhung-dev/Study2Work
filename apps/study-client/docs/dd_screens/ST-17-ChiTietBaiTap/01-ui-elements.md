@@ -1,11 +1,43 @@
 # ST-17 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-17_markers.json](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.portal-header` | Study2Work HỌC VIÊN Tổng quan Khóa học của tôi Tiến độ Diễn đàn S Student Example Học viên Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work HỌC VIÊN | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.portal-navigation` | Điều hướng học viên | `252, 12, 771, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `435, 12, 96, 44` |
+| `UI-005` | `a` | `a` | Khóa học của tôi | `535, 12, 137, 44` |
+| `UI-006` | `a` | `a` | Tiến độ | `676, 12, 74, 44` |
+| `UI-007` | `a` | `a` | Diễn đàn | `754, 12, 85, 44` |
+| `UI-008` | `a` | `a.portal-notice` | Thông báo | `1039, 12, 44, 44` |
+| `UI-009` | `a` | `a.portal-profile` | S Student Example Học viên | `1091, 12, 164, 44` |
+| `UI-010` | `button` | `button.student-logout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-011` | `nav` | `nav.crumbs` | Vị trí hiện tại | `80, 93, 1280, 21` |
+| `UI-012` | `a` | `a` | Khóa học của tôi | `80, 93, 101, 21` |
+| `UI-013` | `header` | `header.api-heading` | CHI TIẾT BÀI TẬP Bài tập | `80, 134, 1280, 72` |
+| `UI-014` | `h1` | `h1` | Bài tập | `80, 155, 130, 41` |
+| `UI-015` | `section` | `section.api-error` | Không thể kết nối lúc này. Vui lòng thử lại. Tải lại đề bài | `80, 225, 1280, 101` |
+| `UI-016` | `button` | `button.api-button.secondary` | Tải lại đề bài | `95, 270, 107, 44` |
+| `UI-017` | `footer` | `footer.portal-footer` | Study2Work Tổng quan Khám phá khóa học Khóa học của tôi Tiến độ Diễn đàn Hồ sơ cá nhân | `0, 823, 1440, 77` |
+| `UI-018` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 840, 138, 44` |
+| `UI-019` | `nav` | `nav` | Điều hướng cuối trang | `798, 840, 562, 44` |
+| `UI-020` | `a` | `a` | Tổng quan | `798, 840, 66, 44` |
+| `UI-021` | `a` | `a` | Khám phá khóa học | `880, 840, 123, 44` |
+| `UI-022` | `a` | `a` | Khóa học của tôi | `1019, 840, 103, 44` |
+| `UI-023` | `a` | `a` | Tiến độ | `1138, 840, 46, 44` |
+| `UI-024` | `a` | `a` | Diễn đàn | `1200, 840, 56, 44` |
+| `UI-025` | `a` | `a` | Hồ sơ cá nhân | `1272, 840, 88, 44` |
+| `UI-026` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-17-EL-001` | `ST17-EL-01` | Header Study2Work logo and brand |
@@ -58,7 +90,7 @@
 | #48 | `ST-17-EL-048` | `ST17-EL-48` | Footer brand, description and certifications |
 | #49 | `ST-17-EL-049` | `ST17-EL-49` | Footer navigation and legal links |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả elements
 
@@ -72,7 +104,7 @@ Marker badges nằm ngoài ảnh nguồn trong hai gutter trắng. `x/y` trong [
 | 4 / `ST17-EL-04` | Student avatar/name/profile. | “Nguyen Hanh / Học viên” là sample; identity phải tới từ auth/profile source được duyệt, không chứng minh assignment permission. | `EV-07` |
 | 5 / `ST17-EL-05` | Breadcrumb links: Khóa học của tôi → Chuyên gia Frontend React & TypeScript → Đồ án. | `course_id` có thể có trong #33 nhưng course title và route mapping không có; ST-09 là related, không tự động là breadcrumb target. | `EV-07` |
 | 6 / `ST17-EL-06` | Chip trạng thái Open, mã FE-CAPSTONE-101 và loại Dự án trọng tâm. | #33 không có status, code hoặc category; mọi giá trị là sample; không render làm server state. | `EV-02` |
-| 7 / `ST17-EL-07` | Heading tên assignment. | Có thể map logical `Assignment.title:string`; response chưa wired, source mapping Draft. | `EV-02` |
+| 7 / `ST17-EL-07` | Heading tên assignment. | Có thể map logical `Assignment.title:string`; response chưa wired, source mapping is proposed. | `EV-02` |
 | 8 / `ST17-EL-08` | Mô tả ngắn dưới heading. | Có thể map optional `Assignment.description:string`; null/omit handling chưa chốt; không tự thêm rich-text rendering. | `EV-02` |
 | 9 / `ST17-EL-09` | Panel tỷ trọng/progress và max score. | #33 chỉ có `max_score:decimal-string`; 20% tổng kết/progress/100 điểm là sample, chưa có weight/progress contract. | `EV-02` |
 | 10 / `ST17-EL-10` | Due-date summary card. | Candidate `due_at?:date-time`; optional null/omit và timezone không được định nghĩa. | `EV-03` |
@@ -116,9 +148,9 @@ Marker badges nằm ngoài ảnh nguồn trong hai gutter trắng. `x/y` trong [
 | 48 / `ST17-EL-48` | Footer brand/description/certification badges. | Static marketing/certification content; not derived from assignment data. | `EV-07` |
 | 49 / `ST17-EL-49` | Footer navigation/legal link group. | HTML contains placeholder `#` links and current destination behavior is unverified. | `EV-07` |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/open/closed/not-found
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-17_chi-tiet-bai-tap/ST-17.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

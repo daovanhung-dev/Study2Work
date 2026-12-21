@@ -1,13 +1,42 @@
 # SH-07 — UI Elements
 
-> **Current Study Web source (2026-11-21):** The Angular page implements notification-only operation lookup through API #18, with UUID validation, initial load and manual refresh. The static element inventory below describes the Stitch prototype, including developer diagnostic and generic payment/export cards that are not presented as live operation data. Browser/runtime is unverified.
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [SH-07_markers.json](../../screen_stitch/01_shared_auth_system/SH-07_theo-doi-tac-vu-bat-dong-bo/SH-07_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.site-header` | Study2Work Trang chủ Khóa học Tìm kiếm Đăng nhập Đăng ký | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work — Trang chủ | `32, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.primary-nav` | Điều hướng chính | `553, 12, 290, 44` |
+| `UI-004` | `a` | `a` | Trang chủ | `553, 12, 95, 44` |
+| `UI-005` | `a` | `a` | Khóa học | `655, 12, 90, 44` |
+| `UI-006` | `a` | `a` | Tìm kiếm | `754, 12, 90, 44` |
+| `UI-007` | `a` | `a.login-link` | Đăng nhập | `1208, 12, 102, 44` |
+| `UI-008` | `a` | `a.register-link` | Đăng ký | `1320, 12, 88, 44` |
+| `UI-009` | `nav` | `nav.sh07-breadcrumb` | Đường dẫn | `160, 93, 1120, 28` |
+| `UI-010` | `a` | `a` | Trang chủ | `160, 97, 59, 19` |
+| `UI-011` | `header` | `header.sh07-intro` | Theo dõi tác vụ Trạng thái được tải từ Study Server và chỉ hiển thị cho tài khoản sở hữu tác vụ. | `160, 143, 1120, 66` |
+| `UI-012` | `h1` | `h1` | Theo dõi tác vụ | `160, 143, 1120, 37` |
+| `UI-013` | `h2` | `#sh07-operation-title` | Gửi thông báo | `189, 256, 205, 27` |
+| `UI-014` | `button` | `button.sh07-refresh` | Làm mới trạng thái | `1095, 259, 156, 44` |
+| `UI-015` | `p` | `p.sh07-error` | Đăng nhập bằng tài khoản đã gửi tác vụ để xem trạng thái này. | `189, 341, 1062, 46` |
+| `UI-016` | `a` | `a.sh07-back` | Quay lại nơi gửi thông báo | `160, 434, 203, 44` |
+| `UI-017` | `footer` | `footer.site-footer.site-footer--arrived` | Study2Work KHÁM PHÁ Trang chủ Khóa học Tìm kiếm TÀI KHOẢN Đăng nhập Đăng ký | `0, 573, 1440, 327` |
+| `UI-018` | `a` | `a.study-brand.study-brand--lg` | Study2Work — Trang chủ | `32, 659, 319, 64` |
+| `UI-019` | `nav` | `nav` | Khám phá | `32, 828, 922, 44` |
+| `UI-020` | `a` | `a` | Trang chủ | `32, 828, 95, 44` |
+| `UI-021` | `a` | `a` | Khóa học | `135, 828, 90, 44` |
+| `UI-022` | `a` | `a` | Tìm kiếm | `233, 828, 90, 44` |
+| `UI-023` | `nav` | `nav` | Tài khoản | `1002, 828, 406, 44` |
+| `UI-024` | `a` | `a` | Đăng nhập | `1002, 828, 102, 44` |
+| `UI-025` | `a` | `a` | Đăng ký | `1112, 828, 83, 44` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `SH-07-EL-001` | `SH07-EL-01` | Header brand |
@@ -46,7 +75,7 @@
 | #34 | `SH-07-EL-034` | `SH07-EL-34` | Footer navigation group |
 | #35 | `SH-07-EL-035` | `SH07-EL-35` | Copyright text |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 3. Ảnh và marker
 
@@ -59,7 +88,7 @@
 
 ### Trích từ DD nguồn: 6. Đặc tả element
 
-Kích thước/vị trí theo ảnh nguồn 1503×1600. Chỉ marker #1–#35 hiện trên ảnh mặc định; hidden modal có bảng riêng. Điều kiện focus/hover/disabled target tuân theo [Study Web design guide](../../../../../.agents/web-study/design.md), trong khi HTML hiện tại không thực thi toàn bộ accessibility behavior này.
+Kích thước/vị trí theo ảnh nguồn 1503×1600. Chỉ marker #1–#35 hiện trên ảnh mặc định; hidden modal có bảng riêng. Điều kiện focus/hover/disabled target tuân theo [Study Web design guide](../../../../../../.agents/web-study/design.md), trong khi HTML hiện tại không thực thi toàn bộ accessibility behavior này.
 
 | # / Element ID | Tên, loại, vị trí | Data, validation, constraints | Hiển thị / trạng thái | Event |
 |---|---|---|---|---|
@@ -108,9 +137,9 @@ Kích thước/vị trí theo ảnh nguồn 1503×1600. Chỉ marker #1–#35 hi
 | `SH07-HIDDEN-03` | API #18 sample | Ví dụ có ID UUID “Pending int64 debate”, lowercase status five-value, `operation_type`, `created_at`, `completed_at`, `result_url`, `error`; khác reusable Operation schema (`kind`, `submitted_at`, `updated_at`, `result?:Payment`). Đây là sample không chuẩn hóa. |
 | `SH07-HIDDEN-04` | Frontend engineering note | Gợi ý poll 3000ms/backoff hoặc SSE `/operations/{id}/stream`; endpoint/cadence/backoff không có catalog/source approval. Ghi là blocker, không làm implementation instruction. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: queued/running/succeeded/failed/expired
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/01_shared_auth_system/SH-07_theo-doi-tac-vu-bat-dong-bo/SH-07.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

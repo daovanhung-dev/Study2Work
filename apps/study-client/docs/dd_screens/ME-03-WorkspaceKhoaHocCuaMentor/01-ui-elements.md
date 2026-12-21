@@ -1,16 +1,45 @@
 # ME-03 — UI Elements
 
-## Current source presentation — 2026-11-21
+## Firefox capture of current Study Web source
 
-- The #65 roster table renders `student.full_name`, the optional API `avatar_url` with HTTPS/same-origin validation and initials fallback, and the current snapshot progress fields. Avatar failure is presentation-only and does not change the roster or progress values.
-- Sample risk rows, weekly activity, module progress, course KPI, export, AI callout and static links remain unrendered because #49/#65 do not return those fields or actions.
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ME-03_markers.json](../../screen_stitch/04_mentor/ME-03_workspace-khoa-hoc-cua-mentor/ME-03_markers.json).
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.mentor-header` | Study2Work MENTOR Tổng quan Khóa học Chấm bài Hỗ trợ & hỏi đáp Thông báo M Mentor Example Mentor Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work MENTOR | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.mentor-nav` | Điều hướng Mentor | `252, 12, 834, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `409, 12, 96, 44` |
+| `UI-005` | `a` | `a.is-current` | Khóa học | `509, 12, 87, 44` |
+| `UI-006` | `a` | `a` | Chấm bài | `600, 12, 88, 44` |
+| `UI-007` | `a` | `a` | Hỗ trợ & hỏi đáp | `692, 12, 136, 44` |
+| `UI-008` | `a` | `a` | Thông báo | `832, 12, 97, 44` |
+| `UI-009` | `button` | `button.mentor-signout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-010` | `header` | `header.mentor-page-header` | Khóa học #1 Mở bài giảng, xem cấu trúc nội dung và theo dõi tiến độ học viên. | `80, 97, 1280, 93` |
+| `UI-011` | `h1` | `h1` | Khóa học #1 | `80, 97, 1280, 44` |
+| `UI-012` | `button` | `button.mentor-button.mentor-button--light` | Làm mới số liệu | `185, 214, 136, 44` |
+| `UI-013` | `a` | `a.mentor-button.mentor-button--light` | Cây nội dung | `331, 214, 118, 44` |
+| `UI-014` | `a` | `a.mentor-button.mentor-button--light` | Tiến độ toàn khóa | `460, 214, 151, 44` |
+| `UI-015` | `a` | `a.mentor-button.mentor-button--light` | Phân tích khóa học | `621, 214, 158, 44` |
+| `UI-016` | `section` | `section.mentor-card.me03-panel` | Ảnh khóa học | `80, 276, 1280, 226` |
+| `UI-017` | `p` | `p.mentor-state.mentor-state--error` | Local screenshot fixture intentionally unavailable. | `101, 311, 1238, 112` |
+| `UI-018` | `button` | `button.mentor-button.mentor-button--light` | Thử tải lại | `101, 437, 100, 44` |
+| `UI-019` | `section` | `section.mentor-card.me03-panel` | Cấu trúc nội dung Nội dung được sắp xếp theo cấp mục và thứ tự hiển thị. Mở cây nội dung Local screenshot fixt | `80, 520, 1280, 239` |
+| `UI-020` | `h2` | `h2` | Cấu trúc nội dung | `101, 541, 339, 29` |
+| `UI-021` | `a` | `a` | Mở cây nội dung | `1232, 541, 107, 21` |
+| `UI-022` | `p` | `p.mentor-state.mentor-state--error` | Local screenshot fixture intentionally unavailable. | `101, 612, 1238, 112` |
+| `UI-023` | `section` | `section.mentor-card.me03-panel` | Tiến độ học viên Tình hình hoàn thành các bài giảng đã xuất bản. Local screenshot fixture intentionally unavai | `80, 777, 1280, 239` |
+| `UI-024` | `h2` | `h2` | Tiến độ học viên | `101, 798, 294, 29` |
+| `UI-025` | `p` | `p.mentor-state.mentor-state--error` | Local screenshot fixture intentionally unavailable. | `101, 868, 1238, 112` |
+| `UI-026` | `footer` | `footer.mentor-footer` | Study2Work Không gian giảng dạy Mentor | `0, 1064, 1440, 73` |
+| `UI-027` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 1078, 138, 44` |
+| `UI-028` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
 
-## 2. Danh sách phần tử
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ME-03-EL-001` | `ME03-EL-01` | Brand/logo Mentor Portal |
@@ -67,7 +96,7 @@
 | #52 | `ME-03-EL-052` | `ME03-EL-52` | Footer Mentor support |
 | #53 | `ME-03-EL-053` | `ME03-EL-53` | Copyright/certification/policy links |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 3. Thành phần giao diện
 
@@ -129,9 +158,9 @@ Tất cả số trong bảng khớp marker trên `screen_annotated.png`; tọa �
 | #52 `ME03-EL-52` | Footer Mentor support contacts. | Static phone/email strings; support contact route outside ME-03 contract. |
 | #53 `ME03-EL-53` | Copyright, certificate and policy links. | Static copy; legal URL destinations not present in markup (`#`). |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/no-content/partial/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/04_mentor/ME-03_workspace-khoa-hoc-cua-mentor/ME-03.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

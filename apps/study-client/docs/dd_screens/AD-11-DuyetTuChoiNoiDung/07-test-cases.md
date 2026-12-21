@@ -41,7 +41,7 @@
 - [x] Confirmation, duplicate-submit protection and uncertain-write reconciliation are source-wired; queue refresh remains manual.
 - [ ] Reconcile queue/#79/#80/#81 identity và ensure displayed revision is decision revision, hoặc phê duyệt rõ current-logical-row semantics.
 
-**Trạng thái hiện tại:** `SOURCE WIRED` · `BROWSER/DEPLOYMENT NOT VERIFIED`. Focused frontend specs and server tests cover the source flow; fake DB tests do not prove live PostgreSQL/schema/migration/deployment or authorization policy. API DDs remain Draft.
+**Trạng thái hiện tại:** `SOURCE WIRED` · `BROWSER/DEPLOYMENT NOT VERIFIED`. Focused frontend specs and server tests cover the source flow; fake DB tests do not prove live PostgreSQL/schema/migration/deployment or authorization policy. API DD remains unpublished.
 
 #### Kế hoạch kiểm chứng từ source PLAN
 

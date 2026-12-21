@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -47,13 +46,13 @@ flowchart LR
 
 | Blocker | Cần xác nhận | Nguồn/ảnh hưởng |
 |---|---|---|
-| ME09-B01 — response cardinality | API/schema owner chấp thuận `Page<Submission>` hay giữ singular `Submission`; đồng bộ inventory/API DD/catalog/diagram. | [inventory](../../list_screen.md#L169), [AC-23 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio), [API #54 DD](../../../../study-server/docs/dd/54_mentor_submissions_list/02_Overview.md), current route/model. |
+| ME09-B01 — response cardinality | API/schema owner chấp thuận `Page<Submission>` hay giữ singular `Submission`; đồng bộ inventory/API DD/catalog/diagram. | [inventory](../../list_screen.md#L169), [AC-23 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio), [API #54 DD](../../../../../apps/study-server/docs/dd/54_mentor_submissions_list/02_Overview.md), current route/model. |
 | ME09-B02 — loaded row design/fields | Duyệt row layout, deadline source, owner/student display field, course/assignment title, file display and pagination controls. | Inventory yêu cầu deadline/owner; #54 không trả due date/name/title; ảnh/HTML chỉ empty. |
 | ME09-B03 — filters | Xác định course-option source và selected numeric ID; status enum/valid values/default mapping; hành vi page reset. | HTML options static; #54 query exact status và int64 course_id; status lifecycle/409 còn mở trong API DD. |
 | ME09-B04 — search | Bỏ/disable search hoặc định nghĩa field/index/query endpoint tương thích. | #54 không có search param, assignment title; HTML input không có event. |
 | ME09-B05 — refresh/claims | Quyết định refresh action, polling/auto-sync, 48-hour SLA, rubric and support destination. | HTML claims không được API #54 hoặc #55 current source chứng minh. |
-| ME09-B06 — server contract | Chốt file URL producer #35, assigned-Mentor access, status lifecycle/409, nullable relations/timezone/live schema và error catalog. | [API #54 open questions](../../../../study-server/docs/dd/54_mentor_submissions_list/OPEN_QUESTIONS.md). |
-| ME09-B07 — frontend runtime | Bổ sung editable Study Web source/router/auth/API integration trước khi triển khai và xác minh screen. | [Study Web context](../../../../../.agents/web-work/study/AGENTS.md) xác nhận `UNWIRED`. |
+| ME09-B06 — server contract | Chốt file URL producer #35, assigned-Mentor access, status lifecycle/409, nullable relations/timezone/live schema và error catalog. | [API #54 overview](../../../../../apps/study-server/docs/dd/54_mentor_submissions_list/02_Overview.md). |
+| ME09-B07 — frontend runtime | Bổ sung editable Study Web source/router/auth/API integration trước khi triển khai và xác minh screen. | [Study Web context](../../../../../../.agents/web-work/study/AGENTS.md) xác nhận `UNWIRED`. |
 
 ### F.3. Checklist nghiệm thu tài liệu
 

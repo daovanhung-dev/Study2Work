@@ -1,11 +1,44 @@
 # ST-18 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-18_markers.json](../../screen_stitch/03_student/ST-18_soan-va-nop-bai-tap/ST-18_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.portal-header` | Study2Work HỌC VIÊN Tổng quan Khóa học của tôi Tiến độ Diễn đàn S Student Example Học viên Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work HỌC VIÊN | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.portal-navigation` | Điều hướng học viên | `252, 12, 771, 44` |
+| `UI-004` | `a` | `a` | Tổng quan | `435, 12, 96, 44` |
+| `UI-005` | `a` | `a` | Khóa học của tôi | `535, 12, 137, 44` |
+| `UI-006` | `a` | `a` | Tiến độ | `676, 12, 74, 44` |
+| `UI-007` | `a` | `a` | Diễn đàn | `754, 12, 85, 44` |
+| `UI-008` | `a` | `a.portal-notice` | Thông báo | `1039, 12, 44, 44` |
+| `UI-009` | `a` | `a.portal-profile` | S Student Example Học viên | `1091, 12, 164, 44` |
+| `UI-010` | `button` | `button.student-logout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-011` | `nav` | `nav.crumbs` | Vị trí hiện tại | `80, 93, 1280, 21` |
+| `UI-012` | `a` | `a` | Khóa học của tôi | `80, 93, 101, 21` |
+| `UI-013` | `a` | `a` | Bài tập | `201, 93, 42, 21` |
+| `UI-014` | `header` | `header.api-heading` | SOẠN VÀ NỘP BÀI TẬP Bài nộp Viết nội dung bài nộp và đính kèm một tệp nếu cần. | `80, 134, 1280, 92` |
+| `UI-015` | `h1` | `h1` | Bài nộp | `80, 155, 315, 41` |
+| `UI-016` | `section` | `section.api-error` | Không thể kết nối lúc này. Vui lòng thử lại. Tải lại đề bài | `80, 246, 1280, 101` |
+| `UI-017` | `button` | `button.api-button.secondary` | Tải lại đề bài | `95, 290, 107, 44` |
+| `UI-018` | `footer` | `footer.portal-footer` | Study2Work Tổng quan Khám phá khóa học Khóa học của tôi Tiến độ Diễn đàn Hồ sơ cá nhân | `0, 823, 1440, 77` |
+| `UI-019` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 840, 138, 44` |
+| `UI-020` | `nav` | `nav` | Điều hướng cuối trang | `798, 840, 562, 44` |
+| `UI-021` | `a` | `a` | Tổng quan | `798, 840, 66, 44` |
+| `UI-022` | `a` | `a` | Khám phá khóa học | `880, 840, 123, 44` |
+| `UI-023` | `a` | `a` | Khóa học của tôi | `1019, 840, 103, 44` |
+| `UI-024` | `a` | `a` | Tiến độ | `1138, 840, 46, 44` |
+| `UI-025` | `a` | `a` | Diễn đàn | `1200, 840, 56, 44` |
+| `UI-026` | `a` | `a` | Hồ sơ cá nhân | `1272, 840, 88, 44` |
+| `UI-027` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-18-EL-001` | `ST18-EL-01` | Header Study2Work logo and brand |
@@ -49,7 +82,7 @@
 | #39 | `ST-18-EL-039` | `ST18-EL-39` | Mentor avatar, name and role |
 | #40 | `ST-18-EL-040` | `ST18-EL-40` | Mentor availability and response-time status |
 | #41 | `ST-18-EL-041` | `ST18-EL-41` | Mentor evaluation process and numbered steps |
-| #42 | `ST-18-EL-042` | `ST18-EL-42` | Draft version history heading |
+| #42 | `ST-18-EL-042` | `ST18-EL-42` | unpublished version history heading |
 | #43 | `ST-18-EL-043` | `ST18-EL-43` | Current draft entry, timestamp and autosave badge |
 | #44 | `ST-18-EL-044` | `ST18-EL-44` | Previous draft entry, timestamp and restore action |
 | #45 | `ST-18-EL-045` | `ST18-EL-45` | Section 03 reflection/editor heading and summary |
@@ -59,8 +92,8 @@
 | #49 | `ST-18-EL-049` | `ST18-EL-49` | Current reflection character count |
 | #50 | `ST-18-EL-050` | `ST18-EL-50` | Academic-integrity commitment checkbox |
 | #51 | `ST-18-EL-051` | `ST18-EL-51` | Academic-integrity statement and policy text |
-| #52 | `ST-18-EL-052` | `ST18-EL-52` | Draft autosave status and last-saved timestamp strip |
-| #53 | `ST-18-EL-053` | `ST18-EL-53` | Save draft button |
+| #52 | `ST-18-EL-052` | `ST18-EL-52` | draft autosave status and last-saved timestamp strip |
+| #53 | `ST-18-EL-053` | `ST18-EL-53` | Save for later button |
 | #54 | `ST-18-EL-054` | `ST18-EL-54` | Cancel and return to assignment button |
 | #55 | `ST-18-EL-055` | `ST18-EL-55` | Confirm assignment submission primary button |
 | #56 | `ST-18-EL-056` | `ST18-EL-56` | Footer brand, description and certification badges |
@@ -69,7 +102,7 @@
 | #59 | `ST-18-EL-059` | `ST18-EL-59` | Footer support and legal navigation group |
 | #60 | `ST-18-EL-060` | `ST18-EL-60` | Copyright notice |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả elements
 
@@ -118,7 +151,7 @@ Các sample value chỉ mô tả ảnh. “Chưa có contract” nghĩa là khô
 | ST18-EL-39 | Mentor avatar/name/role | All values are sample; no assignment mentor projection in #33. | EV-02 |
 | ST18-EL-40 | Availability/response badge | Phản hồi trong vòng 48h sample; no SLA contract. | EV-02 |
 | ST18-EL-41 | Review workflow text | Steps reference CI/CD, GitHub Webhook, code review and 1–1; no workflow/service contract. | EV-02 |
-| ST18-EL-42 | Draft history heading | History source/version API absent. | EV-09 |
+| ST18-EL-42 | unpublished history heading | History source/version API absent. | EV-09 |
 | ST18-EL-43 | Current draft row/timestamp/autosave badge | #03, timestamp and autosave are sample; no draft API or durable storage source. | EV-09 |
 | ST18-EL-44 | Previous draft row/timestamp + restore action | #02 and timestamp sample; version identity and restore behavior absent. | EV-10 |
 | ST18-EL-45 | Section 03/editor heading | Ghi chú cho Mentor & Tự Đánh Giá; not represented as a dedicated #35 field. | EV-07 |
@@ -129,7 +162,7 @@ Các sample value chỉ mô tả ảnh. “Chưa có contract” nghĩa là khô
 | ST18-EL-50 | Academic-integrity checkbox | Checked in screenshot; no corresponding #35 request field or required/gating rule. | EV-08 |
 | ST18-EL-51 | Academic-integrity statement | Static policy copy; source/version, required acknowledgement and audit storage absent. | EV-08 |
 | ST18-EL-52 | Sticky save-state strip | Đã tự động lưu vào máy chủ lúc 14:20:15 sample; autosave not backed by API/source. | EV-09 |
-| ST18-EL-53 | Save draft button | No draft endpoint/behavior; do not call #35 because saving a draft is distinct from final submission. | EV-09 |
+| ST18-EL-53 | Save for later button | No draft endpoint/behavior; do not call #35 because saving a draft is distinct from final submission. | EV-09 |
 | ST18-EL-54 | Cancel/back button | Proposed return to ST-17; unsaved-change confirmation and cleanup behavior open. | EV-11 |
 | ST18-EL-55 | Confirm submit button | Final mutation candidate #35; disable repeat clicks only as a future UI state after approved behavior; server idempotency is unresolved. | EV-12 |
 | ST18-EL-56 | Footer brand/description/certifications | Static marketing/certification claims; not derived from assignment/API data. | — |
@@ -138,9 +171,9 @@ Các sample value chỉ mô tả ảnh. “Chưa có contract” nghĩa là khô
 | ST18-EL-59 | Footer support/legal navigation group | Contact/policy destinations not specified by ST-18 contract. | EV-13 |
 | ST18-EL-60 | Copyright/brand line | Static sample footer copy. | — |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: editing/uploading/submitting/failed/submitted
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-18_soan-va-nop-bai-tap/ST-18.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

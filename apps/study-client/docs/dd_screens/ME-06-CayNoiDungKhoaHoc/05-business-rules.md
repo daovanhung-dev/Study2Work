@@ -7,7 +7,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Tree sections/contents và thứ tự; mở editor/publish/delete khi được phép.
-- Gate/status: #49 is locally route/module/query/validation/test source-backed and the ME-06 caller is wired; API DD remains Draft and live schema/migration deployment is unverified.
+- Gate/status: #49 is locally route/module/query/validation/test source-backed and the ME-06 caller is wired; API DD remains unpublished and live schema/migration deployment is unverified.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: 6. Ma trận trạng thái, lỗi và bảo mật
@@ -37,7 +37,7 @@
 | ID/version | Inventory nói preserve IDs/version | `id` có; `version` không có trong #49; #51 archive version nhưng không chọn/return version | Không thể bảo đảm version-aware conflict/load. |
 | Order | Mockup cho drag/save | #49 đọc `order`; #50 cấp order root; #51 giữ order; #52 là publish PATCH | Không có reorder persistence API; toast mock nhầm route/method. |
 | Child create | Button thêm bài trong chapter | #50 luôn root `parent_id=NULL` | Không tạo được cây lồng từ endpoint hiện tại. |
-| Draft publish | CTA publish trực tiếp ở row Draft | #52 chỉ APPROVED→PUBLISHED; PENDING_REVIEW không hợp lệ | CTA hiện không thể chạy đúng source state machine. |
+| unpublished publish | CTA publish trực tiếp ở row unpublished | #52 chỉ APPROVED→PUBLISHED; PENDING_REVIEW không hợp lệ | CTA hiện không thể chạy đúng source state machine. |
 | Delete parent | Mockup menu không mô tả dependency | #53 chặn PUBLISHED và active children, soft-delete | ME-08 cần confirmation/error flow; không cascade. |
 | Course/KPI/quality/audit data | 4 KPIs, chart, QA rules, audit timeline | Không được trả bởi #49; không có read contract gắn cho các panel trong ME-06 | Không thể hydrate panels từ API #49. |
 | Authorization | “Course phụ trách” | Source chỉ direct owner | AC assignment semantics và implementation lệch nhau. |
@@ -47,5 +47,5 @@
 Source update 2026-12-16: API #47 now links a lecture to a root `LESSON` node through decimal-string `payload.lecture_id`, as selected by the user. Other ContentType/Status values and payload schemas, flat-vs-nested API approval, chapter/child placement, version selection/concurrency token, reorder endpoints, assignment authorization, publish readiness, delete/undo behavior, KPIs and migration deployment remain open.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

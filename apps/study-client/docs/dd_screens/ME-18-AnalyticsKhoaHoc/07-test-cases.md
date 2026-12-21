@@ -33,7 +33,7 @@ Current source has a route-reactive #66 caller with strict count/timestamp valid
 - [x] Giữ nguyên screen.png/code.html; annotation là file riêng.
 - [x] 35 marker tuần tự, unique, in-bounds, khớp một-một 35 element rows.
 - [x] DD có sections A–F; events I/O/processing/API/error, disabled controls, placeholder navigation, states và source discrepancies được mô tả.
-- [x] #66 catalog, AC-26 diagram, API source, Draft DD and fake-DB test source được đối chiếu; no application tests/runtime claim.
+- [x] #66 catalog, AC-26 diagram, API source, unpublished DD and fake-DB test source được đối chiếu; no application tests/runtime claim.
 - [x] #65/#66/#67 không bị gộp; AC-26 order conflict được giữ lại.
 
 ### F2. Blockers trước DD READY

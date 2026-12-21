@@ -53,7 +53,7 @@
 - [x] `screen.png` và `code.html` được giữ nguyên; static gate, wrong endpoint paths, no-synthetic-data copy và design mismatch được phân biệt với runtime.
 - [x] 37 marker liên tục/duy nhất có một hàng element tương ứng; SVG overlay và JSON lưu mapping.
 - [x] 10 event có trigger/type, element/precondition, input, ordered handling, output và exceptions; actions chưa wired giữ design-only status.
-- [x] API #20/#21/#38/#43 fields/paths/errors được đối chiếu catalog và Draft DD; không thêm API, fields, statuses, defaults hoặc formulas.
+- [x] API #20/#21/#38/#43 fields/paths/errors được đối chiếu catalog và unpublished DD; không thêm API, fields, statuses, defaults hoặc formulas.
 - [x] AC-13 empty-branch và AC-18 ordering discrepancies được nêu rõ; AC-20 mark-read không bị kéo vào ST-01.
 - [x] Widget states, navigation, security, design target và source absence được tách biệt.
 - [ ] **DD READY:** chưa đạt; chờ chốt #20/#21 schemas/merge/empty, #38 award projection/filter/page, #43 projection/recipient/order, AC orchestration và route/data design.

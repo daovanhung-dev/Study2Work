@@ -1,11 +1,36 @@
 # ST-04 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-04_markers.json](../../screen_stitch/03_student/ST-04_kiem-tra-ghi-danh-truoc-dang-ky/ST-04_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a.is-current` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1083, 12, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1139, 14, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1307, 12, 101, 44` |
+| `UI-012` | `nav` | `nav.enrollment-breadcrumb` | Breadcrumb | `284, 93, 1120, 56` |
+| `UI-013` | `a` | `a` | Trang chủ | `316, 99, 79, 44` |
+| `UI-014` | `a` | `a` | Khóa học | `415, 99, 52, 44` |
+| `UI-015` | `section` | `section.enrollment-status-card` | Chưa thể hoàn tất ghi danh Đã xảy ra lỗi khi kiểm tra hoặc gửi yêu cầu ghi danh. Vui lòng thử lại sau. Kiểm tr | `504, 195, 680, 359` |
+| `UI-016` | `h1` | `#enrollment-title` | Chưa thể hoàn tất ghi danh | `621, 298, 447, 42` |
+| `UI-017` | `button` | `button.enrollment-return-button` | Kiểm tra lại | `786, 417, 116, 46` |
+| `UI-018` | `a` | `a.enrollment-return-button.enrollment-return-button--secondary` | Quay lại danh sách khóa học | `712, 475, 263, 46` |
+| `UI-019` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-04-EL-001` | `ST04-EL-01` | Study2Work brand link (href="/") |
@@ -22,7 +47,7 @@
 | #12 | `ST-04-EL-012` | `ST04-EL-12` | Study2Work footer wordmark |
 | #13 | `ST-04-EL-013` | `ST04-EL-13` | Trang chủ, Khóa học, Đăng nhập, Đăng ký |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -46,9 +71,9 @@ Tọa độ trong cột vị trí là bounding box CSS pixel đo trên render 12
 
 Prototype hiện không có input, select, modal, retry button hoặc thao tác thay đổi dữ liệu. `hover/focus` chỉ là CSS của anchor; không được hiểu là các state nghiệp vụ đã implement.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/not-eligible/already-enrolled/free/paid
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-04_kiem-tra-ghi-danh-truoc-dang-ky/ST-04.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

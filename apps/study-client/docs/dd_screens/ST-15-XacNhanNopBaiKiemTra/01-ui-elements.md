@@ -1,11 +1,29 @@
 # ST-15 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-15_markers.json](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.focus-header` | Study2Work Quay lại khóa học của tôi Đăng xuất | `0, 0, 1440, 65` |
+| `UI-002` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 10, 138, 44` |
+| `UI-003` | `a` | `a.back-link` | Quay lại khóa học của tôi | `630, 10, 221, 44` |
+| `UI-004` | `button` | `button.student-logout` | Đăng xuất | `1263, 10, 97, 44` |
+| `UI-005` | `nav` | `nav.crumbs` | Vị trí hiện tại | `43, 83, 213, 21` |
+| `UI-006` | `a` | `a` | Trang học tập | `43, 83, 84, 21` |
+| `UI-007` | `section` | `section.submit-confirm-card.confirm-dialog` | XÁC NHẬN CUỐI Nộp bài kiểm tra? Sau khi nộp, bạn sẽ không thể tiếp tục chỉnh sửa câu trả lời trong lượt làm nà | `410, 361, 620, 277` |
+| `UI-008` | `header` | `header.dialog-title` | XÁC NHẬN CUỐI Nộp bài kiểm tra? Sau khi nộp, bạn sẽ không thể tiếp tục chỉnh sửa câu trả lời trong lượt làm nà | `455, 406, 530, 127` |
+| `UI-009` | `h1` | `h1` | Nộp bài kiểm tra? | `549, 432, 436, 41` |
+| `UI-010` | `button` | `button.api-button.secondary` | Quay lại bài làm | `582, 550, 130, 44` |
+| `UI-011` | `button` | `button.api-button` | Xác nhận nộp bài | `722, 550, 136, 44` |
+| `UI-012` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-15-EL-001` | `ST15-EL-01` | Header exit from quiz |
@@ -27,7 +45,7 @@
 | #17 | `ST-15-EL-017` | `ST15-EL-17` | Continue test button |
 | #18 | `ST-15-EL-018` | `ST15-EL-18` | Submit now button |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -54,9 +72,9 @@ Marker tọa độ được tính trên ảnh nguồn 1600×1280; ảnh `screen_
 | 17 / `ST15-EL-17` | Button “Tiếp tục kiểm tra”. | Action button trong modal. Enabled ở confirm theo mockup; loading/disabled behavior khi flush/submit chưa được thiết kế. Intended destination ST-14 cùng attemptId là suy luận từ tên và graph, route restore chưa chốt. | `EV-02` |
 | 18 / `ST15-EL-18` | Primary button “Nộp bài ngay”. | Submit action. Chỉ bật khi route/context hợp lệ theo contract; khi operation đang chạy phải ngăn click gửi trùng ở UI. Loading/disabled and error copy cần chốt; button click không đồng nghĩa submitted. | `EV-03` |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: confirm/submitting/submitted/ambiguous-network
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

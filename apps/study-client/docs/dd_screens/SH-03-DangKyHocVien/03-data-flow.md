@@ -112,14 +112,14 @@ API #02 hiện công khai, không phụ thuộc cơ sở dữ liệu và không 
 | Chủ đề | Nguồn được đối chiếu |
 |---|---|
 | Screen ID, F01 và route đề xuất | [Danh mục màn hình](../../list_screen.md) |
-| Luồng nghiệp vụ AC-01 | [Sơ đồ AC-01 Guest Account](../../../../study-server/docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio) |
+| Luồng nghiệp vụ AC-01 | [Sơ đồ AC-01 Guest Account](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio) |
 | API catalog và schema `UserProfile` | [Danh mục API](../../../../../docs/lists/list_api.md) |
-| Đăng ký: route/request/response | [Router API v1](../../../../study-server/app/api/v1.py), [models](../../../../study-server/app/modules/guest/api_01_auth_register/models.py), [validator](../../../../study-server/app/modules/guest/api_01_auth_register/validate.py), [view](../../../../study-server/app/modules/guest/api_01_auth_register/view.py), [SQL query](../../../../study-server/app/modules/guest/api_01_auth_register/query.py) |
-| Gửi email xác minh tại SH-04 | [API #02 validator](../../../../study-server/app/modules/guest/api_02_auth_verify_email_send/validate.py), [API #02 view](../../../../study-server/app/modules/guest/api_02_auth_verify_email_send/view.py), [provider mặc định](../../../../study-server/app/service/email/provider.py) |
-| Kiểm thử nguồn (đã đọc, không chạy trong phiên này) | [API #01 tests](../../../../study-server/tests/modules/guest/api_01_auth_register/test_register.py), [API #02 tests](../../../../study-server/tests/modules/guest/api_02_auth_verify_email_send/test_verify_email_send.py) |
-| Hợp đồng và câu hỏi chưa chốt | [API #01 open questions](../../../../study-server/docs/dd/01_auth_register/OPEN_QUESTIONS.md), [API #02 open questions](../../../../study-server/docs/dd/02_auth_verify_email_send/OPEN_QUESTIONS.md) |
-| Khai báo DB trong repository; không phải live schema evidence | [Study Server DB.sql](../../../../../infra/postgres/study-server/DB.sql) |
-| Quy tắc giao diện Study đích | [Study Web design guide](../../../../../.agents/web-study/design.md) |
+| Đăng ký: route/request/response | [Router API v1](../../../../../apps/study-server/app/api/v1.py), [models](../../../../../apps/study-server/app/modules/guest/api_01_auth_register/models.py), [validator](../../../../../apps/study-server/app/modules/guest/api_01_auth_register/validate.py), [view](../../../../../apps/study-server/app/modules/guest/api_01_auth_register/view.py), [SQL query](../../../../../apps/study-server/app/modules/guest/api_01_auth_register/query.py) |
+| Gửi email xác minh tại SH-04 | [API #02 validator](../../../../../apps/study-server/app/modules/guest/api_02_auth_verify_email_send/validate.py), [API #02 view](../../../../../apps/study-server/app/modules/guest/api_02_auth_verify_email_send/view.py), [provider mặc định](../../../../../apps/study-server/app/service/email/provider.py) |
+| Kiểm thử nguồn (đã đọc, không chạy trong phiên này) | [API #01 tests](../../../../../apps/study-server/tests/modules/guest/api_01_auth_register/test_register.py), [API #02 tests](../../../../../apps/study-server/tests/modules/guest/api_02_auth_verify_email_send/test_verify_email_send.py) |
+| Hợp đồng và câu hỏi chưa chốt | [API #01 overview](../../../../../apps/study-server/docs/dd/01_auth_register/02_Overview.md), [API #02 overview](../../../../../apps/study-server/docs/dd/02_auth_verify_email_send/02_Overview.md) |
+| Khai báo DB trong repository; không phải live schema evidence | [Study Server DB.sql](../../../../../infra/postgres/study-server/study.sql) |
+| Quy tắc giao diện Study đích | [Study Web design guide](../../../../../../.agents/web-study/design.md) |
 
 ### Trích từ DD nguồn: 5. Sự kiện và xử lý dữ liệu
 
@@ -282,7 +282,6 @@ Các mục dưới đây là tiêu chí kiểm thử trong tương lai. Trong ph
 - Source trace: [SH-03](../../screen_stitch/01_shared_auth_system/SH-03_dang-ky-hoc-vien/SH-03.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-12` |
 | Module | Student |
-| Route | `/student/lessons/:lessonId/resources` — khai báo trong Study Client; live runtime chưa xác minh |
+| Current source route | `/student/lessons/1/resources` |
 | Actor/role | Student; client dùng Student Bearer service và API #26 kiểm tra enrollment |
-| DD status | Draft/contract còn mở; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-27 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished/contract còn mở; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-12.md](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/ST-12.md), [ST-12_PLAN.md](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/ST-12_PLAN.md), [ST-12_markers.json](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/ST-12_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Tài nguyên theo lesson, xem/tải an toàn và quay lại vị trí học.
@@ -26,7 +30,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-15 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Tài nguyên theo lesson, xem/tải an toàn và quay lại vị trí học. |
+| AC-15 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Tài nguyên theo lesson, xem/tải an toàn và quay lại vị trí học. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -41,14 +45,13 @@
 | Current source | Study Client ST-12 | `loading / error+retry / resource list / empty`; runtime chưa xác minh |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-12 source screen.png](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Expected flow: GET #26, then #12 through GS-07 for a selected resource. Current ST-12 calls #26 and hands off the selected resource ID to GS-07; it does not open the list item's URL.
 - Priority: P2; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** #26 route/source and Student caller exist, but its resource-table producer is unresolved; #12's private URL policy and visible resource are handled by GS-07; DD/cardinality/access policy and canonical schema remain open; Stitch list design differs from the live page; live DB/runtime unverified.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Cập nhật source hiện tại: #26/route đã wired; ST-12 kiểm tra payload/route và chuyển ID sang GS-07; API #47 `lesson_uploads` chưa nối với nguồn đọc `resources`.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -74,7 +77,7 @@
 ### EXPECTED_BEHAVIOR — điều được yêu cầu/khai báo
 
 - `list_screen.md` ST-12 đề xuất route Student, gọi #26 để lấy tài nguyên lesson, gọi #12 khi đã có resource ID hợp lệ, không tự mở URL ngoài chính sách; liên kết ST-11 và GS-07.
-- API catalog yêu cầu Bearer JWT với role Student cho #26, `lesson_id:int64!`, không query/body, nhưng lại khai báo `ApiEnvelope<Lesson>`. API #26 DD đang Draft và xác nhận type/cardinality/empty behavior chưa chốt.
+- API catalog yêu cầu Bearer JWT với role Student cho #26, `lesson_id:int64!`, không query/body, nhưng lại khai báo `ApiEnvelope<Lesson>`. API #26 DD đang unpublished và xác nhận type/cardinality/empty behavior chưa chốt.
 - AC-15 yêu cầu Student có quyền xem lesson và hậu điều kiện hiển thị nội dung, tài nguyên, điều hướng bài tiếp theo. Diagram mô tả API #26 trong luồng đó; đây là expected design, không phải runtime.
 - Ảnh ST-12 thể hiện một trạng thái không có tài liệu khả dụng và copy bảo mật. Nó không định nghĩa response/API condition tạo ra trạng thái này.
 
@@ -84,8 +87,8 @@
 - `screen.png` là ảnh thiết kế ở trạng thái unavailable/fallback. HTML có cấu trúc tĩnh cùng nội dung, tải Tailwind/font ngoài; không có page-level `fetch`, listener, timer hoặc router. Các anchor đều `href="#"`; `data-path` chỉ là attribute trong HTML.
 - API #26 route/module/query/test source hiện tại tồn tại; server handler trả `LessonResources.resources[]` sau Student, enrollment ACTIVE và PUBLISHED checks. Mismatch catalog `ApiEnvelope<Lesson>` vẫn còn.
 - API #12 current source returns `visibility`; PUBLIC uses direct HTTP(S), while PRIVATE requires Student auth, published parent and ACTIVE enrollment, then a signed URL with 300-second TTL. ST-12 passes only the resource ID and lesson return context to GS-07; GS-07 owns the #12 call/open action. The current local Guest #07–#12 test suite has 90 passing tests; this is not live runtime evidence.
-- Cover của API #12 DD vẫn ghi chưa xác minh runtime/OpenAPI, dù current tree có route, module và focused test source (trong đó có OpenAPI-path assertion). Guest #07–#12 local suite passes 90 tests; đây là discrepancy tài liệu/source, không phải live runtime proof, và API DD vẫn `Draft — Needs Confirmation`.
-- `infra/postgres/study-server/DB.sql` là DDL candidate legacy BIGINT; `resources.lesson_id` nullable, không có `visibility`. Scoped search trong V1-PILOT `infra/postgres/02_study_db.sql` không thấy table `resources`; đây là schema model riêng. Không chứng minh live schema hoặc mapping giữa hai model.
+- Cover của API #12 DD vẫn ghi chưa xác minh runtime/OpenAPI, dù current tree có route, module và focused test source (trong đó có OpenAPI-path assertion). Guest #07–#12 local suite passes 90 tests; đây là discrepancy tài liệu/source, không phải live runtime proof, và API DD vẫn `not published because contract decisions remain open`.
+- `infra/postgres/study-server/study.sql` là DDL candidate legacy BIGINT; `resources.lesson_id` nullable, không có `visibility`. Scoped search trong V1-PILOT `infra/postgres/02_study_db.sql` không thấy table `resources`; đây là schema model riêng. Không chứng minh live schema hoặc mapping giữa hai model.
 
 ### Điều kiện vào/ra
 

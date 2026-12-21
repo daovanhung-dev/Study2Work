@@ -2,7 +2,7 @@
 
 ## Current implementation verification — 2026-11-21
 
-The focused Study Web command covering SH-02–SH-07, ME-14, AD-20 and Student/Mentor API boundaries passed: 11 test files, 36 tests. The tested policy refreshes and retries #04 once after 401, never refreshes after 403, and routes to SH-05 with a safe internal return target. Browser/live API runtime was not verified.
+Historical test snapshot (2026-11-21): the earlier focused command recorded 11 files / 36 tests and a refresh/retry policy. Current source later changed: #04/401 now remains on its caller without refresh/replay or SH-05 navigation, while #04/403 routes to SH-05. Tests were not rerun in this documentation task; runtime remains NOT VERIFIED.
 
 > Các mã `TC` bên dưới là planning references được tạo cho file DD; chúng không phải test suite, không được chạy và không chứng minh implementation/runtime.
 

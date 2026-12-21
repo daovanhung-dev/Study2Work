@@ -6,12 +6,16 @@
 |---|---|
 | Screen ID | `ST-02` |
 | Module | Student |
-| Route | `/student/profile` — route trong inventory, không phải xác nhận router runtime |
+| Current source route | `/student/profile` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: Source status is described in the source DD. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: Source status is described in the source DD. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-02.md](../../screen_stitch/03_student/ST-02_ho-so-ca-nhan/ST-02.md), [ST-02_PLAN.md](../../screen_stitch/03_student/ST-02_ho-so-ca-nhan/ST-02_PLAN.md), [ST-02_markers.json](../../screen_stitch/03_student/ST-02_ho-so-ca-nhan/ST-02_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-02_ho-so-ca-nhan/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Xem thông tin profile không lộ trường bảo mật; avatar/email/role/status.
@@ -21,7 +25,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-11 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Xem thông tin profile không lộ trường bảo mật; avatar/email/role/status. |
+| AC-11 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Xem thông tin profile không lộ trường bảo mật; avatar/email/role/status. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -36,14 +40,13 @@
 | Current source | Study Web route/page source | API #04 caller; response-backed `full_name`/`email`; authenticated browser/live runtime not verified |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-02 source screen.png](../../screen_stitch/03_student/ST-02_ho-so-ca-nhan/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-02_ho-so-ca-nhan/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #4 với Bearer; cache profile; profile có thể thiếu bio.
 - Priority: P0; Gate/source status: **R**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-17 — Study Web profile route now reads #04 through the Student Bearer adapter and displays `full_name`/`email`; edit remains disabled. This source update does not resolve the expected profile-ready design, cache, avatar, role/status or runtime questions.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -78,7 +81,7 @@
 | Actor/state | Student đã đăng nhập; `/student/profile`; expected `loading/ready/401/403`; inventory lists avatar/email/role/status. | Original PNG has header/footer only and HTML has a static sign-in card; Angular source now calls #04 and renders loading/error/retry plus `full_name`/`email`. The assets remain non-runtime design evidence. |
 | Profile request | GET #04 với Bearer; profile được cache theo inventory; #04 dùng trong AC-11 và sau login Student theo AC-02/F01. | Route #04 validates one Authorization header; `ST02ProfileService` calls the Student Bearer adapter. No cache policy is implemented. |
 | Auth claims | Catalog/AC-02 yêu cầu JWT + Student role; AC-02 diagram viết `user_id`/`role`. | Current #03 phát `sub` và `roles`; #04 parse `sub` thành positive integer và yêu cầu `STUDENT` trong `roles`. Đây là discrepancy, không tự sửa diagram/catalog. |
-| Response data | Catalog: `ApiEnvelope<UserProfile>`; AC-02 nói profile/role/permissions; catalog đánh dấu `bio` optional. | Current query/model trả `id`, `full_name`, `email`, `role`, nullable `avatar_url`/`phone`, `status`, timestamps; không có `bio` hoặc permissions. API #04 DD còn Draft. |
+| Response data | Catalog: `ApiEnvelope<UserProfile>`; AC-02 nói profile/role/permissions; catalog đánh dấu `bio` optional. | Current query/model trả `id`, `full_name`, `email`, `role`, nullable `avatar_url`/`phone`, `status`, timestamps; không có `bio` hoặc permissions. API #04 DD còn unpublished. |
 | Status/role freshness | Student role và tài khoản hợp lệ. | Current auth guard chỉ xem role trong JWT; SELECT không so `users.role` hoặc lọc `users.status`; status chỉ được trả về. DDL candidate không có `NOT NULL` cho status trong khi model bắt buộc. |
 | Edit action | ST-03 là màn chỉnh sửa; AC-11 tham chiếu #13/#14. | HTML hiển thị “Chỉnh sửa hồ sơ (Tạm khóa)” với button disabled; không có handler. Không mở edit hoặc upload/save behavior từ ST-02. |
 | Navigation/runtime | SH-02 role flow, ST-01/ST-03 navigation; cache/session theo approved contract. | Angular header/footer use RouterLinks; browser/runtime verification remains unavailable. The HTML `href="#"`/`data-path` strings describe Stitch only. |

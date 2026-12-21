@@ -20,7 +20,7 @@
 | `GS-06-EV-011` | `GS06-EV-10` / `GS06-EV-10` — Hiện tooltip lý do disabled | See source event detail below |
 | `GS-06-EV-012` | `Source heading` / API request/response và giới hạn | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -148,8 +148,8 @@
 
 | API | Request | Current/design response | Auth/access | Status và giới hạn |
 |---|---|---|---|---|
-| #11 | `GET /api/v1/courses/{course_id}/resources`; `course_id:int64`; no body/query; public/no Bearer. | Draft `ApiEnvelope<Resource>` fields are not a collection contract; `visibility` lacks source. Current local route/module/query/model/test exist; query reads all rows ordered by ID but view returns only `rows[0]` as singleton, with no-row -> 404. | Catalog says public; AC-06 requires public-or-authorized. Unresolved. | Declared 200/404/500; list cardinality, pagination/order and empty semantics unresolved. `SOURCE-BACKED LOCALLY; CONTRACT DISCREPANCY; API DD Draft`; no live deployment claim. |
-| #12 | `GET /api/v1/resources/{resource_id}`; catalog type `int64`; no body/query; public/no Bearer. Current router nhận raw path `str` rồi validator chấp nhận positive signed-int64. | Current response `data={id:int,name:string,type:string,url:string|null,lesson_id:int|null}` trong envelope; bỏ `visibility`; URL là `resources.url` trực tiếp. API DD vẫn Draft và câu `DECLARED_NOT_RUNNABLE` đã stale so với source/test/report. | Route không có Bearer dependency; conditional parent gate chỉ khi `lesson_id` non-null. Không có visibility/enrollment check hoặc signer; null `lesson_id` không bị parent-gate. | Current source: 200 `DESIGN_RESOURCE_RETRIEVED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`; SQL error rollback; mapping error 500. Không có 403/410/TTL. |
+| #11 | `GET /api/v1/courses/{course_id}/resources`; `course_id:int64`; no body/query; public/no Bearer. | unpublished `ApiEnvelope<Resource>` fields are not a collection contract; `visibility` lacks source. Current local route/module/query/model/test exist; query reads all rows ordered by ID but view returns only `rows[0]` as singleton, with no-row -> 404. | Catalog says public; AC-06 requires public-or-authorized. Unresolved. | Declared 200/404/500; list cardinality, pagination/order and empty semantics unresolved. `SOURCE-BACKED LOCALLY; CONTRACT DISCREPANCY; API DD remains unpublished`; no live deployment claim. |
+| #12 | `GET /api/v1/resources/{resource_id}`; catalog type `int64`; no body/query; public/no Bearer. Current router nhận raw path `str` rồi validator chấp nhận positive signed-int64. | Current response `data={id:int,name:string,type:string,url:string|null,lesson_id:int|null}` trong envelope; bỏ `visibility`; URL là `resources.url` trực tiếp. API DD vẫn unpublished và câu `DECLARED_NOT_RUNNABLE` đã stale so với source/test/report. | Route không có Bearer dependency; conditional parent gate chỉ khi `lesson_id` non-null. Không có visibility/enrollment check hoặc signer; null `lesson_id` không bị parent-gate. | Current source: 200 `DESIGN_RESOURCE_RETRIEVED`, 404 `DESIGN_RESOURCE_NOT_FOUND`, 500 `DESIGN_INTERNAL_ERROR`; SQL error rollback; mapping error 500. Không có 403/410/TTL. |
 
 Đối với cả hai GET, retry, timeout, cache invalidation, de-duplication khi click liên tiếp, CORS/storage headers và download disposition chưa có client contract. Không tự đặt giá trị mặc định. Legacy `DB.sql` có `resources` nhưng thiếu `visibility`; V1-PILOT schema không có `resources`; live schema/deployment chưa được xác minh.
 

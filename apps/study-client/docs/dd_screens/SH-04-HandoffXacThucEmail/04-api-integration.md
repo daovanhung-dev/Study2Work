@@ -2,7 +2,7 @@
 
 > **Current source (2026-11-20):** SH04VerificationService calls public API #02 using `StudyApiService.requestWithResponse`, exactly `{user_id, email}` and no Authorization header. The page renders accepted only for HTTP 202, `success=true`, `DESIGN_OPERATION_ACCEPTED`, and `data.status="accepted"`; 422, other HTTP failures, unknown provider statuses and transport uncertainty have separate safe states. Default provider is a stub with no delivery or verification side effect. `user_id` is constrained to positive JS safe integers at the SH-03 handoff; this is stricter than catalog int64 and the backend does not validate user/email ownership.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |

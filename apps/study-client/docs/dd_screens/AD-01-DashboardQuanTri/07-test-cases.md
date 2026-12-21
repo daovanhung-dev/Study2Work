@@ -32,7 +32,7 @@
 - [x] Có ảnh nguồn nguyên trạng và ảnh chú thích; ảnh nguồn được giữ nguyên.
 - [x] 35 marker tuần tự/duy nhất/in-bounds và có 35 element row tương ứng.
 - [x] Current Angular behavior and historical prototype events are separated: #101 loads on entry/preset/refresh; active presets and route navigation are wired locally.
-- [x] API #101 được đối chiếu với catalog, AC-38, Draft DD, route composition và current auth/profile code.
+- [x] API #101 được đối chiếu với catalog, AC-38, unpublished DD, route composition và current auth/profile code.
 - [x] Expected behavior, current behavior, `DERIVED`, `UNWIRED`, `NOT_FOUND` và `DISCREPANCY` được tách riêng.
 - [x] Catalog errors are distinguished from local source behavior: invalid/reversed date inputs return 422 `DESIGN_VALIDATION_ERROR`, which is absent from the catalog; KPI formula and service-health behavior are not inferred.
 - [ ] Được owner duyệt KPI keys/formulas/population/unit/order và mapping tới bốn card.
@@ -43,7 +43,7 @@
 
 ### Open blockers
 
-1. **API #101 source:** route/module/query/model/validator and AD-01 caller are locally wired and have focused tests; live API/DB behavior remains unverified and the Draft DD questions remain open.
+1. **API #101 source:** route/module/query/model/validator and AD-01 caller are locally wired and have focused tests; live API/DB behavior remains unverified and the unpublished DD questions remain open.
 2. **KPI:** bốn card là total users, active courses, pending moderation và system load. API #101 contract chỉ có `ImpactMetric[]`; các count proposal trong DD API có nghĩa khác và chưa được phê duyệt.
 3. **Date range:** current presets are active outside loading and send inclusive Vietnam-calendar bounds using a local `last30` default; date policy remains unapproved. Server invalid/reversed range behavior is locally 422 and absent from the catalog.
 4. **Identity/authorization:** current Admin shell verifies the `ADMIN` role and displays the #03 login profile from tab memory. API #101 report permission has no source; there is no separate Admin self-profile endpoint and API #04 remains Student-only.

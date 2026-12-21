@@ -12,7 +12,7 @@
 | `AD-07-EV-007` | `Source heading` / EV-07 — Handle mockup-only metrics, curriculum and standards | See source event detail below |
 | `AD-07-EV-008` | `Source heading` / EV-08 — Shell, notification, manual, PDF and footer controls | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

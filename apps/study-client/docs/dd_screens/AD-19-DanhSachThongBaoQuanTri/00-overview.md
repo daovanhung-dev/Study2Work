@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-19` |
 | Module | Admin |
-| Route | `/admin/notifications` — Angular route/page/API caller source-wired; browser runtime not verified |
+| Current source route | `/admin/notifications` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: Source status is described in the source DD. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: Source status is described in the source DD. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-19.md](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/AD-19.md), [AD-19_PLAN.md](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/AD-19_PLAN.md), [AD-19_markers.json](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/AD-19_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/code.html) in `screen_stitch`; retained as the design source. |
 
 ## Current source update (2026-11-20)
 
@@ -23,7 +27,7 @@ Angular admin routing registers /admin/notifications; AD19Page calls API #92 thr
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-36 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Admin xem notification list; inventory mockup search/status/channel và draft/scheduled/sent là expected nhưng cần contract mapping. |
+| AC-36 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Admin xem notification list; inventory mockup search/status/channel và draft/scheduled/sent là expected nhưng cần contract mapping. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -38,14 +42,13 @@ Angular admin routing registers /admin/notifications; AD19Page calls API #92 thr
 | Current runtime | Current Angular source | SOURCE_WIRED (route/page/caller and focused specs); RUNTIME NOT VERIFIED |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-19 source screen.png](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Catalog #92 chỉ có status/channel/page và direct ApiEnvelope<Notification>; local #92 trả derived Page<Notification>, delivery-backed rows. No search, recipient/send-time fields or metrics mapping. AD-20 CTA path is /admin/notifications/create in HTML vs inventory /admin/notifications/new; guideline link unresolved.
 - Priority: P1; Gate/source status: **R** local #92 route/validator/query/model/view and focused tests; Angular AD-19 route/page/caller specs pass 6/6; API #92 fake-session tests pass 20/20. **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** catalog singleton vs local Page; enum/search/metrics/recipient/send-time mapping; AC-36 permission vs ADMIN; notification grain/live schema; guideline destination unresolved; **RUNTIME NOT VERIFIED**.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; source/runtime chưa được xác minh lúc đó.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-16 — Xác minh Angular route/page/#92 caller và test source: FE 6/6, API fake-session 20/20; cập nhật current-source status, giữ DD blockers và runtime unverified.
 - 2026-11-20 — Added the empty-state refresh action; it repeats the applied `status/channel/page` read through #92. Contract gaps and runtime-unverified status remain open.
 
@@ -73,13 +76,13 @@ Angular admin routing registers /admin/notifications; AD19Page calls API #92 thr
 | Nguồn | Bằng chứng dùng trong DD |
 |---|---|
 | [Inventory](../../list_screen.md#L203), [global screen plan](../../screen_stitch/dd_screens/PLAN.md#L159) | Route candidate, AC/API, màn hình kế tiếp, state dự kiến và mức ưu tiên. |
-| [AC-36 Admin management](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio#L768) | Admin mở màn hình, gọi #92, query notifications rồi chọn nhánh create/update/delete/status và reload màn hình quản lý. |
+| [AC-36 Admin management](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio#L768) | Admin mở màn hình, gọi #92, query notifications rồi chọn nhánh create/update/delete/status và reload màn hình quản lý. |
 | [API catalog #92 và Notification schema](../../../../../docs/lists/list_api.md#L52) | Direct contract: GET #92, Bearer/Admin, status/channel/page tùy chọn, ApiEnvelope<Notification> và mã HTTP được công bố. |
-| [API #92 Draft DD](../../../../study-server/docs/dd/92_admin_notifications_list/00_Cover.md), [open questions](../../../../study-server/docs/dd/92_admin_notifications_list/OPEN_QUESTIONS.md) | Catalog-vs-source split, enum/pagination/grain/permission/schema questions; trạng thái Draft — Needs Confirmation. |
-| [Route](../../../../study-server/app/api/v1.py#L2692), [validator](../../../../study-server/app/modules/admin/api_92_admin_notifications_list/validate.py#L54), [query](../../../../study-server/app/modules/admin/api_92_admin_notifications_list/query.py#L3), [models](../../../../study-server/app/modules/admin/api_92_admin_notifications_list/models.py#L16), [view](../../../../study-server/app/modules/admin/api_92_admin_notifications_list/view.py#L186) | Current local implementation evidence. Đây không phải owner approval cho contract khác catalog. |
-| [Focused test source](../../../../study-server/tests/modules/admin/api_92_admin_notifications_list/test_admin_notifications_list.py#L121), [test context](../../../../../.agents/server-study/tests.md#L208) | Test source uses fake DB projections; existing worklog records prior test counts. Tests were not run in this screen task. |
-| [Legacy DDL](../../../../../infra/postgres/study-server/DB.sql#L298), [migration 009](../../../../../infra/postgres/study-server/migrations/009_notification_delivery_outbox.sql#L1) | Checked-in BIGINT notification/delivery schema candidate only; not proof of live schema or migration deployment. V1-PILOT UUID notification model is separate. |
-| [Study Web design guide](../../../../../.agents/web-study/design.md#L30) | Design guidance for future implementation. The screenshot is a static visual source and does not establish runtime styling or behavior. |
+| [API #92 unpublished DD](../../../../../apps/study-server/docs/dd/92_admin_notifications_list/00_Cover.md), [API DD overview](../../../../../apps/study-server/docs/dd/92_admin_notifications_list/02_Overview.md) | Catalog-vs-source split, enum/pagination/grain/permission/schema questions; trạng thái not published because contract decisions remain open. |
+| [Route](../../../../../apps/study-server/app/api/v1.py#L2692), [validator](../../../../../apps/study-server/app/modules/admin/api_92_admin_notifications_list/validate.py#L54), [query](../../../../../apps/study-server/app/modules/admin/api_92_admin_notifications_list/query.py#L3), [models](../../../../../apps/study-server/app/modules/admin/api_92_admin_notifications_list/models.py#L16), [view](../../../../../apps/study-server/app/modules/admin/api_92_admin_notifications_list/view.py#L186) | Current local implementation evidence. Đây không phải owner approval cho contract khác catalog. |
+| [Focused test source](../../../../../apps/study-server/tests/modules/admin/api_92_admin_notifications_list/test_admin_notifications_list.py#L121), [test context](../../../../../../.agents/server-study/tests.md#L208) | Test source uses fake DB projections; existing worklog records prior test counts. Tests were not run in this screen task. |
+| [Legacy DDL](../../../../../infra/postgres/study-server/study.sql#L298), [migration 009](../../../../../infra/postgres/study-server/migrations/009_notification_delivery_outbox.sql#L1) | Checked-in BIGINT notification/delivery schema candidate only; not proof of live schema or migration deployment. V1-PILOT UUID notification model is separate. |
+| [Study Web design guide](../../../../../../.agents/web-study/design.md#L30) | Design guidance for future implementation. The screenshot is a static visual source and does not establish runtime styling or behavior. |
 
 ### Hợp đồng dữ liệu: expected và current
 

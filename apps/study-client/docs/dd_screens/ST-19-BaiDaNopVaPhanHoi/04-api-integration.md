@@ -1,6 +1,6 @@
 # ST-19 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-20
 
@@ -33,10 +33,10 @@ and tests remain unverified.
 - [Inventory / F06](../../list_screen.md)
 - [Original PNG](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/screen.png), [HTML companion](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/code.html), [marker map](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/ST-19_markers.json), [annotated PNG](../../screen_stitch/03_student/ST-19_bai-da-nop-va-phan-hoi/screen_annotated.png)
 - [API catalog #36](../../../../../docs/lists/list_api.md)
-- [API #36 overview](../../../../study-server/docs/dd/36_submissions_detail/02_Overview.md), [request](../../../../study-server/docs/dd/36_submissions_detail/03_Request.md), [response](../../../../study-server/docs/dd/36_submissions_detail/04_Response.md), [data mapping](../../../../study-server/docs/dd/36_submissions_detail/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/36_submissions_detail/06_Error.md), [open questions](../../../../study-server/docs/dd/36_submissions_detail/OPEN_QUESTIONS.md)
-- [AC-17](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [AC-23](../../../../study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio)
-- [Mentor API #55 current implementation](../../../../study-server/app/modules/mentor/api_55_mentor_submissions_detail/view.py)
-- [Candidate Study DDL](../../../../../infra/postgres/study-server/DB.sql), [Study Web current design/source status](../../../../../.agents/web-study/design.md)
+- [API #36 overview](../../../../../apps/study-server/docs/dd/36_submissions_detail/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/36_submissions_detail/03_Request.md), [response](../../../../../apps/study-server/docs/dd/36_submissions_detail/04_Response.md), [data mapping](../../../../../apps/study-server/docs/dd/36_submissions_detail/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/36_submissions_detail/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/36_submissions_detail/02_Overview.md)
+- [AC-17](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [AC-23](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio)
+- [Mentor API #55 current implementation](../../../../../apps/study-server/app/modules/mentor/api_55_mentor_submissions_detail/view.py)
+- [Candidate Study DDL](../../../../../infra/postgres/study-server/study.sql), [Study Web current design/source status](../../../../../../.agents/web-study/design.md)
 
 ### Trích từ DD nguồn: A.4. API contract và trạng thái source
 

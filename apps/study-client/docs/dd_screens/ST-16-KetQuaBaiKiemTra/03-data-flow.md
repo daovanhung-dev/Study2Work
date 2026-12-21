@@ -38,7 +38,7 @@ ST-15 (#31 accepted) → route /student/attempts/:attemptId/result
 
 | State | Entry condition | Visible behavior | Exit |
 |---|---|---|---|
-| `loading` | Open route; #32 request in progress. | Loading treatment is not represented in the current PNG/HTML; design copy/layout TBD. | Supported 200 or error. |
+| `loading` | Open route; #32 request in progress. | Loading treatment is not represented in the current PNG/HTML; design copy/layout not defined in the current source. | Supported 200 or error. |
 | `pending` | #32 success has `PENDING_GRADE`. | Show waiting status only; score/correctness/feedback follow approved projection. Never show score 0. | Later read after grading only by approved refresh/navigation policy. |
 | `graded` | #32 success has `GRADED`. | Render allowed fields only; passing state requires independent approved threshold/result field. | User navigates through approved destination. |
 | `unsupported_status` | #32 returns another/missing status. | Safe unavailable state; do not guess. | API owner defines mapping. |
@@ -64,7 +64,6 @@ ST-15 (#31 accepted) → route /student/attempts/:attemptId/result
 - Source trace: [ST-16](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

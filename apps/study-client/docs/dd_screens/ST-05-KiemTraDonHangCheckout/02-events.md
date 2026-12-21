@@ -10,7 +10,7 @@
 | `ST-05-EV-005` | `Source heading` / EV-05 — Quay lại kiểm tra ghi danh | See source event detail below |
 | `ST-05-EV-006` | `Source heading` / EV-06 — Điều hướng header, breadcrumb và footer | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -34,7 +34,7 @@
 - **Xử lý hiện hành:** (1) Route nhận raw path string. (2) `validate_course_id` parse integer; parse failure trả 404. (3) Query lọc `courses.id` và `status='PUBLISHED'`, hiện `LEFT JOIN users`. (4) Missing/unpublished trả 404; SQLAlchemy failure rollback rồi trả 500. (5) `map_course` ánh xạ course/mentor; lỗi mapper trả 500. (6) Success trả `data.items` singleton và pagination page/size/total/total_pages đều 1, cùng envelope metadata/trace ID.
 - **Mapping:** Có `id,title,description?,thumbnail_url?,price` decimal string, `status`, `mentor{id,full_name,avatar_url?}` theo current mapper. Không có currency, amount due, payment eligibility hoặc provider. #08 không có side effect.
 - **UI/output:** Khi success, UI chỉ được coi course published/đọc được. Amount display/payment terms vẫn bị chặn cho đến khi source rule được duyệt. 404/500 presentation cần quyết định; không đổi 500 thành “không tìm thấy”.
-- **Discrepancy/retry:** API #08 Draft DD mô tả `INNER JOIN`; source hiện tại là `LEFT JOIN` và mapper xử lý thiếu mentor như internal error. Không có retry/cache/freshness policy được xác nhận. Không diễn giải lần đọc này thành giá quote có hiệu lực nếu quote policy chưa có.
+- **Discrepancy/retry:** API #08 unpublished DD mô tả `INNER JOIN`; source hiện tại là `LEFT JOIN` và mapper xử lý thiếu mentor như internal error. Không có retry/cache/freshness policy được xác nhận. Không diễn giải lần đọc này thành giá quote có hiệu lực nếu quote policy chưa có.
 - **Current status:** ST-05 calls #08; focused tests cover published and 404 states. The response price is not displayed; no quote/amount rule is inferred.
 
 ### EV-03 — Student xác nhận order terms

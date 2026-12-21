@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-09` |
 | Module | Student |
-| Route | `/student/courses/:courseId` — route/page gate có trong Angular; runtime chưa xác minh |
+| Current source route | `/student/courses/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; AC-18 lesson/quiz/assignment aggregate and safe course-learning tree remain blocked. Current source status: `IMPLEMENTATION PARTIAL`; route, #20 membership and #37 progress reads are source-wired; `RUNTIME NOT VERIFIED`. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished; AC-18 lesson/quiz/assignment aggregate and safe course-learning tree remain blocked. Current source status: `IMPLEMENTATION PARTIAL`; route, #20 membership and #37 progress reads are source-wired; `RUNTIME NOT VERIFIED`. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-09.md](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/ST-09.md), [ST-09_PLAN.md](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/ST-09_PLAN.md), [ST-09_markers.json](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/ST-09_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Đề cương, tiến độ từng bài và CTA tiếp tục học.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-13,AC-18 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Đề cương, tiến độ từng bài và CTA tiếp tục học. |
+| AC-13,AC-18 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Đề cương, tiến độ từng bài và CTA tiếp tục học. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -35,14 +39,13 @@
 | Runtime | Worklog/context Study Web | `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-09 source screen.png](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Xác nhận course thuộc #20 → GET #37; GET #9 chỉ chứa phần public; lesson access #22 trước khi học.
 - Priority: P1; expected contract remains **DD BLOCKED**; current route, #20 membership and #37 progress callers are source-wired. #09 is source-backed/public; #22–#24 do not provide the course-learning tree in this screen. The catalog #37 response shape still differs from current source and current #37 counts PUBLISHED lessons only; **BLOCK:** Chưa có contract course-learning tree đầy đủ.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -90,9 +93,9 @@ unchanged.
 |---|---|---|
 | [Screen inventory](../../list_screen.md) và [global plan](../../screen_stitch/dd_screens/PLAN.md) | Tên, route, actor, AC-13/AC-18, API IDs, states và màn hình nối. | Expected design |
 | [ST-09 plan](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/ST-09_PLAN.md) | Scope, source audit, event coverage, marker plan và blockers. | Plan complete |
-| [AC API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và AC-02 Student Learning | Student/session assumption; AC-18 progress expectation gồm lesson, quiz và assignment. | Business design; không định nghĩa aggregation formula |
-| [API catalog](../../../../../docs/lists/list_api.md), API #09 DD, API #20/#37 DD và open questions | Declared routes, role, parameter, response label và business-code labels. | API DDs remain Draft; current #09/#20/#37 route and response source is reviewed separately below. |
-| [API #09 route](../../../../study-server/app/api/v1.py), module [view](../../../../study-server/app/modules/guest/api_09_courses_curriculum/view.py), [query](../../../../study-server/app/modules/guest/api_09_courses_curriculum/query.py), [models](../../../../study-server/app/modules/guest/api_09_courses_curriculum/models.py) | Public curriculum request, validation, SQL filters/order, response projection. | Current source; test source tồn tại và đã đọc, không chạy |
+| [AC API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và AC-02 Student Learning | Student/session assumption; AC-18 progress expectation gồm lesson, quiz và assignment. | Business design; không định nghĩa aggregation formula |
+| [API catalog](../../../../../docs/lists/list_api.md), API #09 DD, API #20/#37 DD và open questions | Declared routes, role, parameter, response label và business-code labels. | API DD remains unpublished; current #09/#20/#37 route and response source is reviewed separately below. |
+| [API #09 route](../../../../../apps/study-server/app/api/v1.py), module [view](../../../../../apps/study-server/app/modules/guest/api_09_courses_curriculum/view.py), [query](../../../../../apps/study-server/app/modules/guest/api_09_courses_curriculum/query.py), [models](../../../../../apps/study-server/app/modules/guest/api_09_courses_curriculum/models.py) | Public curriculum request, validation, SQL filters/order, response projection. | Current source; test source tồn tại và đã đọc, không chạy |
 | Study Server source/tests | #20 membership and #37 course-progress route/module/query/model sources; #22–#24 protected learning flow. | #20/#37 source-backed; #22–#24 not found. Focused tests were not run. |
 | Study Web source | ST-09 route/page and #20/#37 callers under the Student route group. | Implementation partial; deployed runtime is unverified. |
 | [Source PNG](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/screen.png), [source HTML](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/code.html), [marker map](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/ST-09_markers.json), [annotated PNG](../../screen_stitch/03_student/ST-09_tong-quan-khoa-dang-hoc/screen_annotated.png) | Visual layout, static copy và element locations. | Asset tĩnh; không phải runtime capture |

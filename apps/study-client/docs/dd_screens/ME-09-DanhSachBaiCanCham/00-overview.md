@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-09` |
 | Module | Mentor |
-| Route | `/mentor/submissions` — route trong inventory, không phải xác nhận router runtime |
+| Current source route | `/mentor/submissions` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | `DD BLOCKED` — list response cardinality and requested metadata remain unapproved; current implementation is PARTIAL / SOURCE_WIRED. Runtime `NOT VERIFIED`. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `DD BLOCKED` — list response cardinality and requested metadata remain unapproved; current implementation is PARTIAL / SOURCE_WIRED. Runtime `NOT VERIFIED`. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-09.md](../../screen_stitch/04_mentor/ME-09_danh-sach-bai-can-cham/ME-09.md), [ME-09_PLAN.md](../../screen_stitch/04_mentor/ME-09_danh-sach-bai-can-cham/ME-09_PLAN.md), [ME-09_markers.json](../../screen_stitch/04_mentor/ME-09_danh-sach-bai-can-cham/ME-09_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-09_danh-sach-bai-can-cham/code.html) in `screen_stitch`; retained as the design source. |
 
 ## Current implementation update — 2026-11-20
 
@@ -24,7 +28,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-23 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Lọc course/status, danh sách bài nộp có deadline/owner. |
+| AC-23 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Lọc course/status, danh sách bài nộp có deadline/owner. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -39,14 +43,13 @@
 | Current source behavior | ME09Page / ME09SubmissionsService | #54 source-wired; query cancellation and strict response/pagination validation; runtime NOT VERIFIED |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-09 source screen.png](../../screen_stitch/04_mentor/ME-09_danh-sach-bai-can-cham/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-09_danh-sach-bai-can-cham/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #54; click submission_id → ME-10; không khẳng định response Page khi contract chỉ Submission.
 - Priority: P1; Gate/source status: **D**; **BLOCK:** Response cardinality #54 sai kiểu
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -98,7 +101,7 @@ The previous source snapshot below said ME-09 had no editable Study Web source. 
 
 | Hạng mục | Inventory/contract kỳ vọng | AC/API DD/current source |
 |---|---|---|
-| Cardinality | `list_screen.md` ghi “không khẳng định response Page khi contract chỉ Submission” và đánh dấu lỗi cardinality. | AC-23 diagram hiện ghi `ApiEnvelope<Page<Submission>>`; API #54 DD gọi collection response là fallback `DERIVED`; current route/model cũng trả Page. API DD vẫn `Draft — Needs Confirmation`. |
+| Cardinality | `list_screen.md` ghi “không khẳng định response Page khi contract chỉ Submission” và đánh dấu lỗi cardinality. | AC-23 diagram hiện ghi `ApiEnvelope<Page<Submission>>`; API #54 DD gọi collection response là fallback `DERIVED`; current route/model cũng trả Page. API DD vẫn `not published because contract decisions remain open`. |
 | Filter | Course/status theo inventory. | `course_id?: int64`, `status?: string`, `page?: int32=1`; không có `q`, sort hay size query. |
 | Danh sách | Bài nộp cần chấm; inventory mong deadline/owner. | Response fields ở trên không cung cấp deadline, tên owner, course title hay assignment title. |
 | Handoff ID | Inventory gọi `submission_id`. | List response dùng `id`; #55 nhận `{submission_id}` trên path. Mapping `id → submission_id` hợp lý về kỹ thuật nhưng cần thống nhất tên logical DTO. |
@@ -120,6 +123,6 @@ The previous source snapshot below said ME-09 had no editable Study Web source. 
 | Errors | 401 thiếu/sai Bearer/claims; 403 role hoặc direct-owner không hợp lệ; 422 query constraints; 500 `DESIGN_INTERNAL_ERROR` khi query/mapping lỗi. Catalog có 409 nhưng current source không có nhánh tạo 409. |
 | Side effect | Read-only; không ghi hoặc commit. Nhánh lỗi có thể rollback transaction đang mở. |
 
-Trace cụ thể: [route #54](../../../../study-server/app/api/v1.py#L1033) dựng `MentorSubmissionsQuery` → [view](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/view.py) gọi shared MENTOR guard → nếu có course filter thì tra owner → [count/list SQL](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/query.py) → [models](../../../../study-server/app/modules/mentor/api_54_mentor_submissions_list/models.py) map page/envelope → success/error response. [API #54 tests](../../../../study-server/tests/modules/mentor/api_54_mentor_submissions_list/test_mentor_submissions_list.py) bao phủ source behavior bằng fake DB. Không chạy test trong phiên này.
+Trace cụ thể: [route #54](../../../../../apps/study-server/app/api/v1.py#L1033) dựng `MentorSubmissionsQuery` → [view](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/view.py) gọi shared MENTOR guard → nếu có course filter thì tra owner → [count/list SQL](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/query.py) → [models](../../../../../apps/study-server/app/modules/mentor/api_54_mentor_submissions_list/models.py) map page/envelope → success/error response. [API #54 tests](../../../../../apps/study-server/tests/modules/mentor/api_54_mentor_submissions_list/test_mentor_submissions_list.py) bao phủ source behavior bằng fake DB. Không chạy test trong phiên này.
 
-API #54 DD còn các câu hỏi mở về producer URL từ #35, assigned-Mentor policy, status lifecycle/409, FK nullability/timestamp timezone/live schema và xác nhận error catalog. Xem [API #54 open questions](../../../../study-server/docs/dd/54_mentor_submissions_list/OPEN_QUESTIONS.md). Context báo cáo các test/API checks trước đây; chúng không xác minh production schema/deployment. Xem [Study Server test status](../../../../../.agents/server-study/tests.md).
+API #54 DD còn các câu hỏi mở về producer URL từ #35, assigned-Mentor policy, status lifecycle/409, FK nullability/timestamp timezone/live schema và xác nhận error catalog. Xem [API #54 overview](../../../../../apps/study-server/docs/dd/54_mentor_submissions_list/02_Overview.md). Context báo cáo các test/API checks trước đây; chúng không xác minh production schema/deployment. Xem [Study Server test status](../../../../../../.agents/server-study/tests.md).

@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: current route load calls #32; reads cancel when the route ID changes.
 - Invalid/missing ID: the page shows a validation error and offers retry after read errors; #32 enforces owner-scoped lookup.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -39,7 +38,7 @@ flowchart LR
 
 | State | Entry condition | Visible behavior | Exit |
 |---|---|---|---|
-| `loading` | Open route; #32 request in progress. | Loading treatment is not represented in the current PNG/HTML; design copy/layout TBD. | Supported 200 or error. |
+| `loading` | Open route; #32 request in progress. | Loading treatment is not represented in the current PNG/HTML; design copy/layout not defined in the current source. | Supported 200 or error. |
 | `pending` | #32 success has `PENDING_GRADE`. | Show waiting status only; score/correctness/feedback follow approved projection. Never show score 0. | Later read after grading only by approved refresh/navigation policy. |
 | `graded` | #32 success has `GRADED`. | Render allowed fields only; passing state requires independent approved threshold/result field. | User navigates through approved destination. |
 | `unsupported_status` | #32 returns another/missing status. | Safe unavailable state; do not guess. | API owner defines mapping. |

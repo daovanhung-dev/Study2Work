@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/mentor/courses/:courseId/progress`
 - Status: registered in `apps/study-client/src/app/features/mentor/mentor.route.ts`; browser/runtime remains unverified.
-- Route params/types: `courseId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `courseId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route is registered; page calls #65 from the current route ID. Route changes cancel stale reads.
 - Invalid/missing ID: page requires a positive int64-safe course ID before calling #65; backend returns not-found for invalid/nonexistent resources.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

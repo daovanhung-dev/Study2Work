@@ -11,12 +11,16 @@ verified by source tests.
 |---|---|
 | Screen ID | `ME-03` |
 | Module | Mentor |
-| Route | `/mentor/courses/:courseId` — source-wired in `mentor.route.ts`; runtime not verified |
+| Current source route | `/mentor/courses/1` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | `DD BLOCKED` — API #65, permissions, course summary and prototype-only panels/actions still need product/API decisions.<br>`Implementation: SOURCE_PARTIAL` — route and #46/#49/#65 callers are present; route IDs and responses are validated, access errors fail closed, and unsupported prototype panels remain unavailable.<br>`Runtime: RUNTIME NOT VERIFIED` — no authenticated browser, deployed API/DB, or production runtime has been exercised. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-27 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `DD BLOCKED` — API #65, permissions, course summary and prototype-only panels/actions still need product/API decisions.<br>`Implementation: SOURCE_PARTIAL` — route and #46/#49/#65 callers are present; route IDs and responses are validated, access errors fail closed, and unsupported prototype panels remain unavailable.<br>`Runtime: RUNTIME NOT VERIFIED` — no authenticated browser, deployed API/DB, or production runtime has been exercised. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-03.md](../../screen_stitch/04_mentor/ME-03_workspace-khoa-hoc-cua-mentor/ME-03.md), [ME-03_PLAN.md](../../screen_stitch/04_mentor/ME-03_workspace-khoa-hoc-cua-mentor/ME-03_PLAN.md), [ME-03_markers.json](../../screen_stitch/04_mentor/ME-03_workspace-khoa-hoc-cua-mentor/ME-03_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-03_workspace-khoa-hoc-cua-mentor/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Tổng quan cây nội dung, tiến độ lớp, hành động tạo bài giảng.
@@ -26,7 +30,7 @@ verified by source tests.
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-22,AC-26 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Tổng quan cây nội dung, tiến độ lớp, hành động tạo bài giảng. |
+| AC-22,AC-26 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Tổng quan cây nội dung, tiến độ lớp, hành động tạo bài giảng. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -41,14 +45,13 @@ verified by source tests.
 | Current runtime | Worklog/context Study Web | `UNWIRED` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-03 source screen.png](../../screen_stitch/04_mentor/ME-03_workspace-khoa-hoc-cua-mentor/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-03_workspace-khoa-hoc-cua-mentor/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #49 và #65 sau khi course thuộc #46; render module theo permissions.
 - Priority: P1; Gate/source status: **D**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -84,7 +87,7 @@ verified by source tests.
 ### Trạng thái bằng chứng
 
 - **Expected behavior:** [ME-03 trong inventory](../../list_screen.md#L163), AC-22/AC-26 và route/dependency list. Inventory xác định #49/#65, trạng thái và các màn hình liên kết.
-- **Current API #49:** route/module hiện có, read-only, trả flat `Content[]`; catalog và AC-22 cùng nêu `Content[]`. API DD vẫn giữ Draft — Needs Confirmation cho payload/lifecycle/revision và direct-owner so với assigned-course policy.
+- **Current API #49:** route/module hiện có, read-only, trả flat `Content[]`; catalog và AC-22 cùng nêu `Content[]`. API DD vẫn giữ not published because contract decisions remain open cho payload/lifecycle/revision và direct-owner so với assigned-course policy.
 - **Current API #65:** route/module hiện có, read-only, trả local `Page<MentorStudentProgress>`. API catalog vẫn ghi `ApiEnvelope<Page<Course>>`; local response, tính progress, roster eligibility và trang không giới hạn là lựa chọn DERIVED chưa được owner duyệt.
 - **Current Study Web:** route `/mentor/courses/:courseId` gọi #46 để tra tiêu đề trang, #49 để lấy cây Content và #65 để lấy roster progress; #49/#65 kiểm tra direct ownership phía server. ME-03 xác thực ID/response, giữ tải/lỗi của cây và roster riêng, và hủy request của course trước đó khi route đổi. `screen.png`/`code.html` vẫn là prototype tĩnh; nhãn “API #49 & #65 Synchronized”/“Live Feed” không chứng minh runtime. API #65 response local vẫn khác catalog; analytics, per-module progress và các số liệu mẫu không được dựng giả.
 - **Skill routing:** manifest/skill registry loại `web-ui-only-dd` khỏi `createDD-markdown`; UI-only DD chưa có skill canonical. Không dùng API DD template làm contract UI.

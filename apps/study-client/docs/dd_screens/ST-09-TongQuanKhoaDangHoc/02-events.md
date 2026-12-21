@@ -31,7 +31,7 @@ runtime remain open.
 | `ST-09-EV-013` | `Source heading` / Quy tắc bảo mật | See source event detail below |
 | `ST-09-EV-014` | `Source heading` / Business rules và open decisions | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -70,7 +70,7 @@ runtime remain open.
 | Input | courseId int64 từ path; Bearer JWT; không query/body theo catalog. |
 | API khai báo | API #37 GET /api/v1/users/me/progress/{course_id}, Student. Response ApiEnvelope<UserProfile>; catalog codes 200, 401, 403, 404, 500 với DESIGN_* labels. |
 | Quy trình | 1) Chỉ bắt đầu sau khi membership decision và request ordering được xác nhận. 2) Gọi #37 với courseId. 3) Validate response khi schema được định nghĩa. 4) AC-18 yêu cầu aggregate lesson + quiz + assignment progress nhưng formula/fields chưa được định nghĩa. 5) Không tự tính percent, denominator, completion, rounding, attempt/submission selection hoặc default 0. 6) Không cập nhật UI cho đến khi response shape và partial/error semantics được duyệt. |
-| Output/ngoại lệ | #37 Draft; không có route/module/query/test source. 401/403/404/500 mapping, zero activity, partial data, stale response, cache/retry chưa được chốt. |
+| Output/ngoại lệ | #37 unpublished; không có route/module/query/test source. 401/403/404/500 mapping, zero activity, partial data, stale response, cache/retry chưa được chốt. |
 
 ### ST09-EV-04 — Nạp curriculum public qua API #09
 
@@ -79,7 +79,7 @@ runtime remain open.
 | Trigger / loại | Expected load after course membership/access design permits outline; Load/API. |
 | Element | Page-level; course/lesson list chưa có marker vì không hiện trong design. |
 | Request | GET /api/v1/courses/{course_id}/curriculum; path course_id int64; không query/body/auth theo catalog. |
-| Current response | `ApiEnvelope<Page<Lesson>>`. Success envelope fields from `success_response`: `success=true`, `businessCode`, `message`, `data={items,pagination}`, `meta={}`, `traceId`; lesson fields are `id`, `course_id`, `title`, nullable `content`, nullable `video_url`, `order`, `status`. Error helper returns `success=false`, `businessCode`, `message`, `data=null`, `meta={}`, `traceId` and `X-Trace-Id`. The API #09 Draft examples show error `data={}`, which differs from the current helper's `null`. |
+| Current response | `ApiEnvelope<Page<Lesson>>`. Success envelope fields from `success_response`: `success=true`, `businessCode`, `message`, `data={items,pagination}`, `meta={}`, `traceId`; lesson fields are `id`, `course_id`, `title`, nullable `content`, nullable `video_url`, `order`, `status`. Error helper returns `success=false`, `businessCode`, `message`, `data=null`, `meta={}`, `traceId` and `X-Trace-Id`. The API #09 unpublished examples show error `data={}`, which differs from the current helper's `null`. |
 | Current behavior | Invalid non-integer path/course missing/unpublished → 404 DESIGN_RESOURCE_NOT_FOUND. Published course with no published lessons → 200, empty page (`page=1`, `size=0`, `total=0`, `total_pages=0`) and message “No published lessons.” Success → 200 DESIGN_RESOURCE_RETRIEVED; the message is “Curriculum retrieved.” when non-empty. SQL/mapping failure → 500 DESIGN_INTERNAL_ERROR; SQL exception path rolls back. Current query checks course PUBLISHED and lists lessons PUBLISHED ordered `sort_order ASC`, `id ASC`. The declared path type is int64, but the source validator only parses an integer and does not explicitly enforce signed-int64 bounds; the out-of-range response is not defined by this source and is not runtime-verified. Test source exists; not run. No authentication/enrollment/access check found. |
 | Quy trình / giới hạn | 1) Do not treat #09 success as membership proof. 2) Do not use public content/video_url as private media entitlement. 3) Do not mark a lesson accessible based on PUBLISHED status alone. 4) Backend projection and Student-only access contract must be resolved before using this data to render protected learning content. |
 | Retry/cache/output | No retries/cache policy specified by source/catalog; do not invent. Current API is source-backed, but its public projection creates a security/design blocker for a protected Student learning tree. |
@@ -150,9 +150,9 @@ Không có form submit, search/filter, lesson selection, scrolling-triggered req
 
 | API | Contract được khai báo | Current source | Dùng trong ST-09 |
 |---|---|---|---|
-| #09 | Public GET curriculum; course_id int64; response ApiEnvelope<Page<Lesson>>; 200/404/500. | SOURCE_BACKED_LOCAL: registered route/view/validator/query/model/test source; reverse API index corrected to R. API DD is still Draft. | Chỉ public outline projection; không chứng minh enrollment hoặc quyền phát nội dung/media. |
+| #09 | Public GET curriculum; course_id int64; response ApiEnvelope<Page<Lesson>>; 200/404/500. | SOURCE_BACKED_LOCAL: registered route/view/validator/query/model/test source; reverse API index corrected to R. API DD is still unpublished. | Chỉ public outline projection; không chứng minh enrollment hoặc quyền phát nội dung/media. |
 | #20 | Student GET /users/me/courses; optional status/page; Bearer JWT; response ApiEnvelope<UserProfile>; 200/401/403/422/500. | NOT_FOUND route/module/query/test. | Intended enrollment gate nhưng response schema không mô tả course membership. |
-| #37 | Student GET /users/me/progress/{course_id}; Bearer JWT; response ApiEnvelope<UserProfile>; 200/401/403/404/500. | NOT_FOUND route/module/query/test; API DD Draft. | Intended aggregate progress; formula, payload, empty/error semantics chưa quyết định. |
+| #37 | Student GET /users/me/progress/{course_id}; Bearer JWT; response ApiEnvelope<UserProfile>; 200/401/403/404/500. | NOT_FOUND route/module/query/test; API DD remains unpublished. | Intended aggregate progress; formula, payload, empty/error semantics chưa quyết định. |
 | #22–#24 | Inventory uses lesson access/start/content flow. | NOT_FOUND route/module/test in current source. | Required before protected lesson access. |
 
 ### Quy tắc bảo mật

@@ -42,7 +42,7 @@
 - API declaration/DD: `docs/lists/list_api.md`; `apps/study-server/docs/dd/04_users_me/` including `OPEN_QUESTIONS.md`.
 - Current route/auth/response and UI caller: Study Web `student.route.ts`, `ST02ProfileService`, `StudentApiService`, `StudentSessionService`; Study Server `app/api/v1.py`, `app/modules/student/api_04_users_me/{view,query,models}.py`, `app/utils/auth.py`, `app/core/security/access_token.py`, `app/core/responses.py`, and upstream `app/modules/guest/api_03_auth_login/view.py`.
 - Test source read only: `apps/study-server/tests/modules/student/api_04_users_me/test_users_me.py`.
-- Database candidate/status: `infra/postgres/study-server/DB.sql` and `.agents/server-study/database.md`; live schema `NOT_VERIFIED`.
+- Database candidate/status: `infra/postgres/study-server/study.sql` and `.agents/server-study/database.md`; live schema `NOT_VERIFIED`.
 - Context/guide: `.agents/web-work/study/INDEX.md`, `.agents/web-study/design.md`; current app source is present, but browser/live runtime is not verified.
 
 #### Kế hoạch kiểm chứng từ source PLAN

@@ -13,7 +13,7 @@
 | `AD-17-EV-008` | `Source heading` / EV-08 — Shell/footer placeholder controls | See source event detail below |
 | `AD-17-EV-009` | `Source heading` / EV-09 — Claim tổng hợp nền sau khi submit | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

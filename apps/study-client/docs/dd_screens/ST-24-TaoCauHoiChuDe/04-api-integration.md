@@ -4,7 +4,7 @@
 
 API #20 course options now include optional nullable `category:{id,name,slug}`; ST-24 displays the category beside each enrolled-course name and labels null/omitted records as unclassified. The discussion create request still submits the existing course ID and text fields.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-12-05
 
@@ -41,7 +41,7 @@ and offers retry. #40 revalidates ACTIVE enrollment on submit.
 - F07 xác định ST-23 #39 → ST-24 #40; nhánh trả lời riêng là ST-25 #42 → #41 → reload #42. Không tạo autosave mutation.
 - AC-19 xác định actor Student, precondition đăng nhập + có quyền course discussion, và postcondition topic/comment được tạo, thread cập nhật. Activity diagram có GET #39 trước nhánh quyết định tạo topic hay trả lời; create branch gọi POST #40 rồi thao tác `INSERT Discussion`.
 - Current catalog #40 declares `POST /api/v1/discussions`; Student Bearer; body `course_id:int64!`, `title:string!`, `content:string!`; response `ApiEnvelope<Page<Discussion>>`; success HTTP 201 and the existing 401/403/422/500 codes. The older AC-19 diagram still says `content:int64`.
-- API #40 DD remains `Draft — Needs Confirmation`. The current text editor/client/server use `content:string` with no numeric conversion. Response `Discussion.title` has no physical source. Enrollment ACTIVE, topic ACTIVE, timestamps, author/comments, transaction and one-item Page remain DERIVED proposals.
+- API #40 DD remains `not published because contract decisions remain open`. The current text editor/client/server use `content:string` with no numeric conversion. Response `Discussion.title` has no physical source. Enrollment ACTIVE, topic ACTIVE, timestamps, author/comments, transaction and one-item Page remain DERIVED proposals.
 
 ### Trích từ DD nguồn: A.4. API #40 contract được giữ nguyên và giới hạn
 
@@ -60,9 +60,9 @@ and offers retry. #40 revalidates ACTIVE enrollment on submit.
 ### Trích từ DD nguồn: A.6. Nguồn truy vết
 
 - [Inventory ST-24/F07](../../list_screen.md); [PNG nguồn](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/screen.png), [HTML nguồn](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/code.html), [marker map](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_markers.json), [overlay](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_markers_overlay.svg), [plan](../../screen_stitch/03_student/ST-24_tao-cau-hoi-chu-de/ST-24_PLAN.md).
-- [API catalog #39–#42](../../../../../docs/lists/list_api.md); [API #39](../../../../study-server/docs/dd/39_discussions/02_Overview.md); API #40 [overview](../../../../study-server/docs/dd/40_discussions_create/02_Overview.md), [request](../../../../study-server/docs/dd/40_discussions_create/03_Request.md), [response](../../../../study-server/docs/dd/40_discussions_create/04_Response.md), [mapping](../../../../study-server/docs/dd/40_discussions_create/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/40_discussions_create/06_Error.md), [open questions](../../../../study-server/docs/dd/40_discussions_create/OPEN_QUESTIONS.md).
-- [AC/API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [DB guide](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md), [checked-in DDL](../../../../../infra/postgres/study-server/DB.sql).
-- [Current declared routes](../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../.agents/web-study/design.md), [previous ST-23 DD](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23.md).
+- [API catalog #39–#42](../../../../../docs/lists/list_api.md); [API #39](../../../../../apps/study-server/docs/dd/39_discussions/02_Overview.md); API #40 [overview](../../../../../apps/study-server/docs/dd/40_discussions_create/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/40_discussions_create/03_Request.md), [response](../../../../../apps/study-server/docs/dd/40_discussions_create/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/40_discussions_create/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/40_discussions_create/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/40_discussions_create/02_Overview.md).
+- [AC/API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio), [DB guide](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md), [checked-in DDL](../../../../../infra/postgres/study-server/study.sql).
+- [Current declared routes](../../../../../../.agents/server-study/apis/declared-routes.md), [Study Web design target](../../../../../../.agents/web-study/design.md), [previous ST-23 DD](../../screen_stitch/03_student/ST-23_danh-sach-thao-luan/ST-23.md).
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

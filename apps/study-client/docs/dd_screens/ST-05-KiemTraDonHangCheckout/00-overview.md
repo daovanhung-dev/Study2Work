@@ -9,12 +9,16 @@ Retired on 2026-12-16. This checkout package is a historical design reference; n
 |---|---|
 | Screen ID | `ST-05` |
 | Module | Student |
-| Route | `/student/checkout/:courseId` — current Study Web route; authenticated guard is unresolved |
+| Route status | Deprecated — no active route exists in the current Study Web route graph. |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: **Trạng thái thiết kế:** `DD BLOCKED` · **Trạng thái triển khai:** `PARTIAL / ORDER GATED` · **Runtime:** `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Deprecated — màn đã rời route graph; giữ package làm hồ sơ lịch sử. |
+| Source / implementation status | source status: **Trạng thái thiết kế:** `DD BLOCKED` · **Trạng thái triển khai:** `PARTIAL / ORDER GATED` · **Runtime:** `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-05.md](../../screen_stitch/03_student/ST-05_kiem-tra-don-hang-checkout/ST-05.md), [ST-05_PLAN.md](../../screen_stitch/03_student/ST-05_kiem-tra-don-hang-checkout/ST-05_PLAN.md), [ST-05_markers.json](../../screen_stitch/03_student/ST-05_kiem-tra-don-hang-checkout/ST-05_markers.json), [list_screen.md](../../list_screen.md) |
+| Historical images | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — original deprecated prototype evidence; not part of the current Firefox captures or Excel workbook. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-05_kiem-tra-don-hang-checkout/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Hiển thị khoản tiền, nhà cung cấp, xác nhận mua trước khi tạo Order.
@@ -24,7 +28,7 @@ Retired on 2026-12-16. This checkout package is a historical design reference; n
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-12 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Hiển thị khoản tiền, nhà cung cấp, xác nhận mua trước khi tạo Order. |
+| AC-12 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Hiển thị khoản tiền, nhà cung cấp, xác nhận mua trước khi tạo Order. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -46,8 +50,7 @@ Retired on 2026-12-16. This checkout package is a historical design reference; n
 - Priority: P2; Gate/source status: **#08 R; #16 D; DD BLOCKED**; **BLOCK:** Order schema, provider/amount/currency policy và idempotency chưa source-backed; inventory revalidation lần hai chưa được AC-12 đặt thứ tự; Study Web UNWIRED; HTML chưa có confirm UI
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 

@@ -1,13 +1,44 @@
 # AD-19 — UI Elements
 
-> Current Angular list rows render source-defined #92 statuses `QUEUED`, `SENT`, and `FAILED` with Vietnamese labels and a neutral fallback for unknown values. Filter/query values remain exact source strings; prototype `draft`/`scheduled`/`published` options are not mapped.
+## Firefox capture of current Study Web source
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [AD-19_markers.json](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/AD-19_markers.json).
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 2. Danh sách phần tử
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.brand` | Study2Work LMS TRUNG TÂM QUẢN TRỊ | `16, 22, 215, 88` |
+| `UI-002` | `nav` | `nav.primary-nav` | Điều hướng quản trị | `16, 164, 215, 236` |
+| `UI-003` | `a` | `a.nav-item` | Tổng quan | `16, 164, 215, 44` |
+| `UI-004` | `a` | `a.nav-item` | Người dùng | `16, 212, 215, 44` |
+| `UI-005` | `a` | `a.nav-item` | Khóa học & Nội dung | `16, 260, 215, 44` |
+| `UI-006` | `a` | `a.nav-item` | Kiểm duyệt | `16, 308, 215, 44` |
+| `UI-007` | `a` | `a.nav-item` | Báo cáo | `16, 356, 215, 44` |
+| `UI-008` | `header` | `header.app-header` | STUDY2WORK Trung tâm quản trị Admin Example ADMIN · QUẢN TRỊ VIÊN Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.icon-button.icon-button--current` | Mở danh sách thông báo | `1052, 12, 44, 44` |
+| `UI-010` | `button` | `button.session-exit` | Đăng xuất khỏi phiên quản trị trên thiết bị này | `1320, 12, 88, 44` |
+| `UI-011` | `nav` | `nav` | Đường dẫn thông báo | `280, 97, 247, 19` |
+| `UI-012` | `header` | `header.catalog-heading` | THÔNG BÁO HỆ THỐNG Danh sách thông báo Danh sách thông báo có delivery theo API #92. Bộ lọc dùng trạng thái và | `280, 143, 1128, 116` |
+| `UI-013` | `h1` | `h1` | Danh sách thông báo | `280, 170, 576, 38` |
+| `UI-014` | `a` | `a.compose-link` | + Soạn thông báo | `1237, 215, 171, 44` |
+| `UI-015` | `h2` | `#filter-heading` | Lọc danh sách | `321, 320, 144, 23` |
+| `UI-016` | `label` | `label` | Tìm thông báo | `321, 361, 516, 70` |
+| `UI-017` | `input` | `#notification-search` | Tiêu đề hoặc nội dung | `321, 387, 516, 44` |
+| `UI-018` | `label` | `label` | Trạng thái | `851, 361, 516, 70` |
+| `UI-019` | `select` | `#notification-status` | Trạng thái | `851, 387, 516, 44` |
+| `UI-020` | `label` | `label` | Kênh | `321, 445, 516, 70` |
+| `UI-021` | `select` | `#notification-channel` | Kênh | `321, 471, 516, 44` |
+| `UI-022` | `button` | `button.apply-button` | Áp dụng | `851, 471, 103, 44` |
+| `UI-023` | `button` | `button.clear-button` | Xóa lọc | `962, 471, 69, 44` |
+| `UI-024` | `table` | `table` | Danh sách thông báo MÃ THÔNG BÁO TIÊU ĐỀ NỘI DUNG KÊNH TRẠNG THÁI DELIVERY NGÀY TẠO THEO DÕI Không thể tải dan | `281, 615, 1126, 300` |
+| `UI-025` | `td` | `td.table-state.table-state--error` | Không thể tải danh sách thông báo Study Server không thể tải dữ liệu lúc này. | `281, 660, 1126, 255` |
+| `UI-026` | `footer` | `footer.page-footer` | © Study2Work LMS · Hệ thống quản trị trung tâm | `248, 1048, 1192, 49` |
+| `UI-027` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `12, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `AD-19-EL-001` | `not supplied in marker JSON` | Brand / LMS header |
@@ -59,7 +90,7 @@
 | #47 | `AD-19-EL-047` | `not supplied in marker JSON` | Footer RBAC standards link (href #) |
 | #48 | `AD-19-EL-048` | `not supplied in marker JSON` | Footer technical support link (href #) |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -120,10 +151,10 @@ Marker coordinates use the original 1600×1411 screen coordinate space. JSON, SV
 
 The source screenshot uses a cobalt primary (#004ac6) and Plus Jakarta Sans from a remote font import. The Study Web guide defines ocean-primary #0B5F8A, Inter if already available (otherwise system sans-serif), responsive reflow, and content width up to about 1120px. The screenshot is retained unchanged as the design input; a future implementation should follow the Study Web guide after layout approval. No permission is implied to add a new route, API field, data flow or backend behavior. Accessibility details must be verified in implementation; screenshot alone does not establish keyboard, focus, responsive or reduced-motion behavior.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: unwired/loading/empty/ready/unauthorized/forbidden/validation-error/dependency-error/server-error
 - Current Angular source (2026-11-20): the loaded-empty table state includes the Stitch refresh button; activation repeats GET #92 with the applied `status/channel/page`, then the table shows its loading row. Search and mockup-only metrics remain unavailable; browser behavior is not verified.
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/05_admin/AD-19_danh-sach-thong-bao-quan-tri/AD-19.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

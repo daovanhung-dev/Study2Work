@@ -10,7 +10,7 @@
 | `ME-15-EV-005` | `Source heading` / EV-05 — API #18 generic operation tracking | See source event detail below |
 | `ME-15-EV-006` | `Source heading` / EV-06 — Technical support và footer links | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -66,7 +66,7 @@
 
 - **Element/loại:** Không có element/action gọi #18 trong ME-15; đây là dependency được inventory ghi kèm và được tách ra để tránh nhầm ID.
 - **Contract được khai báo:** `GET /api/v1/operations/{operation_id}`, response `ApiEnvelope<Operation>`, HTTP 200 `DESIGN_OPERATION_RETRIEVED`; catalog row ghi path int64, shared convention/schema và AC ghi UUID; owner/Admin rule cũng chưa thống nhất.
-- **Current behavior:** Không có Study route/module/query/focused test; DD #18 là Draft/Needs Confirmation. AC-25 node `operation_status` không có incident edge; #64 node `n8` mới là node kết nối trong notification flow.
+- **Current behavior:** Không có Study route/module/query/focused test; DD #18 là unpublished; contract decisions remain open. AC-25 node `operation_status` không có incident edge; #64 node `n8` mới là node kết nối trong notification flow.
 - **Kết quả:** Không gửi request #18, không poll Operation UUID từ `data.id`, không dùng #18 thay #64. Cadence, lifecycle, status enums, owner policy, result mapping và persistence đều chưa giải quyết.
 
 ### EV-06 — Technical support và footer links

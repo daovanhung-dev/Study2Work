@@ -45,7 +45,7 @@
 - API catalog/DD: `docs/lists/list_api.md`; `apps/study-server/docs/dd/12_resources_detail/`.
 - Current API: `apps/study-server/app/api/v1.py`; `app/modules/guest/api_12_resources_detail/{view,query,validate,models}.py`.
 - Test source (read only, not run): `apps/study-server/tests/modules/guest/api_12_resources_detail/test_resources_detail.py`.
-- DB context/candidates: `.agents/server-study/database.md`, `infra/postgres/study-server/DB.sql`, `infra/postgres/02_study_db.sql`; checked-in DDL is not live-schema evidence.
+- DB context/candidates: `.agents/server-study/database.md`, `infra/postgres/study-server/study.sql`, `infra/postgres/02_study_db.sql`; checked-in DDL is not live-schema evidence.
 - Related screen context: `GS-06.md`/`GS-06_PLAN.md`, ST-12 inventory row, SH-06 DD; Study Web status `.agents/web-work/study/INDEX.md` and `.agents/web-study/design.md`.
 - Context/preflight: `.agents/AGENTS.md`, `.agents/context-map.md`, `.agents/project/{INDEX,architecture,dependencies}.md`, `.agents/web-work/`, `.agents/server-study/`, `.agents/skills/INDEX.md`, `.agents/context-manifest.json`; exact-type docs worklogs selected and reviewed as recorded in the session worklog.
 

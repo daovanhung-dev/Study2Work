@@ -1,6 +1,6 @@
 # ME-05 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -74,14 +74,14 @@ Client route, #48 caller, retry và #47 → #48 handoff hiện có trong source.
 |---|---|---|---|
 | Study Web route | `/mentor/lectures/:lectureId` | Registered route, route-param reactive page, #48 service, retry and ME-04 handoff exist. | `SOURCE-WIRED`; browser/deployment not verified. |
 | AC-21 access | Mentor may own or be assigned course | #48 checks only `courses.mentor_id == numeric JWT principal`. | `DISCREPANCY`; assigned-course authorization is unsupported. |
-| API status | Current screen/API matrix marks #48 `R`; API DD remains Draft. | Local route/module/query/validation/test and ME-05 caller exist; deployment/live schema remain unverified. | Source-wired locally; do not equate it with deployment. |
+| API status | Current screen/API matrix marks #48 `R`; API DD remains unpublished. | Local route/module/query/validation/test and ME-05 caller exist; deployment/live schema remain unverified. | Source-wired locally; do not equate it with deployment. |
 | Screenshot projection | Author, mock video/transcript/chapters, analytics, discussions, course tree and lesson neighbors | Those display fields are not returned by #48. The first ordered `video/*` UploadAsset URL can back native playback; no transcript/chapter metadata is inferred. | `PARTIAL`; source-backed media playback is wired, screenshot-only content remains gated. |
 | Lecture content | Academic formatted notes/code | T041 approves #47 Markdown string; ME-05 renders escaped text, not formatted Markdown. #48 may return null for older rows. | Content serialization is source-backed; rich Markdown rendering remains intentionally absent. |
 | Status/actions | Read-only status badge; status menu/edit are mockup actions | #48 returns stored status and filters `DELETED`; #47 creates `PENDING_REVIEW`; Admin #80 publishes only after review. ME-05 maps pending/published/rejected labels. | Status badge is wired; unsupported mutations remain unavailable. |
 | Resources | Native video playback, download/open PDF and GitHub | ME-05 uses only the first ordered video asset URL after HTTP(S)/credential checks. Storage/provider reachability is not verified; PDF/download and GitHub actions remain unsupported. | Player is source-wired; non-video file-open and external links remain blocked. |
 | Course outline | Current/previous/next lesson tree | #48 has only `course_id` and `order`; no list/detail projection. #49/ME-06 is a separate flow. | `DISCREPANCY`; define navigation and lesson source. |
 | Discussion link | Mockup names ST-25 | Inventory links ME-03/ME-06, and ST-25 is a Student screen. | `DISCREPANCY`; cross-role target is not approved for Mentor. |
-| API DD / schema | Finalized persistence and DTO contract | API #48 DD remains Draft; live schema/migration, assigned-course support, status enum and malformed-path policy remain open. | Local source is used; no claim is made about live DB/deployment. |
+| API DD / schema | Finalized persistence and DTO contract | API #48 DD remains unpublished; live schema/migration, assigned-course support, status enum and malformed-path policy remain open. | Local source is used; no claim is made about live DB/deployment. |
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

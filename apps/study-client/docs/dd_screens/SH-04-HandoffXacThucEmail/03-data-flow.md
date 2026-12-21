@@ -124,7 +124,6 @@ Các mục sau là tiêu chí tương lai. Trong phiên soạn DD này chỉ đ�
 - Source trace: [SH-04](../../screen_stitch/01_shared_auth_system/SH-04_handoff-xac-thuc-email/SH-04.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

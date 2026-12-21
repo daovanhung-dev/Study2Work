@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-17` |
 | Module | Mentor |
-| Route | `/mentor/courses/:courseId/students/:studentId/progress` — current source registered in `mentor.route.ts`; browser/runtime chưa xác minh |
+| Current source route | `/mentor/courses/1/students/1/progress` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: Source status is described in the source DD. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: Source status is described in the source DD. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-17.md](../../screen_stitch/04_mentor/ME-17_tien-do-tung-hoc-vien/ME-17.md), [ME-17_PLAN.md](../../screen_stitch/04_mentor/ME-17_tien-do-tung-hoc-vien/ME-17_PLAN.md), [ME-17_markers.json](../../screen_stitch/04_mentor/ME-17_tien-do-tung-hoc-vien/ME-17_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-17_tien-do-tung-hoc-vien/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Timeline và bài còn thiếu là expected design; current #67 chỉ trả snapshot trạng thái lesson theo curriculum order, không có event history hoặc assignment/quiz activity.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-26 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Timeline và bài còn thiếu là expected design; current #67 chỉ trả snapshot trạng thái lesson theo curriculum order, không có event history hoặc assignment/quiz activity. |
+| AC-26 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Timeline và bài còn thiếu là expected design; current #67 chỉ trả snapshot trạng thái lesson theo curriculum order, không có event history hoặc assignment/quiz activity. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current source/runtime | Current Study Client source | `SOURCE-WIRED / PARTIAL` · `BROWSER RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-17 source screen.png](../../screen_stitch/04_mentor/ME-17_tien-do-tung-hoc-vien/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-17_tien-do-tung-hoc-vien/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Chỉ gọi #67 với course_id + student_id numeric sau khi ME-16 handoff được chốt; không gộp #65/#66. Catalog ApiEnvelope<Page<Course>> khác local ApiEnvelope<StudentCourseProgress>; AC-26 đặt #66 trước chọn Student/#67, khác inventory; loaded timeline và mockup metrics chưa có field mapping.
 - Priority: P2; Gate/source status: **R**; #67 route/module/query/model/focused test source and current ME17 caller exist. **SOURCE-WIRED / PARTIAL:** route-reactive exact snapshot read and error/retry states. **OPEN:** catalog/local response mismatch, AC-26 ordering, course/student identity contract, loaded timeline/metrics, owner/ACTIVE-roster/privacy and live schema/runtime.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -74,11 +77,11 @@
 | [ME-16 DD](../../screen_stitch/04_mentor/ME-16_tien-do-toan-khoa-hoc/ME-16.md) | Candidate handoff course_id + student_id từ roster; #65 local response vẫn lệch catalog | Cross-screen evidence; carrier chưa được wire |
 | [Ảnh gốc](../../screen_stitch/04_mentor/ME-17_tien-do-tung-hoc-vien/screen.png) và [HTML mẫu](../../screen_stitch/04_mentor/ME-17_tien-do-tung-hoc-vien/code.html) | Empty state, literal copy, controls/anchors và refresh handler | Static prototype, không phải runtime |
 | [API catalog](../../../../../docs/lists/list_api.md) | #67 method/path/auth/path IDs/response và error set được khai báo | Declared design contract; không chứng minh runtime |
-| [AC-26 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio) | Thứ tự #65 → #66 → chọn Student → #67 | Expected behavior; khác inventory |
-| [#67 route](../../../../study-server/app/api/v1.py) và [module](../../../../study-server/app/modules/mentor/api_67_mentor_student_progress) | Current route, auth, parse, owner/roster checks, query, projection, response/errors | Current source; deployment/live schema chưa xác minh |
-| [#67 API DD](../../../../study-server/docs/dd/67_mentor_student_progress) | Draft/Needs Confirmation, declared-vs-derived behavior và open questions | Current design documentation |
-| [#67 focused test source](../../../../study-server/tests/modules/mentor/api_67_mentor_student_progress/test_mentor_student_progress.py) | Các case test local/fake DB đã khai báo | Đã đọc; không chạy trong phiên này |
-| [.agents/web-study/design.md](../../../../../.agents/web-study/design.md) và [.agents/server-study](../../../../../.agents/server-study) | UI/runtime boundary và server source conventions | Context; Study Web là UNWIRED |
+| [AC-26 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio) | Thứ tự #65 → #66 → chọn Student → #67 | Expected behavior; khác inventory |
+| [#67 route](../../../../../apps/study-server/app/api/v1.py) và [module](../../../../../apps/study-server/app/modules/mentor/api_67_mentor_student_progress) | Current route, auth, parse, owner/roster checks, query, projection, response/errors | Current source; deployment/live schema chưa xác minh |
+| [#67 API DD](../../../../../apps/study-server/docs/dd/67_mentor_student_progress) | unpublished; contract decisions remain open, declared-vs-derived behavior và open questions | Current design documentation |
+| [#67 focused test source](../../../../../apps/study-server/tests/modules/mentor/api_67_mentor_student_progress/test_mentor_student_progress.py) | Các case test local/fake DB đã khai báo | Đã đọc; không chạy trong phiên này |
+| [.agents/web-study/design.md](../../../../../../.agents/web-study/design.md) và [.agents/server-study](../../../../../../.agents/server-study) | UI/runtime boundary và server source conventions | Context; Study Web là UNWIRED |
 
 ### Discrepancies và blockers
 

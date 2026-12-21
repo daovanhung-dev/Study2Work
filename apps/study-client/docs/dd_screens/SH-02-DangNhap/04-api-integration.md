@@ -1,6 +1,6 @@
 # SH-02 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -14,12 +14,12 @@
 
 - `POST /api/v1/auth/login` uses the selected current Study Server contract: HTTP 200, `DESIGN_RESOURCE_RETRIEVED`, `ApiEnvelope<LoginData>` with profile fields and five token fields. The API catalog and API #03 DD have been reconciled; reusable `UserProfile` remains unchanged.
 - Current source error branches are 401 invalid credentials, 403 non-ACTIVE account, 422 validation, and 500 internal error. Login 401 is handled in place and never triggers token refresh.
-- The client accepts only the exact success status/code and valid profile/token fields, then stores credentials in the existing role-specific in-memory session. Student alone calls API #04. No `returnTo` is carried from this route.
+- The client accepts only the exact success status/code and valid profile/token fields, then stores access token in the role-specific session memory and refresh token in role-specific `localStorage` with session ID. Student alone calls API #04. No `returnTo` is carried from this route.
 
-The current Study Web implementation is reconciled to the selected API #03 source contract: SH02Page sends exactly one #03 request, requires HTTP 200 plus `DESIGN_RESOURCE_RETRIEVED`, reads a supported role, clears existing role sessions, and passes the envelope to the matching in-memory session manager. Only Student calls #04 and verifies exact success code plus role/email identity before navigating. Mentor/Admin do not call Student-only #04. The catalog and API #03 DD now declare HTTP 200 `LoginData`; no `returnTo` is carried. Focused tests pass; browser/live API runtime remains unverified.
+The current Study Web implementation is reconciled to the selected API #03 source contract: SH02Page sends exactly one #03 request, requires HTTP 200 plus `DESIGN_RESOURCE_RETRIEVED`, reads a supported role, clears existing role sessions, and passes the envelope to the matching session manager. Access tokens stay in service memory; refresh tokens are persisted under role-specific `localStorage` keys with session IDs. Only Student calls #04 and verifies exact success code plus role/email identity before navigating. Mentor/Admin do not call Student-only #04. The catalog and API #03 DD declare HTTP 200 `LoginData`; no `returnTo` is carried. Browser/live API runtime remains unverified.
 
 - API refs trong inventory: #03, #04
-- Orchestration/data notes: #03 → role-specific in-memory session → #04 only for Student → matching role route. No persistent token storage or `returnTo`.
+- Orchestration/data notes: #03 → role-specific session → refresh token persists in localStorage → #04 only for Student → matching role route. No `returnTo`.
 - BE/source status and gates: source path and selected #03 contract are wired; `returnTo` and forgotten-password flow remain outside approved scope; live runtime remains unverified.
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
@@ -48,7 +48,7 @@ Content-Type: application/json
 
 ### 3.2 Thực thi và phản hồi theo nguồn hiện tại
 
-POST /api/v1/auth/login được đăng ký trong [app/api/v1.py](../../../../study-server/app/api/v1.py) và chuyển tới [api_03_auth_login.view.login](../../../../study-server/app/modules/guest/api_03_auth_login/view.py):
+POST /api/v1/auth/login được đăng ký trong [app/api/v1.py](../../../../../apps/study-server/app/api/v1.py) và chuyển tới [api_03_auth_login.view.login](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/view.py):
 
 1. validate_login_request chuẩn hóa email và từ chối mật khẩu chỉ có khoảng trắng.
 2. LOGIN_USER truy vấn dòng người dùng theo email đã chuẩn hóa, lấy password_hash để xác minh ở máy chủ.
@@ -87,14 +87,14 @@ Authorization: Bearer <access_token>
 | Nguồn | Phạm vi dùng trong DD |
 |---|---|
 | [Danh mục màn hình](../../list_screen.md) | SH-02, F01, API #03/#04, G-02/G-14, màn hình liên kết và trạng thái đích. |
-| [AC-02 — Guest Account](../../../../study-server/docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio) | Luồng Guest đăng ký/đăng nhập và chuyển tới khu vực theo vai trò. |
+| [AC-02 — Guest Account](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio) | Luồng Guest đăng ký/đăng nhập và chuyển tới khu vực theo vai trò. |
 | [API catalog](../../../../../docs/lists/list_api.md) | Hợp đồng thiết kế chuẩn #03/#04; là một vế của discrepancy với nguồn hiện tại. |
-| [Router/API registration](../../../../study-server/app/api/v1.py) | Route/status/request metadata cho #03, #04 và R-X01. |
-| [Login view](../../../../study-server/app/modules/guest/api_03_auth_login/view.py), [validator](../../../../study-server/app/modules/guest/api_03_auth_login/validate.py), [models](../../../../study-server/app/modules/guest/api_03_auth_login/models.py), [queries](../../../../study-server/app/modules/guest/api_03_auth_login/query.py) | Kiểm tra đầu vào, xác thực, cấp token, transaction và xoay refresh token hiện tại. |
-| [Current-user view](../../../../study-server/app/modules/student/api_04_users_me/view.py), [models](../../../../study-server/app/modules/student/api_04_users_me/models.py), [queries](../../../../study-server/app/modules/student/api_04_users_me/query.py), [auth utilities](../../../../study-server/app/utils/auth.py) | Guard Bearer/JWT/role, allowlist hồ sơ và payload token hiện tại. |
-| [Login source tests](../../../../study-server/tests/modules/guest/api_03_auth_login/test_auth_login.py), [current-user source tests](../../../../study-server/tests/modules/student/api_04_users_me/test_users_me.py) | Các nhánh source được test bằng fixture/fake session; chưa chạy trong phiên và không xác nhận DB/deployment trực tiếp. |
-| [Refresh-token migration](../../../../../infra/postgres/study-server/migrations/002_refresh_tokens.sql), [Study DB DDL](../../../../../infra/postgres/study-server/DB.sql) | Cấu trúc đã commit; không chứng minh schema đang triển khai/live. |
-| [Study Web design guide](../../../../../.agents/web-study/design.md) | Mục tiêu UI/accessibility/responsive; không phải bằng chứng runtime. |
+| [Router/API registration](../../../../../apps/study-server/app/api/v1.py) | Route/status/request metadata cho #03, #04 và R-X01. |
+| [Login view](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/view.py), [validator](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/validate.py), [models](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/models.py), [queries](../../../../../apps/study-server/app/modules/guest/api_03_auth_login/query.py) | Kiểm tra đầu vào, xác thực, cấp token, transaction và xoay refresh token hiện tại. |
+| [Current-user view](../../../../../apps/study-server/app/modules/student/api_04_users_me/view.py), [models](../../../../../apps/study-server/app/modules/student/api_04_users_me/models.py), [queries](../../../../../apps/study-server/app/modules/student/api_04_users_me/query.py), [auth utilities](../../../../../apps/study-server/app/utils/auth.py) | Guard Bearer/JWT/role, allowlist hồ sơ và payload token hiện tại. |
+| [Login source tests](../../../../../apps/study-server/tests/modules/guest/api_03_auth_login/test_auth_login.py), [current-user source tests](../../../../../apps/study-server/tests/modules/student/api_04_users_me/test_users_me.py) | Các nhánh source được test bằng fixture/fake session; chưa chạy trong phiên và không xác nhận DB/deployment trực tiếp. |
+| [Refresh-token migration](../../../../../infra/postgres/study-server/migrations/002_refresh_tokens.sql), [Study DB DDL](../../../../../infra/postgres/study-server/study.sql) | Cấu trúc đã commit; không chứng minh schema đang triển khai/live. |
+| [Study Web design guide](../../../../../../.agents/web-study/design.md) | Mục tiêu UI/accessibility/responsive; không phải bằng chứng runtime. |
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

@@ -1,6 +1,6 @@
 # GS-04 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -34,9 +34,9 @@ Test source `apps/study-server/tests/modules/guest/api_09_courses_curriculum/tes
 
 ### Contract và schema discrepancy
 
-- API #09 DD `apps/study-server/docs/dd/09_courses_curriculum/02_Overview.md` đang `Draft — Needs Confirmation`; tài liệu ghi rõ `lessons.status='PUBLISHED'` là design-only visibility assumption. Vì vậy current filter là implementation fact, chưa phải approved security policy.
+- API #09 DD `apps/study-server/docs/dd/09_courses_curriculum/02_Overview.md` đang `not published because contract decisions remain open`; tài liệu ghi rõ `lessons.status='PUBLISHED'` là design-only visibility assumption. Vì vậy current filter là implementation fact, chưa phải approved security policy.
 - API catalog khai báo `course_id:int64`; route nhận `str` và backend validator áp dụng signed-int64 bounds. Client giữ ID dạng string để tránh đổi qua JavaScript `Number`; current source tests cover boundary behavior.
-- `infra/postgres/study-server/DB.sql` có legacy BIGINT lesson fields `name/content/video_url/sort_order/status` phù hợp tên cột trong query, nhưng không có preview field.
+- `infra/postgres/study-server/study.sql` có legacy BIGINT lesson fields `name/content/video_url/sort_order/status` phù hợp tên cột trong query, nhưng không có preview field.
 - `infra/postgres/02_study_db.sql` mô tả V1-PILOT UUID/versioned schema khác: `title/summary/position/estimated_minutes/is_preview` và quan hệ course/version/chapter khác. API #09 không query model này. Context nói DDL checked-in không xác nhận live schema.
 - **DISCREPANCY:** API hiện trả raw `content`/`video_url` cho public caller, trong khi Guest visibility rule và Student permission flow chưa được nối bằng preview/access data. Không coi `PUBLISHED` hoặc DDL `is_preview` của model khác là quyền xem Guest.
 

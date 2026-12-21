@@ -24,7 +24,7 @@
 | `ME-03-EV-017` | `ME03-EV-17` / `ME03-EV-17` — Header search / notification (#3/#4) | See source event detail below |
 | `ME-03-EV-018` | `ME03-EV-18` / `ME03-EV-18` — Điều hướng toàn cục, breadcrumb và footer (#1/#2/#6/#16/#49–#53) | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

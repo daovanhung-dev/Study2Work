@@ -4,7 +4,7 @@
 
 API #20 course summaries now include optional nullable `category:{id,name,slug}`; ST-09 displays the server-provided category and accepts null/omitted values for legacy courses.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-17
 
@@ -13,7 +13,7 @@ calls #37 for course-level lesson counts and percentage. It does not call
 public #09 or expose curriculum/media; no safe learning-tree projection or
 lesson selection is available in this screen. The DD/API excerpt below
 preserves the design-time contract; for current source/caller status see
-[the screen inventory](../../list_screen.md) and [T038 gap matrix](../../../../../.agents/worklog/2026-11-17/T038-screen-gap-matrix.md).
+[the screen inventory](../../list_screen.md) and [T038 gap matrix](../../../../../../.agents/worklog/2026-11-17/T038-screen-gap-matrix.md).
 
 ## Current caller status — 2026-11-21
 
@@ -58,7 +58,7 @@ Full course tree/lesson selection remains blocked; runtime is unverified.
 
 | API | Contract được khai báo | Current source | Dùng trong ST-09 |
 |---|---|---|---|
-| #09 | Public GET curriculum; course_id int64; response ApiEnvelope<Page<Lesson>>; 200/404/500. | SOURCE_BACKED_LOCAL: registered route/view/validator/query/model/test source; reverse API index corrected to R. API DD is still Draft. | Chỉ public outline projection; không chứng minh enrollment hoặc quyền phát nội dung/media. |
+| #09 | Public GET curriculum; course_id int64; response ApiEnvelope<Page<Lesson>>; 200/404/500. | SOURCE_BACKED_LOCAL: registered route/view/validator/query/model/test source; reverse API index corrected to R. API DD is still unpublished. | Chỉ public outline projection; không chứng minh enrollment hoặc quyền phát nội dung/media. |
 | #20 | Student GET /users/me/courses; optional status/page; Bearer JWT; response ApiEnvelope<UserProfile>; 200/401/403/422/500. | Current route/module/query/model source is present; returns owner-scoped `CourseSummaryPage` at fixed size 20. ST-09 validates ACTIVE rows/page metadata; catalog response mismatch remains open. | Enrollment gate is source-wired; a matching ACTIVE row is required before #37. |
 | #37 | Student GET /users/me/progress/{course_id}; Bearer JWT; response ApiEnvelope<UserProfile>; 200/401/403/404/500. | Current route/module/query/model source is present; returns owner/enrollment-scoped `CourseProgress` with PUBLISHED lesson counts and percentage. Catalog response mismatch and AC-18 aggregation gap remain. | ST-09 validates the course identity and progress projection before render. |
 | #22–#24 | Inventory uses lesson access/start/content flow. | NOT_FOUND route/module/test in current source. | Required before protected lesson access. |

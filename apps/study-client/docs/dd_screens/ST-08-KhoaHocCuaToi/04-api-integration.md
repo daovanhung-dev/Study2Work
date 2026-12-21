@@ -4,7 +4,7 @@
 
 API #20 course summaries now include optional nullable `category:{id,name,slug}`; ST-08 displays the server-provided category and accepts null/omitted values for legacy courses.
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-17
 
@@ -12,7 +12,7 @@ ST-08 calls paged API #20 and renders returned course/enrollment fields with
 loading, error, empty and pagination states. It does not call #21 because the
 current response is `UserProfile`, not progress. The DD/API excerpt below
 preserves the design-time contract; for current source/caller status see
-[the screen inventory](../../list_screen.md) and [T038 gap matrix](../../../../../.agents/worklog/2026-11-17/T038-screen-gap-matrix.md).
+[the screen inventory](../../list_screen.md) and [T038 gap matrix](../../../../../../.agents/worklog/2026-11-17/T038-screen-gap-matrix.md).
 
 ## Current caller status — 2026-11-21
 
@@ -56,7 +56,7 @@ _Nguồn không có nội dung dưới heading này._
 | Path / query / body | Không có path param; `status?: string`, `page?: int32`; không khai báo body. Enum/default/validation chi tiết và page metadata chưa được chốt. |
 | Response | `ApiEnvelope<UserProfile>` theo catalog; không đủ biểu diễn course collection theo AC-13. Không đổi sang `Page<Course>` hoặc tự thêm field. |
 | HTTP/business codes | `200 DESIGN_RESOURCE_RETRIEVED`; `401 DESIGN_AUTHENTICATION_REQUIRED`; `403 DESIGN_ACCESS_DENIED`; `422 DESIGN_VALIDATION_ERROR`; `500 DESIGN_INTERNAL_ERROR`. Error body chưa được đối chiếu source. |
-| Runtime/source status | Current route/query/view and ST-08 caller are `SOURCE_WIRED`; current response is `CourseSummaryPage`, which differs from catalog `UserProfile`. API DD is Draft — Needs Confirmation; deployed runtime is unverified. |
+| Runtime/source status | Current route/query/view and ST-08 caller are `SOURCE_WIRED`; current response is `CourseSummaryPage`, which differs from catalog `UserProfile`. API DD is not published because contract decisions remain open; deployed runtime is unverified. |
 
 ### Trích từ DD nguồn: API #21 — Lấy progress tổng hợp
 
@@ -67,12 +67,12 @@ _Nguồn không có nội dung dưới heading này._
 | Path / query / body | Không có path param; catalog ghi `course_id list hoặc aggregate?:string` (cú pháp/kiểu không rõ); không khai báo body. |
 | Response | `ApiEnvelope<UserProfile>` theo catalog; không xác định tiến độ/course ID, aggregation, nullability hoặc empty shape. |
 | HTTP/business codes | `200 DESIGN_RESOURCE_RETRIEVED`; `401 DESIGN_AUTHENTICATION_REQUIRED`; `403 DESIGN_ACCESS_DENIED`; `500 DESIGN_INTERNAL_ERROR`. Catalog không khai báo 422 cho #21. |
-| Runtime/source status | Current route returns `UserProfile`; ST-08 does not call it because it does not carry the required progress projection. API DD is Draft — Needs Confirmation; deployed runtime is unverified. |
+| Runtime/source status | Current route returns `UserProfile`; ST-08 does not call it because it does not carry the required progress projection. API DD is not published because contract decisions remain open; deployed runtime is unverified. |
 
 ### Trích từ DD nguồn: Data mapping và tính tiến độ
 
 - AC-13 yêu cầu ghép khóa và progress theo `course_id`, nhưng API contract chưa khai báo course/progress DTO hoặc merge-key type.
-- Legacy DDL `infra/postgres/study-server/DB.sql` có BIGSERIAL `courses`/`enrollments` và `lesson_progress(user_id, lesson_id, status, progress_percent, last_accessed_at, completed_at)`. Đây là candidate DDL, chưa xác nhận live schema hoặc query được dùng bởi API #20/#21.
+- Legacy DDL `infra/postgres/study-server/study.sql` có BIGSERIAL `courses`/`enrollments` và `lesson_progress(user_id, lesson_id, status, progress_percent, last_accessed_at, completed_at)`. Đây là candidate DDL, chưa xác nhận live schema hoặc query được dùng bởi API #20/#21.
 - V1-PILOT DDL `infra/postgres/02_study_db.sql` dùng course-version/enrollment model với UUID (`course_enrollments.id`, `learner_id`, `course_version_id`) và progress facts/snapshots (`lesson_progress_facts`, `progress_snapshots`). Đây là artifact thiết kế khác, không interchangeable với legacy BIGINT tables; không xác định được từ source hiện tại mô hình nào sẽ phục vụ #20/#21.
 - Hai DDL artifact không xác nhận live schema, query hoặc API projection. Không suy luận `courseId` type từ `ST-09` route, API #20 query, hay legacy columns.
 - DDL chưa định nghĩa ở đây cách tính aggregate theo số lesson, quiz/assignment, trạng thái hoàn tất, bài bị ẩn/đã xóa, rounding hoặc progress cho course không có lesson. Không dùng `lesson_progress.progress_percent` trực tiếp làm tổng tiến độ khóa học nếu chưa có quy tắc.

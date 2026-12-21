@@ -1,6 +1,6 @@
 # ST-13 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-27
 
@@ -39,11 +39,11 @@ original #29 caller/order discrepancy and attempt recovery/limits remain open.
 
 - [Screen inventory, F05, API index, G-09](../../list_screen.md)
 - [ST-13 plan](../../screen_stitch/03_student/ST-13_gioi-thieu-bai-kiem-tra/ST-13_PLAN.md), [source PNG](../../screen_stitch/03_student/ST-13_gioi-thieu-bai-kiem-tra/screen.png), [source HTML](../../screen_stitch/03_student/ST-13_gioi-thieu-bai-kiem-tra/code.html)
-- [API catalog](../../../../../docs/lists/list_api.md) — #28/#29; [AC-16 index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-16 activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio)
-- [API #28 DD](../../../../study-server/docs/dd/28_quizzes_detail/00_Cover.md), [#28 open questions](../../../../study-server/docs/dd/28_quizzes_detail/OPEN_QUESTIONS.md)
-- [API #29 DD](../../../../study-server/docs/dd/29_quizzes_attempts/00_Cover.md), [#29 open questions](../../../../study-server/docs/dd/29_quizzes_attempts/OPEN_QUESTIONS.md)
-- [Study route inventory](../../../../../.agents/server-study/apis/declared-routes.md), [current router](../../../../study-server/app/api/v1.py), [candidate DDL](../../../../../infra/postgres/study-server/DB.sql)
-- [Study Web status](../../../../../.agents/web-work/study/INDEX.md), [Study Web design guide](../../../../../.agents/web-study/design.md)
+- [API catalog](../../../../../docs/lists/list_api.md) — #28/#29; [AC-16 index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md), [AC-16 activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio)
+- [API #28 DD](../../../../../apps/study-server/docs/dd/28_quizzes_detail/00_Cover.md), [API DD overview](../../../../../apps/study-server/docs/dd/28_quizzes_detail/02_Overview.md)
+- [API #29 DD](../../../../../apps/study-server/docs/dd/29_quizzes_attempts/00_Cover.md), [API DD overview](../../../../../apps/study-server/docs/dd/29_quizzes_attempts/02_Overview.md)
+- [Study route inventory](../../../../../../.agents/server-study/apis/declared-routes.md), [current router](../../../../../apps/study-server/app/api/v1.py), [candidate DDL](../../../../../infra/postgres/study-server/study.sql)
+- [Study Web status](../../../../../../.agents/web-work/study/INDEX.md), [Study Web design guide](../../../../../../.agents/web-study/design.md)
 - [ST-14 source folder](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra), [ST-12 DD precedent](../../screen_stitch/03_student/ST-12_tai-lieu-kem-bai-hoc/ST-12.md)
 
 ## 3. API không sử dụng

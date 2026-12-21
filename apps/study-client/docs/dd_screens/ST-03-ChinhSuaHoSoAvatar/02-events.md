@@ -14,7 +14,7 @@
 | `ST-03-EV-009` | `ST03-EV-08` / ST03-EV-08 — Header brand/navigation | See source event detail below |
 | `ST-03-EV-010` | `ST03-EV-09` / ST03-EV-09 — Footer navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

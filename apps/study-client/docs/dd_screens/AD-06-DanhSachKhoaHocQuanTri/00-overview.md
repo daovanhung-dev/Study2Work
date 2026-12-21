@@ -13,12 +13,16 @@ Course create/list UI and active Course APIs omit price; new courses are created
 |---|---|
 | Screen ID | `AD-06` |
 | Module | Admin |
-| Route | `/admin/courses` — current Admin route source; authenticated browser/runtime is not verified |
+| Current source route | `/admin/courses` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; **DD:** `DD BLOCKED` · **Implementation:** `PARTIAL SOURCE` (route/page/#68 mentor options/#73 list/#104 create; create dialog and DRAFT flow source-backed) · **Study Web runtime:** `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-20 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished; **DD:** `DD BLOCKED` · **Implementation:** `PARTIAL SOURCE` (route/page/#68 mentor options/#73 list/#104 create; create dialog and DRAFT flow source-backed) · **Study Web runtime:** `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-06.md](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/AD-06.md), [AD-06_PLAN.md](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/AD-06_PLAN.md), [AD-06_markers.json](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/AD-06_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Danh sách course; search tên/mã/mentor và filter/status chỉ bật sau khi contract xác nhận; mở AD-07 bằng numeric `Course.id`.
@@ -28,7 +32,7 @@ Course create/list UI and active Course APIs omit price; new courses are created
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-32 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Danh sách course; search tên/mã/mentor và filter/status chỉ bật sau khi contract xác nhận; mở AD-07 bằng numeric `Course.id`. |
+| AC-32 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Danh sách course; search tên/mã/mentor và filter/status chỉ bật sau khi contract xác nhận; mở AD-07 bằng numeric `Course.id`. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -43,14 +47,13 @@ Course create/list UI and active Course APIs omit price; new courses are created
 | Current source/runtime | `admin.routes.ts`, AD06Page và #73 caller đã có trong source; ID hiển thị precision-safe và chỉ tạo link AD-07 cho ID dương, JavaScript safe integer; ID không biểu diễn chính xác không điều hướng. Authenticated browser/live API/DB runtime `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-06 source screen.png](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-06_danh-sach-khoa-hoc-quan-tri/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #73 chỉ hỗ trợ raw exact `status`, signed-int64 `mentor`, category bị reject 422, page int32; size=20, `courses.id ASC`; không có search/KPI/course code/lesson count. AC-32 đi qua #74 detail trước #76 status; chưa xác nhận action trực tiếp từ row. #77 đánh dấu `DELETED`, #73 không loại status đó.
 - Priority: P1; **DD BLOCKED; IMPLEMENTATION PARTIAL SOURCE:** route/page/#68 mentor source/#73 caller/#104 create có source; search, status/DELETED visibility, category relation, KPI, course code/lesson count, export/sync/policy và Admin permission mapping còn gated; **RUNTIME NOT VERIFIED**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Đồng bộ renderer row: ID course int64 vượt miền JavaScript safe integer không bị làm tròn khi hiển thị và không tạo link AD-07.
 
 ## Trạng thái và ranh giới bằng chứng
@@ -77,7 +80,7 @@ Inventory đề xuất tìm kiếm theo tên/mã/giảng viên, filter mentor/st
 |---|---|---|---|
 | Route/UI | `/admin/courses` theo inventory. | Angular Admin route/page gọi #73; dialog tạo course gọi API #68/#104. `code.html` vẫn là prototype tĩnh. AD-06 spec 8/8; authenticated browser runtime chưa xác minh. | `SOURCE WIRED; RUNTIME NOT VERIFIED` |
 | Access | AC-32 yêu cầu Admin có course-management permission. API catalog ghi Bearer JWT/Admin. | #73 dùng shared JWT guard với role `ADMIN`; không kiểm tra riêng permission course-management. | Mapping `ADMIN` ↔ AC permission cần xác nhận. |
-| List | GET #73 có status, mentor, category, page. | Route/module/query/view/test có trong local source. Status exact-match; mentor int64; category bị từ chối; page 1-based, 20 rows, ID tăng dần. | Source-backed; DD API vẫn Draft. |
+| List | GET #73 có status, mentor, category, page. | Route/module/query/view/test có trong local source. Status exact-match; mentor int64; category bị từ chối; page 1-based, 20 rows, ID tăng dần. | Source-backed; DD API vẫn unpublished. |
 | Search | Inventory/mockup nói tên/mã/giảng viên. | Không có search query hoặc search handler trong #73/prototype. | `BLOCKER` |
 | Dữ liệu row | Tên, mentor, fee, status có thể map từ response. | #73 trả `id`, `title`, `price`, `status`, `mentor`; không trả course code hay lesson count. | Mapping một phần; code/lesson count `BLOCKER`. |
 | KPI | Mockup có 4 summary cards. | Bốn số 0 là hard-coded. #73 chỉ trả pagination total theo filter hiện tại. | `BLOCKER` — không có aggregate source. |
@@ -112,10 +115,10 @@ Inventory đề xuất tìm kiếm theo tên/mã/giảng viên, filter mentor/st
 ### Nguồn truy vết
 
 - Inventory: [list_screen.md](../../list_screen.md), AD-06 row 64; global tracking: [dd_screens/PLAN.md](../../screen_stitch/dd_screens/PLAN.md).
-- AC/API: [AC-32 Admin Management diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), [API catalog](../../../../../docs/lists/list_api.md), [API #73 DD overview](../../../../study-server/docs/dd/73_admin_courses_list/02_Overview.md), [API #73 open questions](../../../../study-server/docs/dd/73_admin_courses_list/OPEN_QUESTIONS.md).
-- Runtime source: [#73 route](../../../../study-server/app/api/v1.py), [#73 validation](../../../../study-server/app/modules/admin/api_73_admin_courses_list/validate.py), [#73 query](../../../../study-server/app/modules/admin/api_73_admin_courses_list/query.py), [#73 view](../../../../study-server/app/modules/admin/api_73_admin_courses_list/view.py), [shared response model](../../../../study-server/app/modules/shared/course_catalog/models.py), [#77 soft-delete query](../../../../study-server/app/modules/admin/api_77_admin_course_delete/query.py).
-- Test evidence (read only in this session): [#73 test module](../../../../study-server/tests/modules/admin/api_73_admin_courses_list/test_admin_courses_list.py) and [2026-11-01 API test report](../../../../study-server/docs/testing/api-test-report-2026-11-01.md).
-- Persistence/client boundary: [legacy candidate DB.sql](../../../../../infra/postgres/study-server/DB.sql), [Study Web design guide](../../../../../.agents/web-study/design.md), `.agents/web-work/study/` source-status context.
+- AC/API: [AC-32 Admin Management diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), [API catalog](../../../../../docs/lists/list_api.md), [API #73 DD overview](../../../../../apps/study-server/docs/dd/73_admin_courses_list/02_Overview.md), [API #73 overview](../../../../../apps/study-server/docs/dd/73_admin_courses_list/02_Overview.md).
+- Runtime source: [#73 route](../../../../../apps/study-server/app/api/v1.py), [#73 validation](../../../../../apps/study-server/app/modules/admin/api_73_admin_courses_list/validate.py), [#73 query](../../../../../apps/study-server/app/modules/admin/api_73_admin_courses_list/query.py), [#73 view](../../../../../apps/study-server/app/modules/admin/api_73_admin_courses_list/view.py), [shared response model](../../../../../apps/study-server/app/modules/shared/course_catalog/models.py), [#77 soft-delete query](../../../../../apps/study-server/app/modules/admin/api_77_admin_course_delete/query.py).
+- Test evidence (read only in this session): [#73 test module](../../../../../apps/study-server/tests/modules/admin/api_73_admin_courses_list/test_admin_courses_list.py) and [2026-11-01 API test report](../../../../../apps/study-server/docs/testing/api-test-report-2026-11-01.md).
+- Persistence/client boundary: [legacy candidate DB.sql](../../../../../infra/postgres/study-server/study.sql), [Study Web design guide](../../../../../../.agents/web-study/design.md), `.agents/web-work/study/` source-status context.
 
 ### Current-source addendum — 2026-11-21
 

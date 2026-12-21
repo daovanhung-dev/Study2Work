@@ -16,7 +16,7 @@
 | `SH-07-EV-009` | `SH07-EV-09` / `SH07-EV-09` — Click header nav, login hoặc register | See source event detail below |
 | `SH-07-EV-010` | `SH07-EV-10` / `SH07-EV-10` — Click footer nav | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -63,7 +63,7 @@
 - **Input:** `operation_id` từ path; Bearer JWT từ auth layer. Không có query parameter/body.
 - **API design:** `GET /api/v1/operations/{operation_id}`; API ID #18; auth Bearer JWT; actor/owner policy disputed; response 200 `DESIGN_OPERATION_RETRIEVED` + `ApiEnvelope<Operation>`; 401/403/404/500 với các mã nêu ở §5.
 - **Processing:** (1) lấy path ID đã được upstream phát; (2) không convert kiểu trước khi API contract chốt; (3) backend thực thi auth/authorization; (4) gửi một GET khi endpoint có route; (5) validate envelope/business code/trace ID và field types; (6) map `kind/status/result` chỉ sau khi schema/enum/by-kind result được duyệt; (7) không lưu/cập nhật cache nếu chưa có freshness policy; (8) hiển thị đúng status hoặc branch theo policy.
-- **Current behavior:** API #18 is wired for the notification-only client slice. It returns owner-bound notification status for the authenticated Student/Mentor/Admin caller; broader operation kinds and lifecycle semantics remain Draft. Focused tests pass; live runtime is unverified.
+- **Current behavior:** API #18 is wired for the notification-only client slice. It returns owner-bound notification status for the authenticated Student/Mentor/Admin caller; broader operation kinds and lifecycle semantics remain unpublished. Focused tests pass; live runtime is unverified.
 - **Success/error handling:** 200 mapping chưa hoàn tất vì enums/result fields unresolved; 401/403/404 expected design codes, nhưng wrong-owner 403 vs 404 unresolved; 500/network/timeout stay service error and must not become 404. Retry/timeout policy not specified; do not invent.
 
 ### `SH07-EV-06` — Làm mới trạng thái / polling (chưa được duyệt)

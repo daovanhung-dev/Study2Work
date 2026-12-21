@@ -15,7 +15,7 @@
 | `ME-10-EV-010` | `ME10-E09` / D.10. ME10-E09 — Báo cáo sự cố tải file | See source event detail below |
 | `ME-10-EV-011` | `ME10-E10` / D.11. ME10-E10 — Header/footer placeholder navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

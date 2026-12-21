@@ -3,7 +3,7 @@
 ## 1. Route definition
 - Current route in inventory: `/admin/quizzes/new hoặc /admin/quizzes/:quizId/edit`
 - Status: `/admin/quizzes/new` và `/admin/quizzes/:quizId/edit` có trong Angular source; create mode loads #73 and submits #88, while edit remains locked; runtime chưa xác minh.
-- Route params/types: `quizId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `quizId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route trong inventory không chứng minh runtime.
 - Invalid/missing ID: theo source DD/backend contract; không tự tạo validation.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).
@@ -42,7 +41,7 @@ flowchart LR
 | Prototype blank/draft | Mở ảnh hiện tại | Config trống, Questions rỗng, Save/Add disabled | `CURRENT` static screenshot; không phải persisted draft. |
 | Loading | GET #73 tải Course options hoặc POST #88 đang gửi | Spinner/status cho Course và Save | `CURRENT` Angular source; runtime chưa xác minh. |
 | Ready/clean | #73 trả trang Course hợp lệ và chưa chọn khóa | Config và Question Builder có thể nhập; Save bật sau khi chọn Course | `CURRENT` create source; edit vẫn thiếu GET detail. |
-| Dirty | User thay đổi config/question | Draft nằm trong component memory; không có dirty tracker/autosave | `CURRENT` draft behavior; dirty prompt chưa có. |
+| Dirty | User thay đổi config/question | unpublished nằm trong component memory; không có dirty tracker/autosave | `CURRENT` draft behavior; dirty prompt chưa có. |
 | Invalid | Client kiểm tra title length/duration/score hoặc #88 trả 422 | Hiển thị thông báo lỗi tổng quát; chưa có field-level errors | `CURRENT` theo validator local; embedded rules vẫn `DERIVED`. |
 | Saving | POST #88 đang gửi | Inputs và Save bị khóa; spinner hiển thị | `CURRENT` Angular source; runtime chưa xác minh. |
 | Created | #88 trả `success=true`, `DESIGN_RESOURCE_CREATED` và Quiz shape hợp lệ | Form khóa; thông báo và link quay về AD-15 | `CURRENT` source; không tự route/refetch. |

@@ -1,6 +1,6 @@
 # ST-16 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## Current caller status — 2026-11-27
 
@@ -37,7 +37,7 @@ the source-DD excerpt below is historical design evidence.
 | Errors | Current source returns 401/404/500; a missing or foreign attempt maps to 404. | DD catalog also describes 403; current source does not distinguish foreign ownership. |
 | Current response projection | `id`, `quiz_id`, `status`, `started_at`, optional `submitted_at`/`score`/`passed`, and `answers[]` containing `question_id`. | `score` and computed `passed` are returned only for `GRADED`; the client does not render `passed`. Choices, correctness, answer text, and per-question score are not returned. |
 
-API #32 DD `Draft — Needs Confirmation` nêu Q-32-01…06: ownership/masking; availability và score khi `PENDING_GRADE`; tiết lộ correctness/điểm câu; feedback field; answer shape/order; path/error mapping. AC-16 có “feedback” nhưng response schema và candidate tables không có feedback. Không tự thêm field hoặc API khác để lấp khoảng trống.
+API #32 DD `not published because contract decisions remain open` nêu Q-32-01…06: ownership/masking; availability và score khi `PENDING_GRADE`; tiết lộ correctness/điểm câu; feedback field; answer shape/order; path/error mapping. AC-16 có “feedback” nhưng response schema và candidate tables không có feedback. Không tự thêm field hoặc API khác để lấp khoảng trống.
 
 ### Trích từ DD nguồn: A.5. Database candidates and visual-system alignment
 
@@ -63,11 +63,11 @@ API #32 DD `Draft — Needs Confirmation` nêu Q-32-01…06: ownership/masking; 
 - [ST-16 plan](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16_PLAN.md), [marker map](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16_markers.json), [annotated screen](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/screen_annotated.png), [source PNG](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/screen.png), [HTML companion](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/code.html).
 - [Screen inventory, F05 and G-09](../../list_screen.md); [ST-15 handoff](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15.md).
 - [API catalog #32 and QuizAttempt/QuizAnswer schema](../../../../../docs/lists/list_api.md).
-- API #32 DD: [overview](../../../../study-server/docs/dd/32_attempts_result/02_Overview.md), [request](../../../../study-server/docs/dd/32_attempts_result/03_Request.md), [response](../../../../study-server/docs/dd/32_attempts_result/04_Response.md), [mapping](../../../../study-server/docs/dd/32_attempts_result/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/32_attempts_result/06_Error.md), [open questions](../../../../study-server/docs/dd/32_attempts_result/OPEN_QUESTIONS.md).
-- [API #31 grading questions](../../../../study-server/docs/dd/31_attempts_submit/OPEN_QUESTIONS.md); [AC-16 index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md); [AC activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
-- [Candidate table design](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md); [legacy candidate DDL](../../../../../infra/postgres/study-server/DB.sql); [V1-PILOT candidate schema](../../../../../infra/postgres/02_study_db.sql); [current route inventory](../../../../../.agents/server-study/apis/declared-routes.md).
-- [Study Web design target](../../../../../.agents/web-study/design.md); [Study Web scope status](../../../../../.agents/web-work/study/INDEX.md).
-- [Study Web source status](../../../../../.agents/web-work/study/INDEX.md); [Study Web design target](../../../../../.agents/web-study/design.md).
+- API #32 DD: [overview](../../../../../apps/study-server/docs/dd/32_attempts_result/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/32_attempts_result/03_Request.md), [response](../../../../../apps/study-server/docs/dd/32_attempts_result/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/32_attempts_result/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/32_attempts_result/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/32_attempts_result/02_Overview.md).
+- [API #31 overview](../../../../../apps/study-server/docs/dd/31_attempts_submit/02_Overview.md); [AC-16 index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md); [AC activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
+- [Candidate table design](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md); [legacy candidate DDL](../../../../../infra/postgres/study-server/study.sql); [V1-PILOT candidate schema](../../../../../infra/postgres/02_study_db.sql); [current route inventory](../../../../../../.agents/server-study/apis/declared-routes.md).
+- [Study Web design target](../../../../../../.agents/web-study/design.md); [Study Web scope status](../../../../../../.agents/web-work/study/INDEX.md).
+- [Study Web source status](../../../../../../.agents/web-work/study/INDEX.md); [Study Web design target](../../../../../../.agents/web-study/design.md).
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.

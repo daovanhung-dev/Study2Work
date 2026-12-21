@@ -10,7 +10,7 @@
 | `AD-03-EV-005` | `Source heading` / EV-05 — Hiển thị nhật ký/audit và bảo mật | See source event detail below |
 | `AD-03-EV-006` | `Source heading` / EV-06 — Shell, notification, profile và footer navigation | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

@@ -1,6 +1,6 @@
 # AD-19 — Events (đặc tả xử lý)
 
-> Current Angular source update (2026-11-16): route load calls #92 with page=1; status/channel submit sends only exact source values; reset returns to page 1; pagination uses API metadata; keyword search remains disabled; CTA uses /admin/notifications/new; row status links render only for safe integer IDs. Focused page/route specs pass 6/6. The event details below describe the earlier Stitch prototype and do not resolve the #92 Draft contract.
+> Current Angular source update (2026-11-16): route load calls #92 with page=1; status/channel submit sends only exact source values; reset returns to page 1; pagination uses API metadata; keyword search remains disabled; CTA uses /admin/notifications/new; row status links render only for safe integer IDs. Focused page/route specs pass 6/6. The event details below describe the earlier Stitch prototype and do not resolve the #92 unpublished contract.
 
 > **T119 current-source update (2026-11-20):** Before AD-19 renders #92 data it now checks the exact success code, requested page, size 20, total-pages formula, notification projections and selected status/channel. Invalid payloads route to the existing error state. Completion is 62.5%; visual and unsupported-data gaps remain. No tests/build/lint/browser checks were run for this update.
 
@@ -20,7 +20,7 @@
 | `AD-19-EV-009` | `Source heading` / EV-09 — Xem quy chuẩn phát hành | See source event detail below |
 | `AD-19-EV-010` | `Source heading` / EV-10 — Shell navigation, notification icon và footer links | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

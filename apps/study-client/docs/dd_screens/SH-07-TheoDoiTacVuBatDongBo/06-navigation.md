@@ -5,7 +5,7 @@
 ## 1. Route definition
 - Current route in inventory: `/operations/:operationId`
 - Status: `/operations/:operationId` is wired in the Shared route group, called by notification producers, and loads the owner-bound notification aggregate through API #18. Browser/auth runtime is unverified.
-- Route params/types: `operationId` (type/validation: see source DD; CẦN_XÁC_NHẬN if absent)
+- Route params/types: `operationId` (type/validation: see source DD; chưa được nguồn hiện tại xác nhận if absent)
 - Query params/defaults: preserve the inventory route string; detailed parsing rules only from source DD.
 - Route guards: see source DD/API contract; do not create role policy.
 
@@ -21,7 +21,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: a valid UUID triggers one API #18 read; manual refresh triggers one additional read. No polling occurs.
 - Invalid/missing ID: malformed UUID is rejected by the page without sending API #18; missing path does not match the route. The implemented notification slice uses UUID as returned by its producers.
 - Not authenticated/authorized: theo source role guard; xem [Business Rules](05-business-rules.md).

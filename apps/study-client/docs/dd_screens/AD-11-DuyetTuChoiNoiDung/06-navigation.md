@@ -19,7 +19,6 @@
 
 ## 4. Back / refresh / deep link
 - Back behavior: xem source DD; không mặc định browser history.
-- Preserve filters/scroll/form state: chỉ nếu source có nêu, nếu không `CẦN_XÁC_NHẬN`.
 - Refresh/direct URL: route/page source exists; browser/deep-link runtime has not been verified.
 - Invalid/missing ID: missing param shows the current “Thiếu mã tham chiếu trên đường dẫn.” page error without calling #79; invalid path values are mapped by #79 and displayed through the shared 404 message.
 - Not authenticated/authorized: `AdminLayout` gates on the in-memory Admin session; #79 server guard remains authoritative. Shared mapping handles 401/403 messages; runtime has not been browser-verified.
@@ -44,7 +43,7 @@ flowchart LR
 | `rejecting` | Reason không rỗng sau trim; Admin xác nhận PATCH #81. | Disable duplicate submit; retain reason on failure and clear after confirmed success. | Content/Lesson→`REJECTED`; API errors→error/reconciliation state. |
 | `decision-success` | #80 trả PUBLISHED cho LESSON/APPROVED cho generic Content hoặc #81 trả REJECTED. | Hiện status và thông báo phù hợp với quyết định. | Ở lại AD-11; có liên kết trực tiếp về queue, refresh thủ công. |
 | `not-found/deleted` | #79 404 for invalid/missing/soft-deleted Content. | Shared error mapping shows a not-found message; direct queue link exists. | Missing vs deleted is not distinguished; browser runtime unverified. |
-| `stale-or-not-pending` | #80/#81 422 non-pending, or resource was deleted. | Could represent changed/previously reviewed Content; exact cause/status payload is not guaranteed by screen contract. | Reload detail/queue vs conflict message TBD; no stale revision 409 exists. |
+| `stale-or-not-pending` | #80/#81 422 non-pending, or resource was deleted. | Could represent changed/previously reviewed Content; exact cause/status payload is not guaranteed by screen contract. | Reload detail/queue vs conflict message not defined in the current source; no stale revision 409 exists. |
 | `unauthorized` | Admin session absent/expired or API #79 returns 401. | Layout gates on in-memory Admin session; #79 401 ends local session and shared mapping asks for re-login. | Browser navigation behavior is unverified; no mutation retry. |
 | `forbidden` | API #79 returns 403 for current principal. | Shared mapping shows that the account cannot view this data. | No moderation-specific policy is inferred. |
 | `validation-error` | Invalid #79 path maps to 404; #80/#81 return 422 for unsupported state or invalid request. | Shared error mapping shows validation copy; decision state is reloaded after uncertain mutation. | Revision continuity has no version token. |
@@ -98,4 +97,4 @@ Current Server: #79 reads active Content and linked Lesson/assets;
                 No revision token connects read to mutation.
 ```
 
-Nguồn chính: [inventory](../../list_screen.md), [API catalog](../../../../../docs/lists/list_api.md), [AC-33 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), [router #79–#81](../../../../study-server/app/api/v1.py), [#79 module](../../../../study-server/app/modules/admin/api_79_admin_content_detail), [#80 module](../../../../study-server/app/modules/admin/api_80_admin_content_approve), [#81 module](../../../../study-server/app/modules/admin/api_81_admin_content_reject).
+Nguồn chính: [inventory](../../list_screen.md), [API catalog](../../../../../docs/lists/list_api.md), [AC-33 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio), [router #79–#81](../../../../../apps/study-server/app/api/v1.py), [#79 module](../../../../../apps/study-server/app/modules/admin/api_79_admin_content_detail), [#80 module](../../../../../apps/study-server/app/modules/admin/api_80_admin_content_approve), [#81 module](../../../../../apps/study-server/app/modules/admin/api_81_admin_content_reject).

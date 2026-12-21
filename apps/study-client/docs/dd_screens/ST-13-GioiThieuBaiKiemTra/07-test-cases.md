@@ -25,7 +25,7 @@
 
 This section records the original DD conversion plan. Current task verification is listed in section 4 below.
 
-> CẦN_XÁC_NHẬN: DD nguồn không có section test/acceptance được nhận diện.
+> chưa được nguồn hiện tại xác nhận: DD nguồn không có section test/acceptance được nhận diện.
 
 
 #### Kế hoạch kiểm chứng từ source PLAN

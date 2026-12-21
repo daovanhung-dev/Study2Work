@@ -1,6 +1,6 @@
 # AD-14 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -14,7 +14,7 @@
 
 - API refs trong inventory: #83, #84, #85, #86
 - Orchestration/data notes: AD-13 numeric `Lesson.id` → Angular AD-14 route/page → signed-int64 guard → GET #83. Mutations #84/#85/#86 have no Study Web callers and remain disabled; AC-34's mutation/reload chain remains expected only.
-- BE/source status and gate: **R** local #83–#86 route/module/query/model/test source; Angular #83 read caller is source-present; API DDs Draft. #84 full-replacement body `{title,content,video_url,order}` and #85 `{status}`/enum/audit are DERIVED; #86 rechecks `lesson_progress`, `resources`, `lesson_uploads` and returns 422 on any reference. **DD BLOCKED; IMPLEMENTATION PARTIAL READ / MUTATIONS BLOCKED:** #84 form/body mismatch (no `video_url`, course/type unmapped), #85 `ARCHIVED` vs local `SUSPENDED`, dependency set/output, `ADMIN` vs lesson-management permission, legacy/V1-PILOT/live schema; **RUNTIME NOT VERIFIED**
+- BE/source status and gate: **R** local #83–#86 route/module/query/model/test source; Angular #83 read caller is source-present; API DD remains unpublished. #84 full-replacement body `{title,content,video_url,order}` and #85 `{status}`/enum/audit are DERIVED; #86 rechecks `lesson_progress`, `resources`, `lesson_uploads` and returns 422 on any reference. **DD BLOCKED; IMPLEMENTATION PARTIAL READ / MUTATIONS BLOCKED:** #84 form/body mismatch (no `video_url`, course/type unmapped), #85 `ARCHIVED` vs local `SUSPENDED`, dependency set/output, `ADMIN` vs lesson-management permission, legacy/V1-PILOT/live schema; **RUNTIME NOT VERIFIED**
 - Contract sources and discrepancies are preserved in the source excerpts below.
 
 ### Trích từ DD nguồn: API boundary
@@ -26,7 +26,7 @@
 | #85 PATCH `/api/v1/admin/lessons/{lesson_id}/status` | Direct path/auth/response/error set; catalog và AC không khai báo body/enum. | `{status}` và `DRAFT|PUBLISHED|SUSPENDED` là DERIVED; lock, đổi `status` + `updated_at`, ghi old/new/actor audit trong một transaction; same-status là no-op không audit. Typed body validation chạy trước handler/auth. | Trả Lesson; audit candidate table theo migration 012, chưa chứng minh live. |
 | #86 DELETE `/api/v1/admin/lessons/{lesson_id}` | Path-only, `ApiEnvelope<DeleteResult>`, 200, errors 401/403/404/422/500; AC yêu cầu theo policy/dependency. | Shared `ADMIN`, lock, kiểm tra `lesson_progress`, `resources`, `lesson_uploads`; có reference trả 422, không có thì đặt `status='DELETED'`. Dependency/tombstone/timestamp rules là DERIVED. | `{id, status:"deleted", deleted_at}`; local `deleted_at` lấy DB `updated_at`. |
 
-Tất cả API DD #84–#86 đang `Draft — Needs Confirmation`; #83 cũng Draft. Tài liệu và source local không xác minh schema/deployment đang chạy. Không có retry, timeout, optimistic version, idempotency token hoặc cache policy được contract khai báo.
+Tất cả API DD #84–#86 đang `not published because contract decisions remain open`; #83 cũng unpublished. Tài liệu và source local không xác minh schema/deployment đang chạy. Không có retry, timeout, optimistic version, idempotency token hoặc cache policy được contract khai báo.
 
 ### Trích từ DD nguồn: Response and validation mapping for implementation handoff
 

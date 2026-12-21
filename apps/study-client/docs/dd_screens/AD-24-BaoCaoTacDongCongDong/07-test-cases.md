@@ -42,7 +42,7 @@
 1. Approve KPI keys, labels, unit, population, formula, date column, status predicates, denominator/uniqueness, ordering and empty/partial semantics for the four summary cards and chart.
 2. Reconcile prototype's four planned metric cards with the displayed KPI cards and candidate #101/#102 metric sets; approve whether those text cards are explanatory requirements or static placeholders.
 3. Align #101 `from/to:date` and #102 `from/to:string`; define date parsing, timezone, inclusive/exclusive boundaries, defaults, maximum period and approved invalid-range response (catalog currently declares no 400/422).
-4. Define segment meaning and allowed values. Resolve screenshot `all/interns/graduates/alumni` versus #102 Draft `learning/community`; define blank/unknown/case behavior without adding unapproved values.
+4. Define segment meaning and allowed values. Resolve screenshot `all/interns/graduates/alumni` versus #102 unpublished `learning/community`; define blank/unknown/case behavior without adding unapproved values.
 5. Clarify AC-38 order: it places date/report-permission validation after the #102 request; specify which layer validates before data access and how both endpoints share authorization.
 6. Choose executable aggregate relations or report snapshot contract, writer/freshness and consistency requirements; verify live schema/deployment. Resolve AC-19 Comment storage versus legacy `discussions.parent_id` candidate.
 7. Approve report permission, Admin claim mapping and access policy; current shared ADMIN helper capability does not secure endpoints that do not exist.
@@ -57,9 +57,9 @@ Until these decisions are backed by approved contract and source, retain `DD BLO
 ### Trích từ DD nguồn: 6. DD authoring and static verification
 
 1. Write `AD-24.md` sections A–F with 42 element rows and EV-01…EV-08.
-2. Separate expected AC/catalog flow, current static HTML behavior, Draft API-DD proposals, current server source absence, and candidate DB artifacts.
+2. Separate expected AC/catalog flow, current static HTML behavior, unpublished API-DD proposals, current server source absence, and candidate DB artifacts.
 3. Explicitly show that the screenshot's four KPI cards and four proposed metric-description cards have no approved mapping to generic #101/#102 `Report.metrics[]`; leave placeholders/claims static.
-4. Record #101 `date` vs #102 `string`, screen taxonomy vs Draft segment proposal, AC validation ordering, no source-backed report permission/endpoint, and AD-25 export-filter handoff gaps.
+4. Record #101 `date` vs #102 `string`, screen taxonomy vs unpublished segment proposal, AC validation ordering, no source-backed report permission/endpoint, and AD-25 export-filter handoff gaps.
 5. Create `AD-24_markers.json`, `AD-24_markers_overlay.svg`, and `screen_annotated.png` after this plan. Inspect the final image and move any marker that obscures meaningful copy.
 6. Update inventory row 82 and API reverse-index #101/#102 with current evidence while retaining `D`; update the AD-24 global plan row/checkpoint. Do not edit AD-25 artifacts.
 7. Static audit: IDs 1–42 sequential/unique/in-bounds and aligned across plan/JSON/SVG/DD; no marker overlap; all A–F/events present; local links resolve; JSON/SVG parse; annotation is 2704×3200; original hashes unchanged; inventory/folders remain 83/83; recalculate core artifacts; scoped `git diff --check`.

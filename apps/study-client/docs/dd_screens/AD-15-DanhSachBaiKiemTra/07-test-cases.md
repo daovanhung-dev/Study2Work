@@ -44,20 +44,20 @@
 
 - `apps/study-client/docs/list_screen.md` row 73, §8.1 và reverse index #087.
 - AC-35: `apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio` và `apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md`.
-- API catalog: `docs/lists/list_api.md`, API #87. API DD #87 hiện `Draft — Needs Confirmation`.
+- API catalog: `docs/lists/list_api.md`, API #87. API DD #87 hiện `not published because contract decisions remain open`.
 - Local API: `apps/study-server/app/api/v1.py`; `apps/study-server/app/modules/admin/api_87_admin_quizzes_list/` (view, models, query, validate) và `apps/study-server/tests/modules/admin/api_87_admin_quizzes_list/test_admin_quizzes_list.py`.
-- Candidate schema: `infra/postgres/study-server/DB.sql`; source này không xác nhận live schema/deployment. Study Web design target: `.agents/web-study/design.md`.
+- Candidate schema: `infra/postgres/study-server/study.sql`; source này không xác nhận live schema/deployment. Study Web design target: `.agents/web-study/design.md`.
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
 ### Trích từ DD nguồn: 7. Work order và checklist
 
 1. [x] Đọc objective/router/context/worklog preflight; docs selector READY 3/220; đọc AD-01/02/03 và handoff AD-14.
-2. [x] Đọc registry/scopes, AC-35, inventory, API catalog/#87 Draft DD, server route/module/query/model/test/DDL, Study Web assets/tree và design target.
+2. [x] Đọc registry/scopes, AC-35, inventory, API catalog/#87 unpublished DD, server route/module/query/model/test/DDL, Study Web assets/tree và design target.
 3. [x] Lưu plan này trước marker JSON/SVG, annotated image hoặc AD-15 DD.
 4. [x] Tạo 50 JSON/SVG marker; render PNG 3200×2788; kiểm tra order/coords/bounds/overlap/1:1 mapping và xem trực tiếp.
 5. [x] Viết DD A–F với 50 §C rows, EV-01…EV-12, API/error/state/navigation và blocker/source trace.
-6. [x] Cập nhật inventory/API #087 reverse index, global AD-15 checkpoint/core artifact count và worklog; giữ API #87 DD Draft.
+6. [x] Cập nhật inventory/API #087 reverse index, global AD-15 checkpoint/core artifact count và worklog; giữ API #87 DD unpublished.
 7. [x] Audit source hashes, dimensions, JSON/XML, links, 83 folders/IDs, core artifact count, whitespace và `git diff --check`; không chạy application tests/runtime.
 8. [x] Chốt AD-15 only; trạng thái màn hình `DD BLOCKED`, `IMPLEMENTATION BLOCKED`, `RUNTIME NOT VERIFIED`; dừng trước AD-16.
 
@@ -73,4 +73,4 @@
 | Study Web production build | `npm run build` | Passed | Three CSS budget warnings in Student stylesheets: `student-static-screen.css`, `st22-page.css`, `student-layout.css` |
 | Browser route/UI | Chrome bridge and in-app browser attempt | Not verified | Chrome bridge failed with `timeoutMs` undefined; in-app browser was unavailable |
 
-The API DD remains Draft and its response/permission/schema discrepancies remain open. These checks verify the checked-out client and fake-session API behavior only.
+The API DD remains unpublished and its response/permission/schema discrepancies remain open. These checks verify the checked-out client and fake-session API behavior only.

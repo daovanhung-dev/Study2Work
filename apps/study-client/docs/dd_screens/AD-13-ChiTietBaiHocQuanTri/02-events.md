@@ -12,7 +12,7 @@
 | `AD-13-EV-007` | `Source heading` / EV-07 — Quay lại danh sách AD-12 | See source event detail below |
 | `AD-13-EV-008` | `Source heading` / EV-08 — Admin shell, status badges, standards and footer | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

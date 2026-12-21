@@ -22,7 +22,7 @@
 | `ME-02-EV-015` | `ME02-EV-15` / `ME02-EV-15` — Điều hướng header và breadcrumb | See source event detail below |
 | `ME-02-EV-016` | `ME02-EV-16` / `ME02-EV-16` — Header search, notification hoặc Mentor profile | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

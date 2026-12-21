@@ -17,7 +17,7 @@
 - [x] Có ảnh nguồn nguyên trạng và ảnh chú thích; ảnh nguồn được giữ nguyên.
 - [x] 35 marker tuần tự/duy nhất/in-bounds và có 35 element row tương ứng.
 - [x] Current Angular behavior is separated from historical HTML events: #101 load/preset/refresh requests and router navigation are source-wired; prototype-only disabled/no-op/timer events are labeled historical.
-- [x] API #101 được đối chiếu với catalog, AC-38, Draft DD, route composition và current auth/profile code.
+- [x] API #101 được đối chiếu với catalog, AC-38, unpublished DD, route composition và current auth/profile code.
 - [x] Expected behavior, current behavior, `DERIVED`, `UNWIRED`, `NOT_FOUND` và `DISCREPANCY` được tách riêng.
 - [x] Catalog error codes are separated from local source behavior: date parsing/range errors currently map to 422 `DESIGN_VALIDATION_ERROR`, which the catalog does not declare; KPI formulas and service-health claims remain unapproved/unverified.
 - [ ] Được owner duyệt KPI keys/formulas/population/unit/order và mapping tới bốn card.
@@ -28,7 +28,7 @@
 
 ### Open blockers
 
-1. **API #101 source:** the local router/module/query/model/validator and AD-01 caller are wired, with focused tests; live API/DB behavior remains unverified and the Draft DD has open questions.
+1. **API #101 source:** the local router/module/query/model/validator and AD-01 caller are wired, with focused tests; live API/DB behavior remains unverified and the unpublished DD has open questions.
 2. **KPI:** bốn card là total users, active courses, pending moderation và system load. API #101 contract chỉ có `ImpactMetric[]`; các count proposal trong DD API có nghĩa khác và chưa được phê duyệt.
 3. **Date range:** current presets are active outside loading and submit inclusive Vietnam-calendar bounds, defaulting locally to `last30`; date defaults/timezone/boundary and invalid-range policy remain unapproved. Local server source maps invalid/reversed dates to 422, absent from the catalog.
 4. **Identity/authorization:** the Admin shell and #101 shared guard both validate role `ADMIN`; the shell uses the #03 login profile from tab memory. A separate report/analytics permission is not established; there is no separate Admin self-profile endpoint and API #04 remains Student-only.
@@ -39,5 +39,5 @@
 **Kết luận:** `DD BLOCKED` for KPI/date/report-permission policy; current frontend implementation is `PARTIAL` and renders locally sourced #101 created-record counts. These counts do not resolve the Stitch KPI mismatch. Audit/service-health data remain unavailable and `RUNTIME NOT VERIFIED`.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

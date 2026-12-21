@@ -74,7 +74,7 @@
 
 - Create ST-10.md, ST-10_markers.json, ST-10_markers_overlay.svg, screen_annotated.png after this plan. Preserve original image/HTML.
 - DD must cover every visible marker, expected/current handoff, all 10 events, API method/route/auth/path/response/errors/status, state matrix, navigation and security implications.
-- Keep status panel/API/business-code discrepancies explicit: 423_LOCKED is not catalogued; #22–#24 API DDs remain Draft although current route/handler/query/model sources exist; #22 success is DESIGN_RESOURCE_RETRIEVED and has no allow/reason field; #23 success is DESIGN_RESOURCE_CREATED and repeated POST/upsert behavior is unresolved; #24 access/publish/content projection remains unresolved.
+- Keep status panel/API/business-code discrepancies explicit: 423_LOCKED is not catalogued; #22–#24 API DD remains unpublished although current route/handler/query/model sources exist; #22 success is DESIGN_RESOURCE_RETRIEVED and has no allow/reason field; #23 success is DESIGN_RESOURCE_CREATED and repeated POST/upsert behavior is unresolved; #24 access/publish/content projection remains unresolved.
 - DD is expected to remain BLOCKED until access predicate/JWT mapping, 403 reason shape, 404/422 semantics, #23 unique key/update/idempotency/transaction, #24 authorization/publish/projection/null rules, loaded/error UI and ST-09 lessonId handoff are approved/source-backed.
 - Update global tracker to separate DD/implementation/runtime status and increment artifact bundle count only after static audit. Next pointer after this session: ST-11.
 - No context page change is planned unless source audit reveals an inaccurate registered page. If a context page changes, update it with evidence and run node scripts/validate-agent-context.mjs.

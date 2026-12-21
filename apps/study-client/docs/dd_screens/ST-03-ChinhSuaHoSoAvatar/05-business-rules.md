@@ -30,10 +30,10 @@
 | Refresh sequence | Inventory requires GET #04 after PUT; current client performs that read after #14. | list_screen.md, AC-11, #14 view/query, ST-03 page | Source now follows the inventory sequence; browser/runtime behavior is not verified. |
 | Upload/update consistency | #13 external storage mutation is not in the #14 DB transaction; the provider uses a fixed per-user key. | #13 view/provider and #14 view | Upload may take effect before profile save and is not compensated if #14 fails. No retry, cleanup or rollback behavior is added. |
 | UI runtime | Angular route and API caller exist; the original Stitch still depicts a static Gate G-03 and disabled controls. | Current Study Web source and screen_stitch assets | Source supports loading, validation, upload, save and read-retry states. The visual/design gate mismatch remains open; browser/runtime is unverified. |
-| DDL/live schema | Checked-in DDL không có bio; phone/avatar nullable; live schema chưa kiểm. | infra/postgres/study-server/DB.sql, API source | Xác nhận migration/schema thực tế trước mở gate. |
+| DDL/live schema | Checked-in DDL không có bio; phone/avatar nullable; live schema chưa kiểm. | infra/postgres/study-server/study.sql, API source | Xác nhận migration/schema thực tế trước mở gate. |
 
 **Trạng thái:** DD PARTIAL/BLOCKED for Bio and the original Gate G-03/design discrepancy. IMPLEMENTATION PARTIAL: #04/#13/#14 are called for supported fields; Bio is not sent or persisted. RUNTIME NOT VERIFIED because browser, live database and Object Storage were not exercised.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

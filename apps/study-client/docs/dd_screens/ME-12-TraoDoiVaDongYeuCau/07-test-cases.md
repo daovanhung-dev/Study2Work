@@ -54,10 +54,10 @@ ME12 page source calls #59/#60 with reactive detail reads, exact success-code/ID
 | Mentor support decision | apps/study-server/docs/diagrams/AC_UNICA/AC_03_MENTOR_TEACHING.drawio AC-24 and UC24 | Expected AC: owned request; resolve if learner is satisfied, otherwise keep OPEN. AC does not specify modal, message minimum or full lifecycle. |
 | ME-11 ID handoff | apps/study-client/docs/screen_stitch/04_mentor/ME-11_hop-thu-ho-tro-hoc-vien/ME-11.md and API #58 models | Expected data[].id handoff; current route receives requestId. Authenticated browser handoff remains unverified. |
 | Screen content and current controls | This folder's screen.png/code.html plus Study Client ME12 page | Static prototype is not runtime evidence; current page has routed #59 read and #60 reply states, covered by six local page tests. Loaded design remains open. |
-| #59 detail request/response/ownership/thread order | apps/study-server/app/api/v1.py; app/modules/mentor/api_59_mentor_support_request_detail/{models,validate,query,view}.py; _shared/support_request_projection.py | Local route/source/test evidence; exact contract remains Draft and local data assumptions are DERIVED. |
+| #59 detail request/response/ownership/thread order | apps/study-server/app/api/v1.py; app/modules/mentor/api_59_mentor_support_request_detail/{models,validate,query,view}.py; _shared/support_request_projection.py | Local route/source/test evidence; exact contract remains unpublished and local data assumptions are DERIVED. |
 | #60 reply body/validation/transaction | apps/study-server/app/api/v1.py; app/modules/mentor/api_60_mentor_support_reply/{models,validate,query,view}.py; tests/modules/mentor/api_60_mentor_support_reply/test_mentor_support_reply.py | Local implementation; no max length/idempotency; permits post-resolve/cancelled reply. Fake DB tests do not prove deployed database behavior. |
 | #61 resolve state/transaction | apps/study-server/app/api/v1.py; app/modules/mentor/api_61_mentor_support_resolve/{models,validate,query,view}.py; tests/modules/mentor/api_61_mentor_support_resolve/test_mentor_support_resolve.py | Local implementation; lifecycle is DERIVED and differs from AC detail. |
-| API contract decisions | apps/study-server/docs/dd/59_mentor_support_request_detail, 60_mentor_support_reply, 61_mentor_support_resolve and each OPEN_QUESTIONS.md | All Draft — Needs Confirmation. |
+| API contract decisions | apps/study-server/docs/dd/59_mentor_support_request_detail, 60_mentor_support_reply, 61_mentor_support_resolve and each OPEN_QUESTIONS.md | All not published because contract decisions remain open. |
 | Local database schema evidence | infra/postgres/study-server/migrations/008_support_requests.sql and Study Server DB DDL | Checked-in local schema only; live schema/deployment unverified. |
 | Study Web runtime status | apps/study-client route/page/service source and focused ME12 specs | #59/#60 are source-wired and locally tested; #61 has no page caller. Browser/live API/database/storage/deployment remain NOT VERIFIED. |
 
@@ -73,7 +73,7 @@ ME12 page source calls #59/#60 with reactive detail reads, exact success-code/ID
 | ME12-B06 | Confirm whether GET #59 must always follow successful POST #60. | Inventory requires reload; #60 already returns full updated SupportRequest. | Frontend/API owner | Impacts request count and stale-refresh handling. |
 | ME12-B07 | Verify/remove static Socket/TLS, 24-hour SLA, automatic settlement, survey, privacy/reference and WCAG claims. | No supporting field/side effect in #59–#61; no UI runtime source. | Product/compliance/platform owners | Prototype copy cannot be treated as verified behavior. |
 | ME12-B08 | Confirm guide/header/footer destinations and list-state restoration. | Static anchors use href="#"; route contract absent. | Product/frontend | Navigation cannot be implemented reliably. |
-| ME12-B09 | Approve local fallback schema/lifecycle and confirm live migration/deployment. | API DD #59–#61 are Draft and identify DERIVED fields/status rules; tests use fake DB. | API/DB owner | API/local source does not prove deployed behavior. |
+| ME12-B09 | Approve local fallback schema/lifecycle and confirm live migration/deployment. | API DD #59–#61 are unpublished and identify DERIVED fields/status rules; tests use fake DB. | API/DB owner | API/local source does not prove deployed behavior. |
 
 ### F.4. Final status decision
 
@@ -81,7 +81,7 @@ DD BLOCKED because material presentation and business decisions remain open. IMP
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
-> CẦN_XÁC_NHẬN: Plan nguồn không có section verification/test được nhận diện.
+> chưa được nguồn hiện tại xác nhận: Plan nguồn không có section verification/test được nhận diện.
 
 
 - Runtime status: `RUNTIME NOT VERIFIED`; the local page/service tests above do not claim deployed behavior.

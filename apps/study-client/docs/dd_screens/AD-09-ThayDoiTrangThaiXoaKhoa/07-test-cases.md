@@ -46,7 +46,7 @@
 5. Angular route/page/#74 caller and loading/loaded/error states exist; status/delete/reason controls remain disabled and there is no #76/#77 Web caller. API error/session handling and post-mutation GET/revalidation remain gated/open.
 6. Mockup enrollment/RBAC/protection/lifetime-retention claims are static. #74 counters are absent; #77's dependency check does not define a complete owner-approved policy.
 
-**Completion decision:** The screen DD records the evidence and open decisions, but cannot be `DD READY` while body/enum, delete policy, permission, persistence and write-navigation decisions remain unresolved. Final screen status: **DD BLOCKED** · **IMPLEMENTATION PARTIAL SOURCE; WRITE FLOW BLOCKED** · **RUNTIME NOT VERIFIED**. Local API #76/#77 source status can be `R`; their API DDs remain Draft.
+**Completion decision:** The screen DD records the evidence and open decisions, but cannot be `DD READY` while body/enum, delete policy, permission, persistence and write-navigation decisions remain unresolved. Final screen status: **DD BLOCKED** · **IMPLEMENTATION PARTIAL SOURCE; WRITE FLOW BLOCKED** · **RUNTIME NOT VERIFIED**. Local API #76/#77 source status can be `R`; their API DD remains unpublished.
 
 #### Kế hoạch kiểm chứng từ source PLAN
 

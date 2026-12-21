@@ -1,11 +1,28 @@
 # ST-14 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-14_markers.json](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/ST-14_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.focus-header` | Study2Work Quay lại khóa học của tôi Đăng xuất | `0, 0, 1440, 65` |
+| `UI-002` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 10, 138, 44` |
+| `UI-003` | `a` | `a.back-link` | Quay lại khóa học của tôi | `630, 10, 221, 44` |
+| `UI-004` | `button` | `button.student-logout` | Đăng xuất | `1263, 10, 97, 44` |
+| `UI-005` | `header` | `header.exam-topbar` | Study2Work Đang làm bài kiểm tra | `0, 65, 1440, 62` |
+| `UI-006` | `a` | `a` | Study2Work | `48, 86, 74, 19` |
+| `UI-007` | `section` | `section.api-error` | Bài kiểm tra Không thể kết nối lúc này. Vui lòng thử lại. Tải lại đề thiVề giới thiệu bài kiểm tra | `0, 127, 1440, 152` |
+| `UI-008` | `h1` | `h1` | Bài kiểm tra | `15, 140, 1410, 41` |
+| `UI-009` | `button` | `button.api-button.secondary` | Tải lại đề thi | `15, 222, 106, 44` |
+| `UI-010` | `a` | `a.api-button.secondary` | Về giới thiệu bài kiểm tra | `121, 222, 186, 44` |
+| `UI-011` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-14-EL-001` | `ST14-EL-01` | Thoát bài thi |
@@ -41,7 +58,7 @@
 | #31 | `ST-14-EL-031` | `ST14-EL-31` | Trạng thái kết nối và autosave |
 | #32 | `ST-14-EL-032` | `ST14-EL-32` | Thẻ giảng viên chấm |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả element
 
@@ -82,9 +99,9 @@
 | ST14-EL-31 / #31 | Card online/WebSocket ping/autosave. | PNG claim “Trực tuyến”, `18ms`, idempotent autosave; không có WebSocket/ping protocol, telemetry API hay runtime. Không hiển thị như fact nếu chưa có contract. ST14-EV-10. |
 | ST14-EL-32 / #32 | Instructor grading card/avatar/name/title. | Không có instructor/profile relationship trong Quiz/Attempt response contract được kiểm tra. Sample content; không hiển thị dynamic card nếu thiếu source/permission policy. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: unsaved/saving/saved/retrying/expired
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-14_lam-bai-kiem-tra/ST-14.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

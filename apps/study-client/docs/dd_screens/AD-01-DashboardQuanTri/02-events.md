@@ -14,7 +14,7 @@
 | `AD-01-EV-007` | `Source heading` / EV-07 — Xem nhật ký kiểm toán | See source event detail below |
 | `AD-01-EV-008` | `Source heading` / EV-08 — Footer links | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

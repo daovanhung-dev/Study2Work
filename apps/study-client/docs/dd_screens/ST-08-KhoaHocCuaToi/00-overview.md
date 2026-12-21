@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-08` |
 | Module | Student |
-| Route | `/student/courses` — route/page gate có trong Angular; runtime chưa xác minh |
+| Current source route | `/student/courses` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft; AC-13 filter/progress behavior remains blocked. Current source status: `IMPLEMENTATION PARTIAL`; `/student/courses` and paged #20 caller are wired; count/list page-size mismatches show a retryable notice; #21 is not used because it returns `UserProfile`; `RUNTIME NOT VERIFIED`. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | unpublished; AC-13 filter/progress behavior remains blocked. Current source status: `IMPLEMENTATION PARTIAL`; `/student/courses` and paged #20 caller are wired; count/list page-size mismatches show a retryable notice; #21 is not used because it returns `UserProfile`; `RUNTIME NOT VERIFIED`. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-08.md](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/ST-08.md), [ST-08_PLAN.md](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/ST-08_PLAN.md), [ST-08_markers.json](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/ST-08_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Danh sách khóa đã ghi danh, filter trạng thái và thanh tiến độ.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-13 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Danh sách khóa đã ghi danh, filter trạng thái và thanh tiến độ. |
+| AC-13 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Danh sách khóa đã ghi danh, filter trạng thái và thanh tiến độ. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -35,14 +39,13 @@
 | Runtime | Worklog/context Study Web | `NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-08 source screen.png](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #20 page/status → GET #21 nếu cần dữ liệu progress không kèm sẵn; merge theo course_id.
 - Priority: P1; **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED.** #20 route/caller currently returns a validated `CourseSummaryPage`; the catalog still declares `UserProfile`. #21 returns `UserProfile` and cannot provide progress. AC-13 empty behavior, status filter, progress merge, schema-generation alignment, loaded-state design and design-system fidelity remain unresolved.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -72,7 +75,7 @@
 | Mục tiêu | Cho Student xem các khóa đã ghi danh, lọc theo trạng thái và xem tiến độ từng khóa theo inventory/AC-13. |
 | Actor | Student đã đăng nhập theo tiền điều kiện AC-13 và API catalog. |
 | Route | `/student/courses` là route đề xuất trong inventory; Study Web hiện không có app source, router hoặc entrypoint để xác minh route khi chạy. |
-| API thiết kế | #20 `GET /api/v1/users/me/courses`; #21 `GET /api/v1/users/me/progress`. Hai API mới được khai báo trong catalog/DD Draft; không tìm thấy route, module, query hoặc test tương ứng trong Study Server hiện tại. |
+| API thiết kế | #20 `GET /api/v1/users/me/courses`; #21 `GET /api/v1/users/me/progress`. Hai API mới được khai báo trong catalog/DD unpublished; không tìm thấy route, module, query hoặc test tương ứng trong Study Server hiện tại. |
 | Thiết kế UI có sẵn | `code.html` là HTML tĩnh với trạng thái empty; `screen.png` không hiển thị header và có dải đen dưới footer. `screen_rendered.png` là ảnh render tĩnh từ HTML dùng làm nền chú thích; không phải runtime capture. |
 | Điều hướng liên quan | ST-07 → ST-08 sau kết quả ghi danh được xác minh; ST-08 → ST-09 theo course card (card hiện chưa có); ST-08 → ST-20 qua CTA/header/footer. Header/footer cũng có liên kết về ST-01. |
 | Trạng thái tổng | DD bị chặn bởi response #20/#21 không thể hiện course/progress payload, semantics query/merge chưa chốt và loaded/filter state chưa được thiết kế. Implementation bị chặn thêm bởi Study Web chưa có trong checkout. |
@@ -82,12 +85,12 @@
 | Nguồn | Điều dùng làm bằng chứng | Trạng thái |
 |---|---|---|
 | [Screen inventory](../../list_screen.md) và [global screen plan](../../screen_stitch/dd_screens/PLAN.md) | Tên/route dự kiến, actor, AC-13, API IDs, quan hệ ST-09/ST-20, các state mong đợi. | Expected design; không phải runtime. |
-| [AC API index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và [AC-02 Student Learning diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) | Student đã đăng nhập; hậu điều kiện hiển thị danh sách khóa kèm progress; AC-13 liệt kê #20 và #21. | Business design; một số chi tiết orchestration không khớp inventory. |
-| [API catalog](../../../../../docs/lists/list_api.md), [API #20 DD](../../../../study-server/docs/dd/20_users_me_courses/00_Cover.md), [#20 open questions](../../../../study-server/docs/dd/20_users_me_courses/OPEN_QUESTIONS.md), [API #21 DD](../../../../study-server/docs/dd/21_users_me_progress/00_Cover.md), [#21 open questions](../../../../study-server/docs/dd/21_users_me_progress/OPEN_QUESTIONS.md) | Endpoint, role, tham số và business codes đang được khai báo; các DD API đều Draft — Needs Confirmation. | Declared design only; không chứng minh route hoạt động. |
+| [AC API index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md) và [AC-02 Student Learning diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio) | Student đã đăng nhập; hậu điều kiện hiển thị danh sách khóa kèm progress; AC-13 liệt kê #20 và #21. | Business design; một số chi tiết orchestration không khớp inventory. |
+| [API catalog](../../../../../docs/lists/list_api.md), [API #20 DD](../../../../../apps/study-server/docs/dd/20_users_me_courses/00_Cover.md), [API DD overview](../../../../../apps/study-server/docs/dd/20_users_me_courses/02_Overview.md), [API #21 DD](../../../../../apps/study-server/docs/dd/21_users_me_progress/00_Cover.md), [API DD overview](../../../../../apps/study-server/docs/dd/21_users_me_progress/02_Overview.md) | Endpoint, role, tham số và business codes đang được khai báo; các DD API đều not published because contract decisions remain open. | Declared design only; không chứng minh route hoạt động. |
 | Study Server source/tests | Tìm chuỗi endpoint và tên module #20/#21 trong `apps/study-server/app` và `apps/study-server/tests`. | `NOT_FOUND` cho cả hai endpoint trong checkout đã rà soát. Không có test runnable xác minh các hợp đồng này. |
-| [Study UI design guide](../../../../../.agents/web-study/design.md) | Hướng dẫn giao diện đích cho Study. | Design guidance; không phải bằng chứng UI đã wired. |
+| [Study UI design guide](../../../../../../.agents/web-study/design.md) | Hướng dẫn giao diện đích cho Study. | Design guidance; không phải bằng chứng UI đã wired. |
 | [Nguồn HTML tĩnh](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/code.html), [PNG gốc](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/screen.png), [ảnh render sạch](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/screen_rendered.png), [ảnh chú thích](../../screen_stitch/03_student/ST-08_khoa-hoc-cua-toi/screen_annotated.png) | Bố cục và nội dung nhìn thấy trong asset ST-08. | HTML/ảnh mẫu; không có fetch, session, state store hoặc router runtime. |
-| [DDL legacy](../../../../../infra/postgres/study-server/DB.sql) và [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql) | Hai artifact mô tả các mô hình enrollment/course/progress khác nhau. | Design artifacts only; không API #20/#21 query nào chọn mô hình, và không xác nhận live schema. |
+| [DDL legacy](../../../../../infra/postgres/study-server/study.sql) và [V1-PILOT DDL](../../../../../infra/postgres/02_study_db.sql) | Hai artifact mô tả các mô hình enrollment/course/progress khác nhau. | Design artifacts only; không API #20/#21 query nào chọn mô hình, và không xác nhận live schema. |
 
 ### Sai khác cần giữ nguyên
 

@@ -1,11 +1,47 @@
 # ME-01 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ME-01_markers.json](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/ME-01_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `header` | `header.mentor-header` | Study2Work MENTOR Tổng quan Khóa học Chấm bài Hỗ trợ & hỏi đáp Thông báo M Mentor Example Mentor Đăng xuất | `0, 0, 1440, 69` |
+| `UI-002` | `a` | `a.study-brand` | Study2Work MENTOR | `80, 12, 156, 44` |
+| `UI-003` | `nav` | `nav.mentor-nav` | Điều hướng Mentor | `252, 12, 834, 44` |
+| `UI-004` | `a` | `a.is-current` | Tổng quan | `409, 12, 96, 44` |
+| `UI-005` | `a` | `a` | Khóa học | `509, 12, 87, 44` |
+| `UI-006` | `a` | `a` | Chấm bài | `600, 12, 88, 44` |
+| `UI-007` | `a` | `a` | Hỗ trợ & hỏi đáp | `692, 12, 136, 44` |
+| `UI-008` | `a` | `a` | Thông báo | `832, 12, 97, 44` |
+| `UI-009` | `button` | `button.mentor-signout` | Đăng xuất | `1263, 12, 97, 44` |
+| `UI-010` | `header` | `header.mentor-page-header` | Tổng quan Xem nhanh khóa học, bài nộp và yêu cầu hỗ trợ đang cần bạn theo dõi. | `80, 97, 1280, 93` |
+| `UI-011` | `h1` | `h1` | Tổng quan | `80, 97, 1280, 44` |
+| `UI-012` | `button` | `button.mentor-button.mentor-button--light` | Tải lại dữ liệu | `80, 214, 120, 44` |
+| `UI-013` | `article` | `article.mentor-card.me01-panel` | Khóa học phụ trách Các khóa học bạn đang phụ trách Xem tất cả Local screenshot fixture intentionally unavailab | `80, 276, 632, 235` |
+| `UI-014` | `h2` | `h2` | Khóa học phụ trách | `101, 297, 204, 29` |
+| `UI-015` | `a` | `a` | Xem tất cả | `621, 297, 70, 21` |
+| `UI-016` | `div` | `div.mentor-state.mentor-state--error` | Local screenshot fixture intentionally unavailable. Tải lại khóa học | `101, 368, 590, 122` |
+| `UI-017` | `button` | `button.mentor-button.mentor-button--light` | Tải lại khóa học | `329, 423, 134, 44` |
+| `UI-018` | `article` | `article.mentor-card.me01-panel` | Bài nộp gần đây Các bài nộp mới trong danh sách của bạn. Mở danh sách Local screenshot fixture intentionally u | `728, 276, 632, 235` |
+| `UI-019` | `h2` | `h2` | Bài nộp gần đây | `749, 297, 256, 29` |
+| `UI-020` | `a` | `a` | Mở danh sách | `1248, 297, 91, 21` |
+| `UI-021` | `div` | `div.mentor-state.mentor-state--error` | Local screenshot fixture intentionally unavailable. Tải lại bài nộp | `749, 368, 590, 122` |
+| `UI-022` | `button` | `button.mentor-button.mentor-button--light` | Tải lại bài nộp | `982, 423, 123, 44` |
+| `UI-023` | `article` | `article.mentor-card.me01-panel` | Yêu cầu hỗ trợ Các trao đổi học viên đang cần bạn theo dõi. Mở hộp thư Local screenshot fixture intentionally | `80, 526, 1280, 235` |
+| `UI-024` | `h2` | `h2` | Yêu cầu hỗ trợ | `101, 547, 271, 29` |
+| `UI-025` | `a` | `a` | Mở hộp thư | `1262, 547, 77, 21` |
+| `UI-026` | `div` | `div.mentor-state.mentor-state--error` | Local screenshot fixture intentionally unavailable. Tải lại yêu cầu hỗ trợ | `101, 618, 1238, 122` |
+| `UI-027` | `button` | `button.mentor-button.mentor-button--light` | Tải lại yêu cầu hỗ trợ | `636, 674, 168, 44` |
+| `UI-028` | `footer` | `footer.mentor-footer` | Study2Work Không gian giảng dạy Mentor | `0, 827, 1440, 73` |
+| `UI-029` | `a` | `a.study-brand.study-brand--sm` | Study2Work — Trang chủ | `80, 842, 138, 44` |
+| `UI-030` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ME-01-EL-001` | `ME01-EL-01` | Study2Work brand and Mentor Portal label |
@@ -32,7 +68,7 @@
 | #22 | `ME-01-EL-022` | `ME01-EL-22` | Academic announcement list |
 | #23 | `ME-01-EL-023` | `ME01-EL-23` | Footer brand, policies, institutional links and Mentor support |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: 4. Element map
 
@@ -64,9 +100,9 @@ Marker IDs và số thứ tự khớp [ảnh chú thích](../../screen_stitch/04
 | 22 `ME01-EL-22` | Hai academic notice cards. | Nội dung và timestamp là sample; nguồn dữ liệu, quyền, trạng thái đã đọc và điều hướng chưa có contract. | Không coi là API #63/64 result; `EV-12`. |
 | 23 `ME01-EL-23` | Footer brand, academic standards, partner links, hotline/email, policy links và copyright. | Logo, tổ chức, hotline `1900 6886`, email, chứng nhận, nội dung và năm là asset text; không có dữ liệu/URL được xác minh. Anchors placeholder. | Footer static; link events `EV-12`, không điều hướng runtime. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/partial/empty/error
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/ME-01.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

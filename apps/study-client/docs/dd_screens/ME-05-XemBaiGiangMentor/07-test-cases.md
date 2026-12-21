@@ -38,7 +38,7 @@
 | ME05-B09 | Analytics metrics/chart/realtime values have no source in ME-05 contract. | Assign API/data source, metric definitions and freshness or remove #25. |
 | ME05-B10 | Discussion cards/reply and ST-25 target lack Mentor route/API; ST-25 is Student-facing. | Define Mentor discussion ownership, route, read/write API and count policy. |
 | ME05-B11 | Course tree and previous/current/next lesson rows are not returned by #48. | Define #49/ME-06 relationship or approved lesson-curriculum navigation source. |
-| ME05-B12 | API #48 DD remains Draft; live schema/migration, assignment access, status enum and malformed-path policy remain unverified. | Preserve local source versus deployment boundary; T041 supersedes the earlier #47 decimal-string assumption. |
+| ME05-B12 | API #48 DD remains unpublished; live schema/migration, assignment access, status enum and malformed-path policy remain unverified. | Preserve local source versus deployment boundary; T041 supersedes the earlier #47 decimal-string assumption. |
 | ME05-B13 | Stitch-only identity/transcript/custom player data, analytics/discussion/tree and action values have no #48 source. | Native playback uses only a returned `video/*` asset; keep unsupported mock elements out until contract/route approval. |
 
 ### DD acceptance for ME-05

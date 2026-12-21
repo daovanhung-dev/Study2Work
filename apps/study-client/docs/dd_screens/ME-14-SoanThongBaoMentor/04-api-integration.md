@@ -1,6 +1,6 @@
 # ME-14 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -19,7 +19,7 @@
 
 - API refs: #62 is used by ME-13 to choose recipients; ME-14 does not refetch it. ME-14 posts to #63. SH-07 reads the accepted UUID through #18; #64 remains a separate per-notification-ID API.
 - Current producer slice: ME-13 passes course context and selected Student IDs in router state; ME-14 validates the selection, sends trimmed text and explicit `PUSH`/`EMAIL` values, then routes a valid accepted UUID to SH-07. API #63 does not accept `course_id`, so the server cannot bind this request to the exact selected course.
-- API DDs remain Draft/derived for broader semantics. Attachment, draft persistence, exact course binding, provider delivery and browser runtime remain unresolved or unverified; they do not block the implemented text/recipient/channel submit slice.
+- API DD remains unpublished/derived for broader semantics. Attachment, draft persistence, exact course binding, provider delivery and browser runtime remain unresolved or unverified; they do not block the implemented text/recipient/channel submit slice.
 - Contract/design excerpts below preserve the earlier DD snapshot; current source behavior is summarized above.
 
 ### Trích từ DD nguồn: Nguồn truy vết

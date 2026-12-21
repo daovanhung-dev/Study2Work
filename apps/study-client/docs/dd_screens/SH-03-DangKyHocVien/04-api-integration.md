@@ -1,6 +1,6 @@
 # SH-03 — API Integration
 
-> API/status dưới đây lấy từ inventory và DD nguồn. Package-local API IDs chỉ là alias truy vết cho API catalog reference; chúng không tạo contract mới. `R/S/D/M/UX` hoặc nhãn cục bộ là evidence status, không tự động xác nhận UI/runtime. Route/contract thiếu nguồn phải giữ `CẦN_XÁC_NHẬN`.
+> API references trace the current catalog and source DD. Local IDs are aliases only; source and runtime evidence are reported separately.
 
 ## 1. API usage matrix
 | API ID (package-local usage alias) | Source catalog ref | Method/path | Event | Auth |
@@ -93,14 +93,14 @@ API #02 hiện công khai, không phụ thuộc cơ sở dữ liệu và không 
 | Chủ đề | Nguồn được đối chiếu |
 |---|---|
 | Screen ID, F01 và route đề xuất | [Danh mục màn hình](../../list_screen.md) |
-| Luồng nghiệp vụ AC-01 | [Sơ đồ AC-01 Guest Account](../../../../study-server/docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio) |
+| Luồng nghiệp vụ AC-01 | [Sơ đồ AC-01 Guest Account](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_01_GUEST_ACCOUNT.drawio) |
 | API catalog và schema `UserProfile` | [Danh mục API](../../../../../docs/lists/list_api.md) |
-| Đăng ký: route/request/response | [Router API v1](../../../../study-server/app/api/v1.py), [models](../../../../study-server/app/modules/guest/api_01_auth_register/models.py), [validator](../../../../study-server/app/modules/guest/api_01_auth_register/validate.py), [view](../../../../study-server/app/modules/guest/api_01_auth_register/view.py), [SQL query](../../../../study-server/app/modules/guest/api_01_auth_register/query.py) |
-| Gửi email xác minh tại SH-04 | [API #02 validator](../../../../study-server/app/modules/guest/api_02_auth_verify_email_send/validate.py), [API #02 view](../../../../study-server/app/modules/guest/api_02_auth_verify_email_send/view.py), [provider mặc định](../../../../study-server/app/service/email/provider.py) |
-| Kiểm thử nguồn | [API #01 tests](../../../../study-server/tests/modules/guest/api_01_auth_register/test_register.py) — focused run 16 passed, fake-session tests; [API #02 tests](../../../../study-server/tests/modules/guest/api_02_auth_verify_email_send/test_verify_email_send.py) — read only, not run in this slice |
-| Hợp đồng và câu hỏi chưa chốt | [API #01 open questions](../../../../study-server/docs/dd/01_auth_register/OPEN_QUESTIONS.md), [API #02 open questions](../../../../study-server/docs/dd/02_auth_verify_email_send/OPEN_QUESTIONS.md) |
-| Khai báo DB trong repository; không phải live schema evidence | [Study Server DB.sql](../../../../../infra/postgres/study-server/DB.sql) |
-| Quy tắc giao diện Study đích | [Study Web design guide](../../../../../.agents/web-study/design.md) |
+| Đăng ký: route/request/response | [Router API v1](../../../../../apps/study-server/app/api/v1.py), [models](../../../../../apps/study-server/app/modules/guest/api_01_auth_register/models.py), [validator](../../../../../apps/study-server/app/modules/guest/api_01_auth_register/validate.py), [view](../../../../../apps/study-server/app/modules/guest/api_01_auth_register/view.py), [SQL query](../../../../../apps/study-server/app/modules/guest/api_01_auth_register/query.py) |
+| Gửi email xác minh tại SH-04 | [API #02 validator](../../../../../apps/study-server/app/modules/guest/api_02_auth_verify_email_send/validate.py), [API #02 view](../../../../../apps/study-server/app/modules/guest/api_02_auth_verify_email_send/view.py), [provider mặc định](../../../../../apps/study-server/app/service/email/provider.py) |
+| Kiểm thử nguồn | [API #01 tests](../../../../../apps/study-server/tests/modules/guest/api_01_auth_register/test_register.py) — focused run 16 passed, fake-session tests; [API #02 tests](../../../../../apps/study-server/tests/modules/guest/api_02_auth_verify_email_send/test_verify_email_send.py) — read only, not run in this slice |
+| Hợp đồng và câu hỏi chưa chốt | [API #01 overview](../../../../../apps/study-server/docs/dd/01_auth_register/02_Overview.md), [API #02 overview](../../../../../apps/study-server/docs/dd/02_auth_verify_email_send/02_Overview.md) |
+| Khai báo DB trong repository; không phải live schema evidence | [Study Server DB.sql](../../../../../infra/postgres/study-server/study.sql) |
+| Quy tắc giao diện Study đích | [Study Web design guide](../../../../../../.agents/web-study/design.md) |
 
 ## 3. API không sử dụng
 - Không bổ sung API ngoài inventory và DD nguồn. Nếu screen không cần API, trạng thái phải được xác nhận từ source DD.
@@ -109,7 +109,7 @@ API #02 hiện công khai, không phụ thuộc cơ sở dữ liệu và không 
 
 - Caller: `SH03RegistrationService` → `StudyApiService.request(..., STUDY_SERVER_APIS.API_001)` → `POST /api/v1/auth/register`.
 - Client validates required fields, trimmed email format and trimmed field lengths before POST; password is preserved. The API remains authoritative.
-- The service exposes response data as `unknown`; the page only enters created state for `success=true`, `DESIGN_RESOURCE_CREATED`, a positive integer `data.id` and a nonblank string `data.email`. A malformed 201 envelope retains the form/password and shows the unresolved-result message. No SH-04 navigation or API #02 call is wired.
+- The service exposes response data as `unknown`; the page only enters created state for `success=true`, `DESIGN_RESOURCE_CREATED`, a positive integer `data.id` and a nonblank string `data.email`. A malformed 201 envelope retains the form/password and shows the unresolved-result message. The current source wires an explicit one-use handoff to SH-04; SH-04 calls API #02 only after a user action.
 - API #01 focused tests: `16 passed` via fake DB sessions; no live database verification.
 - Angular SH-03 + root route + shared API client specs: `3 files, 27 tests passed`; includes invalid-email/no-request, padded-valid-email trim, malformed 201 payload, rejection of success-shaped HTTP 200, and existing 409/422/500/network cases. HTTP responses are mocked in `HttpTestingController`; no UI-to-server request was made.
 - Production `npm run build`: passed with three existing CSS budget warnings in `student-static-screen.css`, `student-layout.css`, and `st22-page.css`.

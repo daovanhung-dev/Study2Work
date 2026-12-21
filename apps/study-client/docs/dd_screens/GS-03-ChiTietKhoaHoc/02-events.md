@@ -10,7 +10,7 @@
 | `GS-03-EV-005` | `GS03-EV-05` / `GS03-EV-05` — Điều hướng qua brand/nav/breadcrumb/footer | See source event detail below |
 | `GS-03-EV-006` | `GS03-EV-06` / `GS03-EV-06` — CTA ghi danh expected nhưng chưa có source | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -79,22 +79,22 @@ AC-05 mô tả #09 được gọi ngay sau #08 mà không chờ user chọn tab.
 | Thuộc tính | Đặc tả |
 |---|---|
 | Element / loại | #5 `GS03-EL-05`; enabled click on the “Đánh giá” tab in current Angular. The static Stitch HTML still depicts it disabled. |
-| Điều kiện tiên quyết | Current UI enables the tab after #08 confirms a PUBLISHED course. GS05/#10 caller is locally wired; API #10 title/rating/visibility/query contract remains Draft and is not approved. |
+| Điều kiện tiên quyết | Current UI enables the tab after #08 confirms a PUBLISHED course. GS05/#10 caller is locally wired; API #10 title/rating/visibility/query contract remains unpublished and is not approved. |
 | Input khai báo | `courseId` từ route; catalog/API DD khai báo optional `page:int32` và literal `rating filter?:string`. API DD chuẩn hóa query key thành `rating` nhưng cũng ghi physical key/semantics chưa xác nhận. |
-| API status | Backend API #10 route/module/tests and frontend `API_010`/GS05 caller are source-wired locally. Source returns `title: null`, has no rating/aggregate and does not apply `rating`; GS05 sends only `page`. API DD/catalog contract remains Draft. |
+| API status | Backend API #10 route/module/tests and frontend `API_010`/GS05 caller are source-wired locally. Source returns `title: null`, has no rating/aggregate and does not apply `rating`; GS05 sends only `page`. API DD/catalog contract remains unpublished. |
 
 **Xử lý bị chặn:**
 
 1. Current tab selection updates `tab=reviews`; GS05 requests #10 only after #08 succeeds. The static Stitch asset remains disabled and is not the Angular runtime.
 2. Trước implementation, BE/Product phải nối endpoint/model và chốt physical query key/semantics, page validation, review title source, rating source/aggregate, visibility/status và reply mapping.
 3. Không biến `discussions.content` thành `title`, không suy ra rating, không tính aggregate và không giả lập dữ liệu review.
-4. Current GS05 maps source-backed loading/empty/ready/404/other-error states and page metadata. This bounded projection does not approve the Draft response or loaded-state design.
+4. Current GS05 maps source-backed loading/empty/ready/404/other-error states and page metadata. This bounded projection does not approve the unpublished response definition or loaded-state design.
 
 | Kết quả/ngoại lệ | Current/expected result |
 |---|---|
 | Current source | Enabled query tab; GS05/#10 lazy request after #08 success, source-backed review/reply projection and pagination. Angular tests cover the flow; local browser render used an in-memory stub. |
 | Remaining contract/design gate | Title/rating/aggregate/visibility/query semantics remain unresolved; loaded view is derived and is not DD-approved. |
-| Failure | Current #10 404 maps to not-found and other errors to safe error; deployed behavior and unresolved Draft contract remain unverified. |
+| Failure | Current #10 404 maps to not-found and other errors to safe error; deployed behavior and unresolved unpublished contract remain unverified. |
 
 ### `GS03-EV-04` — Quay lại danh sách khóa học
 

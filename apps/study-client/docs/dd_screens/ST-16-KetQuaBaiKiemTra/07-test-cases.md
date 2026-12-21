@@ -44,7 +44,7 @@
 - [x] Original `screen.png` and `code.html` preserved; both baselines recorded.
 - [x] 38 ordered markers map one-to-one to 38 element IDs in section C.
 - [x] Route/load, both grading branches, review filters, navigation actions and API/auth/error states described.
-- [x] API catalog, API #32 Draft DD, AC-16, candidate DDL and current missing route/source are kept distinct.
+- [x] API catalog, API #32 unpublished DD, AC-16, candidate DDL and current missing route/source are kept distinct.
 - [x] Expected/current behavior and screenshot/HTML discrepancy are recorded.
 - [x] Legacy BIGINT versus V1-PILOT UUID schema discrepancy and Study Web design-system mismatch are recorded with source links.
 - [x] Static marker audit: 38 sequential markers, 38 corresponding DD rows/SVG groups, unique in-bounds targets and resolved local links; original PNG/HTML hashes retained.
@@ -56,15 +56,15 @@
 - [ST-16 plan](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16_PLAN.md), [marker map](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/ST-16_markers.json), [annotated screen](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/screen_annotated.png), [source PNG](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/screen.png), [HTML companion](../../screen_stitch/03_student/ST-16_ket-qua-bai-kiem-tra/code.html).
 - [Screen inventory, F05 and G-09](../../list_screen.md); [ST-15 handoff](../../screen_stitch/03_student/ST-15_xac-nhan-nop-bai-kiem-tra/ST-15.md).
 - [API catalog #32 and QuizAttempt/QuizAnswer schema](../../../../../docs/lists/list_api.md).
-- API #32 DD: [overview](../../../../study-server/docs/dd/32_attempts_result/02_Overview.md), [request](../../../../study-server/docs/dd/32_attempts_result/03_Request.md), [response](../../../../study-server/docs/dd/32_attempts_result/04_Response.md), [mapping](../../../../study-server/docs/dd/32_attempts_result/05_Data_Mapping.md), [errors](../../../../study-server/docs/dd/32_attempts_result/06_Error.md), [open questions](../../../../study-server/docs/dd/32_attempts_result/OPEN_QUESTIONS.md).
-- [API #31 grading questions](../../../../study-server/docs/dd/31_attempts_submit/OPEN_QUESTIONS.md); [AC-16 index](../../../../study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md); [AC activity diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
-- [Candidate table design](../../../../study-server/docs/diagrams/DB_UNICA_TABLES.md); [legacy candidate DDL](../../../../../infra/postgres/study-server/DB.sql); [V1-PILOT candidate schema](../../../../../infra/postgres/02_study_db.sql); [current route inventory](../../../../../.agents/server-study/apis/declared-routes.md).
-- [Study Web design target](../../../../../.agents/web-study/design.md); [Study Web scope status](../../../../../.agents/web-work/study/INDEX.md).
-- [Study Web source status](../../../../../.agents/web-work/study/INDEX.md); [Study Web design target](../../../../../.agents/web-study/design.md).
+- API #32 DD: [overview](../../../../../apps/study-server/docs/dd/32_attempts_result/02_Overview.md), [request](../../../../../apps/study-server/docs/dd/32_attempts_result/03_Request.md), [response](../../../../../apps/study-server/docs/dd/32_attempts_result/04_Response.md), [mapping](../../../../../apps/study-server/docs/dd/32_attempts_result/05_Data_Mapping.md), [errors](../../../../../apps/study-server/docs/dd/32_attempts_result/06_Error.md), [API DD overview](../../../../../apps/study-server/docs/dd/32_attempts_result/02_Overview.md).
+- [API #31 overview](../../../../../apps/study-server/docs/dd/31_attempts_submit/02_Overview.md); [AC-16 index](../../../../../apps/study-server/docs/diagrams/AC_UNICA/00_AC_API_INDEX.md); [AC activity diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_02_STUDENT_LEARNING.drawio).
+- [Candidate table design](../../../../../apps/study-server/docs/diagrams/DB_UNICA_TABLES.md); [legacy candidate DDL](../../../../../infra/postgres/study-server/study.sql); [V1-PILOT candidate schema](../../../../../infra/postgres/02_study_db.sql); [current route inventory](../../../../../../.agents/server-study/apis/declared-routes.md).
+- [Study Web design target](../../../../../../.agents/web-study/design.md); [Study Web scope status](../../../../../../.agents/web-work/study/INDEX.md).
+- [Study Web source status](../../../../../../.agents/web-work/study/INDEX.md); [Study Web design target](../../../../../../.agents/web-study/design.md).
 
 #### Kế hoạch kiểm chứng từ source PLAN
 
-> CẦN_XÁC_NHẬN: Plan nguồn không có section verification/test được nhận diện.
+> chưa được nguồn hiện tại xác nhận: Plan nguồn không có section verification/test được nhận diện.
 
 
 - Runtime status: `RUNTIME NOT VERIFIED` (the generated DD does not claim otherwise).

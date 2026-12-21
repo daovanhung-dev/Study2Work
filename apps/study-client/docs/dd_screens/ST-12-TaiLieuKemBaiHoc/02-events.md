@@ -21,7 +21,7 @@ producer/schema, runtime and design fidelity remain unresolved.
 | `ST-12-EV-005` | `ST12-EV-05` / ST12-EV-05 — Navigation và legal links của shell | See source event detail below |
 | `ST-12-EV-006` | `Source heading` / Badge “Tự động làm mới mỗi 30s” không phải event | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 
@@ -52,7 +52,7 @@ producer/schema, runtime and design fidelity remain unresolved.
 | Current access/publish behavior | PUBLIC needs no token. PRIVATE requires Student auth, a non-deleted lesson, published parent course and ACTIVE enrollment; private resources without a valid parent are hidden as 404. |
 | Status/lỗi source | Invalid/missing/unpublished resource → 404; unauthenticated/invalid Student → 401; no ACTIVE enrollment → 403; query/mapping error → 500; signer unavailable → 503. |
 | Bước tiếp theo | ST-12 does not call #12 directly; it hands off ID/context to GS-07. GS-07 validates the response and opens an allowed URL only after a user action. MIME-specific preview and expiry recovery are not implemented. |
-| Kết quả/ngoại lệ | API #12 source-backed nhưng API DD `Draft — Needs Confirmation`; source tests được đọc, không chạy. Không có UI control để kích hoạt trong screenshot và không có e2e evidence. |
+| Kết quả/ngoại lệ | API #12 source-backed nhưng API DD `not published because contract decisions remain open`; source tests được đọc, không chạy. Không có UI control để kích hoạt trong screenshot và không có e2e evidence. |
 
 ### ST12-EV-03 — Quay lại trình học bài (ST-11)
 

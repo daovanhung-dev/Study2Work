@@ -1,24 +1,35 @@
 # ST-21 — UI Elements
 
-## Current source presentation — 2026-12-05
+## Firefox capture of current Study Web source
 
-- The loaded view now presents one overall progress card plus three category
-  cards for lessons, quizzes and assignments. The category cards use a
-  three-column desktop grid and stack to one column below the shared 760px
-  breakpoint.
-- The page uses a labeled progress bar and an accessible group label for the
-  category cards. It states that per-item lists and completion times are not
-  available from API #37.
-- The supplied clean PNG is blank, so it does not define a loaded-state visual
-  target. These source elements are not added to the original marker map and
-  are not claimed as a verified browser rendering.
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-21_markers.json](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/ST-21_markers.json).
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a.is-current` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 65` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1096, 10, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1152, 12, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1320, 10, 96, 44` |
+| `UI-012` | `nav` | `nav.crumbs` | Vị trí hiện tại | `264, 89, 1160, 21` |
+| `UI-013` | `a` | `a` | Tổng quan tiến độ | `264, 89, 111, 21` |
+| `UI-014` | `header` | `header.api-heading` | TIẾN ĐỘ THEO KHÓA HỌC Tiến độ khóa học Tổng quan tiến độ bài học, bài kiểm tra và bài tập. | `264, 130, 1160, 92` |
+| `UI-015` | `h1` | `h1` | Tiến độ khóa học | `264, 151, 304, 41` |
+| `UI-016` | `section` | `section.api-error` | Không thể kết nối lúc này. Vui lòng thử lại. Tải lại tiến độ | `264, 242, 1160, 101` |
+| `UI-017` | `button` | `button.api-button.secondary` | Tải lại tiến độ | `279, 286, 113, 44` |
+| `UI-018` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
 
-## 2. Danh sách phần tử
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-21-EL-001` | `ST21-EL-01` | Study2Work brand and home link |
@@ -33,7 +44,7 @@
 | #10 | `ST-21-EL-010` | `ST21-EL-10` | Footer brand and LMS name |
 | #11 | `ST-21-EL-011` | `ST21-EL-11` | Footer policy and support links group |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết element
 
@@ -55,9 +66,9 @@ Marker đặt cạnh nhóm nội dung trong `screen_annotated.png`; `x/y` trong 
 
 Không có course header/card, lesson list, unit status, progress bar/ring, timestamp, quiz/assignment item hoặc certificate trong PNG/HTML hiện có. Đây là expected loaded-state data theo inventory/AC-18 nhưng thiếu design element nguồn; không bịa marker/field.
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: loading/empty/in-progress/completed
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-21_tien-do-theo-khoa-hoc/ST-21.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

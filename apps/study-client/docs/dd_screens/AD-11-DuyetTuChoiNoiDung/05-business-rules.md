@@ -7,7 +7,7 @@
 
 ## 2. Rules, security, discrepancy và gate từ source
 - Inventory purpose: Preview the selected Content; render linked Lesson Markdown as text, ordered attachments and the first video with native browser controls. The rejection form requires a nonblank reason in the current UI; API #81 persists the submitted reason in the decision audit row.
-- Gate/status: **SOURCE WIRED** for create-to-review, detail preview and Admin decisions. New Mentor lessons and their root LESSON Content pointer enter `PENDING_REVIEW`; only #80 publishes them. API #52 and API #85 cannot bypass review for a linked LESSON. API DDs remain Draft; author/version/rubric fields, revision continuity, moderation-specific permission and live schema/migration remain unresolved; **BROWSER/DEPLOYMENT NOT VERIFIED**.
+- Gate/status: **SOURCE WIRED** for create-to-review, detail preview and Admin decisions. New Mentor lessons and their root LESSON Content pointer enter `PENDING_REVIEW`; only #80 publishes them. API #52 and API #85 cannot bypass review for a linked LESSON. API DD remains unpublished; author/version/rubric fields, revision continuity, moderation-specific permission and live schema/migration remain unresolved; **BROWSER/DEPLOYMENT NOT VERIFIED**.
 - BR IDs trong file này chỉ là alias trỏ tới source rule/gate bundles; không thêm business rule. Không khẳng định rule FE/BE mới khi source chưa xác nhận.
 
 ### Trích từ DD nguồn: F. Tiêu chí nghiệm thu và blockers
@@ -27,8 +27,8 @@
 - [x] Study Web wires #79/#80/#81 with loading/error states, confirmation, duplicate-submit protection, uncertain-write reconciliation and a direct queue link; queue reload is manual.
 - [ ] Reconcile queue/#79/#80/#81 identity và ensure displayed revision is decision revision, hoặc phê duyệt rõ current-logical-row semantics.
 
-**Trạng thái hiện tại:** `SOURCE WIRED` · `BROWSER/DEPLOYMENT NOT VERIFIED`. Angular detail page reads #79 and calls #80/#81; server tests use fake DB queries and do not prove live PostgreSQL/schema/migration/deployment or authorization policy. API DDs remain Draft.
+**Trạng thái hiện tại:** `SOURCE WIRED` · `BROWSER/DEPLOYMENT NOT VERIFIED`. Angular detail page reads #79 and calls #80/#81; server tests use fake DB queries and do not prove live PostgreSQL/schema/migration/deployment or authorization policy. API DD remains unpublished.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

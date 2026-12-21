@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ME-01` |
 | Module | Mentor |
-| Route | `/mentor` — route trong inventory, không phải xác nhận router runtime |
+| Current source route | `/mentor` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: **DD status:** `DD BLOCKED` — chưa đủ dữ liệu và quyết định để chuyển màn hình mẫu thành đặc tả triển khai hoàn chỉnh.; **Implementation status:** `IMPLEMENTATION BLOCKED` — Study Web source/router không có trong checkout; một số widget và luồng điều hướng chưa có contract.; **Runtime status:** `RUNTIME NOT VERIFIED` — chỉ xác minh source và asset tĩnh; không xác minh deployment, database live hoặc UI chạy thật. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.1 / 2026-11-08 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: **DD status:** `DD BLOCKED` — chưa đủ dữ liệu và quyết định để chuyển màn hình mẫu thành đặc tả triển khai hoàn chỉnh.; **Implementation status:** `IMPLEMENTATION BLOCKED` — Study Web source/router không có trong checkout; một số widget và luồng điều hướng chưa có contract.; **Runtime status:** `RUNTIME NOT VERIFIED` — chỉ xác minh source và asset tĩnh; không xác minh deployment, database live hoặc UI chạy thật. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.1 / 2026-12-20 |
 | Nguồn đối chiếu | [ME-01.md](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/ME-01.md), [ME-01_PLAN.md](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/ME-01_PLAN.md), [ME-01_markers.json](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/ME-01_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Card khóa đang phụ trách, submission chưa chấm, yêu cầu hỗ trợ.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-21,AC-23,AC-24 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Card khóa đang phụ trách, submission chưa chấm, yêu cầu hỗ trợ. |
+| AC-21,AC-23,AC-24 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Card khóa đang phụ trách, submission chưa chấm, yêu cầu hỗ trợ. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current runtime | Worklog/context Study Web | `UNWIRED` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ME-01 source screen.png](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #46/#54/#58 theo quyền; mỗi widget có trạng thái lỗi độc lập.
 - Priority: P1; Gate/source status: **D**; **BLOCK:** Role introspection Mentor chưa có
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -64,7 +67,7 @@
 | Actor | Mentor đã đăng nhập; role được kiểm tra ở các API server, client role shell hiện không có source để xác minh |
 | Mục đích dự kiến | Điểm vào các tác vụ khóa học, bài nộp cần chấm và hỗ trợ học viên; inventory yêu cầu các widget có trạng thái lỗi độc lập |
 | AC tham chiếu | AC-21, AC-23, AC-24. Các diagram đặc tả tạo lecture, chấm bài và hỗ trợ; không mô tả đầy đủ dashboard hay các widget lịch/rating/thông báo trong ảnh. |
-| API inventory | #46 courses; #54 submissions; #58 support requests. Ba route/module hiện có source. Các API DD/catalog snapshots còn trạng thái Draft/Design snapshot và một số response choice là derived. |
+| API inventory | #46 courses; #54 submissions; #58 support requests. Ba route/module hiện có source. Các API DD/catalog snapshots còn trạng thái unpublished/Design snapshot và một số response choice là derived. |
 | Màn hình liên kết | ME-02 khóa học phụ trách; ME-03 workspace; ME-06 cây nội dung; ME-09 danh sách bài cần chấm; ME-10 chấm bài; ME-11 hộp thư hỗ trợ; ME-12 thread hỗ trợ. Link chính thức theo inventory của ME-01 là ME-02/ME-09/ME-11; các direct action ME-03/06/10/12 đến từ nội dung asset và cần chốt. |
 | Điều kiện trước | JWT access hợp lệ, `sub` là ID số dương, `roles` chứa `MENTOR`; API #46/#54/#58 kiểm tra Bearer và role trước truy vấn. Không có bằng chứng về client session persistence, route guard hay Mentor profile bootstrap. |
 | Kết quả khi tải thành công | Các response read-only được ánh xạ theo từng widget; API không mutation. Không có bằng chứng dữ liệu được cache/lưu ở client. |
@@ -78,8 +81,8 @@
 | [Ảnh chú thích](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/screen_annotated.png) | Được tạo riêng từ PNG nguyên trạng ở tỉ lệ 2×; không thay ảnh nguồn. | Dùng để định vị 23 nhóm element. |
 | [Marker map](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/ME-01_markers.json) và [SVG overlay](../../screen_stitch/04_mentor/ME-01_dashboard-mentor/ME-01_markers_overlay.svg) | Marker `#1–#23`, `ME01-EL-01..23`, tọa độ theo ảnh nguồn. | Mỗi marker ánh xạ tới đúng một hàng element ở §4. |
 | [Screen inventory](../../list_screen.md) và [kế hoạch tổng](../../screen_stitch/dd_screens/PLAN.md) | Tên, actor, route đề xuất, links, API và states dự kiến. | Expected design, không chứng minh client behavior. |
-| [Study Web status](../../../../../.agents/web-work/study/INDEX.md) | Recheck checkout: có `docs`, `dist`, `tsconfig.tsbuildinfo`; không có `src/` hay `package.json`. Bundle dist hiện chỉ có route `/`. | Current client source status: `UNWIRED`; serving/deployment không xác minh. |
-| [Study Web design guide](../../../../../.agents/web-study/design.md) | Ocean-primary `#0B5F8A`, Inter/system font, content width khoảng 1120px, điều khiển tối thiểu 44px, không dùng large gradient/remote font. | Đích giao diện; không phải runtime evidence. |
+| [Study Web status](../../../../../../.agents/web-work/study/INDEX.md) | Recheck checkout: có `docs`, `dist`, `tsconfig.tsbuildinfo`; không có `src/` hay `package.json`. Bundle dist hiện chỉ có route `/`. | Current client source status: `UNWIRED`; serving/deployment không xác minh. |
+| [Study Web design guide](../../../../../../.agents/web-study/design.md) | Ocean-primary `#0B5F8A`, Inter/system font, content width khoảng 1120px, điều khiển tối thiểu 44px, không dùng large gradient/remote font. | Đích giao diện; không phải runtime evidence. |
 
 Ảnh và HTML là mẫu dashboard có dữ liệu minh họa: tên Mentor/học viên, vai trò công ty, số lượng khóa học/học viên, deadline/SLA, điểm đánh giá, lịch hẹn, meeting URL, kỳ học, thông báo, hotline và tổ chức đối tác. Không dùng các giá trị này làm default, dữ liệu thật, KPI hoặc business rule.
 

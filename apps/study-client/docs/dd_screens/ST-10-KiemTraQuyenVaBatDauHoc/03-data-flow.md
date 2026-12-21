@@ -52,7 +52,7 @@ flowchart LR
 - API search hiện tại: #22/#23/#24 không có Student route/module/query/test. Router có Admin lesson APIs #82–#86 dưới `/api/v1/admin/lessons...`, nhưng role/path khác và không thực hiện Student access/start flow.
 - API #22–#24 DD và catalog là declaration. Test files riêng cho ba API không có; không chạy test suite.
 - API #09 current source là public, chỉ lấy course/lesson `PUBLISHED`, sắp theo `sort_order,id` và trả `content`/`video_url`; không có JWT/enrollment context. Vì vậy response #09 không thể làm bằng chứng quyền học/media của Student.
-- Hai DDL Study đều chưa xác nhận live: `infra/postgres/study-server/DB.sql` có BIGINT `lesson_progress(user_id, lesson_id, status, progress_percent, last_accessed_at, completed_at)` nhưng không khai báo unique `(user_id,lesson_id)`; V1-PILOT `infra/postgres/02_study_db.sql` có UUID `lesson_progress_facts(enrollment_id, lesson_id, status, first_started_at, completed_at)` và unique `(enrollment_id,lesson_id)`. Mô hình identity/field khác nhau; không suy ra API #23 conflict key, write mapping hoặc transaction từ một trong hai.
+- Hai DDL Study đều chưa xác nhận live: `infra/postgres/study-server/study.sql` có BIGINT `lesson_progress(user_id, lesson_id, status, progress_percent, last_accessed_at, completed_at)` nhưng không khai báo unique `(user_id,lesson_id)`; V1-PILOT `infra/postgres/02_study_db.sql` có UUID `lesson_progress_facts(enrollment_id, lesson_id, status, first_started_at, completed_at)` và unique `(enrollment_id,lesson_id)`. Mô hình identity/field khác nhau; không suy ra API #23 conflict key, write mapping hoặc transaction từ một trong hai.
 
 ### Trích từ DD nguồn: E. Ma trận trạng thái và điều hướng
 
@@ -100,7 +100,6 @@ No current evidence defines browser back-stack behavior, course/lesson selection
 - Source trace: [ST-10](../../screen_stitch/03_student/ST-10_kiem-tra-quyen-va-bat-dau-hoc/ST-10.md)
 
 ## 6. Cache / concurrency / lifecycle
-- Cache, race, cleanup, pagination: xem các section source bên dưới; nếu không có bằng chứng thì để `CẦN_XÁC_NHẬN`.
 
 ## 7. Data errors & security
 - Theo error/security/source-status section của DD nguồn; không coi state trong mockup là runtime behavior.

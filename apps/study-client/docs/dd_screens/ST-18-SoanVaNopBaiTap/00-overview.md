@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `ST-18` |
 | Module | Student |
-| Route | `/student/assignments/:assignmentId/submit` — Study Client route; deployed runtime chưa xác minh |
+| Current source route | `/student/assignments/1/submit` |
 | Actor/role | Student Bearer; #34 and #35 validate Student role |
-| DD status | Eligibility/duplicate-recovery/visual gaps open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED. #33–#35 and client callers exist. |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-27 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | Eligibility/duplicate-recovery/visual gaps open; **Implementation:** PARTIAL · **Runtime:** NOT VERIFIED. #33–#35 and client callers exist. |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [ST-18.md](../../screen_stitch/03_student/ST-18_soan-va-nop-bai-tap/ST-18.md), [ST-18_PLAN.md](../../screen_stitch/03_student/ST-18_soan-va-nop-bai-tap/ST-18_PLAN.md), [ST-18_markers.json](../../screen_stitch/03_student/ST-18_soan-va-nop-bai-tap/ST-18_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/03_student/ST-18_soan-va-nop-bai-tap/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Soạn nội dung, file đính kèm, kiểm tra tiến độ upload/nộp một lần.
@@ -26,7 +30,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-17 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Soạn nội dung, file đính kèm, kiểm tra tiến độ upload/nộp một lần. |
+| AC-17 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Soạn nội dung, file đính kèm, kiểm tra tiến độ upload/nộp một lần. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -41,14 +45,13 @@
 | Current source | Study Client ST-18 | `loading / editing / uploading / submitting / error / ambiguous / receipt link`; deployed runtime NOT VERIFIED |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [ST-18 source screen.png](../../screen_stitch/03_student/ST-18_soan-va-nop-bai-tap/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/03_student/ST-18_soan-va-nop-bai-tap/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #33 → POST #34 cho từng file khi cần → thu asset reference → POST #35 → nhận submission_id. Tách trạng thái upload thành công khỏi submission thành công; F06 chưa chốt giữ draft/nội dung qua lỗi.
 - Priority: P1; Gate/source status: **DD BLOCKED; IMPLEMENTATION PARTIAL; RUNTIME NOT VERIFIED:** current callers use source-backed #33/#34/#35 fields; #35 validates enrollment/deadline and accepts one upload ID. #33 lacks access predicates, #34 has no app size/MIME limit and returns a public URL, and #35 has no idempotency/reload reconciliation; API response `data.id` differs from inventory's `submission_id`. Multiple-file/checklist/loaded-screen content, DD states and visual alignment remain incomplete; schemas and live storage are unverified.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-20 — Ghi nhận luồng #33/#34/#35 hiện hành, route/response validation, ambiguity guard và các policy gaps.
 - 2026-11-27 — Reconciled current-source notes with the routed page/service tests (6 page cases, 3 request-mapping cases); expected DD/API decisions and deployed-runtime gates remain open.
 

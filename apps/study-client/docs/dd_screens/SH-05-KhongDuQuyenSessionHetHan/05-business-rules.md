@@ -12,10 +12,10 @@
 
 ### Current implementation evidence (2026-11-20)
 
-- API #04 401/403 handling is wired from `StudentApiService`; the route state is allowlisted and does not expose profile data or tokens.
-- `StudentSessionService` stores the Student token pair in memory and proactively refreshes when its local access-token expiry is reached. A server-issued #04 401 clears the session and routes to SH-05 without another refresh/replay. A 403 does not refresh or clear the session.
+- #04/403 handling is wired from `StudentApiService` to SH-05 with normalized state. The SH-05 component supports 401 display, but current #04/401 has no SH-05 application handoff.
+- `StudentSessionService` proactively refreshes when local token expiry is reached before a request. A server-issued #04/401 is not refreshed/replayed, does not clear the session and remains on its caller; #04/403 routes to SH-05 without refresh.
 - The page uses neutral status-specific copy, a login link only on a validated 401 handoff, and a single Trace ID copy action with accessible success/failure feedback. It does not show role diagnostics or a 403 fallback.
-- Open: 401 refresh/replay and ambiguous refresh outcome; safe login return route; 403 safe-back/approved fallback; final copy/composition and G-14 login contract.
+- Open publication gate: decide whether ambiguous #04/401 stays on the calling flow or is handed to SH-05, and define recovery/copy for that state. Current 403 safe-return behavior is source-backed; runtime is not verified.
 
 ### Trích từ DD nguồn: 8. Quy tắc bảo mật, khả năng tiếp cận và design system
 
@@ -45,5 +45,5 @@
 | `SH05-B07` | `DEPENDENCY: SH02_LOGIN_HANDOFF` | Inventory G-14 giữ discrepancy API #03: catalog `201/UserProfile-only`, current source `200/profile+tokens`; SH-02 chưa thể coi parser/return flow đã xác minh. | SH-02 owner chốt response contract; SH-05 chỉ điều hướng sang màn login đã cấu hình, không tự diễn giải API #03 payload. |
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

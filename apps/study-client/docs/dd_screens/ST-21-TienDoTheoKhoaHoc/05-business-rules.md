@@ -44,7 +44,7 @@
 
 ### F.2. Blockers
 
-1. API #37 response `ApiEnvelope<UserProfile>` không biểu diễn course/lesson/quiz/assignment progress; API DD Draft và Student route/module/query/test NOT_FOUND.
+1. API #37 response `ApiEnvelope<UserProfile>` không biểu diễn course/lesson/quiz/assignment progress; API DD remains unpublished và Student route/module/query/test NOT_FOUND.
 2. AC-18 chỉ nêu aggregate lesson + quiz + assignment; formula, dataset, attempt/submission selection, status inclusion, denominator, weight, rounding, timestamps và no-progress response đều mở.
 3. Enrollment/course access, JWT user mapping, course visibility, 403/404 masking và `course_id` parse/range policy chưa chốt.
 4. Legacy `lesson_progress` candidate khác V1-PILOT `lesson_progress_facts`/`progress_snapshots`; live schema/deployment chưa chứng minh API #37 query source.
@@ -54,5 +54,5 @@
 **Kết luận:** DD BLOCKED vì thiếu response/business/access contract và loaded-state design; IMPLEMENTATION BLOCKED; RUNTIME NOT VERIFIED. Không chạy tests/runtime trong phiên tài liệu này.
 
 ## 3. Quy tắc chưa xác nhận
-- `CẦN_XÁC_NHẬN`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
+- `chưa được nguồn hiện tại xác nhận`: các quyết định/blocker trong inventory và DD nguồn chưa được giải quyết.
 - Related IDs/source refs: Không có BR ID nguồn được chuẩn hóa.; xem [API](04-api-integration.md), [Events](02-events.md), [Tests](07-test-cases.md).

@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-04` |
 | Module | Admin |
-| Route | `/admin/users/:userId/edit` — được khai báo trong Angular Admin router; deployment/runtime chưa xác minh |
+| Current source route | `/admin/users/1/edit` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | **DD:** `BLOCKED — API #70 body/role contract and user-management policies need approval`; **Source:** `PARTIAL — route/page/GET #69 present; no #70 client caller; save disabled`; **Acceptance:** `BLOCKED — body, role, permission, PII, schema and navigation decisions`; **Runtime:** `NOT VERIFIED` |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | **DD:** `BLOCKED — API #70 body/role contract and user-management policies need approval`; **Source:** `PARTIAL — route/page/GET #69 present; no #70 client caller; save disabled`; **Acceptance:** `BLOCKED — body, role, permission, PII, schema and navigation decisions`; **Runtime:** `NOT VERIFIED` |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-04.md](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04.md), [AD-04_PLAN.md](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04_PLAN.md), [AD-04_markers.json](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: Chỉnh field/role chỉ sau khi API body, permission và field ownership được duyệt; dirty state + cancel về AD-03.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-31 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Chỉnh field/role chỉ sau khi API body, permission và field ownership được duyệt; dirty state + cancel về AD-03. |
+| AC-31 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Chỉnh field/role chỉ sau khi API body, permission và field ownership được duyệt; dirty state + cancel về AD-03. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current source/runtime | Angular Admin route and AD04Page; GET #69 caller; signed-int64 route validation; page state `loading/loaded/error`; no PUT #70 caller; deployment/browser runtime | `PARTIAL SOURCE` / `RUNTIME NOT VERIFIED` |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-04 source screen.png](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: Numeric ID từ AD-03; GET #69 → PUT #70 → GET #69. Catalog/AC bỏ body; local strict body `full_name, phone, avatar_url, role` là `DERIVED`; không gửi email/status/adminNotes hoặc tự map `lecturer`.
 - Priority: P1; Gate/source status: **R**; #70 backend source-backed locally nhưng body/role `DERIVED`; **DD BLOCKED; PARTIAL SOURCE; WRITE FLOW BLOCKED:** AD04 route/page and GET #69 caller exist, no client PUT #70 call; body/role/PII/permission/ID-route/gate policy remain open; **RUNTIME NOT VERIFIED**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -86,7 +89,7 @@
 
 | Chủ đề | Expected / contract | Current source hoặc prototype |
 |---|---|---|
-| API #70 body | Body cần được catalog/API owner duyệt. | Catalog/AC bỏ trống body; model runtime có body strict bốn key (`full_name`, `phone`, `avatar_url`, `role`) và được ghi `DERIVED`; API DD còn Draft. |
+| API #70 body | Body cần được catalog/API owner duyệt. | Catalog/AC bỏ trống body; model runtime có body strict bốn key (`full_name`, `phone`, `avatar_url`, `role`) và được ghi `DERIVED`; API DD còn unpublished. |
 | Cập nhật | Chỉ sửa field/role được phê duyệt; không cập nhật email/status/notes nếu API không hỗ trợ. | Local query chỉ cập nhật `full_name`, `phone`, `avatar_url`, `role`, `updated_at`; không ghi audit và không thu hồi JWT role claim. |
 | UI | Chỉ bật edit/save khi có schema, permission, route và policy. | Current Angular AD04 page tải profile qua #69; các field controls và Save disabled, không có PUT #70 call. HTML prototype riêng không có client API call; runtime chưa xác minh. |
 | ID/điều hướng | Truyền numeric `user_id` từ AD-03 và quay về cùng user sau Cancel/success theo route được duyệt. | Ảnh dùng `USR-9281-VN`; Back đi `/admin/users/USR-9281-VN/details`; Cancel đi `/admin/users`. Không có ánh xạ ID hoặc router. |
@@ -97,7 +100,7 @@
 
 - [Inventory](../../list_screen.md) · [Kế hoạch tổng](../../screen_stitch/dd_screens/PLAN.md) · [AD-04 plan](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04_PLAN.md) · [AD-03](../../screen_stitch/05_admin/AD-03_chi-tiet-nguoi-dung/AD-03.md)
 - [Ảnh gốc](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/screen.png) · [Ảnh chú thích](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/screen_annotated.png) · [HTML prototype](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/code.html) · [Marker map](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04_markers.json) · [SVG overlay](../../screen_stitch/05_admin/AD-04_chinh-sua-nguoi-dung/AD-04_markers.svg)
-- [API catalog](../../../../../docs/lists/list_api.md) · [AC-31 diagram](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
-- API #70 DD: [Overview](../../../../study-server/docs/dd/70_admin_user_update/02_Overview.md) · [Request](../../../../study-server/docs/dd/70_admin_user_update/03_Request.md) · [Response](../../../../study-server/docs/dd/70_admin_user_update/04_Response.md) · [Mapping](../../../../study-server/docs/dd/70_admin_user_update/05_Data_Mapping.md) · [Errors](../../../../study-server/docs/dd/70_admin_user_update/06_Error.md) · [Open questions](../../../../study-server/docs/dd/70_admin_user_update/OPEN_QUESTIONS.md)
-- API #70 source: [route](../../../../study-server/app/api/v1.py) · [model](../../../../study-server/app/modules/admin/api_70_admin_user_update/models.py) · [validation](../../../../study-server/app/modules/admin/api_70_admin_user_update/validate.py) · [query](../../../../study-server/app/modules/admin/api_70_admin_user_update/query.py) · [view](../../../../study-server/app/modules/admin/api_70_admin_user_update/view.py) · [focused test source](../../../../study-server/tests/modules/admin/api_70_admin_user_update/test_admin_user_update.py)
-- [Study Web boundary](../../../../../.agents/web-work/study/AGENTS.md) · [Study Web design target](../../../../../.agents/web-study/design.md) · [Study Server API source status](../../../../../.agents/project/source-status.md)
+- [API catalog](../../../../../docs/lists/list_api.md) · [AC-31 diagram](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio)
+- API #70 DD: [Overview](../../../../../apps/study-server/docs/dd/70_admin_user_update/02_Overview.md) · [Request](../../../../../apps/study-server/docs/dd/70_admin_user_update/03_Request.md) · [Response](../../../../../apps/study-server/docs/dd/70_admin_user_update/04_Response.md) · [Mapping](../../../../../apps/study-server/docs/dd/70_admin_user_update/05_Data_Mapping.md) · [Errors](../../../../../apps/study-server/docs/dd/70_admin_user_update/06_Error.md) · [API DD overview](../../../../../apps/study-server/docs/dd/70_admin_user_update/02_Overview.md)
+- API #70 source: [route](../../../../../apps/study-server/app/api/v1.py) · [model](../../../../../apps/study-server/app/modules/admin/api_70_admin_user_update/models.py) · [validation](../../../../../apps/study-server/app/modules/admin/api_70_admin_user_update/validate.py) · [query](../../../../../apps/study-server/app/modules/admin/api_70_admin_user_update/query.py) · [view](../../../../../apps/study-server/app/modules/admin/api_70_admin_user_update/view.py) · [focused test source](../../../../../apps/study-server/tests/modules/admin/api_70_admin_user_update/test_admin_user_update.py)
+- [Study Web boundary](../../../../../../.agents/web-work/study/AGENTS.md) · [Study Web design target](../../../../../../.agents/web-study/design.md) · [Study Server API source status](../../../../../../.agents/project/source-status.md)

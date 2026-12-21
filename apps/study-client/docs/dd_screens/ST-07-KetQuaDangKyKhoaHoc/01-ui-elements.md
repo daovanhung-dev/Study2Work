@@ -1,11 +1,38 @@
 # ST-07 — UI Elements
 
-## 1. Quy tắc ảnh & mapping
-- [Ảnh gốc](images/screen-clean.png) · [Ảnh đánh số](images/screen-numbered.png)
-- Ảnh numbered được sao chép nguyên trạng từ `screen_annotated.png`; mapping lấy từ JSON marker và DD nguồn. Không đổi ID marker nguồn trong lần chuyển đổi này.
-- Marker JSON nguồn: [ST-07_markers.json](../../screen_stitch/03_student/ST-07_ket-qua-dang-ky-khoa-hoc/ST-07_markers.json).
+## Firefox capture of current Study Web source
 
-## 2. Danh sách phần tử
+- The images below were captured from the current local Angular route in Playwright Firefox 162.0 at a 1440×900 viewport. The clean image shows the captured source UI; the annotated image uses the same capture with `UI-###` boxes and labels.
+- The `UI-###` table is extracted from the rendered source DOM. Bounding boxes can overlap where a container contains a child control. The capture is local; API data requests were intercepted, so it does not establish live behavior.
+- Original `screen_stitch` marker IDs are kept separately below as design-source references. A prototype marker is not evidence that the corresponding source UI is currently rendered.
+
+| UI ID | Tag | Selector | Visible label / text | Bounding box (x, y, width, height; px) |
+|---|---|---|---|---|
+| `UI-001` | `a` | `a.workspace-brand` | Study2Work Không gian học tập | `16, 24, 215, 71` |
+| `UI-002` | `nav` | `#student-workspace-nav` | Điều hướng học viên | `16, 146, 215, 246` |
+| `UI-003` | `a` | `a` | Tổng quan | `16, 146, 215, 44` |
+| `UI-004` | `a` | `a.is-current` | Khóa học của tôi | `16, 197, 215, 44` |
+| `UI-005` | `a` | `a` | Khám phá khóa học | `16, 247, 215, 44` |
+| `UI-006` | `a` | `a` | Tiến độ học tập | `16, 297, 215, 44` |
+| `UI-007` | `a` | `a` | Hồ sơ cá nhân | `16, 348, 215, 44` |
+| `UI-008` | `header` | `header.workspace-header` | Không gian học tập S Student Example Học viên Đăng xuất | `248, 0, 1192, 69` |
+| `UI-009` | `a` | `a.workspace-notifications` | Thông báo | `1083, 12, 44, 44` |
+| `UI-010` | `a` | `a.workspace-profile` | S Student Example Học viên | `1139, 14, 156, 40` |
+| `UI-011` | `button` | `button.workspace-logout` | Đăng xuất | `1307, 12, 101, 44` |
+| `UI-012` | `nav` | `nav.enrollment-result__crumbs` | Breadcrumb | `284, 93, 1120, 19` |
+| `UI-013` | `a` | `a` | Trang chủ | `284, 93, 56, 19` |
+| `UI-014` | `a` | `a` | Khóa học | `360, 93, 52, 19` |
+| `UI-015` | `h1` | `h1` | Kết quả đăng ký khóa học | `284, 134, 1120, 42` |
+| `UI-016` | `section` | `section.enrollment-result__card` | Chưa thể xác nhận kết quả đăng ký. Chưa tìm thấy ghi danh đang hoạt động cho khóa học này. Không thể kết nối l | `504, 201, 680, 396` |
+| `UI-017` | `h2` | `#enrollment-result-title` | Chưa thể xác nhận kết quả đăng ký. | `691, 304, 306, 25` |
+| `UI-018` | `p` | `p` | Không thể kết nối lúc này. Vui lòng thử lại. | `676, 396, 335, 27` |
+| `UI-019` | `button` | `button` | Kiểm tra lại | `777, 456, 134, 44` |
+| `UI-020` | `a` | `a` | Về khóa học của tôi | `752, 510, 183, 48` |
+| `UI-021` | `button` | `button.sowi-launcher` | Mở trợ lý Sowi | `1364, 824, 64, 64` |
+
+## Prototype design marker inventory
+
+The rows below describe the original `screen_stitch` design marker map. They are retained as historical design evidence and do not replace the current source UI table above.
 | Marker | Element ID trong package | Source Element ID | Nhãn từ marker JSON |
 |---|---|---|---|
 | #1 | `ST-07-EL-001` | `ST07-EL-01` | Study2Work brand link (href="/") |
@@ -22,7 +49,7 @@
 | #12 | `ST-07-EL-012` | `ST07-EL-12` | Static Study2Work mark |
 | #13 | `ST-07-EL-013` | `ST07-EL-13` | Trang chủ, Khóa học, Đăng nhập, Đăng ký |
 
-## 3. Đặc tả từng element
+## Prototype design element details
 
 ### Trích từ DD nguồn: C. Đặc tả chi tiết từng element
 
@@ -44,9 +71,9 @@ Tọa độ dưới đây là DOM bounds CSS px tại viewport 1280×1024; ảnh
 | #12 `ST07-EL-12` | Footer brand group (`x=32,y=968,w=148.875,h=32`). | Static Study2Work logo/text, not an anchor. | Static. No event. |
 | #13 `ST07-EL-13` | Footer navigation group (`x=950.484,y=976,w=297.516,h=16`). | Links Trang chủ `/`, Khóa học `/courses`, Đăng nhập `/login`, Đăng ký `/register`. | Default/hover. EV-07. |
 
-## 4. Conditional UI & state variations
+## Prototype states and variations
 - States theo inventory: awaiting-confirmation/enrolled/conflict/failure
 - Detail/conditional visibility: xem section elements/state của [DD nguồn](../../screen_stitch/03_student/ST-07_ket-qua-dang-ky-khoa-hoc/ST-07.md); không diễn giải ảnh tĩnh thành behavior runtime.
 
-## 5. Link
+## Links
 - [Events](02-events.md) · [Data Flow](03-data-flow.md) · [Tests](07-test-cases.md)

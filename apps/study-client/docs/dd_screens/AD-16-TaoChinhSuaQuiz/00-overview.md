@@ -4,22 +4,26 @@
 |---|---|
 | Screen ID | `AD-16` |
 | Module | Admin |
-| Route | `/admin/quizzes/new` và `/admin/quizzes/:quizId/edit` đã đăng ký trong `admin.routes.ts`; `/admin` lazy-load route này. Runtime navigation chưa xác minh. |
+| Current source route | `/admin/quizzes/new` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | `DD BLOCKED` · create/edit source paths are implemented with DERIVED local contracts; catalog approval, database integration and browser runtime remain unverified |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.3 / 2026-11-21 |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | `DD BLOCKED` · create/edit source paths are implemented with DERIVED local contracts; catalog approval, database integration and browser runtime remain unverified |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.3 / 2026-12-20 |
 | Nguồn đối chiếu | [AD-16.md](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/AD-16.md), [AD-16_PLAN.md](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/AD-16_PLAN.md), [AD-16_markers.json](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/AD-16_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
-- Mục tiêu: Builder create/update với dirty/draft-loss guard cần được chốt; AD-15 là entry, AD-17 là statistics handoff theo AC-35.
+- Mục tiêu: Builder create/update với dirty/unpublished-loss guard cần được chốt; AD-15 là entry, AD-17 là statistics handoff theo AC-35.
 - In-scope: POST #88 khi tạo; GET #112 và PUT #89 khi sửa theo user-authorized DERIVED local implementation. #112 is not in the direct API catalog, and #89 still has no catalog body; create/update nested schemas and full-replacement behavior remain DERIVED. Autosave copy in the prototype has no persistence source.
 - Out-of-scope: Không kết luận AC-35 create/update đã hoàn tất hoặc runtime đã chạy. Angular route và safe draft page hiện đã có trong source.
 
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-35 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | Builder create/update với dirty/draft-loss guard cần được chốt; AD-15 là entry, AD-17 là statistics handoff theo AC-35. |
+| AC-35 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | Builder create/update với dirty/unpublished-loss guard cần được chốt; AD-15 là entry, AD-17 là statistics handoff theo AC-35. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current source/runtime | Angular routes, page, API services and focused specs | Create loads Course options from #73 and submits #88. Edit validates positive signed-int64 plus JavaScript-safe IDs, loads ordered quiz/question/choice data from local #112, and submits the #88-shaped full replacement via #89. The client validates the returned Quiz, locks uncertain writes until #112 reconciliation, and blocks edits until detail loads. Nested request/detail schema and replacement semantics are `DERIVED`; PostgreSQL/browser runtime is `NOT VERIFIED`. |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-16 source screen.png](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-16_tao-chinh-sua-quiz/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: create đọc lựa chọn khóa học từ #73 và POST #88; edit GET #112 rồi PUT #89 với current full-replacement body. A changed or uncertain update must be reconciled by reloading #112 before another write. API #112 is locally registered but absent from the direct catalog; #89 body remains absent from the catalog. Autosave and post-save navigation policy are still open.
-- Priority: P1; local #73/#88/#89/#112 source and focused screen specs exist. API DDs remain Draft. **DD BLOCKED; source implementation present:** local edit uses ordered detail plus whole-question-set replacement and refuses retries after an unknown write until reread; these are `DERIVED`. AC-35 fine-grained permission vs shared `ADMIN`, legacy/V1-PILOT/live schema, PostgreSQL transaction behavior, autosave/navigation and browser runtime remain unverified.
+- Priority: P1; local #73/#88/#89/#112 source and focused screen specs exist. API DD remains unpublished. **DD BLOCKED; source implementation present:** local edit uses ordered detail plus whole-question-set replacement and refuses retries after an unknown write until reread; these are `DERIVED`. AC-35 fine-grained permission vs shared `ADMIN`, legacy/V1-PILOT/live schema, PostgreSQL transaction behavior, autosave/navigation and browser runtime remain unverified.
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 - 2026-11-16 — Đối chiếu Angular source: route AD-16 đã đăng ký; page chỉ giữ draft local, khóa edit/add/save và chưa gọi API. Runtime vẫn chưa xác minh.
 - 2026-11-21 — Create mode tải options qua #73 và gọi #88 với outer body đúng catalog; nested request theo current validator và vẫn `DERIVED`. Edit/#89 tiếp tục khóa. Không kiểm tra runtime.
 - 2026-11-21 — Create mode đối chiếu `pagination.page` từ #73 với trang đã gửi; backend source echo trang yêu cầu, kể cả khi trang vượt `total_pages`. Không kiểm tra runtime.
@@ -78,8 +81,8 @@
 
 | API | Contract trực tiếp trong catalog | Current local source (không thay thế contract) |
 |---|---|---|
-| #88 Create | `POST /api/v1/admin/quizzes`; Bearer JWT/Admin; body `{config:string!, questions:string!}`; response `ApiEnvelope<Quiz>`; 201 `DESIGN_RESOURCE_CREATED`; 401/403/422/500. API DD `Draft — Needs Confirmation`. | Route #88 parse raw body sau shared `ADMIN` guard. Strict outer body gồm đúng hai chuỗi `config`, `questions`; validator decode hai chuỗi JSON và áp dụng nested shape `config{course_id:int,title:string,duration_minutes?:int|null,passing_score:string}`, `questions[{text,type,choices[{text,is_correct?}]}]`. Shape này là `DERIVED`. Local code chỉ xác nhận Course tồn tại, ghi Quiz + Question + Choice theo thứ tự request (candidate order zero-based), map response rồi mới commit; lỗi sau khi bắt đầu transaction rollback. Response local có `is_correct`. |
-| #89 Update | `PUT /api/v1/admin/quizzes/{quiz_id}`; Bearer JWT/Admin; path `quiz_id:int64!`; catalog **không khai báo body**; response `ApiEnvelope<Quiz>`; 200 `DESIGN_RESOURCE_UPDATED`; 401/403/404/422/500. API DD `Draft — Needs Confirmation`. | Route local nhận raw body và path; shared `ADMIN` guard chạy trước parse. Local handler yêu cầu positive int64 và reuse validator/body như #88. Khóa Quiz/children; nếu có attempt hoặc answer history trả 422 trước write; xác nhận Course tồn tại (local fallback cho phép chuyển Quiz sang Course khác), không thấy policy course-status/enrollment; cập nhật metadata rồi xóa Choices trước Questions và thêm replacement set theo request order (candidate order zero-based); response mapping hoàn tất trước commit. Local source không có optimistic version. Body, full replacement, history refusal, course move, locks và tombstone handling là `DERIVED`. |
+| #88 Create | `POST /api/v1/admin/quizzes`; Bearer JWT/Admin; body `{config:string!, questions:string!}`; response `ApiEnvelope<Quiz>`; 201 `DESIGN_RESOURCE_CREATED`; 401/403/422/500. API DD `not published because contract decisions remain open`. | Route #88 parse raw body sau shared `ADMIN` guard. Strict outer body gồm đúng hai chuỗi `config`, `questions`; validator decode hai chuỗi JSON và áp dụng nested shape `config{course_id:int,title:string,duration_minutes?:int|null,passing_score:string}`, `questions[{text,type,choices[{text,is_correct?}]}]`. Shape này là `DERIVED`. Local code chỉ xác nhận Course tồn tại, ghi Quiz + Question + Choice theo thứ tự request (candidate order zero-based), map response rồi mới commit; lỗi sau khi bắt đầu transaction rollback. Response local có `is_correct`. |
+| #89 Update | `PUT /api/v1/admin/quizzes/{quiz_id}`; Bearer JWT/Admin; path `quiz_id:int64!`; catalog **không khai báo body**; response `ApiEnvelope<Quiz>`; 200 `DESIGN_RESOURCE_UPDATED`; 401/403/404/422/500. API DD `not published because contract decisions remain open`. | Route local nhận raw body và path; shared `ADMIN` guard chạy trước parse. Local handler yêu cầu positive int64 và reuse validator/body như #88. Khóa Quiz/children; nếu có attempt hoặc answer history trả 422 trước write; xác nhận Course tồn tại (local fallback cho phép chuyển Quiz sang Course khác), không thấy policy course-status/enrollment; cập nhật metadata rồi xóa Choices trước Questions và thêm replacement set theo request order (candidate order zero-based); response mapping hoàn tất trước commit. Local source không có optimistic version. Body, full replacement, history refusal, course move, locks và tombstone handling là `DERIVED`. |
 
 Không có `GET /api/v1/admin/quizzes/{quiz_id}` để tải dữ liệu edit. #87 là list metadata-only trong local source (`questions=[]`), còn catalog response cardinality cũng khác local Page projection. Vì vậy AD-16 không có nguồn xác nhận để prefill Quiz và Question Builder khi mở edit route. Không gọi #87 thay thế detail.
 

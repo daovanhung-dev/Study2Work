@@ -20,7 +20,7 @@
 | `SH-01-EV-013` | `SH01-EV-13` / SH01-EV-13 — Điều hướng header/footer | See source event detail below |
 | `SH-01-EV-014` | `SH01-EV-14` / SH01-EV-14 — Render nội dung tĩnh marketing/footer | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 
 ## 2. Chi tiết event từ DD nguồn
 

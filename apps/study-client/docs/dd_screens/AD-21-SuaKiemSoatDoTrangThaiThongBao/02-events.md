@@ -16,7 +16,7 @@
 | `AD-21-EV-007` | `Source heading` / `EV-07` — Handoff SH-07 / API #18 | See source event detail below |
 | `AD-21-EV-008` | `Source heading` / `EV-08` — Footer policy/support links | See source event detail below |
 
-> Event IDs trong package là alias để theo template; Source Event IDs, steps và API links giữ theo DD nguồn. Alias không chứng minh event runtime.
+> Event references below map package IDs to source event IDs. They describe source behavior and do not establish live runtime.
 >
 > Các event dưới đây mô tả Stitch artifact trừ nơi có ghi rõ current Angular source. Current source route/page/#96 behavior được tóm tắt tại EV-01; HTML Stitch vẫn là static asset.
 

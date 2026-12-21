@@ -4,12 +4,16 @@
 |---|---|
 | Screen ID | `AD-10` |
 | Module | Admin |
-| Route | `/admin/content/pending` — route trong inventory, không phải xác nhận router runtime |
+| Current source route | `/admin/content/pending` |
 | Actor/role | Theo DD nguồn; xem overview/source trace bên dưới |
-| DD status | Draft (package được chuyển đổi); source status: **Detailed Design:** `DD BLOCKED` · **Implementation:** `PARTIAL SOURCE — route/page and GET #78 caller present; filter/page and empty/error states render from the local Page projection` · **Study Web runtime:** `NOT VERIFIED`<br> |
-| Owner | Không được xác định trong inventory/DD nguồn đã chuyển; `CẦN_XÁC_NHẬN` |
-| Version / last updated | 0.2 / 2026-11-20 (current-source refresh and wiring sync) |
+| Publication status | Not published — Blocked — còn quyết định thiết kế/API/nghiệp vụ chưa được chốt trong source DD hoặc inventory. |
+| Source / implementation status | source status: **Detailed Design:** `DD BLOCKED` · **Implementation:** `PARTIAL SOURCE — route/page and GET #78 caller present; filter/page and empty/error states render from the local Page projection` · **Study Web runtime:** `NOT VERIFIED`<br> |
+| Runtime verification | NOT VERIFIED — Firefox capture used local API fixtures; no live API, database, deployment or production runtime was verified. |
+| Author | Đào Văn Hùng |
+| Version / last updated | 0.2 / 2026-12-20 (current-source refresh and wiring sync) |
 | Nguồn đối chiếu | [AD-10.md](../../screen_stitch/05_admin/AD-10_hang-doi-kiem-duyet-noi-dung/AD-10.md), [AD-10_PLAN.md](../../screen_stitch/05_admin/AD-10_hang-doi-kiem-duyet-noi-dung/AD-10_PLAN.md), [AD-10_markers.json](../../screen_stitch/05_admin/AD-10_hang-doi-kiem-duyet-noi-dung/AD-10_markers.json), [list_screen.md](../../list_screen.md) |
+| Firefox captures | [Clean](images/screen-clean.png) · [Annotated](images/screen-numbered.png) — source-route capture; see `images/README.md`. |
+| Canonical prototype | [`code.html`](../../screen_stitch/05_admin/AD-10_hang-doi-kiem-duyet-noi-dung/code.html) in `screen_stitch`; retained as the design source. |
 
 ## 1. Mục tiêu & phạm vi
 - Mục tiêu: List pending content theo type/course/page; có trạng thái trống.
@@ -19,7 +23,7 @@
 ## 2. Use cases chính
 | Use case / AC | Actor | Kết quả kỳ vọng theo inventory |
 |---|---|---|
-| AC-33 | Theo DD nguồn; `CẦN_XÁC_NHẬN` nếu nguồn chưa chốt | List pending content theo type/course/page; có trạng thái trống. |
+| AC-33 | Theo DD nguồn; `chưa được nguồn hiện tại xác nhận` nếu nguồn chưa chốt | List pending content theo type/course/page; có trạng thái trống. |
 
 ## 3. Precondition / Entry / Dependencies
 - Điều kiện vào, role guard và dependency: xem trích đoạn tổng quan nguồn; không bổ sung giả định.
@@ -34,14 +38,13 @@
 | Current source | Angular Admin router/page, API caller and screen context | Route/page/#78 caller present; page states are `loading/loaded/error`, with empty state derived from `items=[]`; the exact #78 `PENDING_REVIEW` row status displays as “Đang chờ duyệt” with an unknown-value fallback; runtime/deployment remains `NOT VERIFIED`. |
 
 ## 5. Luồng chính và hình ảnh
-- Ảnh clean: [screen-clean.png](images/screen-clean.png) (copy từ [AD-10 source screen.png](../../screen_stitch/05_admin/AD-10_hang-doi-kiem-duyet-noi-dung/screen.png))
-- Ảnh numbered: [screen-numbered.png](images/screen-numbered.png) (copy từ [source annotated PNG](../../screen_stitch/05_admin/AD-10_hang-doi-kiem-duyet-noi-dung/screen_annotated.png))
+- Ảnh clean: [screen-clean.png](images/screen-clean.png) — ảnh toàn trang chụp bằng Firefox từ route source hiện tại; xem [nguồn gốc ảnh](images/README.md).
+- Ảnh annotated: [screen-numbered.png](images/screen-numbered.png) — cùng ảnh Firefox, đánh dấu các element DOM `UI-###`; xem [bảng element source](01-ui-elements.md).
 - Luồng: GET #78 → chọn content_id mở AD-11.
-- Priority: P1; Gate/source status: **R** local #78 route/module/query/model/validator/test source; Angular route/page/Admin bearer caller present; API DD Draft. **DD BLOCKED; IMPLEMENTATION PARTIAL:** catalog/AC singular Content vs local Page; pagination/order/422 and type enum remain DERIVED; course title, author, submitted time, version and stale-item policy are absent; moderation permission and live schema/deployment are unresolved. **RUNTIME NOT VERIFIED**
+- Priority: P1; Gate/source status: **R** local #78 route/module/query/model/validator/test source; Angular route/page/Admin bearer caller present; API DD remains unpublished. **DD BLOCKED; IMPLEMENTATION PARTIAL:** catalog/AC singular Content vs local Page; pagination/order/422 and type enum remain DERIVED; course title, author, submitted time, version and stale-item policy are absent; moderation permission and live schema/deployment are unresolved. **RUNTIME NOT VERIFIED**
 
 ## 6. Open questions / Change log
-- `CẦN_XÁC_NHẬN`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
-- 2026-11-08 — Chuyển nội dung nguồn sang 8-file template; không chỉnh source, không xác minh runtime.
+- `chưa được nguồn hiện tại xác nhận`: các gate/source questions trong inventory và DD nguồn vẫn giữ nguyên; không tự đóng blocker.
 
 ## Trạng thái và ranh giới bằng chứng
 
@@ -59,7 +62,7 @@
 
 Inventory đề xuất AD-10 là trang hàng đợi Content `PENDING_REVIEW`, lọc theo type/course/page, có trạng thái rỗng và mở AD-11 bằng `content_id`. AC-33 mô tả Admin mở queue → GET #78 → chọn Content → GET #79 để xem Content/version/author → approve bằng #80 hoặc reject bằng #81 kèm reason → reload queue. AC-33 là nguồn expected flow; mockup không định nghĩa permission, enum, search contract, sort hoặc chính sách revision.
 
-API catalog và AC-33 hiện khai báo GET `/api/v1/admin/content/pending`, Bearer/Admin, query tùy chọn `type:string`, `course:int64`, `page:int32`, response `ApiEnvelope<Content>` đơn và lỗi 401/403/500. API #78 DD còn `Draft — Needs Confirmation`.
+API catalog và AC-33 hiện khai báo GET `/api/v1/admin/content/pending`, Bearer/Admin, query tùy chọn `type:string`, `course:int64`, `page:int32`, response `ApiEnvelope<Content>` đơn và lỗi 401/403/500. API #78 DD còn `not published because contract decisions remain open`.
 
 ### Current behavior và trạng thái bằng chứng
 
@@ -84,12 +87,12 @@ API catalog và AC-33 hiện khai báo GET `/api/v1/admin/content/pending`, Bear
 
 ### Nguồn truy vết
 
-- [Screen inventory](../../list_screen.md) · [Global screen plan](../../screen_stitch/dd_screens/PLAN.md) · [AC-33 Admin flow](../../../../study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio) · [API catalog](../../../../../docs/lists/list_api.md)
-- [API #78 route](../../../../study-server/app/api/v1.py) · [#78 model](../../../../study-server/app/modules/admin/api_78_admin_content_pending/models.py) · [#78 validator](../../../../study-server/app/modules/admin/api_78_admin_content_pending/validate.py) · [#78 view](../../../../study-server/app/modules/admin/api_78_admin_content_pending/view.py) · [#78 query](../../../../study-server/app/modules/admin/api_78_admin_content_pending/query.py)
-- [#78 focused test source](../../../../study-server/tests/modules/admin/api_78_admin_content_pending/test_admin_content_pending.py) · tests are source evidence only; none were run for AD-10.
-- [#78 overview](../../../../study-server/docs/dd/78_admin_content_pending/02_Overview.md) · [request](../../../../study-server/docs/dd/78_admin_content_pending/03_Request.md) · [mapping](../../../../study-server/docs/dd/78_admin_content_pending/05_Data_Mapping.md) · [errors](../../../../study-server/docs/dd/78_admin_content_pending/06_Error.md) · [open questions](../../../../study-server/docs/dd/78_admin_content_pending/OPEN_QUESTIONS.md)
-- [API #79 route and model](../../../../study-server/app/api/v1.py) · [#79 Content model](../../../../study-server/app/modules/admin/api_79_admin_content_detail/models.py) · [legacy candidate DDL](../../../../../infra/postgres/study-server/DB.sql) · [migration 006 contents](../../../../../infra/postgres/study-server/migrations/006_contents.sql) · [migration 007 content versions](../../../../../infra/postgres/study-server/migrations/007_content_versions.sql)
-- [Study Web design target](../../../../../.agents/web-study/design.md) · [Study Web scope index](../../../../../.agents/web-work/study/INDEX.md)
+- [Screen inventory](../../list_screen.md) · [Global screen plan](../../screen_stitch/dd_screens/PLAN.md) · [AC-33 Admin flow](../../../../../apps/study-server/docs/diagrams/AC_UNICA/AC_04_ADMIN_MANAGEMENT.drawio) · [API catalog](../../../../../docs/lists/list_api.md)
+- [API #78 route](../../../../../apps/study-server/app/api/v1.py) · [#78 model](../../../../../apps/study-server/app/modules/admin/api_78_admin_content_pending/models.py) · [#78 validator](../../../../../apps/study-server/app/modules/admin/api_78_admin_content_pending/validate.py) · [#78 view](../../../../../apps/study-server/app/modules/admin/api_78_admin_content_pending/view.py) · [#78 query](../../../../../apps/study-server/app/modules/admin/api_78_admin_content_pending/query.py)
+- [#78 focused test source](../../../../../apps/study-server/tests/modules/admin/api_78_admin_content_pending/test_admin_content_pending.py) · tests are source evidence only; none were run for AD-10.
+- [#78 overview](../../../../../apps/study-server/docs/dd/78_admin_content_pending/02_Overview.md) · [request](../../../../../apps/study-server/docs/dd/78_admin_content_pending/03_Request.md) · [mapping](../../../../../apps/study-server/docs/dd/78_admin_content_pending/05_Data_Mapping.md) · [errors](../../../../../apps/study-server/docs/dd/78_admin_content_pending/06_Error.md) · [API DD overview](../../../../../apps/study-server/docs/dd/78_admin_content_pending/02_Overview.md)
+- [API #79 route and model](../../../../../apps/study-server/app/api/v1.py) · [#79 Content model](../../../../../apps/study-server/app/modules/admin/api_79_admin_content_detail/models.py) · [legacy candidate DDL](../../../../../infra/postgres/study-server/study.sql) · [migration 006 contents](../../../../../infra/postgres/study-server/migrations/006_contents.sql) · [migration 007 content versions](../../../../../infra/postgres/study-server/migrations/007_content_versions.sql)
+- [Study Web design target](../../../../../../.agents/web-study/design.md) · [Study Web scope index](../../../../../../.agents/web-work/study/INDEX.md)
 
 
 ### Current Study Web source re-audit — 2026-11-20
